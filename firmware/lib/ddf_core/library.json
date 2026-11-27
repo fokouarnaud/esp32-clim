@@ -1,0 +1,7 @@
+{
+  "name": "ddf_core",
+  "version": "0.1.0",
+  "description": "Coeur DDF (FDD) de l'enceinte frigorifique : modele de donnees, thermodynamique R404A, diagnostic, surete, alertes, journal.",
+  "frameworks": "*",
+  "platforms": "*"
+}
