@@ -96,3 +96,7 @@ rapports/
 # PlatformIO
 firmware/.pio/
 firmware/include/secrets.h
+
+# Paquets Velxio generes (simulation/preparer_velxio.py)
+simulation/velxio/*.zip
+.playwright-mcp/
