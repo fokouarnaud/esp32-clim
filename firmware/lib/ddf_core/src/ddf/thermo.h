@@ -1,5 +1,7 @@
-// Thermodynamique R404A et grandeurs dérivées — US-A2 (AGENTS.md, PRD-3).
+// Thermodynamique (R404A par défaut, fluides configurables) et grandeurs dérivées — US-A2.
 #pragma once
+
+#include <cstddef>
 
 #include "ddf/modele.h"
 
@@ -15,6 +17,26 @@ float tsatBulleR404A(float pRelBar);
 float psatRoseeR404A(float tC);
 float psatBulleR404A(float tC);
 
+// --- Fluides configurables (tables générées par simulation/gen_tables_fluides.py, CoolProp) ---
+struct TableFluide {
+  const char* nom;           // "R404A", "R134a"…
+  float tMinC;               // première température de la table
+  float pasK;
+  int nbPoints;
+  const float* pRoseeAbsBar;
+  const float* pBulleAbsBar;
+};
+
+std::size_t nombreFluides();
+const TableFluide& fluideParIndice(std::size_t i);
+const TableFluide* tableFluide(const char* nom);  // nullptr si le fluide n'est pas tabulé
+const TableFluide& tableR404A();
+
+float tsatRosee(const TableFluide& f, float pRelBar);
+float tsatBulle(const TableFluide& f, float pRelBar);
+float psatRosee(const TableFluide& f, float tC);
+float psatBulle(const TableFluide& f, float tC);
+
 // Entité GrandeursDerivees (PRD-4). Une grandeur dont une entrée est invalide
 // est elle-même invalide (US-A2 CA2).
 struct GrandeursDerivees {
@@ -27,6 +49,7 @@ struct GrandeursDerivees {
   Mesure iCmpNorm;       // -, I_CMP / courant nominal
 };
 
-GrandeursDerivees calculerGrandeurs(const Echantillon& e, float courantNominalCmp);
+GrandeursDerivees calculerGrandeurs(const Echantillon& e, float courantNominalCmp);  // R404A
+GrandeursDerivees calculerGrandeurs(const Echantillon& e, float courantNominalCmp, const TableFluide& f);
 
 }  // namespace ddf

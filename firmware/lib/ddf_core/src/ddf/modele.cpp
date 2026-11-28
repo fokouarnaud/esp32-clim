@@ -1,5 +1,7 @@
 #include "ddf/modele.h"
 
+#include "ddf/thermo.h"
+
 #include <cmath>
 #include <cstring>
 
@@ -115,8 +117,7 @@ Installation installationParDefaut() {
 }
 
 ErreurInstallation validerInstallation(const Installation& i) {
-  if (i.fluide == nullptr || std::strcmp(i.fluide, "R404A") != 0)
-    return ErreurInstallation::FLUIDE_NON_SUPPORTE;
+  if (tableFluide(i.fluide) == nullptr) return ErreurInstallation::FLUIDE_NON_SUPPORTE;
   if ((i.regime == Regime::NEGATIF) != (i.consigneC < 0.0f))
     return ErreurInstallation::CONSIGNE_INCOHERENTE;
   if (i.detente != TypeDetente::CAPILLAIRE) return ErreurInstallation::DETENTE_NON_SUPPORTEE;

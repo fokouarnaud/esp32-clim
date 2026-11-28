@@ -2,6 +2,7 @@
 // aucun défaut de diagnostic ne commande le relais ; seule la sûreté le peut).
 #include <unity.h>
 
+#include <cmath>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -103,6 +104,28 @@ void test_defaut_confirme_declenche_le_sms_dans_le_meme_cycle() {
   TEST_ASSERT_TRUE(vu);
 }
 
+// Fluide configurable : les grandeurs dérivées utilisent la table du fluide de l'installation.
+class SourceR290 : public SourceMesures {
+ public:
+  Echantillon lire(long t) override {
+    Echantillon e{};
+    e.ts = t;
+    for (Mesure& m : e.mesures) m = mesureInvalide();
+    e.m(CodeVoie::P_BP) = {0.8223f, Qualite::OK};  // R290 : Tsat rosée -27,7 °C (CoolProp)
+    e.m(CodeVoie::T_ASP) = {-20.7f, Qualite::OK};
+    e.m(CodeVoie::I_CMP) = {3.0f, Qualite::OK};
+    return e;
+  }
+};
+
+void test_controleur_utilise_le_fluide_configure() {
+  SourceR290 s;
+  ControleurDdf c(s, TableParametres(), 3.0f, false, *tableFluide("R290"));
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 7.0f, c.cycle(0).derivees.surchauffe.valeur);
+  ControleurDdf defaut(s, TableParametres(), 3.0f);  // R404A par défaut
+  TEST_ASSERT_TRUE(std::fabs(defaut.cycle(0).derivees.surchauffe.valeur - 7.0f) > 2.0f);
+}
+
 // US-D1 CA4 : l'acquittement (SMS « OK » ou page web) arrête l'escalade.
 void test_acquittement_arrete_les_notifications() {
   SourceScenario s(GenerateurScenario(CodeDefaut::F3, 2024));
@@ -161,6 +184,7 @@ int main() {
   RUN_TEST(test_reference_apprise_signalee_dans_le_json);
   RUN_TEST(test_defaut_confirme_declenche_le_sms_dans_le_meme_cycle);
   RUN_TEST(test_acquittement_arrete_les_notifications);
+  RUN_TEST(test_controleur_utilise_le_fluide_configure);
   RUN_TEST(test_relais_normal);
   RUN_TEST(test_relais_f1);
   RUN_TEST(test_relais_f2);

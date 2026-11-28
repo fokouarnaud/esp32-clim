@@ -159,9 +159,10 @@ void test_installation_par_defaut_est_l_armoire_du_projet() {
   TEST_ASSERT_TRUE(validerInstallation(i) == ErreurInstallation::AUCUNE);
 }
 
+// Fluide sans table de saturation embarquée (R448A absent de CoolProp) : refusé.
 void test_installation_refuse_un_autre_fluide() {
   Installation i = installationParDefaut();
-  i.fluide = "R134a";
+  i.fluide = "R448A";
   TEST_ASSERT_TRUE(validerInstallation(i) == ErreurInstallation::FLUIDE_NON_SUPPORTE);
 }
 

@@ -26,8 +26,8 @@ bool compresseurEnMarche(const Echantillon& e) {
 }
 
 ControleurDdf::ControleurDdf(SourceMesures& source, const TableParametres& parametres,
-                             float courantNominalA, bool bypassPhysique)
-    : source_(source), courantNominal_(courantNominalA), bypass_(bypassPhysique),
+                             float courantNominalA, bool bypassPhysique, const TableFluide& fluide)
+    : source_(source), courantNominal_(courantNominalA), bypass_(bypassPhysique), fluide_(fluide),
       referenceParDefaut_(true), moteur_(parametres.diagnostic()), surete_(parametres.surete()),
       notifications_(parametres.alertes()) {}
 
@@ -47,7 +47,7 @@ ResultatCycle ControleurDdf::cycle(long t) {
   r.echantillon = source_.lire(t);
   r.echantillon.ts = t;
   const Echantillon& e = r.echantillon;
-  r.derivees = calculerGrandeurs(e, courantNominal_);
+  r.derivees = calculerGrandeurs(e, courantNominal_, fluide_);
   r.compresseurOn = compresseurEnMarche(e);
   r.diagnostic = moteur_.evaluer(e, extraireGrandeurs(e, r.derivees), r.compresseurOn);
   // La sûreté ne reçoit QUE HP, courant et tension : le diagnostic ne peut pas couper (US-C1 CA1).

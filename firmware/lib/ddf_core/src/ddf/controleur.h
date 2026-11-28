@@ -49,7 +49,7 @@ struct ResultatCycle {
 class ControleurDdf {
  public:
   ControleurDdf(SourceMesures& source, const TableParametres& parametres, float courantNominalA,
-                bool bypassPhysique = false);
+                bool bypassPhysique = false, const TableFluide& fluide = tableR404A());
 
   void definirReference(const ReferenceSaine& ref);
   void definirContacts(const std::vector<Contact>& contacts);
@@ -61,6 +61,7 @@ class ControleurDdf {
   SourceMesures& source_;
   float courantNominal_;
   bool bypass_;
+  const TableFluide& fluide_;
   bool referenceParDefaut_;
   MoteurDiagnostic moteur_;
   GestionSurete surete_;

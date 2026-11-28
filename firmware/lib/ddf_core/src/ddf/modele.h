@@ -115,7 +115,8 @@ enum class ErreurInstallation : unsigned char {
   AUCUNE, FLUIDE_NON_SUPPORTE, CONSIGNE_INCOHERENTE, DETENTE_NON_SUPPORTEE
 };
 
-// Le moteur v1 ne sait traiter que le R404A à capillaire (table et matrice dédiées).
+// Fluide : doit disposer d'une table de saturation (ddf/thermo.h, tableFluide).
+// Détente : la matrice v1 est établie pour un capillaire.
 ErreurInstallation validerInstallation(const Installation& i);
 
 // -------------------------------------------------------------- Paramètres
