@@ -37,6 +37,11 @@ float tsatBulle(const TableFluide& f, float pRelBar);
 float psatRosee(const TableFluide& f, float tC);
 float psatBulle(const TableFluide& f, float tC);
 
+// Seuil de sûreté HP recommandé (bar relatif) : saturation bulle à 57 °C de condensation,
+// soit ~26 bar en R404A. À garder sous le réglage du pressostat HP de l'installation.
+constexpr float T_CONDENSATION_MAX_C = 57.0f;
+float hpMaxRecommandee(const TableFluide& f);
+
 // Entité GrandeursDerivees (PRD-4). Une grandeur dont une entrée est invalide
 // est elle-même invalide (US-A2 CA2).
 struct GrandeursDerivees {

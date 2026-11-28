@@ -30,7 +30,7 @@ void TableParametres::reinitialiser() {
        static_cast<float>(d.egouttageS)},
       {"porte_max_s", static_cast<float>(d.porteMaxS), 60.0f, 1800.0f,
        static_cast<float>(d.porteMaxS)},
-      {"hp_max_bar", s.hpMaxBar, 15.0f, 28.0f, s.hpMaxBar},
+      {"hp_max_bar", s.hpMaxBar, 10.0f, 28.0f, s.hpMaxBar},  // 10 : R134a (~14,6 bar)
       {"i_max_a", s.iMaxA, 1.0f, 20.0f, s.iMaxA},
       {"u_min_v", s.uMinV, 150.0f, 210.0f, s.uMinV},
       {"confirmation_surete_s", static_cast<float>(s.confirmationS), 1.0f, 60.0f,

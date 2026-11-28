@@ -69,6 +69,8 @@ float tsatBulle(const TableFluide& f, float pRelBar) { return tsatDepuisTable(f,
 float psatRosee(const TableFluide& f, float tC) { return psatDepuisTable(f, f.pRoseeAbsBar, tC); }
 float psatBulle(const TableFluide& f, float tC) { return psatDepuisTable(f, f.pBulleAbsBar, tC); }
 
+float hpMaxRecommandee(const TableFluide& f) { return psatBulle(f, T_CONDENSATION_MAX_C); }
+
 float tsatRoseeR404A(float pRelBar) { return tsatRosee(tableR404A(), pRelBar); }
 float tsatBulleR404A(float pRelBar) { return tsatBulle(tableR404A(), pRelBar); }
 float psatRoseeR404A(float tC) { return psatRosee(tableR404A(), tC); }

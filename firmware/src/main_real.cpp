@@ -57,7 +57,8 @@ constexpr int BROCHE_DHT = 4;
 constexpr long CYCLE_DDF_MS = 10000;
 constexpr float COURANT_NOMINAL_A = 3.0f;  // MR22T, à confirmer à la pince
 // Fluide réellement chargé (plaque de l'armoire / étiquette de recharge) : R404A, R507A, R22,
-// R134a, R290 ou R407C. Ajuster aussi le paramètre hp_max_bar sous le réglage du pressostat HP.
+// R134a, R290 ou R407C. Le seuil hp_max_bar en découle (saturation à 57 °C) ; vérifier qu il reste
+// sous le réglage du pressostat HP de l installation.
 constexpr const char* FLUIDE = "R404A";
 const char* const INSTALLATION = "CF-01";
 
@@ -241,6 +242,13 @@ void setup() {
   for (std::size_t i = 0; i < NB_VOIES; ++i) voies[i] = voieParDefaut(static_cast<CodeVoie>(i));
   chargerEtalonnage(nvs, voies);
   capteurs->definirVoies(voies);
+  const TableFluide* fluide = tableFluide(FLUIDE);
+  if (fluide == nullptr) {
+    Serial.printf("Fluide %s non tabule : R404A utilise par defaut, DIAGNOSTIC A VERIFIER\n", FLUIDE);
+    fluide = &tableR404A();
+  }
+  // Seuil HP par défaut adapté au fluide ; une valeur réglée par l'admin (NVS) reste prioritaire.
+  parametres.modifier("hp_max_bar", hpMaxRecommandee(*fluide));
   chargerParametres(nvs, parametres);
   admin.hashMdp = hacherMotDePasse(CF_MDP_ADMIN_INITIAL, admin.sel);
 
@@ -249,11 +257,6 @@ void setup() {
   sdPresente = SD.begin(CS_SD, SPI);
   ecran.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 
-  const TableFluide* fluide = tableFluide(FLUIDE);
-  if (fluide == nullptr) {
-    Serial.printf("Fluide %s non tabule : R404A utilise par defaut, DIAGNOSTIC A VERIFIER\n", FLUIDE);
-    fluide = &tableR404A();
-  }
   static ControleurDdf c(*capteurs, parametres, COURANT_NOMINAL_A, false, *fluide);
   controleur = &c;
   contacts = {{CF_CONTACT1_NOM, CF_CONTACT1_NUM, 1, true},

@@ -86,3 +86,19 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 
 Restent à confirmer sur leur fiche : transmetteurs de pression (modèle acheté), SCT-013 (version -030 / -005),
 ZMPT101B, HLK-10M05, DHT11, DS3231, SSD1306 — dès que les références exactes achetées sont connues.
+
+## 7. Fluide frigorigène et seuil de sûreté HP
+
+Le fluide se règle dans `firmware/src/main_real.cpp` (constante `FLUIDE`) d'après la **plaque de
+l'armoire ou l'étiquette de recharge** (l'étiquette du compresseur indique le fluide d'origine).
+Le seuil `hp_max_bar` vaut par défaut la saturation bulle à 57 °C (CoolProp) et doit rester sous le
+réglage du pressostat HP ; une valeur réglée par l'admin (NVS) reste prioritaire.
+
+| Fluide | hp_max_bar par défaut (bar relatif) | Transmetteur HP conseillé |
+|---|---|---|
+| R404A | 26,0 | 0–500 psi (34,5 bar) |
+| R507A | 26,6 | 0–500 psi |
+| R407C | 24,9 | 0–500 psi |
+| R22 | 21,7 | 0–500 psi |
+| R290 | 18,9 | 0–500 psi (fluide inflammable : matériel et procédures adaptés) |
+| R134a | 14,6 | 0–300 psi (meilleure résolution) |

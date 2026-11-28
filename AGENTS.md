@@ -91,6 +91,7 @@ SMS reçu ≤ 2 min après confirmation.
   direct sur le compresseur ; interventions 230 V hors tension par l'encadreur.
 - **Installation** : pression sur vannes Schrader existantes (pas de brasure) ; DS18B20 avec pâte thermique,
   collier, Armaflex ; séparation nette basse tension / 230 V ; boîtier hors flux chaud du condenseur.
+- **Fluide frigorigène** : configurable (constante `FLUIDE` de `main_real.cpp`) parmi les fluides tabulés par CoolProp (R404A, R507A, R22, R134a, R290, R407C) ; R448A/R449A/R452A absents de CoolProp, à ajouter depuis les abaques fabricants. Le seuil de sûreté `hp_max_bar` en découle (saturation bulle à 57 °C : 26,0 bar en R404A, 14,6 bar en R134a) et doit rester sous le pressostat HP.
 - **Logiciel** : PlatformIO, framework Arduino, envs `sim` / `real` ; `src/` découpé
   `hal/ capteurs/ ddf/ web/ alertes/` ; ESPAsyncWebServer + WebSocket ; LittleFS pour la page web.
 - **Hors‑ligne d'abord** : la phase 1 fonctionne sans internet ; la phase 2 continue à diagnostiquer
@@ -403,7 +404,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 
 | # | Question | Décision |
 |---|----------|----------|
-| Q1 | Quelle installation, quel régime ? | Armoire MR22T/R404A des photos, froid négatif ~ -18 °C |
+| Q1 | Quelle installation, quel régime ? | Armoire MR22T/R404A des photos, froid négatif ~ -18 °C — **fluide configurable depuis le 28/11/2026** : R404A (défaut), R507A, R22, R134a, R290, R407C ; à confirmer sur la plaque de l'armoire |
 | Q2 | Capteurs de pression HP/BP ? | Oui, dès la phase 1 |
 | Q3 | Quelles sondes, quel convertisseur ? | 5 PT100 3 fils / MAX31865 + 6e sonde air condenseur — **révisé le 28/11/2026 : 5 DS18B20 étanches (disponibles localement)** |
 | Q4 | Mesures électriques ? « Absence de phase » sur un monophasé ? | I compresseur, I ventilo évap, U secteur ; absence de phase → sous‑tension |

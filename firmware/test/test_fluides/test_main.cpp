@@ -84,6 +84,13 @@ void test_installation_accepte_les_fluides_tabules() {
   TEST_ASSERT_TRUE(validerInstallation(i) == ErreurInstallation::FLUIDE_NON_SUPPORTE);
 }
 
+// Seuil de sûreté HP par fluide (CoolProp, bulle à 57 °C) : 26 bar n'a de sens qu'en R404A.
+void test_seuil_hp_recommande_par_fluide() {
+  const struct { const char* nom; float hp; } cas[] = {{"R404A", 26.01f}, {"R507A", 26.60f}, {"R22", 21.72f},
+                                                     {"R134a", 14.64f}, {"R290", 18.88f}, {"R407C", 24.92f}};
+  for (const auto& c : cas) TEST_ASSERT_FLOAT_WITHIN_MESSAGE(0.3f, c.hp, hpMaxRecommandee(*tableFluide(c.nom)), c.nom);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_fluides_disponibles);
@@ -93,5 +100,6 @@ int main() {
   RUN_TEST(test_glissement_r407c);
   RUN_TEST(test_grandeurs_derivees_selon_le_fluide);
   RUN_TEST(test_installation_accepte_les_fluides_tabules);
+  RUN_TEST(test_seuil_hp_recommande_par_fluide);
   return UNITY_END();
 }
