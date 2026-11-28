@@ -49,12 +49,24 @@ void test_sorties_actives_bas_et_entrees_preservees() {
   FauxI2c b;
   Pcf8574Es p(b, 0x27);
   p.initialiser();
-  TEST_ASSERT_TRUE(p.appliquerSorties(true, false, true));
+  TEST_ASSERT_TRUE(p.appliquerSorties(false, true));
   TEST_ASSERT_EQUAL_HEX8(0x27, b.adresseVue);
-  // relais excité (P0 = 0), buzzer au repos (P1 = 1), voyant allumé (P2 = 0), entrées à 1.
-  TEST_ASSERT_EQUAL_HEX8(0xFA, b.ecrits.back());
-  p.appliquerSorties(false, true, false);
+  // buzzer au repos (P1 = 1), voyant allumé (P2 = 0), entrées et P0 libre à 1.
+  TEST_ASSERT_EQUAL_HEX8(0xFB, b.ecrits.back());
+  p.appliquerSorties(true, false);
   TEST_ASSERT_EQUAL_HEX8(0xFD, b.ecrits.back());
+}
+
+// Le relais de coupure n'est plus sur le PCF8574 (GPIO + transistor, fail-safe matériel) :
+// P0 n'est jamais tiré à l'état bas.
+void test_p0_jamais_pilote() {
+  FauxI2c b;
+  Pcf8574Es p(b);
+  p.initialiser();
+  for (int k = 0; k < 4; ++k) {
+    p.appliquerSorties(k & 1, k & 2);
+    TEST_ASSERT_TRUE(b.ecrits.back() & 0x01);
+  }
 }
 
 void test_lecture_porte_et_degivrage() {
@@ -94,6 +106,7 @@ int main() {
   RUN_TEST(test_initialisation_tout_au_repos_entrees_a_un);
   RUN_TEST(test_composant_absent_signale);
   RUN_TEST(test_sorties_actives_bas_et_entrees_preservees);
+  RUN_TEST(test_p0_jamais_pilote);
   RUN_TEST(test_lecture_porte_et_degivrage);
   RUN_TEST(test_fil_ils_coupe_lu_comme_porte_ouverte);
   RUN_TEST(test_lecture_echoue_si_bus_muet);

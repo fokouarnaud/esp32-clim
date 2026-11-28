@@ -11,9 +11,8 @@ bool Pcf8574Es::initialiser() {
   return bus_.ecrire(adresse_, &repos, 1);
 }
 
-bool Pcf8574Es::appliquerSorties(bool couperCompresseur, bool buzzer, bool voyant) {
+bool Pcf8574Es::appliquerSorties(bool buzzer, bool voyant) {
   std::uint8_t octet = 0xFF;
-  if (couperCompresseur) octet &= static_cast<std::uint8_t>(~BIT_RELAIS);
   if (buzzer) octet &= static_cast<std::uint8_t>(~BIT_BUZZER);
   if (voyant) octet &= static_cast<std::uint8_t>(~BIT_VOYANT);
   octet |= MASQUE_ENTREES;

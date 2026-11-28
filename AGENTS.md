@@ -74,12 +74,21 @@ SMS reçu ≤ 2 min après confirmation.
   DHT11 (possédé, 0–50 °C → jamais dans l'enceinte). À acheter : 5 MAX31865 + PT100 3 fils,
   2 transmetteurs de pression, 2 SCT‑013, ZMPT101B, ILS, PC817, SIM800L, OLED SSD1306, DS3231,
   module microSD, PCF8574, HLK‑10M05 (5 V/2 A), buck 4 V/2 A, boîtier IP65.
-- **Brochage** : SPI 18/19/23 + 6 CS (5 MAX31865 + SD) ; I2C 21/22 (OLED, RTC, PCF8574) ;
+- **Composants** : **uniquement des composants réels, référencés et achetables** ; disponibilité au
+  Cameroun vérifiée (source + date), sinon « à vérifier en boutique ». Carte : ESP32-DevKitC V4
+  (clone 38 broches). Détail des interfaces : `docs/conception/interfaces.md`.
+- **Brochage** : relais de coupure **GPIO2 via transistor NPN** (10 kΩ base-masse, diode de roue
+  libre) ; SPI 18/19/23 + 6 CS (5 MAX31865 + SD) ; I2C 21/22 (OLED, RTC, PCF8574) ;
   UART2 16/17 (SIM800L) ; entrées analogiques **ADC1 uniquement** (GPIO 32–36 ; ADC2 inutilisable
-  avec le WiFi) ; relais, buzzer, LED, ILS, opto via PCF8574 ; DHT11 sur GPIO4.
+  avec le WiFi) ; buzzer, voyant, ILS, opto via PCF8574 ; DHT11 sur GPIO4.
+- **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/20 k + RC sur les
+  transmetteurs 0,5–4,5 V ; point milieu 1,65 V pour les SCT-013 ; tirages 4,7 kΩ I2C (une paire),
+  10 kΩ sur les CS SPI, le DHT11, l'ILS et l'opto ; 100 nF de découplage par module ; diviseur sur
+  RXD du SIM800L (2,8 V) et alimentation 4 V/2 A + ≥ 1000 µF ; varistance/RC sur la bobine KM1.
 - **Sûreté** : relais **NF fail‑safe en série** dans la chaîne existante (thermostat + pressostats restent
-  maîtres) ; ESP32 planté ou hors tension = compresseur autorisé ; watchdog ; relais → bobine de
-  contacteur, jamais en direct sur le compresseur ; interventions 230 V hors tension par l'encadreur.
+  maîtres) ; ESP32 planté, en reset ou hors tension = relais au repos (garanti par la résistance
+  base-masse du NPN) = compresseur autorisé ; watchdog ; relais → bobine de contacteur, jamais en
+  direct sur le compresseur ; interventions 230 V hors tension par l'encadreur.
 - **Installation** : pression sur vannes Schrader existantes (pas de brasure) ; PT100 avec pâte thermique,
   collier, Armaflex ; séparation nette basse tension / 230 V ; boîtier hors flux chaud du condenseur.
 - **Logiciel** : PlatformIO, framework Arduino, envs `sim` / `real` ; `src/` découpé

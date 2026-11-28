@@ -51,7 +51,20 @@ class SerieArduino : public ddf::LiaisonSerie {
 class AdcArduino : public ddf::EntreeAnalogique {
  public:
   std::uint16_t lireBrut(int b) override { return static_cast<std::uint16_t>(analogRead(b)); }
-  float lireVolts(int b) override { return analogReadMilliVolts(b) / 1000.0f; }  // étalonnage eFuse
+  // Tension étalonnée (eFuse) sur la carte réelle. Sans étalonnage (QEMU/Velxio),
+  // analogReadMilliVolts() renvoie 0 : on bascule alors une fois pour toutes sur la
+  // conversion linéaire brute 0..4095 -> 0..3,3 V (atténuation 11 dB).
+  float lireVolts(int b) override {
+    if (mode_ == MODE_INCONNU) {
+      const uint32_t mv = analogReadMilliVolts(b);
+      const int brut = analogRead(b);
+      if (mv == 0 && brut > 0) mode_ = MODE_BRUT;
+      else if (mv > 0) mode_ = MODE_ETALONNE;
+      else return 0.0f;
+    }
+    if (mode_ == MODE_BRUT) return analogRead(b) * 3.3f / 4095.0f;
+    return analogReadMilliVolts(b) / 1000.0f;
+  }
   void echantillonner(int b, std::uint16_t* s, std::size_t n, unsigned periodeUs) override {
     uint32_t t = micros();
     for (std::size_t i = 0; i < n; ++i) {
@@ -61,12 +74,16 @@ class AdcArduino : public ddf::EntreeAnalogique {
       }
     }
   }
+
+ private:
+  enum { MODE_INCONNU, MODE_ETALONNE, MODE_BRUT };
+  int mode_ = MODE_INCONNU;
 };
 
 // DHT11 : 1 lecture au plus toutes les 2 s ; entre deux, la dernière valeur est renvoyée.
 class DhtArduino : public ddf::LecteurDht {
  public:
-  explicit DhtArduino(int broche) : dht_(broche, DHT11) {}
+  explicit DhtArduino(int broche, uint8_t type = DHT11) : dht_(broche, type) {}
   void begin() { dht_.begin(); }
   bool lire(float& t, float& h) override {
     if (millis() - derniere_ >= 2000 || !valide_) {

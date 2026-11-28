@@ -1,11 +1,13 @@
-"""Prépare le paquet d'import Velxio (US-G1/G2) : sketch.ino + coeur ddf_core + diagram.json.
+"""Prépare les paquets d'import Velxio (US-G1/G2/G3).
 
-Velxio importe un .zip dont il garde les .ino/.h/.cpp à plat (nom de base) et compile
-lui-même le projet Arduino. On y place le MÊME coeur ddf_core que les envs PlatformIO ;
-seule la forme des #include change ("ddf/x.h" -> "x.h"). Les sources ne sont pas modifiées.
+Deux modes :
+  python simulation/preparer_velxio.py <n>          scénario n rejoué (0 = NORMAL, 1..10 = F1..F10)
+  python simulation/preparer_velxio.py capteurs     sondes et capteurs câblés (composants Velxio)
 
-Usage : python simulation/preparer_velxio.py [scenario 0..10]
-Sortie : simulation/velxio/cf-ddf-scenario<n>.zip
+Velxio importe un .zip dont il garde les .ino/.h/.cpp à plat et compile lui-même le projet.
+On y place le MÊME coeur ddf_core que les envs PlatformIO ; seule la forme des #include change
+("ddf/x.h" -> "x.h", "hal_real/x.h" -> "x.h"). Les sources ne sont pas modifiées.
+Sortie : simulation/velxio/cf-ddf-<mode>.zip
 """
 import json
 import re
@@ -15,52 +17,122 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 DDF = RACINE / "firmware/lib/ddf_core/src/ddf"
-MAIN = RACINE / "firmware/src/main_sim.cpp"
+SRC = RACINE / "firmware/src"
+CHIPS = RACINE / "simulation/velxio/chips"
 SORTIE = RACINE / "simulation/velxio"
-INCLUDE_DDF = re.compile(r'#include\s+"ddf/([a-z0-9_]+\.h)"')
+INCLUDE_LOCAL = re.compile(r'#include\s+"(?:ddf|hal_real)/([a-z0-9_]+\.h)"')
 
-DIAGRAMME = {
-    "version": 1,
-    "author": "cf-ddf",
-    "editor": "velxio",
-    "parts": [
-        {"type": "board-velxio-esp32", "id": "esp", "top": 0, "left": 0, "attrs": {}},
-        {"type": "wokwi-resistor", "id": "r1", "top": 60, "left": 160, "attrs": {"value": "220"}},
-        {"type": "wokwi-led", "id": "alarme", "top": 0, "left": 260, "attrs": {"color": "red", "label": "ALARME"}},
-        {"type": "wokwi-resistor", "id": "r2", "top": 160, "left": 160, "attrs": {"value": "220"}},
-        {"type": "wokwi-led", "id": "relais", "top": 100, "left": 260, "attrs": {"color": "yellow", "label": "RELAIS"}},
-    ],
-    "connections": [
-        ["esp:TX", "$serialMonitor:RX", "", []],
-        ["esp:RX", "$serialMonitor:TX", "", []],
-        ["esp:2", "r1:1", "green", []],
-        ["r1:2", "alarme:A", "green", []],
-        ["alarme:C", "esp:GND.1", "black", []],
-        ["esp:26", "r2:1", "orange", []],
-        ["r2:2", "relais:A", "orange", []],
-        ["relais:C", "esp:GND.1", "black", []],
-    ],
-    "dependencies": {},
-}
+SERIE = [["esp:TX", "$serialMonitor:RX", "", []], ["esp:RX", "$serialMonitor:TX", "", []]]
+
+
+def partie(type_, id_, x, y, attrs=None):
+    return {"type": type_, "id": id_, "top": y, "left": x, "attrs": attrs or {}}
+
+
+def diagramme_scenario():
+    return {
+        "version": 1, "author": "cf-ddf", "editor": "velxio",
+        "parts": [
+            partie("board-velxio-esp32", "esp", 0, 0),
+            partie("wokwi-resistor", "r1", 160, 60, {"value": "220"}),
+            partie("wokwi-led", "alarme", 260, 0, {"color": "red", "label": "ALARME"}),
+            partie("wokwi-resistor", "r2", 160, 160, {"value": "220"}),
+            partie("wokwi-led", "relais", 260, 100, {"color": "yellow", "label": "RELAIS"}),
+        ],
+        "connections": SERIE + [
+            ["esp:2", "r1:1", "green", []], ["r1:2", "alarme:A", "green", []], ["alarme:C", "esp:GND.1", "black", []],
+            ["esp:26", "r2:1", "orange", []], ["r2:2", "relais:A", "orange", []], ["relais:C", "esp:GND.1", "black", []],
+        ],
+        "dependencies": {},
+    }
+
+
+# Point de fonctionnement sain (voir firmware/lib/ddf_core/src/ddf/scenario.cpp et CoolProp).
+PT100 = [("pt_ref", 5, 87.0, "T_REF"), ("pt_liq", 13, 38.0, "T_LIQ"), ("pt_evi", 14, -29.0, "T_EVI"),
+         ("pt_asp", 25, -22.0, "T_ASP"), ("pt_amb", 26, -18.0, "T_AMB")]
+
+
+def diagramme_capteurs():
+    parts = [partie("board-velxio-esp32", "esp", 0, 0)]
+    cx = []
+    for i, (id_, cs, t, _) in enumerate(PT100):
+        parts.append(partie("chip-max31865", id_, 300, -200 + 90 * i, {"temperature": str(t), "sonde_ouverte": "0"}))
+        cx += [[f"esp:{cs}", f"{id_}:CS", "purple", []], ["esp:18", f"{id_}:SCK", "blue", []],
+               ["esp:23", f"{id_}:MOSI", "green", []], ["esp:19", f"{id_}:MISO", "yellow", []],
+               ["esp:3V3", f"{id_}:VIN", "red", []], ["esp:GND.1", f"{id_}:GND", "black", []]]
+    parts += [
+        partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "534"}),
+        partie("wokwi-potentiometer", "pot_bp", -260, 20, {"value": "183"}),
+        partie("wokwi-dht22", "dht_cond", -260, 160, {"temperature": "30", "humidity": "60"}),
+        partie("chip-pcf8574q", "pcf", 560, 120),
+        partie("wokwi-slide-switch", "sw_porte", 760, 60, {"value": "0"}),
+        partie("wokwi-slide-switch", "sw_degiv", 760, 140, {"value": "0"}),
+        partie("wokwi-resistor", "r_rel", 700, 220, {"value": "220"}),
+        partie("wokwi-led", "led_relais", 800, 220, {"color": "yellow", "label": "RELAIS"}),
+        partie("wokwi-resistor", "r_buz", 700, 280, {"value": "220"}),
+        partie("wokwi-led", "led_buzzer", 800, 280, {"color": "orange", "label": "BUZZER"}),
+        partie("wokwi-resistor", "r_voy", 700, 340, {"value": "220"}),
+        partie("wokwi-led", "led_alarme", 800, 340, {"color": "red", "label": "ALARME"}),
+        partie("wokwi-ssd1306", "oled", 560, -120),
+    ]
+    cx += [
+        ["esp:3V3", "pot_hp:VCC", "red", []], ["esp:GND.1", "pot_hp:GND", "black", []], ["pot_hp:SIG", "esp:32", "green", []],
+        ["esp:3V3", "pot_bp:VCC", "red", []], ["esp:GND.1", "pot_bp:GND", "black", []], ["pot_bp:SIG", "esp:33", "green", []],
+        ["esp:3V3", "dht_cond:VCC", "red", []], ["esp:GND.1", "dht_cond:GND", "black", []], ["dht_cond:SDA", "esp:4", "green", []],
+        ["esp:21", "pcf:SDA", "blue", []], ["esp:22", "pcf:SCL", "orange", []],
+        ["esp:3V3", "pcf:VCC", "red", []], ["esp:GND.1", "pcf:GND", "black", []],
+        ["esp:21", "oled:SDA", "blue", []], ["esp:22", "oled:SCL", "orange", []],
+        ["esp:3V3", "oled:VCC", "red", []], ["esp:GND.1", "oled:GND", "black", []],
+        # Porte : position par défaut 1-2 = contact fermé à la masse = porte fermée.
+        ["sw_porte:2", "pcf:P3", "purple", []], ["sw_porte:1", "esp:GND.1", "black", []],
+        # Dégivrage : masse sur la borne 3, donc inactif dans la position par défaut.
+        ["sw_degiv:2", "pcf:P4", "purple", []], ["sw_degiv:3", "esp:GND.1", "black", []],
+    ]
+    # Relais de coupure : GPIO2 actif haut (le transistor NPN du montage réel est représenté par le voyant).
+    cx += [["esp:2", "r_rel:1", "orange", []], ["r_rel:2", "led_relais:A", "orange", []], ["led_relais:C", "esp:GND.1", "black", []]]
+    # Buzzer et voyant actifs bas : anode au 3V3 via la résistance, cathode sur la broche du PCF8574.
+    for r, led, p in [("r_buz", "led_buzzer", "P1"), ("r_voy", "led_alarme", "P2")]:
+        cx += [["esp:3V3", f"{r}:1", "red", []], [f"{r}:2", f"{led}:A", "red", []], [f"{led}:C", f"pcf:{p}", "black", []]]
+    return {"version": 1, "author": "cf-ddf", "editor": "velxio", "parts": parts,
+            "connections": SERIE + cx, "dependencies": {}}
 
 
 def aplatir(texte: str) -> str:
-    return INCLUDE_DDF.sub(r'#include "\1"', texte)
+    return INCLUDE_LOCAL.sub(r'#include "\1"', texte)
 
 
-def preparer(scenario: int) -> Path:
-    SORTIE.mkdir(parents=True, exist_ok=True)
-    archive = SORTIE / f"cf-ddf-scenario{scenario}.zip"
-    sketch = f"// GÉNÉRÉ par simulation/preparer_velxio.py (scénario {scenario}).\n#define SCENARIO {scenario}\n"
-    sketch += aplatir(MAIN.read_text(encoding="utf-8"))
+def ecrire_coeur(z: zipfile.ZipFile) -> None:
+    for f in sorted(DDF.glob("*.[hc]*")):
+        z.writestr(f.name, aplatir(f.read_text(encoding="utf-8")))
+
+
+def preparer_scenario(n: int) -> Path:
+    archive = SORTIE / f"cf-ddf-scenario{n}.zip"
+    sketch = f"// GÉNÉRÉ par simulation/preparer_velxio.py (scénario {n}).\n#define SCENARIO {n}\n"
+    sketch += aplatir((SRC / "main_sim.cpp").read_text(encoding="utf-8"))
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("sketch.ino", sketch)
-        for f in sorted(DDF.glob("*.[hc]*")):
-            z.writestr(f.name, aplatir(f.read_text(encoding="utf-8")))
-        z.writestr("diagram.json", json.dumps(DIAGRAMME, indent=2))
+        ecrire_coeur(z)
+        z.writestr("diagram.json", json.dumps(diagramme_scenario(), indent=2))
+    return archive
+
+
+def preparer_capteurs() -> Path:
+    archive = SORTIE / "cf-ddf-capteurs.zip"
+    sketch = "// GÉNÉRÉ par simulation/preparer_velxio.py (capteurs câblés).\n"
+    sketch += aplatir((SRC / "main_sim_capteurs.cpp").read_text(encoding="utf-8"))
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("sketch.ino", sketch)
+        ecrire_coeur(z)
+        z.writestr("adaptateurs.h", aplatir((SRC / "hal_real/adaptateurs.h").read_text(encoding="utf-8")))
+        for f in sorted(CHIPS.glob("*.chip.*")):
+            z.writestr(f.name, f.read_text(encoding="utf-8"))
+        z.writestr("libraries.txt", "DHT sensor library\nAdafruit Unified Sensor\nAdafruit SSD1306\nAdafruit GFX Library\n")
+        z.writestr("diagram.json", json.dumps(diagramme_capteurs(), indent=2))
     return archive
 
 
 if __name__ == "__main__":
-    a = preparer(int(sys.argv[1]) if len(sys.argv) > 1 else 3)
+    mode = sys.argv[1] if len(sys.argv) > 1 else "3"
+    a = preparer_capteurs() if mode == "capteurs" else preparer_scenario(int(mode))
     print(f"{a} ({a.stat().st_size} o)")

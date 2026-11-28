@@ -2,7 +2,8 @@
 // Assemblage uniquement : toute la logique (diagnostic, sûreté, alertes, journal, routes,
 // pilotes MAX31865 / PCF8574 / SIM800L) vit dans ddf_core et est testée sur PC.
 //
-// Brochage (AGENTS.md) : SPI 18/19/23, CS PT100 5/13/14/25/26, CS SD 27, I2C 21/22
+// Brochage (AGENTS.md) : relais de coupure GPIO2 (NPN, actif haut), SPI 18/19/23,
+// CS PT100 5/13/14/25/26, CS SD 27, I2C 21/22
 // (PCF8574 0x20, DS3231, SSD1306 0x3C), UART2 16/17 (SIM800L), DHT11 GPIO4,
 // ADC1 : HP 32, BP 33, I compresseur 34, I ventilateur 35, U secteur 36.
 #include <Adafruit_SSD1306.h>
@@ -43,6 +44,7 @@ using namespace ddf;
 
 namespace {
 
+constexpr int BROCHE_RELAIS = 2;  // NPN + 10 kohm base-masse + diode : repos au reset
 constexpr int CS_SD = 27;
 constexpr int BROCHE_DHT = 4;
 constexpr long CYCLE_DDF_MS = 10000;
@@ -187,7 +189,10 @@ void traiterNotifications(const std::vector<ActionNotification>& actions, const 
 }  // namespace
 
 void setup() {
-  // 1. Fail-safe : relais au repos avant toute autre chose (le PCF8574 démarre déjà au repos).
+  // 1. Fail-safe : relais au repos avant toute autre chose (la résistance base-masse le garantit
+  //    déjà pendant le reset ; on fixe ensuite le niveau explicitement).
+  digitalWrite(BROCHE_RELAIS, niveauBrocheAuDemarrage(LogiqueRelais::ACTIF_HAUT) ? HIGH : LOW);
+  pinMode(BROCHE_RELAIS, OUTPUT);
   Wire.begin(21, 22);
   pcf.initialiser();
 
@@ -249,7 +254,9 @@ void loop() {
     const long t = maintenantUtc();
     dernier = controleur->cycle(t);
     const EtatSignalisation sig = signalisation.evaluer(t, dernier.diagnostic, dernier.surete);
-    pcf.appliquerSorties(dernier.surete.couperCompresseur, sig.buzzer, sig.voyant != Voyant::ETEINT);
+    digitalWrite(BROCHE_RELAIS,
+                 niveauBrocheRelais(dernier.surete.couperCompresseur, LogiqueRelais::ACTIF_HAUT) ? HIGH : LOW);
+    pcf.appliquerSorties(sig.buzzer, sig.voyant != Voyant::ETEINT);
     historique.traiter(t, dernier.diagnostic);
     for (const ActionSurete& a : journalSurete.traiter(t, dernier.surete)) Serial.print(JournalSurete::ligneCsv(a).c_str());
     traiterNotifications(dernier.notifications, dernier);
