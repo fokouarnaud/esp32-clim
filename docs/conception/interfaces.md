@@ -28,11 +28,11 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | Capteur | Signal fourni | Adaptation | Composants |
 |---|---|---|---|
 | DS18B20 étanche (×5) | numérique 1-Wire, 0,0625 °C, ±0,5 °C (−10…+85 °C), ±2 °C au-delà | **un seul bus** GPIO13, **tirage 4,7 kΩ** vers 3,3 V, alimentation 3 fils ; câble ≤ 10–20 m en étoile courte ; sondes identifiées par leur adresse ROM (`include/sondes.h`) | 5 sondes inox étanches, 4,7 kΩ, 100 nF près du connecteur |
-| Transmetteur de pression HP/BP | 0,5–4,5 V, alimenté en 5 V | **pont diviseur** 10 kΩ (haut) / 20 kΩ (bas), rapport 0,667 → max 3,0 V ; **filtre RC** 1 kΩ + 100 nF ; diode de protection vers 3,3 V conseillée | 2 × 10 kΩ + 20 kΩ (1 %), 1 kΩ, 100 nF |
+| Transmetteur de pression HP/BP | 0,5–4,5 V, alimenté en 5 V | **pont diviseur** 10 kΩ (haut) / 12 kΩ (bas), rapport 0,545 → 4,5 V donne 2,45 V (limite de précision de l'ADC à 11 dB : 150–2450 mV) ; **filtre RC** 1 kΩ + 100 nF ; diode de protection vers 3,3 V conseillée | 10 kΩ + 12 kΩ (1 %), 1 kΩ, 100 nF (par voie) |
 | DHT11 | numérique 1 fil, 3,3–5 V | **tirage 4,7–10 kΩ** vers 3,3 V (vérifier s'il est déjà sur le module) | 10 kΩ |
-| SCT-013-030 (30 A/1 V) | tension alternative ±1,41 V crête | **point milieu** : 2 × 10 kΩ entre 3,3 V et masse + 10 µF → signal centré sur 1,65 V | 2 × 10 kΩ, 10 µF, prise jack 3,5 mm |
+| SCT-013-030 (30 A/1 V) | tension alternative ±1,41 V crête | **point milieu ≈ 1,3 V** : 15 kΩ (vers 3,3 V) / 10 kΩ (vers masse) + 10 µF → signal centré dans la plage 150–2450 mV de l'ADC ; ±1,1 V utiles (≈ 23 A crête avec le -030, large pour un compresseur de ~3 A) | 15 kΩ, 10 kΩ, 10 µF, prise jack 3,5 mm |
 | SCT-013-005 (ventilateur) | idem, 5 A/1 V | idem | idem |
-| ZMPT101B | alternatif centré sur Vcc/2 | **alimenter le module en 3,3 V** ; régler le gain pour rester dans 0,2–3,1 V | module ZMPT101B |
+| ZMPT101B | alternatif centré sur Vcc/2 | **alimenter le module en 3,3 V** ; régler le gain pour rester dans 0,15–2,45 V (plage de précision de l'ADC) | module ZMPT101B |
 | ILS de porte | contact sec | **tirage 10 kΩ** vers 3,3 V + anti-rebond 10 kΩ / 100 nF → PCF8574 P3 | ILS + aimant, 10 kΩ, 100 nF |
 | PC817 dégivrage | côté 230 V | entrée : **2 × 47 kΩ 1 W en série + 1N4007 antiparallèle** ; sortie : collecteur → P4 avec **tirage 10 kΩ** | PC817, 2 × 47 kΩ 1 W, 1N4007, 10 kΩ |
 
@@ -40,9 +40,10 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 
 | Élément | Interface | Bonne pratique |
 |---|---|---|
-| **Relais de coupure** (JQC-3FF-S-Z 5 V) | GPIO2 → 1 kΩ → base **NPN** (2N2222 / BC547) ; **10 kΩ base-masse** ; **diode 1N4007** en roue libre sur la bobine | fail-safe matériel : au reset la GPIO est en haute impédance, la résistance base-masse bloque le transistor → relais au repos → compresseur autorisé |
+| **Relais de coupure** (JQC-3FF-S-Z 5 V, bobine 69 Ω / 71,4 mA) | GPIO2 → **470 Ω** → base **NPN** (2N2222, Ic max 600 mA) ; **10 kΩ base-masse** ; **diode 1N4007** en roue libre. Si le module relais possède déjà son transistor (module 3 broches VCC/GND/IN), vérifier qu'il est à **déclenchement haut** (« high level trigger ») : alors GPIO2 → IN suffit | fail-safe matériel : au reset la GPIO est en haute impédance, la résistance base-masse bloque le transistor → relais au repos → compresseur autorisé |
 | **Contact NF du relais** | en série dans le circuit de commande de **KM1** : thermostat → pressostats HP/BP → **NF relais** → bobine KM1 | ne jamais couper la puissance compresseur directement ; **varistance ou RC** sur la bobine KM1 ; fusible sur le circuit de commande |
-| Buzzer, voyant | PCF8574 P1, P2 (actifs bas) | buzzer actif 5 V via transistor si > 20 mA |
+| Buzzer, voyant | PCF8574 P1, P2 (actifs bas ; le PCF8574 absorbe jusqu'à 25 mA par broche) | buzzer actif 5 V via transistor si > 20 mA |
+| Adresse I2C du PCF8574 | `ADRESSE_PCF8574` dans `main_real.cpp` | PCF8574 : 0x20–0x27 ; PCF8574A : 0x38–0x3F ; adaptateur LCD souvent 0x27 ou 0x3F ; relever au scanner I2C, éviter 0x3C (OLED) et 0x68 (DS3231) |
 | Écran SSD1306, RTC DS3231 | I2C | modules 3,3 V ; pile CR2032 sur le DS3231 |
 | SIM800L | UART2 | alimentation **4,0 V / 2 A dédiée** (buck) + **≥ 1000 µF** au plus près ; **diviseur 1 kΩ / 2 kΩ** sur RXD (logique 2,8 V) ; antenne dégagée |
 | Alimentation générale | HLK-10M05 (230 V → 5 V / 2 A) | fusible + varistance en entrée ; 5 V → régulateur 3,3 V de la carte ; masses communes en étoile ; 100 nF par module |
@@ -72,3 +73,16 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | ILS de porte, opto dégivrage | valeurs du modèle (entrées des composants personnalisés non pilotables par un interrupteur passif dans Velxio) |
 | NPN + relais | voyant sur GPIO2 (actif haut) |
 | SCT-013, ZMPT101B | valeurs du modèle (pas d'équivalent dans Velxio) |
+
+## 6. Valeurs vérifiées sur les fiches techniques (28/11/2026)
+
+| Composant | Valeur de la fiche | Source |
+|---|---|---|
+| ESP32 ADC, atténuation 11 dB | plage de précision 150–2450 mV | [ESP-IDF ADC](https://docs.espressif.com/projects/esp-idf/en/v3.2.2/api-reference/peripherals/adc.html), [FAQ Espressif](https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/adc.html) |
+| DS18B20 | ±0,5 °C (−10…+85 °C), −55…+125 °C, 12 bits en 750 ms max, tirage 4,7 kΩ | [fiche Maxim/ADI](https://wcm-cce.cldnet.analog.com/media/cn/technical-documentation/data-sheets/2812.pdf), [miroir](https://www.scribd.com/document/319156803/Temperature-Sensor-Data-Sheet) |
+| SIM800L | 3,4–4,4 V (4,0 V recommandé), pics 2 A, UART 2,8 V max, ≥ 1000 µF | [Cirkit Designer](https://docs.cirkitdesigner.com/component/bc24ab86-e515-42a7-8adb-8142536680f5/sim800l), [manuel SIMCom](https://manualshive.com/en/manual/simcom/sim800l/1274849?page=21) |
+| Relais JQC-3FF-S-Z 5 V | bobine 69 Ω ±10 %, 71,4 mA, 0,36 W ; contact 10 A 250 VAC | [fiche Tongling](https://datasheetcafe.com/jqc-3ff-s-z-relay-datasheet-pinout/), [Conrad](https://www.conrad.com/en/p/tianbo-electronics-hjr-3ff-s-z-5vdc-pcb-relay-5-v-dc-15-a-1-change-over-1-pc-s-1366512.html) |
+| PCF8574 / PCF8574A | adresses 0x20–0x27 / 0x38–0x3F ; sorties quasi-bidirectionnelles, absorption 25 mA | fiche NXP/TI (à joindre en annexe) |
+
+Restent à confirmer sur leur fiche : transmetteurs de pression (modèle acheté), SCT-013 (version -030 / -005),
+ZMPT101B, HLK-10M05, DHT11, DS3231, SSD1306 — dès que les références exactes achetées sont connues.

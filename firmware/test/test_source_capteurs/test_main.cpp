@@ -104,8 +104,8 @@ struct Banc {
   SourceCapteurs src{ow, dht, adc, pcf, affectation(), b};
   Banc() {
     for (int i = 1; i <= 5; ++i) ow.t[static_cast<std::uint8_t>(i)] = -18.0f;
-    adc.volts[b.adcHp] = 2.5f * 0.66f;            // 17,25 bar
-    adc.volts[b.adcBp] = 0.9f * 0.66f;            // 1,03 bar
+    adc.volts[b.adcHp] = 2.5f * 0.545f;           // 17,25 bar (pont 10 k / 12 k)
+    adc.volts[b.adcBp] = 0.9f * 0.545f;           // 1,03 bar
     adc.amplitude[b.adcICmp] = 370.0f;            // 370/sqrt2 * 0.0081 = 2,12 A
     adc.amplitude[b.adcIVev] = 130.0f;
     adc.amplitude[b.adcUSec] = 760.0f;            // 760/sqrt2 * 0.41 = 220 V

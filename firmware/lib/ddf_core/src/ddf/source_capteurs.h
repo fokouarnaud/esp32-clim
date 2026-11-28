@@ -26,8 +26,10 @@ struct BrochageReel {
 };
 
 struct ConfigCapteurs {
-  TransmetteurPression hp{34.5f, 0.66f};  // 0-500 psi, pont diviseur 5 V -> 3,3 V
-  TransmetteurPression bp{10.3f, 0.66f};  // 0-150 psi
+  // Pont 10 kohm / 12 kohm (rapport 0,545) : 4,5 V -> 2,45 V et 0,5 V -> 0,27 V, dans la plage
+  // de précision de l'ADC ESP32 à 11 dB (150-2450 mV, documentation Espressif).
+  TransmetteurPression hp{34.5f, 0.545f};  // 0-500 psi
+  TransmetteurPression bp{10.3f, 0.545f};  // 0-150 psi
   float coefICmp = 0.0081f;  // A par code ADC (SCT-013-030, à étalonner)
   float coefIVev = 0.0016f;  // A par code ADC (SCT-013-005, à étalonner)
   float coefUSec = 0.41f;    // V par code ADC (ZMPT101B, à étalonner)

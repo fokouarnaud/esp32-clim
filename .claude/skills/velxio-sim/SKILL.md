@@ -40,7 +40,8 @@ internes de même nom existent dans plusieurs `.cpp`.
   DHT sensor library, Adafruit BusIO (script : `.playwright-mcp/libs.js`).
 - Pour modifier un fichier sans perdre les bibliothèques : `monaco.editor.getEditors()[0].getModel().setValue(...)`.
 - Masse de la carte : `esp:GND` (pas `GND.1`). Potentiomètre : `value` 0–1023 (DOM `wokwi-potentiometer`).
-- Défaut provoqué : potentiomètre HP à 870 -> HP ≈ 32 bar -> voyant RELAIS (sûreté HP_MAX).
+- Défaut provoqué : potentiomètre HP à 672 -> HP ≈ 30 bar -> voyant RELAIS (sûreté HP_MAX).
+  (pont 0,545 : au-delà de ~760 la tension dépasse 4,6 V et la voie passe en « court-circuit » -> F10).
 
 ## Résultats attendus
 - NORMAL : aucun `CONFIRME` ; F1..F10 : `CONFIRME` de la bonne classe ≤ 900 s après t = 3600 s.

@@ -48,7 +48,10 @@ using namespace ddf;
 
 namespace {
 
-constexpr int BROCHE_RELAIS = 2;  // NPN + 10 kohm base-masse + diode : repos au reset
+constexpr int BROCHE_RELAIS = 2;  // NPN (base 470 ohm) + 10 kohm base-masse + diode : repos au reset
+// Adresse I2C du PCF8574 : 0x20-0x27 (PCF8574), 0x38-0x3F (PCF8574A) ; adaptateur LCD souvent
+// 0x27 ou 0x3F. À relever au scanner I2C ; ne pas coïncider avec l'OLED (0x3C) ni le DS3231 (0x68).
+constexpr uint8_t ADRESSE_PCF8574 = 0x20;
 constexpr int CS_SD = 27;
 constexpr int BROCHE_DHT = 4;
 constexpr long CYCLE_DDF_MS = 10000;
@@ -62,7 +65,7 @@ hal::SerieArduino uartGsm(Serial2);
 hal::AdcArduino adc;
 hal::DhtArduino dht(BROCHE_DHT);
 hal::StockageNvs nvs;
-Pcf8574Es pcf(i2c);
+Pcf8574Es pcf(i2c, ADRESSE_PCF8574);
 AffectationSondes affectation{};
 SourceCapteurs* capteurs = nullptr;
 TableParametres parametres;

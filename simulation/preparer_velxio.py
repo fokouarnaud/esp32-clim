@@ -52,8 +52,8 @@ def diagramme_capteurs():
     parts = [partie("board-velxio-esp32", "esp", 0, 0)]
     cx = []
     parts += [
-        partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "534"}),
-        partie("wokwi-potentiometer", "pot_bp", -260, 20, {"value": "183"}),
+        partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "440"}),
+        partie("wokwi-potentiometer", "pot_bp", -260, 20, {"value": "151"}),
         partie("wokwi-dht22", "dht_cond", -260, 160, {"temperature": "30", "humidity": "60"}),
         partie("chip-pcf8574q", "pcf", 560, 120),
         partie("wokwi-slide-switch", "sw_porte", 760, 60, {"value": "0"}),
