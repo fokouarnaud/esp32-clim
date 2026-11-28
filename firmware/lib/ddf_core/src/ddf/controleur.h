@@ -53,6 +53,7 @@ class ControleurDdf {
 
   void definirReference(const ReferenceSaine& ref);
   void definirContacts(const std::vector<Contact>& contacts);
+  void acquitter();  // US-D1 CA4
 
   ResultatCycle cycle(long t);
 

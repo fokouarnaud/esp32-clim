@@ -103,6 +103,21 @@ void test_defaut_confirme_declenche_le_sms_dans_le_meme_cycle() {
   TEST_ASSERT_TRUE(vu);
 }
 
+// US-D1 CA4 : l'acquittement (SMS « OK » ou page web) arrête l'escalade.
+void test_acquittement_arrete_les_notifications() {
+  SourceScenario s(GenerateurScenario(CodeDefaut::F3, 2024));
+  ControleurDdf c(s, TableParametres(), PS.courantNominalA);
+  c.definirReference(apprendre());
+  c.definirContacts({{"A", "+237600000001", 1, true}, {"B", "+237600000002", 2, true}});
+  long t = 0;
+  for (; t <= PS.debutDefautS + 900; t += CYCLE_S)
+    if (c.cycle(t).diagnostic.etat == EtatDiagnostic::CONFIRME) break;
+  c.acquitter();
+  int notifications = 0;
+  for (long fin = t + 3 * 3600; t < fin; t += CYCLE_S) notifications += static_cast<int>(c.cycle(t).notifications.size());
+  TEST_ASSERT_EQUAL_INT(0, notifications);
+}
+
 // US-C1 CA1 — exhaustif sur NORMAL + F1…F10, 2 h après l'apparition du défaut.
 void verifierRelais(CodeDefaut scenario) {
   SourceScenario s(GenerateurScenario(scenario, 2024));
@@ -145,6 +160,7 @@ int main() {
   RUN_TEST(test_source_substituable_meme_controleur);
   RUN_TEST(test_reference_apprise_signalee_dans_le_json);
   RUN_TEST(test_defaut_confirme_declenche_le_sms_dans_le_meme_cycle);
+  RUN_TEST(test_acquittement_arrete_les_notifications);
   RUN_TEST(test_relais_normal);
   RUN_TEST(test_relais_f1);
   RUN_TEST(test_relais_f2);

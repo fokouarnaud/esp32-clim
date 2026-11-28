@@ -40,6 +40,8 @@ void ControleurDdf::definirContacts(const std::vector<Contact>& contacts) {
   notifications_.definirContacts(contacts);
 }
 
+void ControleurDdf::acquitter() { notifications_.acquitter(); }
+
 ResultatCycle ControleurDdf::cycle(long t) {
   ResultatCycle r;
   r.echantillon = source_.lire(t);

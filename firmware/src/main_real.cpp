@@ -1,0 +1,276 @@
+// Point d'entrée de l'env `real` — ESP32-DevKitC V4 (clone 38 broches, WROOM-32).
+// Assemblage uniquement : toute la logique (diagnostic, sûreté, alertes, journal, routes,
+// pilotes MAX31865 / PCF8574 / SIM800L) vit dans ddf_core et est testée sur PC.
+//
+// Brochage (AGENTS.md) : SPI 18/19/23, CS PT100 5/13/14/25/26, CS SD 27, I2C 21/22
+// (PCF8574 0x20, DS3231, SSD1306 0x3C), UART2 16/17 (SIM800L), DHT11 GPIO4,
+// ADC1 : HP 32, BP 33, I compresseur 34, I ventilateur 35, U secteur 36.
+#include <Adafruit_SSD1306.h>
+#include <Arduino.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+#include <ESPmDNS.h>
+#include <RTClib.h>
+#include <SD.h>
+#include <WiFi.h>
+#include <esp_task_wdt.h>
+
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#include "secrets.example.h"
+#endif
+
+#include "ddf/audit.h"
+#include "ddf/controleur.h"
+#include "ddf/depannage.h"
+#include "ddf/historique.h"
+#include "ddf/journal.h"
+#include "ddf/journal_surete.h"
+#include "ddf/modem.h"
+#include "ddf/pcf8574.h"
+#include "ddf/persistance.h"
+#include "ddf/reseau.h"
+#include "ddf/routes.h"
+#include "ddf/signalisation.h"
+#include "ddf/source_capteurs.h"
+#include "ddf/supervision.h"
+#include "ddf/surveillance_sd.h"
+#include "ddf/tampon_sd.h"
+#include "hal_real/adaptateurs.h"
+
+using namespace ddf;
+
+namespace {
+
+constexpr int CS_SD = 27;
+constexpr int BROCHE_DHT = 4;
+constexpr long CYCLE_DDF_MS = 10000;
+constexpr float COURANT_NOMINAL_A = 3.0f;  // MR22T, à confirmer à la pince
+const char* const INSTALLATION = "CF-01";
+
+hal::SpiArduino spi;
+hal::I2cArduino i2c;
+hal::SerieArduino uartGsm(Serial2);
+hal::AdcArduino adc;
+hal::DhtArduino dht(BROCHE_DHT);
+hal::StockageNvs nvs;
+Pcf8574Es pcf(i2c);
+SourceCapteurs capteurs(spi, dht, adc, pcf);
+TableParametres parametres;
+ControleurDdf* controleur = nullptr;
+ModemGsm modem(uartGsm);
+SignalisationLocale signalisation;
+HistoriqueAlarmes historique;
+JournalSurete journalSurete;
+JournalAudit audit;
+SurveillanceSd surveillanceSd;
+TamponLignes tampon;
+SuperviseurTaches superviseur;
+int tacheBoucle = -1;
+RTC_DS3231 rtc;
+Adafruit_SSD1306 ecran(128, 64, &Wire, -1);
+AsyncWebServer serveur(80);
+AsyncWebSocket ws("/ws");
+DiffuseurWebSocket diffuseur;
+std::vector<Contact> contacts;
+Utilisateur admin{"admin", Role::ADMIN, CF_SEL_ADMIN, ""};
+String jeton;  // session admin unique
+String dernierJson = "{}";
+ResultatCycle dernier;
+long prochainCycleMs = 0;
+bool sdPresente = false;
+
+long maintenantUtc() { return static_cast<long>(rtc.now().unixtime()); }
+
+bool sessionValide(AsyncWebServerRequest* r) {
+  if (jeton.isEmpty() || !r->hasHeader("Cookie")) return false;
+  return r->header("Cookie").indexOf("cfddf=" + jeton) >= 0;
+}
+
+int acces(AsyncWebServerRequest* r, Methode m) {
+  const bool s = sessionValide(r);
+  return controlerAcces(m, r->url().c_str(), s, s ? Role::ADMIN : Role::LECTEUR);
+}
+
+void ecrireJournal(const std::string& ligne) {
+  tampon.ajouter(ligne);
+  const long t = maintenantUtc();
+  const std::string chemin = nomFichierJour(t);
+  const bool existe = sdPresente && SD.exists(chemin.c_str());
+  bool ok = false;
+  if (sdPresente) {
+    File f = SD.open(chemin.c_str(), FILE_APPEND);
+    if (f) {
+      if (besoinEnTete(existe, f.size())) f.print(enTeteCsv().c_str());
+      tampon.vider([&](const std::string& l) { return f.print(l.c_str()) == l.size(); });
+      ok = tampon.enAttente() == 0;
+      f.close();  // fermeture à chaque écriture : rien à perdre sur coupure (US-F1 CA2)
+    }
+  }
+  const uint64_t libre = sdPresente ? SD.totalBytes() - SD.usedBytes() : 0;
+  surveillanceSd.evaluer(sdPresente, libre, ok);
+}
+
+void configurerWeb() {
+  serveur.on("/api/etat", HTTP_GET, [](AsyncWebServerRequest* r) {
+    r->send(acces(r, Methode::GET), "application/json", dernierJson);
+  });
+  serveur.on("/api/alarmes", HTTP_GET, [](AsyncWebServerRequest* r) {
+    r->send(acces(r, Methode::GET), "text/csv", historique.versCsv().c_str());
+  });
+  serveur.on("/api/depannage", HTTP_GET, [](AsyncWebServerRequest* r) {
+    const FicheDepannage f = ficheDepannage(dernier.diagnostic.defaut);
+    String t = String(f.titre.c_str()) + "\n";
+    for (const std::string& e : f.etapes) t += String("- ") + e.c_str() + "\n";
+    r->send(acces(r, Methode::GET), "text/plain; charset=utf-8", t);
+  });
+  serveur.on("/api/login", HTTP_POST, [](AsyncWebServerRequest* r) {
+    if (!r->hasParam("mdp", true) || !verifierMotDePasse(admin, r->getParam("mdp", true)->value().c_str())) {
+      r->send(401);
+      return;
+    }
+    jeton = String(esp_random(), HEX) + String(esp_random(), HEX);
+    AsyncWebServerResponse* rep = r->beginResponse(200, "text/plain", "ok");
+    rep->addHeader("Set-Cookie", "cfddf=" + jeton + "; HttpOnly; SameSite=Strict");
+    r->send(rep);
+  });
+  serveur.on("/api/acquitter", HTTP_POST, [](AsyncWebServerRequest* r) {
+    const int code = acces(r, Methode::POST);
+    if (code == 200) {
+      controleur->acquitter();
+      historique.acquitter(maintenantUtc());
+    }
+    r->send(code);
+  });
+  serveur.on("/api/parametres", HTTP_POST, [](AsyncWebServerRequest* r) {
+    if (!r->hasParam("cle", true) || !r->hasParam("valeur", true)) {
+      r->send(400);
+      return;
+    }
+    const int code = modifierParametreAudite(parametres, audit, maintenantUtc(), &admin, sessionValide(r),
+                                             r->getParam("cle", true)->value().c_str(),
+                                             r->getParam("valeur", true)->value().toFloat());
+    if (code == 200) sauvegarderParametres(nvs, parametres);  // appliqué au prochain démarrage
+    r->send(code);
+  });
+  serveur.onNotFound([](AsyncWebServerRequest* r) {
+    r->send(acces(r, r->method() == HTTP_POST ? Methode::POST : Methode::GET));
+  });
+  serveur.addHandler(&ws);
+  serveur.begin();
+}
+
+void configurerReseau() {
+  const ConfigReseau c{CF_MDP_AP, CF_SSID_SITE, CF_MDP_SITE};
+  if (validerConfigReseau(c) != ErreurReseau::AUCUNE) Serial.println("Config reseau invalide (secrets.h)");
+  WiFi.mode(staActive(c) ? WIFI_AP_STA : WIFI_AP);
+  WiFi.softAP(SSID_AP, c.motDePasseAp.c_str());
+  if (staActive(c)) WiFi.begin(c.ssidSite.c_str(), c.motDePasseSite.c_str());
+  MDNS.begin(NOM_MDNS);
+}
+
+void traiterNotifications(const std::vector<ActionNotification>& actions, const ResultatCycle& r) {
+  for (const ActionNotification& a : actions) {
+    if (a.contact >= contacts.size()) continue;
+    const std::string& num = contacts[a.contact].numero;
+    if (a.canal == Canal::APPEL) {
+      modem.appeler(num);
+    } else if (a.type == TypeMessage::FIN) {
+      modem.envoyerSms(num, formaterSmsFin(INSTALLATION, a.defaut));
+    } else {
+      modem.envoyerSms(num, formaterSms(INSTALLATION, a.defaut, r.echantillon.m(CodeVoie::T_AMB)));
+    }
+  }
+}
+
+}  // namespace
+
+void setup() {
+  // 1. Fail-safe : relais au repos avant toute autre chose (le PCF8574 démarre déjà au repos).
+  Wire.begin(21, 22);
+  pcf.initialiser();
+
+  Serial.begin(115200);
+  esp_task_wdt_config_t wdt{static_cast<uint32_t>(DELAI_WATCHDOG_MS), 0, true};
+  esp_task_wdt_reconfigure(&wdt);
+  esp_task_wdt_add(nullptr);
+  tacheBoucle = superviseur.enregistrer("boucle");
+
+  for (int cs : BrochageReel().csPt100) {
+    pinMode(cs, OUTPUT);
+    digitalWrite(cs, HIGH);
+  }
+  pinMode(CS_SD, OUTPUT);
+  digitalWrite(CS_SD, HIGH);
+  SPI.begin(18, 19, 23);
+  analogSetAttenuation(ADC_11db);
+  dht.begin();
+  if (!capteurs.initialiser()) Serial.println("Au moins un MAX31865 ne repond pas");
+
+  nvs.begin();
+  Voie voies[NB_VOIES];
+  for (std::size_t i = 0; i < NB_VOIES; ++i) voies[i] = voieParDefaut(static_cast<CodeVoie>(i));
+  chargerEtalonnage(nvs, voies);
+  capteurs.definirVoies(voies);
+  chargerParametres(nvs, parametres);
+  admin.hashMdp = hacherMotDePasse(CF_MDP_ADMIN_INITIAL, admin.sel);
+
+  if (!rtc.begin()) Serial.println("DS3231 absent");
+  else if (rtc.lostPower()) rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+  sdPresente = SD.begin(CS_SD, SPI);
+  ecran.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+
+  static ControleurDdf c(capteurs, parametres, COURANT_NOMINAL_A);
+  controleur = &c;
+  contacts = {{CF_CONTACT1_NOM, CF_CONTACT1_NUM, 1, true},
+              {CF_CONTACT2_NOM, CF_CONTACT2_NUM, 2, std::string(CF_CONTACT2_NUM).size() > 0},
+              {CF_CONTACT3_NOM, CF_CONTACT3_NUM, 3, std::string(CF_CONTACT3_NUM).size() > 0}};
+  c.definirContacts(contacts);
+
+  Serial2.begin(9600, SERIAL_8N1, 16, 17);
+  modem.initialiser();
+  configurerReseau();
+  configurerWeb();
+  Serial.println("CF-DDF real demarre");
+}
+
+void loop() {
+  const long tMs = static_cast<long>(millis());
+  modem.traiter(tMs);
+  for (const SmsRecu& s : modem.smsRecus())
+    if (acquittementValide(s, contacts)) {
+      controleur->acquitter();
+      historique.acquitter(maintenantUtc());
+    }
+
+  if (tMs >= prochainCycleMs) {
+    prochainCycleMs = tMs + CYCLE_DDF_MS;
+    const long t = maintenantUtc();
+    dernier = controleur->cycle(t);
+    const EtatSignalisation sig = signalisation.evaluer(t, dernier.diagnostic, dernier.surete);
+    pcf.appliquerSorties(dernier.surete.couperCompresseur, sig.buzzer, sig.voyant != Voyant::ETEINT);
+    historique.traiter(t, dernier.diagnostic);
+    for (const ActionSurete& a : journalSurete.traiter(t, dernier.surete)) Serial.print(JournalSurete::ligneCsv(a).c_str());
+    traiterNotifications(dernier.notifications, dernier);
+    ecrireJournal(dernier.ligneCsv);
+    dernierJson = dernier.json.c_str();
+
+    const TexteOled o = formaterOled(dernier.echantillon.m(CodeVoie::T_AMB), dernier.echantillon.m(CodeVoie::P_HP),
+                                     dernier.echantillon.m(CodeVoie::P_BP), dernier.diagnostic, dernier.surete);
+    ecran.clearDisplay();
+    ecran.setTextColor(SSD1306_WHITE);
+    for (std::size_t i = 0; i < OLED_LIGNES; ++i) {
+      ecran.setCursor(0, static_cast<int16_t>(i * 16));
+      ecran.print(o.lignes[i].c_str());
+    }
+    ecran.display();
+  }
+
+  if (diffuseur.doitDiffuser(tMs, false)) ws.textAll(dernierJson);
+  ws.cleanupClients();
+
+  superviseur.signalerVivante(tacheBoucle, tMs);
+  if (superviseur.rafraichirWatchdog(tMs)) esp_task_wdt_reset();
+  delay(10);
+}
