@@ -4,24 +4,51 @@
 
 #include <Arduino.h>
 #include <DHT.h>
+#include <OneWire.h>
 #include <Preferences.h>
 #include <SPI.h>
 #include <Wire.h>
 
 #include "ddf/bus.h"
 #include "ddf/persistance.h"
+#include "ddf/source_capteurs.h"
 
 namespace hal {
 
 class SpiArduino : public ddf::BusSpi {
  public:
   void transferer(int cs, const std::uint8_t* tx, std::uint8_t* rx, std::size_t n) override {
-    SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE1));  // MAX31865 : mode 1 ou 3
+    SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE0));  // carte microSD
     digitalWrite(cs, LOW);
     for (std::size_t i = 0; i < n; ++i) rx[i] = SPI.transfer(tx[i]);
     digitalWrite(cs, HIGH);
     SPI.endTransaction();
   }
+};
+
+// Bus 1-Wire des DS18B20 (bibliothèque OneWire). Sondes alimentées en 3 fils (pas parasite).
+class OneWireArduino : public ddf::BusOneWire {
+ public:
+  explicit OneWireArduino(uint8_t broche) : ow_(broche) {}
+  bool reinitialiser() override { return ow_.reset() == 1; }
+  void ecrireOctet(std::uint8_t b) override { ow_.write(b); }
+  std::uint8_t lireOctet() override { return ow_.read(); }
+
+  // Découverte : remplit `a` dans l'ordre de recherche ; retourne le nombre de DS18B20 trouvées.
+  int chercher(ddf::AffectationSondes& a) {
+    int n = 0;
+    uint8_t rom[8];
+    ow_.reset_search();
+    while (n < 5 && ow_.search(rom)) {
+      ddf::AdresseOneWire adr;
+      for (int i = 0; i < 8; ++i) adr.o[i] = rom[i];
+      if (ddf::adresseDs18b20Valide(adr)) a.sondes[n++] = adr;
+    }
+    return n;
+  }
+
+ private:
+  OneWire ow_;
 };
 
 class I2cArduino : public ddf::BusI2c {

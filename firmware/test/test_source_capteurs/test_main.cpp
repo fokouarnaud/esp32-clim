@@ -5,6 +5,8 @@
 #include <map>
 #include <vector>
 
+#include "ddf/ds18b20.h"
+
 #include "ddf/source_capteurs.h"
 
 using namespace ddf;
@@ -13,20 +15,48 @@ void setUp() {}
 void tearDown() {}
 
 // --- Faux composants -----------------------------------------------------------------
-class FauxSpi : public BusSpi {  // registres MAX31865 par CS
+std::uint8_t crcRef(const std::uint8_t* b, std::size_t n) {
+  std::uint8_t c = 0;
+  for (std::size_t i = 0; i < n; ++i) {
+    std::uint8_t x = b[i];
+    for (int k = 0; k < 8; ++k) { const bool m = (c ^ x) & 1; c >>= 1; if (m) c ^= 0x8C; x >>= 1; }
+  }
+  return c;
+}
+
+AdresseOneWire adresse(std::uint8_t serie) {
+  AdresseOneWire a{{0x28, 0xAA, 0x10, 0x20, 0x30, 0x40, serie, 0}};
+  a.o[7] = crcRef(a.o, 7);
+  return a;
+}
+
+// Faux bus 1-Wire : une température (°C) par numéro de série ; NAN = sonde débranchée.
+class FauxOneWire : public BusOneWire {
  public:
-  std::map<int, std::vector<std::uint8_t>> regs;
-  std::vector<std::uint8_t>& r(int cs) { auto& v = regs[cs]; if (v.size() < 8) v.resize(8, 0); return v; }
-  void transferer(int cs, const std::uint8_t* tx, std::uint8_t* rx, std::size_t n) override {
-    auto& v = r(cs);
-    const bool w = tx[0] & 0x80;
-    std::uint8_t a = tx[0] & 0x7F;
-    for (std::size_t i = 1; i < n; ++i, ++a) {
-      if (w) { std::uint8_t x = tx[i]; if (a == 0 && (x & 0x02)) { v[7] = 0; x &= ~0x02; } v[a] = x; }
-      else rx[i] = v[a & 7];
+  std::map<std::uint8_t, float> t;
+  int conversions = 0;
+  bool reinitialiser() override { etat_ = 0; sel_ = -1; lect_.clear(); adr_.clear(); return true; }
+  void ecrireOctet(std::uint8_t b) override {
+    if (etat_ == 0) { if (b == 0xCC) etat_ = 2; else if (b == 0x55) etat_ = 1; return; }
+    if (etat_ == 1) { adr_.push_back(b); if (adr_.size() == 8) { if (crcRef(adr_.data(), 7) == adr_[7]) sel_ = adr_[6]; etat_ = 2; } return; }
+    if (b == 0x44) ++conversions;
+    if (b == 0xBE && sel_ >= 0 && t.count(static_cast<std::uint8_t>(sel_)) && !std::isnan(t[sel_])) {
+      const std::int16_t brut = static_cast<std::int16_t>(std::lround(t[sel_] * 16.0f));
+      std::uint8_t sp[9] = {static_cast<std::uint8_t>(brut & 0xFF), static_cast<std::uint8_t>((brut >> 8) & 0xFF), 0, 0, 0x7F, 0xFF, 0x0C, 0x10, 0};
+      sp[8] = crcRef(sp, 8);
+      lect_.assign(sp, sp + 9);
     }
   }
-  void rtd(int cs, std::uint16_t reg) { r(cs)[1] = reg >> 8; r(cs)[2] = reg & 0xFF; }
+  std::uint8_t lireOctet() override {
+    if (lect_.empty()) return 0xFF;
+    const std::uint8_t b = lect_.front();
+    lect_.erase(lect_.begin());
+    return b;
+  }
+
+ private:
+  int etat_ = 0, sel_ = -1;
+  std::vector<std::uint8_t> adr_, lect_;
 };
 
 class FauxDht : public LecteurDht {
@@ -58,16 +88,22 @@ class FauxI2c : public BusI2c {
   bool lire(std::uint8_t, std::uint8_t* d, std::size_t) override { *d = broches; return repond; }
 };
 
+AffectationSondes affectation() {
+  AffectationSondes a;
+  for (int i = 0; i < 5; ++i) a.sondes[i] = adresse(static_cast<std::uint8_t>(i + 1));
+  return a;
+}
+
 struct Banc {
-  FauxSpi spi;
+  FauxOneWire ow;
   FauxDht dht;
   FauxAdc adc;
   FauxI2c i2c;
   Pcf8574Es pcf{i2c};
   BrochageReel b;
-  SourceCapteurs src{spi, dht, adc, pcf, b};
+  SourceCapteurs src{ow, dht, adc, pcf, affectation(), b};
   Banc() {
-    for (int cs : b.csPt100) spi.rtd(cs, 14166);  // -18 °C partout
+    for (int i = 1; i <= 5; ++i) ow.t[static_cast<std::uint8_t>(i)] = -18.0f;
     adc.volts[b.adcHp] = 2.5f * 0.66f;            // 17,25 bar
     adc.volts[b.adcBp] = 0.9f * 0.66f;            // 1,03 bar
     adc.amplitude[b.adcICmp] = 370.0f;            // 370/sqrt2 * 0.0081 = 2,12 A
@@ -76,10 +112,26 @@ struct Banc {
   }
 };
 
-void test_initialisation_configure_les_5_max31865() {
+void test_initialisation_lance_une_conversion() {
   Banc k;
   TEST_ASSERT_TRUE(k.src.initialiser());
-  for (int cs : k.b.csPt100) TEST_ASSERT_EQUAL_HEX8(0xD1, k.spi.r(cs)[0]);
+  TEST_ASSERT_EQUAL_INT(1, k.ow.conversions);
+}
+
+void test_initialisation_refuse_une_adresse_invalide() {
+  Banc k;
+  AffectationSondes a = affectation();
+  a.sondes[2].o[7] ^= 0xFF;
+  SourceCapteurs s{k.ow, k.dht, k.adc, k.pcf, a, k.b};
+  TEST_ASSERT_FALSE(s.initialiser());
+}
+
+void test_chaque_lecture_relance_la_conversion_suivante() {
+  Banc k;
+  k.src.initialiser();
+  k.src.lire(0);
+  k.src.lire(10);
+  TEST_ASSERT_EQUAL_INT(3, k.ow.conversions);
 }
 
 void test_toutes_les_voies_sont_lues() {
@@ -98,10 +150,10 @@ void test_toutes_les_voies_sont_lues() {
   TEST_ASSERT_EQUAL_FLOAT(0.0f, e.m(CodeVoie::DEGIV).valeur);
 }
 
-void test_chaque_pt100_sur_sa_ligne_cs() {
+void test_chaque_sonde_sur_sa_voie() {
   Banc k;
   k.src.initialiser();
-  k.spi.rtd(k.b.csPt100[0], 16724);  // T_REF à +25 °C, les autres à -18 °C
+  k.ow.t[1] = 25.0f;  // sonde 1 = T_REF à +25 °C, les autres à -18 °C
   const Echantillon e = k.src.lire(0);
   TEST_ASSERT_FLOAT_WITHIN(0.1f, 25.0f, e.m(CodeVoie::T_REF).valeur);
   TEST_ASSERT_FLOAT_WITHIN(0.1f, -18.0f, e.m(CodeVoie::T_LIQ).valeur);
@@ -120,7 +172,7 @@ void test_etalonnage_applique() {
 void test_pannes_rendent_les_voies_invalides() {
   Banc k;
   k.src.initialiser();
-  k.spi.rtd(k.b.csPt100[3], 14167);      // faute sur T_ASP
+  k.ow.t[4] = NAN;                       // sonde T_ASP débranchée
   k.dht.ok = false;                      // DHT11 muet
   k.adc.volts[k.b.adcBp] = 0.0f;         // fil BP coupé
   k.i2c.repond = false;                  // PCF8574 muet
@@ -163,9 +215,11 @@ void test_chaine_complete_avec_le_controleur() {
 
 int main() {
   UNITY_BEGIN();
-  RUN_TEST(test_initialisation_configure_les_5_max31865);
+  RUN_TEST(test_initialisation_lance_une_conversion);
+  RUN_TEST(test_initialisation_refuse_une_adresse_invalide);
+  RUN_TEST(test_chaque_lecture_relance_la_conversion_suivante);
   RUN_TEST(test_toutes_les_voies_sont_lues);
-  RUN_TEST(test_chaque_pt100_sur_sa_ligne_cs);
+  RUN_TEST(test_chaque_sonde_sur_sa_voie);
   RUN_TEST(test_etalonnage_applique);
   RUN_TEST(test_pannes_rendent_les_voies_invalides);
   RUN_TEST(test_dht11_hors_plage_invalide);

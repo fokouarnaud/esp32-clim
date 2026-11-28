@@ -1,9 +1,9 @@
 // Point d'entrée de l'env `real` — ESP32-DevKitC V4 (clone 38 broches, WROOM-32).
 // Assemblage uniquement : toute la logique (diagnostic, sûreté, alertes, journal, routes,
-// pilotes MAX31865 / PCF8574 / SIM800L) vit dans ddf_core et est testée sur PC.
+// pilotes DS18B20 / PCF8574 / SIM800L) vit dans ddf_core et est testée sur PC.
 //
 // Brochage (AGENTS.md) : relais de coupure GPIO2 (NPN, actif haut), SPI 18/19/23,
-// CS PT100 5/13/14/25/26, CS SD 27, I2C 21/22
+// bus 1-Wire DS18B20 GPIO13, CS SD 27, I2C 21/22
 // (PCF8574 0x20, DS3231, SSD1306 0x3C), UART2 16/17 (SIM800L), DHT11 GPIO4,
 // ADC1 : HP 32, BP 33, I compresseur 34, I ventilateur 35, U secteur 36.
 #include <Adafruit_SSD1306.h>
@@ -15,6 +15,10 @@
 #include <SD.h>
 #include <WiFi.h>
 #include <esp_task_wdt.h>
+
+#if __has_include("sondes.h")
+#include "sondes.h"  // CF_SONDES : 5 adresses ROM relevées à l'installation
+#endif
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -52,13 +56,15 @@ constexpr float COURANT_NOMINAL_A = 3.0f;  // MR22T, à confirmer à la pince
 const char* const INSTALLATION = "CF-01";
 
 hal::SpiArduino spi;
+hal::OneWireArduino oneWire(BrochageReel().brocheOneWire);
 hal::I2cArduino i2c;
 hal::SerieArduino uartGsm(Serial2);
 hal::AdcArduino adc;
 hal::DhtArduino dht(BROCHE_DHT);
 hal::StockageNvs nvs;
 Pcf8574Es pcf(i2c);
-SourceCapteurs capteurs(spi, dht, adc, pcf);
+AffectationSondes affectation{};
+SourceCapteurs* capteurs = nullptr;
 TableParametres parametres;
 ControleurDdf* controleur = nullptr;
 ModemGsm modem(uartGsm);
@@ -202,22 +208,33 @@ void setup() {
   esp_task_wdt_add(nullptr);
   tacheBoucle = superviseur.enregistrer("boucle");
 
-  for (int cs : BrochageReel().csPt100) {
-    pinMode(cs, OUTPUT);
-    digitalWrite(cs, HIGH);
-  }
   pinMode(CS_SD, OUTPUT);
   digitalWrite(CS_SD, HIGH);
   SPI.begin(18, 19, 23);
   analogSetAttenuation(ADC_11db);
   dht.begin();
-  if (!capteurs.initialiser()) Serial.println("Au moins un MAX31865 ne repond pas");
+#ifdef CF_SONDES
+  const uint8_t adresses[5][8] = CF_SONDES;
+  for (int i = 0; i < 5; ++i)
+    for (int k = 0; k < 8; ++k) affectation.sondes[i].o[k] = adresses[i][k];
+#else
+  // Pas d'affectation : ordre de découverte. Relever les adresses et créer include/sondes.h.
+  const int n = oneWire.chercher(affectation);
+  Serial.printf("DS18B20 trouvees : %d (attendu 5)\n", n);
+  for (int i = 0; i < n; ++i) {
+    Serial.printf("  sonde %d : {", i);
+    for (int k = 0; k < 8; ++k) Serial.printf("0x%02X%s", affectation.sondes[i].o[k], k < 7 ? "," : "}\n");
+  }
+#endif
+  static SourceCapteurs source(oneWire, dht, adc, pcf, affectation);
+  capteurs = &source;
+  if (!capteurs->initialiser()) Serial.println("Sondes DS18B20 : affectation incomplete ou bus muet");
 
   nvs.begin();
   Voie voies[NB_VOIES];
   for (std::size_t i = 0; i < NB_VOIES; ++i) voies[i] = voieParDefaut(static_cast<CodeVoie>(i));
   chargerEtalonnage(nvs, voies);
-  capteurs.definirVoies(voies);
+  capteurs->definirVoies(voies);
   chargerParametres(nvs, parametres);
   admin.hashMdp = hacherMotDePasse(CF_MDP_ADMIN_INITIAL, admin.sel);
 
@@ -226,7 +243,7 @@ void setup() {
   sdPresente = SD.begin(CS_SD, SPI);
   ecran.begin(SSD1306_SWITCHCAPVCC, 0x3C);
 
-  static ControleurDdf c(capteurs, parametres, COURANT_NOMINAL_A);
+  static ControleurDdf c(*capteurs, parametres, COURANT_NOMINAL_A);
   controleur = &c;
   contacts = {{CF_CONTACT1_NOM, CF_CONTACT1_NUM, 1, true},
               {CF_CONTACT2_NOM, CF_CONTACT2_NUM, 2, std::string(CF_CONTACT2_NUM).size() > 0},

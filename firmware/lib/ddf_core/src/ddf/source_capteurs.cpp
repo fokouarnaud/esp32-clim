@@ -6,23 +6,22 @@
 namespace ddf {
 
 namespace {
-const CodeVoie VOIES_PT100[5] = {CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_EVI, CodeVoie::T_ASP,
+const CodeVoie VOIES_SONDES[5] = {CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_EVI, CodeVoie::T_ASP,
                                  CodeVoie::T_AMB};
 }  // namespace
 
-SourceCapteurs::SourceCapteurs(BusSpi& spi, LecteurDht& dht, EntreeAnalogique& adc, Pcf8574Es& pcf,
-                               const BrochageReel& b, const ConfigCapteurs& c)
-    : spi_(spi), dht_(dht), adc_(adc), pcf_(pcf), b_(b), c_(c) {
+SourceCapteurs::SourceCapteurs(BusOneWire& oneWire, LecteurDht& dht, EntreeAnalogique& adc,
+                               Pcf8574Es& pcf, const AffectationSondes& sondes, const BrochageReel& b,
+                               const ConfigCapteurs& c)
+    : sondes_(oneWire), affectation_(sondes), dht_(dht), adc_(adc), pcf_(pcf), b_(b), c_(c) {
   for (std::size_t i = 0; i < NB_VOIES; ++i) voies_[i] = voieParDefaut(static_cast<CodeVoie>(i));
 }
 
 bool SourceCapteurs::initialiser() {
-  bool tous = true;
-  for (int cs : b_.csPt100) {
-    Max31865 m(spi_, cs);
-    if (!m.initialiser()) tous = false;
-  }
-  return tous;
+  bool adressesOk = true;
+  for (const AdresseOneWire& a : affectation_.sondes)
+    if (!adresseDs18b20Valide(a)) adressesOk = false;
+  return sondes_.lancerConversion() && adressesOk;
 }
 
 void SourceCapteurs::definirVoies(const Voie voies[NB_VOIES]) {
@@ -43,10 +42,10 @@ Echantillon SourceCapteurs::lire(long t) {
   auto poser = [&](CodeVoie c, float brute, bool faute) { e.m(c) = appliquerVoie(voie(c), brute, faute); };
 
   for (int i = 0; i < 5; ++i) {
-    Max31865 m(spi_, b_.csPt100[i]);
-    const LectureRtd l = m.lire();
-    poser(VOIES_PT100[i], l.temperature.valeur, !l.temperature.estValide());
+    const Mesure m = sondes_.lire(affectation_.sondes[i]);
+    poser(VOIES_SONDES[i], m.valeur, !m.estValide());
   }
+  sondes_.lancerConversion();  // lue au cycle suivant (750 ms en 12 bits)
 
   float tc = NAN, hr = NAN;
   const bool dhtOk = dht_.lire(tc, hr);

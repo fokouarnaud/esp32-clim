@@ -47,19 +47,10 @@ def diagramme_scenario():
     }
 
 
-# Point de fonctionnement sain (voir firmware/lib/ddf_core/src/ddf/scenario.cpp et CoolProp).
-PT100 = [("pt_ref", 5, 87.0, "T_REF"), ("pt_liq", 13, 38.0, "T_LIQ"), ("pt_evi", 14, -29.0, "T_EVI"),
-         ("pt_asp", 25, -22.0, "T_ASP"), ("pt_amb", 26, -18.0, "T_AMB")]
-
-
 def diagramme_capteurs():
+    # Températures (DS18B20) : option payante dans Velxio -> valeurs du modèle.
     parts = [partie("board-velxio-esp32", "esp", 0, 0)]
     cx = []
-    for i, (id_, cs, t, _) in enumerate(PT100):
-        parts.append(partie("chip-max31865", id_, 300, -200 + 90 * i, {"temperature": str(t), "sonde_ouverte": "0"}))
-        cx += [[f"esp:{cs}", f"{id_}:CS", "purple", []], ["esp:18", f"{id_}:SCK", "blue", []],
-               ["esp:23", f"{id_}:MOSI", "green", []], ["esp:19", f"{id_}:MISO", "yellow", []],
-               ["esp:3V3", f"{id_}:VIN", "red", []], ["esp:GND", f"{id_}:GND", "black", []]]
     parts += [
         partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "534"}),
         partie("wokwi-potentiometer", "pot_bp", -260, 20, {"value": "183"}),
@@ -129,7 +120,7 @@ def preparer_capteurs() -> Path:
         z.writestr("adaptateurs.h", aplatir((SRC / "hal_real/adaptateurs.h").read_text(encoding="utf-8")))
         for f in sorted(CHIPS.glob("*.chip.*")):
             z.writestr(f.name, f.read_text(encoding="utf-8"))
-        z.writestr("libraries.txt", "DHT sensor library\nAdafruit Unified Sensor\nAdafruit SSD1306\nAdafruit GFX Library\n")
+        z.writestr("libraries.txt", "DHT sensor library\nAdafruit Unified Sensor\nAdafruit SSD1306\nAdafruit GFX Library\nAdafruit BusIO\nOneWire\n")
         z.writestr("diagram.json", json.dumps(diagramme_capteurs(), indent=2))
     return archive
 

@@ -1,4 +1,4 @@
-// Conversions capteurs (partie logique des pilotes) — US-A1 CA2/CA3/CA4.
+// Conversions capteurs (partie logique des pilotes) — US-A1 CA3/CA4. (Températures : ddf/ds18b20.h.)
 // Les pilotes `real` lisent les registres / l'ADC ; ces fonctions pures convertissent et valident.
 #pragma once
 
@@ -6,16 +6,6 @@
 #include <cstdint>
 
 namespace ddf {
-
-// --- PT100 / MAX31865 ------------------------------------------------------------
-constexpr float PT100_R0 = 100.0f;
-constexpr float MAX31865_RREF = 430.0f;  // résistance de référence des modules PT100
-
-// Registre RTD 16 bits (bit 0 = fault). Retourne la résistance (ohm) ou NAN si fault.
-float max31865Resistance(std::uint16_t registreRtd, float rRef = MAX31865_RREF);
-
-// Callendar–Van Dusen (IEC 60751), inverse : résistance -> °C, valide -200…+850 °C.
-float pt100Temperature(float resistanceOhm);
 
 // --- Transmetteur de pression ratiométrique 0,5-4,5 V ------------------------------
 struct TransmetteurPression {

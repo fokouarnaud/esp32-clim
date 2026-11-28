@@ -52,7 +52,7 @@ struct Mesure {
 Mesure mesureInvalide();
 
 // Applique étalonnage + contrôle de plage. defautCapteur = défaut signalé par
-// le convertisseur (registre fault du MAX31865, timeout DHT11, etc.).
+// le convertisseur (CRC DS18B20 faux, timeout DHT11, etc.).
 Mesure appliquerVoie(const Voie& voie, float brute, bool defautCapteur);
 
 // Entité Echantillon (PRD-4) : instantané de toutes les voies.

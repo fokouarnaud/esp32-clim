@@ -38,6 +38,14 @@ class EntreeAnalogique {
   virtual void echantillonner(int broche, std::uint16_t* sortie, std::size_t n, unsigned periodeUs) = 0;
 };
 
+class BusOneWire {
+ public:
+  virtual ~BusOneWire() = default;
+  virtual bool reinitialiser() = 0;  // impulsion de reset ; true si au moins une sonde répond (présence)
+  virtual void ecrireOctet(std::uint8_t octet) = 0;
+  virtual std::uint8_t lireOctet() = 0;
+};
+
 class LecteurDht {
  public:
   virtual ~LecteurDht() = default;

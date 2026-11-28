@@ -1,9 +1,9 @@
 // Env `sim_capteurs` (US-G1/G3) : simulation Velxio AVEC sondes et capteurs câblés.
-// Mêmes pilotes que l'env `real` (MAX31865, PCF8574, DHT, transmetteurs de pression) sur des
-// composants Velxio ; seules les mesures électriques (I compresseur, I ventilateur, U secteur)
-// viennent du modèle (pas de ZMPT101B / SCT-013 dans Velxio).
+// Mêmes pilotes que l'env `real` (PCF8574, DHT, transmetteurs de pression) sur des composants
+// Velxio. Viennent du modèle : les 5 températures (le DS18B20 n'existe qu'en option payante dans
+// Velxio), I compresseur, I ventilateur, U secteur, porte et dégivrage.
 // Réglages par défaut = point de fonctionnement sain : on provoque un défaut en tournant
-// un potentiomètre, un curseur de PT100 ou l'interrupteur de porte.
+// un potentiomètre de pression.
 #include <Adafruit_SSD1306.h>
 #include <Arduino.h>
 
@@ -18,12 +18,12 @@ using namespace ddf;
 
 namespace {
 constexpr int BROCHE_RELAIS = 2;  // comme l'env real : NPN actif haut sur GPIO2
-hal::SpiArduino spi;
+hal::OneWireArduino oneWire(BrochageReel().brocheOneWire);  // non câblé en simulation
 hal::I2cArduino i2c;
 hal::AdcArduino adc;
 hal::DhtArduino dht(4, DHT22);  // Velxio fournit un DHT22 ; le montage réel a un DHT11
 Pcf8574Es pcf(i2c);
-SourceCapteurs capteurs(spi, dht, adc, pcf);
+SourceCapteurs capteurs(oneWire, dht, adc, pcf, AffectationSondes{});
 const ParametresScenario kModele;
 SourceScenario modele(GenerateurScenario(CodeDefaut::AUCUN, 2024, kModele));
 SourceHybride source(capteurs, modele);
@@ -53,19 +53,14 @@ void setup() {
   Wire.begin(21, 22);
   pcf.initialiser();
   Serial.begin(115200);
-  for (int cs : BrochageReel().csPt100) {
-    pinMode(cs, OUTPUT);
-    digitalWrite(cs, HIGH);
-  }
-  SPI.begin(18, 19, 23);
   analogSetAttenuation(ADC_11db);
   dht.begin();
-  Serial.printf("CF-DDF sim_capteurs : MAX31865 %s\n", capteurs.initialiser() ? "OK" : "ABSENT(S)");
+  capteurs.initialiser();
+  Serial.println("CF-DDF sim_capteurs : DHT22, pressions HP/BP cablees ; temperatures du modele");
   // PORTE et DEGIV restent sur le modèle : dans Velxio, les entrées d'un composant personnalisé
   // ne voient pas le niveau imposé par un interrupteur passif (limite du simulateur ; la lecture
   // PCF8574 est couverte par test_pcf8574 et le sera sur la carte réelle).
-  for (CodeVoie v : {CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_EVI, CodeVoie::T_ASP, CodeVoie::T_AMB,
-                     CodeVoie::T_ACO, CodeVoie::HR_LOC, CodeVoie::P_HP, CodeVoie::P_BP})
+  for (CodeVoie v : {CodeVoie::T_ACO, CodeVoie::HR_LOC, CodeVoie::P_HP, CodeVoie::P_BP})
     source.utiliserCapteur(v, true);
 
   static ControleurDdf c(source, parametres, kModele.courantNominalA);

@@ -18,7 +18,7 @@ détente par **tube capillaire**, dégivrage **électrique**.
 Ordre de priorité = ordre de livraison.
 
 **P1 — Phase 1 : prototype procédural hors‑ligne (release `v1.0.0`, ~4 semaines)**
-1. **Acquérir en continu** (1 s) : 5 PT100 via MAX31865 (refoulement, entrée capillaire / ligne liquide,
+1. **Acquérir en continu** (1 s) : 5 sondes DS18B20 étanches sur bus 1-Wire (refoulement, entrée capillaire / ligne liquide,
    sortie capillaire / entrée évaporateur, sortie évaporateur / aspiration, ambiance enceinte),
    DHT11 (air entrée condenseur + HR local), pressions **HP et BP** (0,5–4,5 V),
    courant compresseur, courant ventilateur évaporateur, tension secteur, contact de porte (ILS),
@@ -71,14 +71,14 @@ SMS reçu ≤ 2 min après confirmation.
 ### 2. Contraintes techniques
 
 - **Matériel** : ESP32‑WROOM‑32 DevKit 38 broches (possédé), relais 1 canal 5 V JQC‑3FF‑S‑Z (possédé),
-  DHT11 (possédé, 0–50 °C → jamais dans l'enceinte). À acheter : 5 MAX31865 + PT100 3 fils,
+  DHT11 (possédé, 0–50 °C → jamais dans l'enceinte). À acheter : 5 sondes DS18B20 étanches (3 fils),
   2 transmetteurs de pression, 2 SCT‑013, ZMPT101B, ILS, PC817, SIM800L, OLED SSD1306, DS3231,
   module microSD, PCF8574, HLK‑10M05 (5 V/2 A), buck 4 V/2 A, boîtier IP65.
 - **Composants** : **uniquement des composants réels, référencés et achetables** ; disponibilité au
   Cameroun vérifiée (source + date), sinon « à vérifier en boutique ». Carte : ESP32-DevKitC V4
   (clone 38 broches). Détail des interfaces : `docs/conception/interfaces.md`.
 - **Brochage** : relais de coupure **GPIO2 via transistor NPN** (10 kΩ base-masse, diode de roue
-  libre) ; SPI 18/19/23 + 6 CS (5 MAX31865 + SD) ; I2C 21/22 (OLED, RTC, PCF8574) ;
+  libre) ; bus 1-Wire des DS18B20 sur GPIO13 (tirage 4,7 kΩ) ; SPI 18/19/23 + CS 27 (microSD) ; I2C 21/22 (OLED, RTC, PCF8574) ;
   UART2 16/17 (SIM800L) ; entrées analogiques **ADC1 uniquement** (GPIO 32–36 ; ADC2 inutilisable
   avec le WiFi) ; buzzer, voyant, ILS, opto via PCF8574 ; DHT11 sur GPIO4.
 - **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/20 k + RC sur les
@@ -89,7 +89,7 @@ SMS reçu ≤ 2 min après confirmation.
   maîtres) ; ESP32 planté, en reset ou hors tension = relais au repos (garanti par la résistance
   base-masse du NPN) = compresseur autorisé ; watchdog ; relais → bobine de contacteur, jamais en
   direct sur le compresseur ; interventions 230 V hors tension par l'encadreur.
-- **Installation** : pression sur vannes Schrader existantes (pas de brasure) ; PT100 avec pâte thermique,
+- **Installation** : pression sur vannes Schrader existantes (pas de brasure) ; DS18B20 avec pâte thermique,
   collier, Armaflex ; séparation nette basse tension / 230 V ; boîtier hors flux chaud du condenseur.
 - **Logiciel** : PlatformIO, framework Arduino, envs `sim` / `real` ; `src/` découpé
   `hal/ capteurs/ ddf/ web/ alertes/` ; ESPAsyncWebServer + WebSocket ; LittleFS pour la page web.
@@ -153,9 +153,10 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
 - **US‑A1 (M)** — En tant que technicien, je veux lire en temps réel les 6 températures, HP, BP,
   les 2 courants, la tension, l'état porte et l'état dégivrage, afin de connaître l'état du cycle.
   - CA1 : période d'acquisition 1 s ± 100 ms, toutes voies.
-  - CA2 : PT100 : résolution ≤ 0,1 °C, erreur ≤ ± 0,5 °C après étalonnage (bain glace 0 °C).
+  - CA2 : températures DS18B20 : résolution 0,0625 °C ; erreur ≤ ± 0,5 °C entre −10 et +85 °C après étalonnage
+    (bain glace 0 °C) ; ± 2 °C au-delà (refoulement), limite assumée et discutée au Ch5.
   - CA3 : pression : erreur ≤ ± 2 % pleine échelle après étalonnage au manomètre du manifold.
-  - CA4 : toute voie hors plage ou défaut MAX31865 (fault register) → valeur marquée `invalide`, jamais 0.
+  - CA4 : toute voie hors plage, sonde DS18B20 absente ou CRC faux → valeur marquée `invalide`, jamais 0.
 - **US‑A2 (M)** — En tant que technicien, je veux voir Tsat évap, Tsat cond, surchauffe,
   sous‑refroidissement, approche condenseur et ΔT refoulement, afin de raisonner comme au manifold.
   - CA1 : Tsat issue de la table R404A embarquée (point de rosée côté BP, point de bulle côté HP),
@@ -404,7 +405,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 |---|----------|----------|
 | Q1 | Quelle installation, quel régime ? | Armoire MR22T/R404A des photos, froid négatif ~ -18 °C |
 | Q2 | Capteurs de pression HP/BP ? | Oui, dès la phase 1 |
-| Q3 | Quelles sondes, quel convertisseur ? | 5 PT100 3 fils / MAX31865 + 6e sonde air condenseur |
+| Q3 | Quelles sondes, quel convertisseur ? | 5 PT100 3 fils / MAX31865 + 6e sonde air condenseur — **révisé le 28/11/2026 : 5 DS18B20 étanches (disponibles localement)** |
 | Q4 | Mesures électriques ? « Absence de phase » sur un monophasé ? | I compresseur, I ventilo évap, U secteur ; absence de phase → sous‑tension |
 | Q5 | Organe de détente ? | Tube capillaire |
 | Q6 | Rôle de l'ESP32 (relais possédé) ? DHT11 ? | Surveillance + coupure compresseur ; DHT11 → air condenseur |

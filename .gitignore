@@ -101,3 +101,4 @@ firmware/include/secrets.h
 simulation/velxio/*.zip
 .playwright-mcp/
 simulation/velxio/*.png
+firmware/include/sondes.h

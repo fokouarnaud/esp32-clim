@@ -13,9 +13,9 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 |---|---|---|
 | 2 | Commande relais de coupure (NPN, actif haut) | état bas au reset ; LED intégrée = témoin de coupure |
 | 4 | DHT11 (data) | tirage 4,7–10 kΩ vers 3,3 V |
-| 5, 13, 14, 25, 26 | CS des 5 MAX31865 (T_REF, T_LIQ, T_EVI, T_ASP, T_AMB) | tirage 10 kΩ vers 3,3 V (GPIO5 doit être haut au boot) |
+| 13 | Bus 1-Wire des 5 DS18B20 (T_REF, T_LIQ, T_EVI, T_ASP, T_AMB) | **tirage 4,7 kΩ** vers 3,3 V ; alimentation 3 fils (pas parasite) |
 | 27 | CS carte microSD | tirage 10 kΩ vers 3,3 V |
-| 18 / 19 / 23 | SPI SCK / MISO / MOSI | bus commun MAX31865 + SD |
+| 18 / 19 / 23 | SPI SCK / MISO / MOSI | carte microSD |
 | 21 / 22 | I2C SDA / SCL (PCF8574 0x20, DS3231 0x68, SSD1306 0x3C) | **une seule** paire de tirages 4,7 kΩ vers 3,3 V |
 | 16 / 17 | UART2 RX / TX ↔ SIM800L TXD / RXD | diviseur sur RXD du SIM800L (voir §3) |
 | 32 / 33 | ADC1 : pression HP / BP | après pont diviseur + filtre RC |
@@ -27,7 +27,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 
 | Capteur | Signal fourni | Adaptation | Composants |
 |---|---|---|---|
-| PT100 3 fils (×5) | résistance passive ≈ 93 Ω à −18 °C | **MAX31865** : courant d'excitation, mesure ratiométrique avec Rref 430 Ω, filtre 50 Hz, sortie SPI 3,3 V. Câble 3 fils blindé, blindage à la masse côté module. | module MAX31865 (Rref 430 Ω), 100 nF de découplage par module |
+| DS18B20 étanche (×5) | numérique 1-Wire, 0,0625 °C, ±0,5 °C (−10…+85 °C), ±2 °C au-delà | **un seul bus** GPIO13, **tirage 4,7 kΩ** vers 3,3 V, alimentation 3 fils ; câble ≤ 10–20 m en étoile courte ; sondes identifiées par leur adresse ROM (`include/sondes.h`) | 5 sondes inox étanches, 4,7 kΩ, 100 nF près du connecteur |
 | Transmetteur de pression HP/BP | 0,5–4,5 V, alimenté en 5 V | **pont diviseur** 10 kΩ (haut) / 20 kΩ (bas), rapport 0,667 → max 3,0 V ; **filtre RC** 1 kΩ + 100 nF ; diode de protection vers 3,3 V conseillée | 2 × 10 kΩ + 20 kΩ (1 %), 1 kΩ, 100 nF |
 | DHT11 | numérique 1 fil, 3,3–5 V | **tirage 4,7–10 kΩ** vers 3,3 V (vérifier s'il est déjà sur le module) | 10 kΩ |
 | SCT-013-030 (30 A/1 V) | tension alternative ±1,41 V crête | **point milieu** : 2 × 10 kΩ entre 3,3 V et masse + 10 µF → signal centré sur 1,65 V | 2 × 10 kΩ, 10 µF, prise jack 3,5 mm |
@@ -54,7 +54,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 |---|---|---|
 | ESP32-WROOM-32 DevKit 38 broches | possédé ; aussi en vente au Cameroun | [Composants Faciles (Douala)](https://composantsfaciles.dreamsmartitservices.com/en/microcontroleurs-et-microprocesseurs/392-esp32-esp-wroom-32-38-pin.html), [Djam](https://djam.odoo.com/en/shop/category/development-boards-modules-28) — 28/11/2026 |
 | Relais JQC-3FF 5 V, DHT11 | possédés | — |
-| MAX31865 + sondes PT100 3 fils | **non trouvé localement** — commande en ligne probable | à vérifier ; repli achetable localement : sonde DS18B20 étanche |
+| Sondes DS18B20 étanches (×5) | **retenues** (révision du 28/11/2026, à la place de PT100 + MAX31865 non trouvés localement) | à confirmer en boutique |
 | Transmetteurs de pression 0,5–4,5 V (1/4" SAE) | fournisseurs frigoristes ou en ligne | à vérifier |
 | SIM800L | **non trouvé localement** à ce stade | à vérifier |
 | SCT-013, ZMPT101B, PCF8574, DS3231, SSD1306, microSD, PC817, 2N2222, 1N4007, résistances, condensateurs | courants dans les boutiques Arduino | à vérifier en boutique (Mokolo, marché Central) |
@@ -64,7 +64,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 
 | Réel | Simulation |
 |---|---|
-| PT100 + MAX31865 | composant personnalisé `max31865` (mêmes registres SPI ; curseur de température) |
+| DS18B20 | valeurs du modèle (DS18B20 en option payante dans Velxio) |
 | Transmetteur + pont diviseur | potentiomètre (tension après le pont, 0–3,3 V) |
 | DHT11 | DHT22 (seul modèle disponible ; même bibliothèque) |
 | PCF8574 (sorties buzzer/voyant) | composant personnalisé `pcf8574q` |

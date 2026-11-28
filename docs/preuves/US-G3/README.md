@@ -19,3 +19,8 @@ Limites de la simulation (documentées) :
   `test_pcf8574` et sera vérifiée sur la carte réelle.
 - Masse de la carte ESP32 Velxio : broche `GND` (pas `GND.1`) ; `analogReadMilliVolts()` sans
   étalonnage sous QEMU (l'adaptateur bascule sur la conversion brute).
+
+Révision du 28/11/2026 : les PT100 + MAX31865 sont remplacées par des DS18B20 (disponibles
+localement). Le composant personnalisé `max31865` est retiré ; en simulation, les 5 températures
+viennent désormais du modèle (DS18B20 en option payante dans Velxio). Les essais ci-dessus
+restent valables pour les pressions, le DHT, l'OLED et le relais.

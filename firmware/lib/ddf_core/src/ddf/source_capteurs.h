@@ -5,13 +5,19 @@
 #include "ddf/bus.h"
 #include "ddf/capteurs.h"
 #include "ddf/controleur.h"
-#include "ddf/max31865.h"
+#include "ddf/ds18b20.h"
 #include "ddf/pcf8574.h"
 
 namespace ddf {
 
+// Adresses ROM des 5 DS18B20, dans l'ordre T_REF, T_LIQ, T_EVI, T_ASP, T_AMB
+// (relevées à l'installation : une sonde à la fois sur le bus, adresse étiquetée sur le câble).
+struct AffectationSondes {
+  AdresseOneWire sondes[5];
+};
+
 struct BrochageReel {
-  int csPt100[5] = {5, 13, 14, 25, 26};  // T_REF, T_LIQ, T_EVI, T_ASP, T_AMB
+  int brocheOneWire = 13;  // bus 1-Wire des DS18B20, tirage 4,7 kohm vers 3,3 V
   int adcHp = 32;
   int adcBp = 33;
   int adcICmp = 34;
@@ -31,17 +37,21 @@ struct ConfigCapteurs {
 
 class SourceCapteurs : public SourceMesures {
  public:
-  SourceCapteurs(BusSpi& spi, LecteurDht& dht, EntreeAnalogique& adc, Pcf8574Es& pcf,
-                 const BrochageReel& b = BrochageReel(), const ConfigCapteurs& c = ConfigCapteurs());
+  SourceCapteurs(BusOneWire& oneWire, LecteurDht& dht, EntreeAnalogique& adc, Pcf8574Es& pcf,
+                 const AffectationSondes& sondes, const BrochageReel& b = BrochageReel(),
+                 const ConfigCapteurs& c = ConfigCapteurs());
 
-  bool initialiser();  // false si un MAX31865 ne répond pas (les autres voies restent utilisables)
+  // Lance la 1re conversion ; false si aucune sonde ne répond ou si une adresse est invalide
+  // (les voies restent lues : une sonde absente donne une mesure invalide -> F10).
+  bool initialiser();
   void definirVoies(const Voie voies[NB_VOIES]);  // étalonnage chargé depuis la NVS
   Echantillon lire(long t) override;
 
  private:
   Mesure efficace(int broche, float coefficient);
 
-  BusSpi& spi_;
+  Ds18b20Bus sondes_;
+  AffectationSondes affectation_;
   LecteurDht& dht_;
   EntreeAnalogique& adc_;
   Pcf8574Es& pcf_;
