@@ -67,6 +67,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | PT100 + MAX31865 | composant personnalisé `max31865` (mêmes registres SPI ; curseur de température) |
 | Transmetteur + pont diviseur | potentiomètre (tension après le pont, 0–3,3 V) |
 | DHT11 | DHT22 (seul modèle disponible ; même bibliothèque) |
-| PCF8574 + ILS + opto | composant personnalisé `pcf8574q` + interrupteurs |
+| PCF8574 (sorties buzzer/voyant) | composant personnalisé `pcf8574q` |
+| ILS de porte, opto dégivrage | valeurs du modèle (entrées des composants personnalisés non pilotables par un interrupteur passif dans Velxio) |
 | NPN + relais | voyant sur GPIO2 (actif haut) |
 | SCT-013, ZMPT101B | valeurs du modèle (pas d'équivalent dans Velxio) |

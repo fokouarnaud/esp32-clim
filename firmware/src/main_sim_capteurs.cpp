@@ -61,9 +61,11 @@ void setup() {
   analogSetAttenuation(ADC_11db);
   dht.begin();
   Serial.printf("CF-DDF sim_capteurs : MAX31865 %s\n", capteurs.initialiser() ? "OK" : "ABSENT(S)");
+  // PORTE et DEGIV restent sur le modèle : dans Velxio, les entrées d'un composant personnalisé
+  // ne voient pas le niveau imposé par un interrupteur passif (limite du simulateur ; la lecture
+  // PCF8574 est couverte par test_pcf8574 et le sera sur la carte réelle).
   for (CodeVoie v : {CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_EVI, CodeVoie::T_ASP, CodeVoie::T_AMB,
-                     CodeVoie::T_ACO, CodeVoie::HR_LOC, CodeVoie::P_HP, CodeVoie::P_BP, CodeVoie::PORTE,
-                     CodeVoie::DEGIV})
+                     CodeVoie::T_ACO, CodeVoie::HR_LOC, CodeVoie::P_HP, CodeVoie::P_BP})
     source.utiliserCapteur(v, true);
 
   static ControleurDdf c(source, parametres, kModele.courantNominalA);
@@ -90,10 +92,10 @@ void loop() {
   if (changement || tSimule % 60 == 0) {
     const Defaut* d = catalogueDefaut(r.diagnostic.defaut);
     const Echantillon& e = r.echantillon;
-    Serial.printf("t=%lds etat=%s defaut=%s T_AMB=%.1f T_ASP=%.1f HP=%.2f BP=%.2f T_ACO=%.1f porte=%.0f SH=%.1f\n",
+    Serial.printf("t=%lds etat=%s defaut=%s T_AMB=%.1f T_ASP=%.1f HP=%.2f BP=%.2f T_ACO=%.1f porte=%.0f degiv=%.0f SH=%.1f\n",
                   tSimule, texteEtat(r.diagnostic.etat), d != nullptr ? d->codeTexte : "-",
                   val(e.m(CodeVoie::T_AMB)), val(e.m(CodeVoie::T_ASP)), val(e.m(CodeVoie::P_HP)),
-                  val(e.m(CodeVoie::P_BP)), val(e.m(CodeVoie::T_ACO)), val(e.m(CodeVoie::PORTE)),
+                  val(e.m(CodeVoie::P_BP)), val(e.m(CodeVoie::T_ACO)), val(e.m(CodeVoie::PORTE)), val(e.m(CodeVoie::DEGIV)),
                   val(r.derivees.surchauffe));
   }
   const TexteOled o = formaterOled(r.echantillon.m(CodeVoie::T_AMB), r.echantillon.m(CodeVoie::P_HP),

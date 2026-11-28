@@ -40,8 +40,8 @@ def diagramme_scenario():
             partie("wokwi-led", "relais", 260, 100, {"color": "yellow", "label": "RELAIS"}),
         ],
         "connections": SERIE + [
-            ["esp:2", "r1:1", "green", []], ["r1:2", "alarme:A", "green", []], ["alarme:C", "esp:GND.1", "black", []],
-            ["esp:26", "r2:1", "orange", []], ["r2:2", "relais:A", "orange", []], ["relais:C", "esp:GND.1", "black", []],
+            ["esp:2", "r1:1", "green", []], ["r1:2", "alarme:A", "green", []], ["alarme:C", "esp:GND", "black", []],
+            ["esp:26", "r2:1", "orange", []], ["r2:2", "relais:A", "orange", []], ["relais:C", "esp:GND", "black", []],
         ],
         "dependencies": {},
     }
@@ -59,7 +59,7 @@ def diagramme_capteurs():
         parts.append(partie("chip-max31865", id_, 300, -200 + 90 * i, {"temperature": str(t), "sonde_ouverte": "0"}))
         cx += [[f"esp:{cs}", f"{id_}:CS", "purple", []], ["esp:18", f"{id_}:SCK", "blue", []],
                ["esp:23", f"{id_}:MOSI", "green", []], ["esp:19", f"{id_}:MISO", "yellow", []],
-               ["esp:3V3", f"{id_}:VIN", "red", []], ["esp:GND.1", f"{id_}:GND", "black", []]]
+               ["esp:3V3", f"{id_}:VIN", "red", []], ["esp:GND", f"{id_}:GND", "black", []]]
     parts += [
         partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "534"}),
         partie("wokwi-potentiometer", "pot_bp", -260, 20, {"value": "183"}),
@@ -76,20 +76,22 @@ def diagramme_capteurs():
         partie("wokwi-ssd1306", "oled", 560, -120),
     ]
     cx += [
-        ["esp:3V3", "pot_hp:VCC", "red", []], ["esp:GND.1", "pot_hp:GND", "black", []], ["pot_hp:SIG", "esp:32", "green", []],
-        ["esp:3V3", "pot_bp:VCC", "red", []], ["esp:GND.1", "pot_bp:GND", "black", []], ["pot_bp:SIG", "esp:33", "green", []],
-        ["esp:3V3", "dht_cond:VCC", "red", []], ["esp:GND.1", "dht_cond:GND", "black", []], ["dht_cond:SDA", "esp:4", "green", []],
+        ["esp:3V3", "pot_hp:VCC", "red", []], ["esp:GND", "pot_hp:GND", "black", []], ["pot_hp:SIG", "esp:32", "green", []],
+        ["esp:3V3", "pot_bp:VCC", "red", []], ["esp:GND", "pot_bp:GND", "black", []], ["pot_bp:SIG", "esp:33", "green", []],
+        ["esp:3V3", "dht_cond:VCC", "red", []], ["esp:GND", "dht_cond:GND", "black", []], ["dht_cond:SDA", "esp:4", "green", []],
         ["esp:21", "pcf:SDA", "blue", []], ["esp:22", "pcf:SCL", "orange", []],
-        ["esp:3V3", "pcf:VCC", "red", []], ["esp:GND.1", "pcf:GND", "black", []],
+        ["esp:3V3", "pcf:VCC", "red", []], ["esp:GND", "pcf:GND", "black", []],
         ["esp:21", "oled:SDA", "blue", []], ["esp:22", "oled:SCL", "orange", []],
-        ["esp:3V3", "oled:VCC", "red", []], ["esp:GND.1", "oled:GND", "black", []],
-        # Porte : position par défaut 1-2 = contact fermé à la masse = porte fermée.
-        ["sw_porte:2", "pcf:P3", "purple", []], ["sw_porte:1", "esp:GND.1", "black", []],
-        # Dégivrage : masse sur la borne 3, donc inactif dans la position par défaut.
-        ["sw_degiv:2", "pcf:P4", "purple", []], ["sw_degiv:3", "esp:GND.1", "black", []],
+        ["esp:3V3", "oled:VCC", "red", []], ["esp:GND", "oled:GND", "black", []],
+        # Interrupteurs à niveau franc (Velxio ne modélise pas le tirage d'une broche en l'air ;
+        # sur la carte réelle, tirages 10 kohm, voir docs/conception/interfaces.md).
+        # Porte : position 0 (1-2) = masse = porte fermée ; position 1 (2-3) = 3,3 V = ouverte.
+        ["sw_porte:2", "pcf:P3", "purple", []], ["sw_porte:1", "esp:GND", "black", []], ["sw_porte:3", "esp:3V3", "red", []],
+        # Dégivrage : position 0 (1-2) = 3,3 V = inactif ; position 1 (2-3) = masse = résistance alimentée.
+        ["sw_degiv:2", "pcf:P4", "purple", []], ["sw_degiv:1", "esp:3V3", "red", []], ["sw_degiv:3", "esp:GND", "black", []],
     ]
     # Relais de coupure : GPIO2 actif haut (le transistor NPN du montage réel est représenté par le voyant).
-    cx += [["esp:2", "r_rel:1", "orange", []], ["r_rel:2", "led_relais:A", "orange", []], ["led_relais:C", "esp:GND.1", "black", []]]
+    cx += [["esp:2", "r_rel:1", "orange", []], ["r_rel:2", "led_relais:A", "orange", []], ["led_relais:C", "esp:GND", "black", []]]
     # Buzzer et voyant actifs bas : anode au 3V3 via la résistance, cathode sur la broche du PCF8574.
     for r, led, p in [("r_buz", "led_buzzer", "P1"), ("r_voy", "led_alarme", "P2")]:
         cx += [["esp:3V3", f"{r}:1", "red", []], [f"{r}:2", f"{led}:A", "red", []], [f"{led}:C", f"pcf:{p}", "black", []]]

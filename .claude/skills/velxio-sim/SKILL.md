@@ -34,6 +34,14 @@ internes de même nom existent dans plusieurs `.cpp`.
    `etat=CONFIRME defaut=F<n>` (≈ t = 3900–4000 s simulées, soit ~40 s réelles après le démarrage).
 5. Capture d'écran → `docs/preuves/US-G1/` ; bouton `Stop` à la fin.
 
+## Mode capteurs câblés (`python simulation/preparer_velxio.py capteurs`)
+- Après `Load`, déclarer les bibliothèques dans le Library Manager (Velxio n'installe pas
+  `libraries.txt`) : Adafruit GFX Library, Adafruit Unified Sensor, Adafruit SSD1306,
+  DHT sensor library, Adafruit BusIO (script : `.playwright-mcp/libs.js`).
+- Pour modifier un fichier sans perdre les bibliothèques : `monaco.editor.getEditors()[0].getModel().setValue(...)`.
+- Masse de la carte : `esp:GND` (pas `GND.1`). Potentiomètre : `value` 0–1023 (DOM `wokwi-potentiometer`).
+- Défaut provoqué : potentiomètre HP à 870 -> HP ≈ 32 bar -> voyant RELAIS (sûreté HP_MAX).
+
 ## Résultats attendus
 - NORMAL : aucun `CONFIRME` ; F1..F10 : `CONFIRME` de la bonne classe ≤ 900 s après t = 3600 s.
 - Seul F9 (175 V < 180 V) allume le voyant RELAIS (`relais=COUPE`), par la sûreté U_MIN.
