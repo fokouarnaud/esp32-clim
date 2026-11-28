@@ -18,6 +18,8 @@ struct ParametresDiagnostic {
 
 enum class EtatDiagnostic : unsigned char { AUCUN, INHIBE, SUSPECT, CONFIRME };
 
+const char* texteEtatDiagnostic(EtatDiagnostic e);  // "AUCUN", "INHIBE"… (console, OLED)
+
 struct SortieDiagnostic {
   EtatDiagnostic etat;
   CodeDefaut defaut;    // candidat (SUSPECT) ou défaut confirmé (CONFIRME / INHIBE)

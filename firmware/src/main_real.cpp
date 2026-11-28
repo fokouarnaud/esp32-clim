@@ -99,8 +99,8 @@ bool sdPresente = false;
 long maintenantUtc() { return static_cast<long>(rtc.now().unixtime()); }
 
 bool sessionValide(AsyncWebServerRequest* r) {
-  if (jeton.isEmpty() || !r->hasHeader("Cookie")) return false;
-  return r->header("Cookie").indexOf("cfddf=" + jeton) >= 0;
+  if (!r->hasHeader("Cookie")) return false;
+  return cookieSessionValide(r->header("Cookie").c_str(), "cfddf", jeton.c_str());
 }
 
 int acces(AsyncWebServerRequest* r, Methode m) {
@@ -186,16 +186,9 @@ void configurerReseau() {
 }
 
 void traiterNotifications(const std::vector<ActionNotification>& actions, const ResultatCycle& r) {
-  for (const ActionNotification& a : actions) {
-    if (a.contact >= contacts.size()) continue;
-    const std::string& num = contacts[a.contact].numero;
-    if (a.canal == Canal::APPEL) {
-      modem.appeler(num);
-    } else if (a.type == TypeMessage::FIN) {
-      modem.envoyerSms(num, formaterSmsFin(INSTALLATION, a.defaut));
-    } else {
-      modem.envoyerSms(num, formaterSms(INSTALLATION, a.defaut, r.echantillon.m(CodeVoie::T_AMB)));
-    }
+  for (const EnvoiGsm& e : preparerEnvois(actions, contacts, INSTALLATION, r.echantillon.m(CodeVoie::T_AMB))) {
+    if (e.appel) modem.appeler(e.numero);
+    else modem.envoyerSms(e.numero, e.texte);
   }
 }
 

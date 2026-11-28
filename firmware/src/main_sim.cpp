@@ -19,14 +19,6 @@ long tSimule = 0;
 EtatDiagnostic etatPrec = EtatDiagnostic::AUCUN;
 CodeDefaut defautPrec = CodeDefaut::AUCUN;
 
-const char* texteEtat(EtatDiagnostic e) {
-  switch (e) {
-    case EtatDiagnostic::INHIBE: return "INHIBE";
-    case EtatDiagnostic::SUSPECT: return "SUSPECT";
-    case EtatDiagnostic::CONFIRME: return "CONFIRME";
-    default: return "AUCUN";
-  }
-}
 }  // namespace
 
 void setup() {
@@ -65,7 +57,7 @@ void loop() {
     const Defaut* d = catalogueDefaut(r.diagnostic.defaut);
     const Mesure& t = r.echantillon.m(CodeVoie::T_AMB);
     Serial.printf("t=%lds etat=%s defaut=%s T_AMB=%.1f SH=%.1f relais=%s\n", tSimule,
-                  texteEtat(r.diagnostic.etat), d != nullptr ? d->codeTexte : "-",
+                  texteEtatDiagnostic(r.diagnostic.etat), d != nullptr ? d->codeTexte : "-",
                   t.estValide() ? t.valeur : -999.0f,
                   r.derivees.surchauffe.estValide() ? r.derivees.surchauffe.valeur : -999.0f,
                   r.surete.couperCompresseur ? "COUPE" : "OK");

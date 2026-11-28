@@ -100,4 +100,19 @@ std::vector<ActionNotification> GestionNotifications::traiter(long t, CodeDefaut
 
 void GestionNotifications::acquitter() { acquitte_ = true; }
 
+std::vector<EnvoiGsm> preparerEnvois(const std::vector<ActionNotification>& actions,
+                                     const std::vector<Contact>& contacts, const char* installation,
+                                     const Mesure& tAmb) {
+  std::vector<EnvoiGsm> envois;
+  for (const ActionNotification& a : actions) {
+    if (a.contact >= contacts.size()) continue;
+    EnvoiGsm e{contacts[a.contact].numero, a.canal == Canal::APPEL, std::string()};
+    if (!e.appel)
+      e.texte = a.type == TypeMessage::FIN ? formaterSmsFin(installation, a.defaut)
+                                           : formaterSms(installation, a.defaut, tAmb);
+    envois.push_back(e);
+  }
+  return envois;
+}
+
 }  // namespace ddf

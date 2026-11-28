@@ -94,6 +94,19 @@ void test_changement_accepte_et_ancien_mot_de_passe_invalide() {
   TEST_ASSERT_TRUE(u.hashMdp.find("nouveau") == std::string::npos);  // jamais en clair
 }
 
+
+// Session web : correspondance exacte du cookie (US-E4).
+void test_cookie_session_exact() {
+  TEST_ASSERT_TRUE(cookieSessionValide("cfddf=a1b2c3", "cfddf", "a1b2c3"));
+  TEST_ASSERT_TRUE(cookieSessionValide("lang=fr; cfddf=a1b2c3; x=1", "cfddf", "a1b2c3"));
+  TEST_ASSERT_FALSE(cookieSessionValide("cfddf=a1b2c3ff", "cfddf", "a1b2c3"));   // jeton plus long
+  TEST_ASSERT_FALSE(cookieSessionValide("cfddf=a1b2", "cfddf", "a1b2c3"));       // tronqué
+  TEST_ASSERT_FALSE(cookieSessionValide("xcfddf=a1b2c3", "cfddf", "a1b2c3"));    // autre cookie
+  TEST_ASSERT_FALSE(cookieSessionValide("autre=cfddf=a1b2c3", "cfddf", "a1b2c3"));
+  TEST_ASSERT_FALSE(cookieSessionValide("cfddf=", "cfddf", ""));                 // pas de session
+  TEST_ASSERT_FALSE(cookieSessionValide("", "cfddf", "a1b2c3"));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_lecture_libre_sans_session);
@@ -109,5 +122,6 @@ int main() {
   RUN_TEST(test_verification_du_mot_de_passe);
   RUN_TEST(test_changement_refuse_mot_de_passe_trop_court);
   RUN_TEST(test_changement_accepte_et_ancien_mot_de_passe_invalide);
+  RUN_TEST(test_cookie_session_exact);
   return UNITY_END();
 }

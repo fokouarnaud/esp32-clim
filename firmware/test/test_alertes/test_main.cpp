@@ -178,6 +178,27 @@ void test_sans_contact_aucune_action() {
   TEST_ASSERT_TRUE(g.traiter(5000, CodeDefaut::F3).empty());
 }
 
+
+// Préparation des envois GSM (ex-logique de main_real.cpp).
+void test_preparer_envois_sms_appel_fin_et_index_invalide() {
+  std::vector<Contact> cs = {{"A", "+000000001", 1, true}, {"B", "+000000002", 2, true}};
+  std::vector<ActionNotification> a = {
+      {Canal::SMS, 0, TypeMessage::DEFAUT, CodeDefaut::F3},
+      {Canal::APPEL, 1, TypeMessage::DEFAUT, CodeDefaut::F3},
+      {Canal::SMS, 1, TypeMessage::FIN, CodeDefaut::F3},
+      {Canal::SMS, 7, TypeMessage::DEFAUT, CodeDefaut::F3},  // contact inexistant : ignoré
+  };
+  const Mesure t{-17.5f, Qualite::OK};
+  const std::vector<EnvoiGsm> e = preparerEnvois(a, cs, "ARMOIRE", t);
+  TEST_ASSERT_EQUAL_UINT32(3, e.size());
+  TEST_ASSERT_EQUAL_STRING("+000000001", e[0].numero.c_str());
+  TEST_ASSERT_FALSE(e[0].appel);
+  TEST_ASSERT_EQUAL_STRING(formaterSms("ARMOIRE", CodeDefaut::F3, t).c_str(), e[0].texte.c_str());
+  TEST_ASSERT_TRUE(e[1].appel);
+  TEST_ASSERT_TRUE(e[1].texte.empty());
+  TEST_ASSERT_EQUAL_STRING(formaterSmsFin("ARMOIRE", CodeDefaut::F3).c_str(), e[2].texte.c_str());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_sms_contient_installation_defaut_temperature_action);
@@ -195,5 +216,6 @@ int main() {
   RUN_TEST(test_fin_de_defaut_envoie_un_sms_de_fin_unique);
   RUN_TEST(test_nouveau_defaut_est_un_changement_d_etat_et_relance_l_alerte);
   RUN_TEST(test_sans_contact_aucune_action);
+  RUN_TEST(test_preparer_envois_sms_appel_fin_et_index_invalide);
   return UNITY_END();
 }

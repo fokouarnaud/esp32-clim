@@ -46,4 +46,8 @@ bool verifierMotDePasse(const Utilisateur& u, const std::string& motDePasse);
 // Refuse un mot de passe de moins de LONGUEUR_MDP_MIN caractères.
 bool changerMotDePasse(Utilisateur& u, const std::string& nouveau, const std::string& nouveauSel);
 
+// Session web : vrai si l'en-tête Cookie contient EXACTEMENT le cookie `nom` = `jeton`
+// (pas de correspondance partielle ; jeton vide = aucune session).
+bool cookieSessionValide(const std::string& enTeteCookie, const std::string& nom, const std::string& jeton);
+
 }  // namespace ddf

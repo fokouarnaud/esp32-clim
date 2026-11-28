@@ -119,4 +119,21 @@ bool changerMotDePasse(Utilisateur& u, const std::string& nouveau, const std::st
   return true;
 }
 
+bool cookieSessionValide(const std::string& enTete, const std::string& nom, const std::string& jeton) {
+  if (jeton.empty() || nom.empty()) return false;
+  std::size_t debut = 0;
+  while (debut <= enTete.size()) {
+    std::size_t fin = enTete.find(';', debut);
+    if (fin == std::string::npos) fin = enTete.size();
+    std::size_t a = debut;
+    while (a < fin && enTete[a] == ' ') ++a;  // espaces après « ; »
+    const std::string paire = enTete.substr(a, fin - a);
+    const std::size_t egal = paire.find('=');
+    if (egal != std::string::npos && paire.compare(0, egal, nom) == 0 && egal == nom.size())
+      return paire.compare(egal + 1, std::string::npos, jeton) == 0;
+    debut = fin + 1;
+  }
+  return false;
+}
+
 }  // namespace ddf

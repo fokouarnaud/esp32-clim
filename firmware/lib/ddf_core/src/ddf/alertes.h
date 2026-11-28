@@ -37,6 +37,18 @@ struct ActionNotification {
   CodeDefaut defaut;
 };
 
+// Envoi concret à confier au modem : numéro, appel ou SMS, texte du SMS.
+struct EnvoiGsm {
+  std::string numero;
+  bool appel;
+  std::string texte;  // vide pour un appel
+};
+
+// Traduit les décisions en envois ; un index de contact invalide est ignoré.
+std::vector<EnvoiGsm> preparerEnvois(const std::vector<ActionNotification>& actions,
+                                     const std::vector<Contact>& contacts, const char* installation,
+                                     const Mesure& tAmb);
+
 struct ParametresAlertes {
   long delaiAppelS = 600;    // CA2 : appel si non acquitté après ce délai
   long intervalleRappelS = 3600;  // CA3 : rappel au plus toutes les 60 min

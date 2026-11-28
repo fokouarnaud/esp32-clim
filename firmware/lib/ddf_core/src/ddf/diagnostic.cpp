@@ -85,4 +85,14 @@ SortieDiagnostic MoteurDiagnostic::suivre(CodeDefaut candidat, float score, Code
   return SortieDiagnostic{EtatDiagnostic::SUSPECT, candidat, score, voie};
 }
 
+const char* texteEtatDiagnostic(EtatDiagnostic e) {
+  switch (e) {
+    case EtatDiagnostic::INHIBE: return "INHIBE";
+    case EtatDiagnostic::SUSPECT: return "SUSPECT";
+    case EtatDiagnostic::CONFIRME: return "CONFIRME";
+    case EtatDiagnostic::AUCUN: break;
+  }
+  return "AUCUN";
+}
+
 }  // namespace ddf

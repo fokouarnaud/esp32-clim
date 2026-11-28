@@ -213,6 +213,14 @@ void test_reference_apprise_remplace_les_seuils_par_defaut() {
   assertEtat(EtatDiagnostic::SUSPECT, CodeDefaut::F3, temoin.evaluer(e, sainLocal, true));
 }
 
+
+void test_texte_etat_diagnostic() {
+  TEST_ASSERT_EQUAL_STRING("AUCUN", texteEtatDiagnostic(EtatDiagnostic::AUCUN));
+  TEST_ASSERT_EQUAL_STRING("INHIBE", texteEtatDiagnostic(EtatDiagnostic::INHIBE));
+  TEST_ASSERT_EQUAL_STRING("SUSPECT", texteEtatDiagnostic(EtatDiagnostic::SUSPECT));
+  TEST_ASSERT_EQUAL_STRING("CONFIRME", texteEtatDiagnostic(EtatDiagnostic::CONFIRME));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_inhibe_pendant_les_5_premieres_minutes_de_marche);
@@ -229,5 +237,6 @@ int main() {
   RUN_TEST(test_f10_confirme_meme_pendant_le_degivrage);
   RUN_TEST(test_humidite_invalide_ne_leve_pas_f10);
   RUN_TEST(test_reference_apprise_remplace_les_seuils_par_defaut);
+  RUN_TEST(test_texte_etat_diagnostic);
   return UNITY_END();
 }
