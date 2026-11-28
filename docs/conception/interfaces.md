@@ -57,7 +57,8 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | Sondes DS18B20 étanches (×5) | **retenues** (révision du 28/11/2026, à la place de PT100 + MAX31865 non trouvés localement) | à confirmer en boutique |
 | Transmetteurs de pression 0,5–4,5 V (1/4" SAE) | fournisseurs frigoristes ou en ligne | à vérifier |
 | SIM800L | **non trouvé localement** à ce stade | à vérifier |
-| SCT-013, ZMPT101B, PCF8574, DS3231, SSD1306, microSD, PC817, 2N2222, 1N4007, résistances, condensateurs | courants dans les boutiques Arduino | à vérifier en boutique (Mokolo, marché Central) |
+| PCF8574 (module « I/O expansion » ou adaptateur I2C de LCD 1602/2004, qui est une carte PCF8574) | courant dans les kits Arduino | à vérifier en boutique ; **« pcf8574q » = nom du modèle de simulation Velxio, pas une référence commerciale** |
+| SCT-013, ZMPT101B, DS3231, SSD1306, microSD, PC817, 2N2222, 1N4007, résistances, condensateurs | courants dans les boutiques Arduino | à vérifier en boutique (Mokolo, marché Central) |
 | HLK-10M05, boîtier IP65, buck 4 V | à vérifier | — |
 
 ## 5. Équivalences en simulation (Velxio)
