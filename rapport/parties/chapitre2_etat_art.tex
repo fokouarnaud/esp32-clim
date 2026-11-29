@@ -78,14 +78,28 @@ conditions de fonctionnement ; \textcite{breuker1998b} en ont ensuite évalué l
 façon systématique (sensibilité, fausses alarmes, erreurs de diagnostic).
 
 \subsection{Graphes de règles et modèle de référence}
-Le NIST a appliqué une démarche voisine à une pompe à chaleur résidentielle : un modèle polynomial
-de référence, établi sur des essais sans défaut, prédit les températures caractéristiques ; un
-détecteur de régime permanent valide l'instant de calcul ; les résidus sont confrontés à un graphe
-de règles \autocite{kim2008nist}. Les auteurs observent que le détendeur thermostatique de leur
-machine compense une partie des défauts et les rend \emph{moins détectables} qu'avec un organe de
-détente à section fixe. Ce constat est favorable à notre cas : sur une armoire à tube capillaire,
-les défauts de charge et de restriction marquent plus nettement la surchauffe et le
-sous-refroidissement.
+Le NIST a appliqué une démarche voisine à une pompe à chaleur résidentielle au R410A, en mode
+froid \autocite{kim2008nist}. Le rapport détaille trois briques que nous reprenons :
+\begin{enumerate}
+  \item un \textbf{modèle de référence} polynomial multivariable, établi sur les essais sans défaut,
+        prédit les températures caractéristiques (évaporation, condensation, refoulement,
+        surchauffe, sous-refroidissement, écarts d'air aux échangeurs) à partir de trois variables
+        indépendantes : températures sèches extérieure et intérieure, point de rosée intérieur ;
+  \item un \textbf{détecteur de régime permanent} : le diagnostic n'est évalué que lorsque
+        l'écart-type de chaque grandeur, calculé sur une fenêtre glissante, reste inférieur à trois
+        fois sa valeur en fonctionnement sain ; il écarte les démarrages et les oscillations du
+        détendeur ;
+  \item un \textbf{graphe de règles} : chaque résidu (moyenne glissante moins prédiction) est classé
+        en hausse, baisse ou neutre ; le seuil neutre $\pm\varepsilon$ est fixé pour un niveau de
+        confiance donné (par exemple 99\,\%) en combinant les incertitudes de mesure, de modèle et de
+        répétabilité ; la probabilité d'un défaut est le produit des probabilités de sa ligne, et un
+        défaut est retenu lorsqu'elle dépasse celle du fonctionnement sain.
+\end{enumerate}
+Les auteurs observent enfin que le détendeur thermostatique \enquote{compense} une partie des
+défauts : la machine s'adapte aux variations bien plus facilement qu'avec un organe de détente à
+section fixe, et la visibilité d'un défaut dépend de l'ouverture du détendeur. Ce constat est
+favorable à notre cas : sur une armoire à tube capillaire, les défauts de charge et de restriction
+marquent plus nettement la surchauffe et le sous-refroidissement.
 
 \paragraph{Bilan.} Les méthodes à base de règles sont \textbf{explicables} (chaque diagnostic se
 justifie par les symptômes observés), peu gourmandes en calcul et utilisables sans grand jeu de
@@ -125,10 +139,23 @@ particulier les méthodes hybrides.
 \textcite{tassou2005} ont développé un système de diagnostic et de détection de fuite fondé sur
 l'intelligence artificielle et le suivi des performances en temps réel ; il distingue le
 fonctionnement normal du fonctionnement en défaut, le régime permanent du régime transitoire, et
-la fuite de la surcharge. \textcite{soltani2022} ont comparé plusieurs classifieurs pour
-diagnostiquer vingt défauts d'un système de réfrigération ; ils montrent que la fiabilité dépend
-fortement de la \textbf{couverture des régimes de fonctionnement} par les données
-d'entraînement. Dans le froid commercial, \textcite{behfar2017} concluent que la DDF des
+la fuite de la surcharge.
+
+\textcite{soltani2022} ont comparé cinq classifieurs (réseau de neurones convolutif, machine à
+vecteurs de support SVM, analyse discriminante linéaire LDA, et les combinaisons PCA-SVM et
+LDA-SVM) pour diagnostiquer \textbf{vingt défauts} d'une chambre froide industrielle au R134a à
+détendeur électronique : décalages positifs et négatifs des capteurs, et défauts de composants
+(par exemple compresseur hors service, ventilateur d'évaporateur arrêté, détendeur bloqué). Les données proviennent d'un modèle Matlab/Simscape haute
+fidélité utilisé par un constructeur pour développer ses régulations, en régime permanent, avec
+14~grandeurs mesurées. Sur des données de test issues des mêmes régimes que l'entraînement, SVM et
+LDA atteignent 99,6\,\% et 99,8\,\% de bonnes classifications sans fausse alarme, tandis que le
+réseau convolutif (94\,\%) produit 68\,\% de faux positifs. Mais dès que la consigne, la charge
+thermique et la température ambiante changent, l'exactitude du SVM tombe à 76\,\% avec 92\,\% de
+faux positifs ; elle remonte à 95\,\% après réentraînement sur des données couvrant une plage
+de régimes plus large. La leçon est directe : la fiabilité d'un classifieur dépend d'abord de la
+\textbf{couverture des régimes de fonctionnement} par les données d'entraînement.
+
+Dans le froid commercial, \textcite{behfar2017} concluent que la DDF des
 supermarchés n'en est qu'à ses débuts, que les fuites de fluide y sont fréquentes, et que des jeux
 de données de réfrigération supplémentaires sont nécessaires.
 
@@ -147,20 +174,34 @@ Les microcontrôleurs de la famille ESP32 intègrent Wi-Fi, Bluetooth, convertis
 et de nombreuses interfaces série pour un coût très faible, ce qui en fait une plateforme courante
 pour l'instrumentation connectée \autocite{ibrahim2019esp32}. L'apprentissage automatique
 embarqué (TinyML) rend possible l'inférence de petits modèles directement sur ces circuits
-\autocite{warden2019tinyml} ; le banc de mesure MLPerf Tiny en a standardisé l'évaluation
-(exactitude, latence, énergie) et comprend une tâche de détection d'anomalies
-\autocite{banbury2021}. L'inférence locale permet de continuer à diagnostiquer pendant les
-coupures d'internet, contrainte forte dans notre contexte.
+\autocite{warden2019tinyml}. Le banc de mesure MLPerf Tiny en a standardisé l'évaluation sur
+quatre tâches (mots-clés, détection de personne, classification d'images, détection d'anomalies),
+en mesurant l'exactitude, la latence et l'énergie par inférence \autocite{banbury2021}. Sa tâche
+de détection d'anomalies est particulièrement proche de notre besoin : un autoencodeur
+entièrement connecté d'environ 270~Ko, entraîné uniquement sur des sons de machine sains, doit
+atteindre une aire sous la courbe ROC (AUC) d'au moins 0,85 \autocite{banbury2021}. Un tel modèle
+tient dans la mémoire d'un ESP32 et peut continuer à diagnostiquer pendant les coupures
+d'internet, contrainte forte dans notre contexte.
 
 \subsection{Modèles de fondation pour séries temporelles}
 Depuis 2023, des modèles pré-entraînés sur de très grands corpus de séries temporelles
 prévoient ou reconstruisent une série sans entraînement spécifique (\enquote{zero-shot}) :
-Chronos, qui transforme les valeurs en jetons pour un modèle de langage de la famille T5
-\autocite{ansari2024chronos} ; MOMENT, famille de modèles ouverts à masquage
-\autocite{goswami2024moment} ; TimesFM, modèle décodeur pré-entraîné par Google
-\autocite{das2024timesfm}. L'écart entre la prévision et la mesure peut servir d'indicateur
-d'anomalie. Ces modèles comptent toutefois de dizaines à centaines de millions de paramètres :
-ils relèvent d'un traitement dans le cloud (phase~3), pas du microcontrôleur.
+\begin{itemize}
+  \item \textbf{Chronos} met les valeurs à l'échelle, les quantifie en jetons et entraîne des
+        modèles de langage de la famille T5 de 20 à 710 millions de paramètres ; il est évalué sur
+        42 jeux de données, dont 27 non vus à l'entraînement \autocite{ansari2024chronos} ;
+  \item \textbf{MOMENT} est un encodeur à masquage de fenêtres (512 pas découpés en 64 blocs),
+        pré-entraîné sur le corpus \enquote{Time series Pile}, de 40 à 385 millions de paramètres ;
+        il traite la prévision, la classification, l'imputation et la \textbf{détection
+        d'anomalies} \autocite{goswami2024moment} ;
+  \item \textbf{TimesFM} est un décodeur à blocs d'entrée de 200 millions de paramètres,
+        pré-entraîné par Google sur des données réelles et synthétiques, dont les prévisions
+        \enquote{zero-shot} approchent celles de modèles supervisés \autocite{das2024timesfm}.
+\end{itemize}
+L'écart entre la prévision et la mesure, ou l'erreur de reconstruction, peut servir d'indicateur
+d'anomalie. Avec des dizaines à des centaines de millions de paramètres, ces modèles dépassent de
+plusieurs ordres de grandeur la mémoire d'un microcontrôleur : ils relèvent d'un traitement dans le
+cloud (phase~3).
 
 % -----------------------------------------------------------------------------
 \section{Évaluer une méthode de DDF}
@@ -173,11 +214,39 @@ critères d'acceptation chiffrés : détection en moins de 15~minutes, bonne cla
 2~minutes après la confirmation d'un défaut.
 
 % -----------------------------------------------------------------------------
+\section{Synthèse des travaux analysés}
+Le tableau~\ref{tab:travaux} récapitule les travaux de recherche analysés, ce que chacun apporte au
+système CF-DDF et le niveau de lecture (T : texte intégral ; R : résumé et notice
+bibliographique).
+
+\begin{table}[H]\centering\footnotesize\renewcommand{\arraystretch}{1.15}
+\caption{Synthèse des travaux de recherche analysés}\label{tab:travaux}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.1cm} Y c}
+\toprule
+\entete Travail & Système étudié & Méthode & Apport pour CF-DDF & Lect. \\
+\midrule
+\textcite{rossi1997} & climatiseur de toiture & règles statistiques sur résidus (SRB) & codage hausse/baisse des résidus ; mesures de température seules & R \\
+\textcite{breuker1998a,breuker1998b} & climatiseur de toiture & registres de maintenance, essais en laboratoire & liste des défauts fréquents ; critères d'évaluation & R \\
+\textcite{tassou2005} & installation frigorifique & IA et suivi de performances & distinguer fuite et surcharge & R \\
+\textcite{li2007decoupling} & climatiseurs & caractéristiques découplées, capteurs virtuels & grandeurs physiques sensibles à un seul défaut & R \\
+\textcite{kim2008nist} & pompe à chaleur R410A, détendeur thermostatique & modèle polynomial, détecteur de régime permanent, graphe de règles & zone neutre à 99\,\%, inhibition hors régime permanent ; détente fixe plus favorable & T \\
+\textcite{wichman2009} & chambres froides positives et négatives & découplage appliqué au froid commercial & transposition au froid commercial & R \\
+\textcite{behfar2017} & froid de supermarché & revue + données de terrain & fuites fréquentes ; manque de jeux de données & R \\
+\textcite{soltani2022} & chambre froide R134a (modèle Simscape) & 5 classifieurs, 20 défauts & 99,8\,\% en régime connu, 76\,\% hors régime : couvrir les régimes & T \\
+\textcite{granderson2023} & CVC de bâtiments commerciaux & jeu de données étiqueté public & aucun jeu équivalent pour les armoires & R \\
+\textcite{bell2014coolprop} & propriétés des fluides & équations d'état de Helmholtz & R404A pseudo-pur, saturation bulle et rosée & T \\
+\textcite{banbury2021} & microcontrôleurs & banc MLPerf Tiny & autoencodeur d'anomalie $\approx$ 270~Ko, AUC $\geq$ 0,85 & T \\
+\textcite{ansari2024chronos,goswami2024moment,das2024timesfm} & séries temporelles & modèles de fondation & 20 à 710~M paramètres : cloud, phase~3 & T \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
 \section{Synthèse comparative et positionnement}
 
 \begin{table}[H]\centering\small
 \caption{Comparaison des familles de méthodes pour une armoire surveillée par ESP32}\label{tab:comparaison}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{3.0cm} Y Y Y}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.0cm} Y Y Y}
 \toprule
 \entete Critère & Règles sur résidus (SRB) & Modèle physique & Apprentissage sur données \\
 \midrule
@@ -200,10 +269,12 @@ retenons une méthode \textbf{à base de connaissances, dans l'esprit de la mét
         compresseur en marche stabilisée, sur 24 à 48~heures) remplace le modèle de fonctionnement
         normal, avec des seuils de littérature en attendant l'apprentissage ;
   \item chaque grandeur est codée en \textbf{hausse, normale ou baisse} selon un seuil de $k$
-        écarts-types, comme les sens de variation des résidus de la méthode SRB ;
+        écarts-types (avec un plancher par grandeur), comme les sens de variation des résidus de la
+        méthode SRB et la zone neutre $\pm\varepsilon$ du NIST \autocite{kim2008nist} ;
   \item une \textbf{matrice symptômes $\rightarrow$ défauts} attribue un score de concordance à
-        chaque défaut ; un filtre de persistance, une inhibition au démarrage et pendant le
-        dégivrage limitent les fausses alarmes ;
+        chaque défaut, version déterministe du graphe de règles probabiliste du NIST ;
+  \item un filtre de persistance et une inhibition pendant 5~minutes après le démarrage du
+        compresseur et pendant le dégivrage jouent le rôle du détecteur de régime permanent ;
   \item les grandeurs utilisées (surchauffe, sous-refroidissement, approche, écart de
         refoulement, courant normalisé) sont des \textbf{caractéristiques physiques}, dans l'esprit
         des caractéristiques découplées de \textcite{li2007decoupling} ;
@@ -233,7 +304,10 @@ base de règles sur résidus, avec une référence apprise sur site, offre le me
 explicabilité, coût et fiabilité. Elle prépare en outre le jeu de données nécessaire aux approches
 par apprentissage des phases suivantes.
 
-\paragraph{Limites de cette revue.} Elle n'est pas une revue systématique : elle s'appuie sur les
-revues de référence et sur les articles qu'elles citent. Pour plusieurs articles, seuls le résumé
-et la notice bibliographique ont été consultés ; leur texte intégral reste à lire pour la version
-finale, ainsi que des sources sur le froid commercial au Cameroun, encore absentes.
+\paragraph{Portée et limites de cette revue.} Ce n'est pas une revue systématique au sens d'un
+protocole PRISMA : elle part des revues de référence et des articles qu'elles citent. Le
+tableau~\ref{tab:travaux} indique, pour chaque travail, s'il a été lu en texte intégral ou à
+partir de son résumé et de sa notice (éditeurs dont le texte n'est pas en accès libre). Les textes
+intégraux des articles de Rossi et Braun, Li et Braun, Wichman et Braun et Behfar et al. seront
+consultés via une bibliothèque pour la version finale ; aucune source sur le froid commercial au
+Cameroun n'a encore été trouvée.

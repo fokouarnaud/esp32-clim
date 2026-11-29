@@ -419,13 +419,16 @@ image(s, FIG["taxonomie_ddf"], 0.5, 1.5, 12.3, 5.0)
 source(s, "Katipamula et Brambley (2005) ; Venkatasubramanian et al. (2003).")
 
 # ------------------------------------------------------------------ 12. Règles
-s = nouvelle("Méthodes à base de règles : la référence SRB", "État de l'art", notes=(
+s = nouvelle("Méthodes à base de règles : SRB et graphe du NIST", "État de l'art", notes=(
     "Rossi et Braun ont proposé la méthode statistique à règles : un modèle du fonctionnement normal, des résidus, "
     "un test statistique pour la détection et des règles sur le sens de variation des résidus pour le diagnostic. "
-    "Le NIST note qu'un détendeur thermostatique masque une partie des défauts, contrairement à une détente fixe "
-    "comme notre capillaire."))
-card(s, 0.5, 1.6, 6.05, 4.85, "Rossi et Braun (1997) : SRB", ["Températures + une humidité seulement",
-     "Résidu = mesure − modèle normal", "Détection : test statistique", "Diagnostic : règles hausse / baisse"], 15)
+    "Le NIST, texte intégral lu, ajoute un détecteur de régime permanent : on n'évalue que si l'écart-type de chaque "
+    "grandeur sur une fenêtre glissante reste sous trois fois sa valeur saine. Chaque résidu est classé hausse, baisse "
+    "ou neutre avec un seuil à 99 % de confiance. Le détendeur thermostatique masque une partie des défauts, contrairement "
+    "à une détente fixe comme notre capillaire."))
+card(s, 0.5, 1.6, 6.05, 4.85, "SRB (1997) et NIST (2008)", ["Résidu = mesure − modèle normal",
+     "Hausse / neutre / baisse, seuil à 99 %", "Régime permanent : σ < 3 σ sain",
+     "Graphe de règles : défaut le plus probable", "Températures seules (+ humidité)"], 15)
 card(s, 6.8, 1.6, 6.05, 4.85, "Atouts et limites", [("+ ", "explicable, peu de calcul"), ("+ ", "peu de données nécessaires"),
      ("− ", "un seul défaut à la fois"), ("− ", "seuils à adapter à chaque machine"),
      ("Capillaire : ", "défauts plus visibles qu'avec un détendeur")], 15, head=ORANGE)
@@ -439,9 +442,9 @@ s = nouvelle("Modèles physiques et apprentissage sur données", "État de l'art
     "(Soltani et al.) ; dans le froid commercial, la DDF est encore jeune et les jeux de données manquent (Behfar et al.)."))
 card(s, 0.5, 1.6, 6.05, 4.85, "Modèle physique", ["Caractéristiques découplées, capteurs virtuels",
      "Plusieurs défauts simultanés", "Appliqué aux chambres froides (2009)", ("− ", "modèle à paramétrer pour chaque machine")], 15)
-card(s, 6.8, 1.6, 6.05, 4.85, "Apprentissage sur données", ["Classifieurs : 20 défauts (Soltani, 2022)",
-     "Fiabilité liée à la couverture des régimes", "Fuite vs surcharge (Tassou et Grace, 2005)",
-     ("− ", "pas de jeu public pour petites armoires")], 15, head=ORANGE)
+card(s, 6.8, 1.6, 6.05, 4.85, "Apprentissage sur données", [("Soltani (2022) : ", "20 défauts, R134a, 14 grandeurs"),
+     ("Régime connu : ", "SVM 99,6 %, LDA 99,8 %"), ("Régime nouveau : ", "SVM 76 %, 92 % faux positifs"),
+     ("Leçon : ", "couvrir tous les régimes"), ("− ", "pas de jeu public pour petites armoires")], 15, head=ORANGE)
 source(s, "Li et Braun (2007) ; Wichman et Braun (2009) ; Soltani et al. (2022) ; Behfar et al. (2017) ; Granderson et al. (2023).")
 
 # ------------------------------------------------------------------ 14. Embarqué
@@ -451,11 +454,26 @@ s = nouvelle("Embarqué, TinyML et modèles de fondation", "État de l'art", not
     "d'anomalies. Les modèles de fondation pour séries temporelles, Chronos, MOMENT, TimesFM, prévoient sans "
     "entraînement spécifique, mais leur taille les réserve au cloud : ce sera la phase 3."))
 card(s, 0.5, 1.6, 4.0, 4.85, "ESP32", ["Wi-Fi, Bluetooth, CAN", "Très bas coût", "Diagnostic hors ligne"], 15)
-card(s, 4.67, 1.6, 4.0, 4.85, "TinyML (phase 2)", ["Petits modèles embarqués", "MLPerf Tiny : exactitude, latence, énergie",
-     "Règles conservées en secours"], 15)
-card(s, 8.83, 1.6, 4.0, 4.85, "Fondation (phase 3)", ["Chronos, MOMENT, TimesFM", "Prévision « zero-shot »",
-     "Millions de paramètres : cloud"], 15, head=ORANGE)
+card(s, 4.67, 1.6, 4.0, 4.85, "TinyML (phase 2)", ["MLPerf Tiny : exactitude, latence, énergie",
+     "Anomalie : autoencodeur ≈ 270 Ko", "Objectif AUC ≥ 0,85", "Règles conservées en secours"], 15)
+card(s, 8.83, 1.6, 4.0, 4.85, "Fondation (phase 3)", ["Chronos : 20 à 710 M param.", "MOMENT : anomalies, 40 à 385 M",
+     "TimesFM : 200 M, « zero-shot »", "Trop gros pour l'ESP32 : cloud"], 15, head=ORANGE)
 source(s, "Ibrahim (2019) ; Warden et Situnayake (2019) ; Banbury et al. (2021) ; Ansari et al. ; Goswami et al. ; Das et al. (2024).")
+
+# ------------------------------------------------------------------ 14 bis. Travaux et niveau de lecture
+s = nouvelle("Travaux analysés et niveau de lecture", "Synthèse", notes=(
+    "Le tableau 4 du mémoire récapitule les travaux. Cinq ont été lus en texte intégral : le rapport NIST, Soltani et al., "
+    "CoolProp, MLPerf Tiny et les modèles de fondation. Les autres, publiés chez des éditeurs fermés, ont été lus sur "
+    "résumé et notice ; leurs textes intégraux seront consultés en bibliothèque pour la version finale."))
+table(s, 0.5, 1.55, 12.35, [["Travail", "Méthode", "Apport pour CF-DDF", "Lecture"],
+      ["Rossi et Braun (1997)", "règles sur résidus (SRB)", "codage hausse / baisse", "résumé"],
+      ["Li et Braun (2007) ; Wichman et Braun (2009)", "découplage, capteurs virtuels", "grandeurs physiques ; froid commercial", "résumé"],
+      ["Kim et al., NIST (2008)", "modèle, régime permanent, règles", "zone neutre 99 %, inhibitions", "intégral"],
+      ["Soltani et al. (2022)", "5 classifieurs, 20 défauts", "couvrir tous les régimes", "intégral"],
+      ["Bell et al. (2014), CoolProp", "équations d'état", "R404A pseudo-pur, bulle / rosée", "intégral"],
+      ["MLPerf Tiny ; Chronos, MOMENT, TimesFM", "TinyML ; fondation", "phase 2 embarquée ; phase 3 cloud", "intégral"]],
+      [3.9, 3.0, 3.85, 1.6], 13, 0.68)
+source(s, "Chapitre 2, tableau 4 (synthèse des travaux de recherche analysés).")
 
 # ------------------------------------------------------------------ 15. Synthèse
 s = nouvelle("Synthèse comparative", "Synthèse", notes=(
@@ -489,7 +507,7 @@ s = nouvelle("Conclusion et suite du travail", "Synthèse", notes=(
     "règles avec référence apprise. Limite : revue non systématique, plusieurs articles lus sur résumé seulement. "
     "Suite : conception (schémas, nomenclature, déjà rédigés au chapitre 3), réalisation, essais sur site."))
 card(s, 0.5, 1.6, 4.0, 4.85, "Acquis", ["Grandeurs à mesurer", "Signatures des 10 défauts", "Méthode justifiée"])
-card(s, 4.67, 1.6, 4.0, 4.85, "Limites de la revue", ["Revue non systématique", "Certains articles lus sur résumé",
+card(s, 4.67, 1.6, 4.0, 4.85, "Limites de la revue", ["Pas de protocole PRISMA", "5 textes intégraux, autres sur résumé",
      "Sources camerounaises à ajouter"], head=ORANGE)
 card(s, 8.83, 1.6, 4.0, 4.85, "Suite", ["Ch. 3 : schémas, nomenclature", "Ch. 4 : firmware, simulation", "Ch. 5 : essais sur site"])
 

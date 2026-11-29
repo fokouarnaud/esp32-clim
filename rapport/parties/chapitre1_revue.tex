@@ -61,8 +61,8 @@ tables du fluide (point de rosée côté BP, point de bulle côté HP), on défi
   \Delta T_{app} &= T_{sat,\,cd}(p_{HP}) - T_{air,\,cd} && \text{approche du condenseur} \label{eq:app}
 \end{align}
 La surchauffe garantit que seule de la vapeur entre dans le compresseur ; le sous-refroidissement
-garantit que le capillaire reçoit du liquide sans bulles ; l'approche renseigne sur l'efficacité
-du condenseur (encrassement, ventilateur). Ce sont exactement les grandeurs qu'un technicien
+garantit que le capillaire reçoit du liquide sans bulles ; l'approche mesure l'efficacité du
+condenseur, qu'un encrassement ou un ventilateur arrêté dégrade. Ce sont exactement les grandeurs qu'un technicien
 relève au manifold, et que le système CF-DDF calcule en continu.
 
 \subsection{Le diagramme enthalpique}
@@ -116,7 +116,7 @@ température, la taille de l'enceinte et le mode de régulation
 
 \begin{table}[H]\centering\small
 \caption{Familles d'applications du froid par compression de vapeur}\label{tab:applications}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm} Y Y Y}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y Y}
 \toprule
 \entete Application & Températures typiques & Équipement & Particularités \\
 \midrule
@@ -144,7 +144,11 @@ Le R404A est un mélange de trois hydrofluorocarbures (HFC) : R125, R143a et R13
 proportions massiques 44/52/4\,\%. Il est \textbf{quasi azéotropique} : son glissement de
 température à l'évaporation est faible (environ \CyGlissement\,K à \CyTev\,°C d'après CoolProp),
 ce qui autorise l'usage de tables de saturation \enquote{bulle} et \enquote{rosée} très proches.
-Il est classé A1 (faible toxicité, ininflammable) selon l'ISO~817 \autocite{iso817}. Sa
+Il est classé A1 (faible toxicité, ininflammable) selon l'ISO~817 \autocite{iso817}. Dans
+CoolProp, le R404A est traité comme un \textbf{fluide pseudo-pur} : une seule équation d'état pour
+le mélange, complétée par des équations auxiliaires obligatoires pour les pressions de bulle et de
+rosée \autocite{bell2014coolprop} ; c'est pourquoi le firmware distingue la saturation côté BP
+(rosée) et côté HP (bulle). Sa
 température d'ébullition à la pression atmosphérique est de \FluTeb\,°C et son point critique se
 situe à \FluTcrit\,°C et \FluPcrit\,bar \autocite{bell2014coolprop} : il convient donc bien au froid
 négatif.
@@ -172,9 +176,10 @@ pannes les plus fréquentes relevées dans les registres de maintenance. \textci
 ont estimé leurs fréquences et leurs coûts d'intervention à partir des fiches d'une entreprise de
 maintenance, et ont reproduit en laboratoire les défauts difficiles à diagnostiquer : fuite de
 fluide, fuite des clapets du compresseur, restriction de la ligne liquide, encrassement du
-condenseur et de l'évaporateur. Le NIST a étudié sur une pompe à chaleur une liste voisine de sept
-défauts, incluant la surcharge en fluide, les débits d'air incorrects et la présence
-d'incondensables \autocite{kim2008nist}. Pour les enceintes frigorifiques de type
+condenseur et de l'évaporateur. Le NIST a imposé six types de défauts à une pompe à chaleur au R410A équipée
+d'un détendeur thermostatique : fuite du compresseur ou de la vanne d'inversion, débits d'air
+extérieur et intérieur incorrects, restriction de la ligne liquide, sous-charge ou surcharge en
+fluide, présence d'incondensables \autocite{kim2008nist}. Pour les enceintes frigorifiques de type
 \enquote{walk-in}, \textcite{wichman2009} ont repris ce même type de liste.
 
 \subsection{Les dix classes retenues pour l'armoire}
@@ -184,7 +189,7 @@ souvent le manque d'entretien (tableau~\ref{tab:defauts}).
 
 \begin{table}[H]\centering\small
 \caption{Classes de défauts retenues et signature physique attendue}\label{tab:defauts}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{0.95cm} p{3.6cm} Y}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.95cm} >{\raggedright\arraybackslash}p{3.6cm} Y}
 \toprule
 \entete Code & Défaut & Signature physique principale \\
 \midrule

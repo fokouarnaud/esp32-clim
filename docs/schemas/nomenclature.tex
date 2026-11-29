@@ -1,10 +1,9 @@
 % GÉNÉRÉ par docs/schemas/gen_nomenclature.py depuis nomenclature.csv — ne pas éditer.
-{\scriptsize\ifdefined\singlespacing\singlespacing\fi\renewcommand{\arraystretch}{1.15}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{longtable}{@{}L{1.1cm}L{5.1cm}c L{4.2cm}L{1.4cm}L{1.6cm}@{}}
-\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule\endhead
-\bottomrule\endfoot
-\rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements existants de l'armoire (relevés sur photos, à confirmer sur site)}}\\*
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
+\caption{Nomenclature des composants (1/3)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
+\rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements existants de l'armoire (relevés sur photos, à confirmer sur site)}}\\
 Q1 & Disjoncteur de tête C16\newline{\color{gray}Merlin Gerin Multi 9 C60N C16 (photo 07)} & 1 & Protection de l'armoire & existant & \textcolor{acompleter}{à relever}\\
 F1 & Porte-fusibles 2 pôles + fusible\newline{\color{gray}modèle à relever (photo 07)} & 1 & Protection du circuit de commande & existant & \textcolor{acompleter}{à relever}\\
 Q2 & Disjoncteur moteur\newline{\color{gray}Telemecanique GV2 (calibre à relever, photo 07)} & 1 & Protection thermique/magnétique du compresseur & existant & \textcolor{acompleter}{à relever}\\
@@ -21,8 +20,14 @@ B2/B3 & Pressostat combiné HP/BP\newline{\color{gray}modèle à relever (photo 
 B4 & Thermostat de fin de dégivrage\newline{\color{gray}si présent, à vérifier} & 1 & Termine le dégivrage & existant & \textcolor{acompleter}{à relever}\\
 --- & Filtre déshydrateur\newline{\color{gray}à relever (photo 10)} & 1 & Retient humidité et impuretés & existant & \textcolor{acompleter}{à relever}\\
 --- & Tube capillaire\newline{\color{gray}longueur/diamètre à relever} & 1 & Organe de détente & existant & \textcolor{acompleter}{à relever}\\
-\addlinespace
-\rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements ajoutés par le système CF-DDF}}\\*
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
+\caption{Nomenclature des composants (2/3)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
+\rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements ajoutés par le système CF-DDF}}\\
 A1 & Carte ESP32\newline{\color{gray}ESP32-DevKitC V4 (clone 38 broches, WROOM-32)} & 1 & Acquisition, diagnostic, web, alertes & possédé & \textcolor{acompleter}{à relever}\\
 K1 & Relais de coupure 5 V\newline{\color{gray}JQC-3FF-S-Z (bobine 69 \si{\ohm}, contact 10 A 250 VAC), contact NF utilisé} & 1 & Coupure KM1 sur défaut grave (US-C1) & possédé & \textcolor{acompleter}{à relever}\\
 Q3 & Transistor NPN\newline{\color{gray}2N2222 (Ic 600 mA)} & 1 & Commande de la bobine K1 & à acheter & \textcolor{acompleter}{à relever}\\
@@ -39,6 +44,14 @@ B6 & Transmetteur de pression BP\newline{\color{gray}0,5--4,5 V, 5 V, 0--300 psi
 TA1 & Pince ampèremétrique\newline{\color{gray}SCT-013-030 (30 A / 1 V)} & 1 & I\_CMP & à acheter & \textcolor{acompleter}{à relever}\\
 TA2 & Pince ampèremétrique\newline{\color{gray}SCT-013-005 (5 A / 1 V)} & 1 & I\_VEV & à acheter & \textcolor{acompleter}{à relever}\\
 TV1 & Capteur de tension\newline{\color{gray}module ZMPT101B (alimenté en 3,3 V)} & 1 & U\_SEC & à acheter & \textcolor{acompleter}{à relever}\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
+\caption{Nomenclature des composants (3/3)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
+\rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements ajoutés par le système CF-DDF (suite)}}\\
 F2 & Fusible 0,5 A + porte-fusible\newline{\color{gray}5$\times$20 mm} & 1 & Protection de TV1 & à acheter & \textcolor{acompleter}{à relever}\\
 B7 & Contact de porte\newline{\color{gray}ILS + aimant} & 1 & PORTE (GPIO39, tirage 10 k\si{\ohm}) & à acheter & \textcolor{acompleter}{à relever}\\
 U3 & Optocoupleur\newline{\color{gray}PC817 + 2 $\times$ 47 k\si{\ohm} 1 W + 1N4007} & 1 & DEGIV (GPIO14) & à acheter & \textcolor{acompleter}{à relever}\\
@@ -54,5 +67,6 @@ H1 & Buzzer actif 5 V + 2N2222 + 1 k\si{\ohm} & 1 & Alarme sonore (GPIO25) & à 
 H2 & Voyant LED + 330 \si{\ohm} & 1 & Alarme visuelle (GPIO26) & à acheter & \textcolor{acompleter}{à relever}\\
 --- & Passifs d'adaptation\newline{\color{gray}10 k\si{\ohm}/12 k\si{\ohm} 1 \% $\times$2, 1 k\si{\ohm} $\times$4, 15 k\si{\ohm} $\times$2, 10 k\si{\ohm} $\times$8, 4,7 k\si{\ohm} $\times$2, 2 k\si{\ohm}, 100 nF $\times$12, 10 \textmu{}F $\times$2, jack 3,5 mm $\times$2} & 1 & Ponts diviseurs, filtres, points milieux, tirages & à acheter & \textcolor{acompleter}{à relever}\\
 --- & Boîtier IP65, borniers, presse-étoupes, gaine Armaflex, pâte thermique, colliers & 1 & Intégration et pose des sondes & à acheter & \textcolor{acompleter}{à relever}\\
-\addlinespace
-\end{longtable}}
+\bottomrule
+\end{tabular}
+\end{table}

@@ -28,27 +28,35 @@ def prix(ligne: dict) -> str:
     return f"{ligne['prix_unitaire_fcfa']} ({tex(ligne['source_prix'])})"
 
 
+LIGNES_PAR_TABLEAU = 16  # tableaux flottants courts plutôt qu'une longtable (régression longtable v4.24)
+
+
+def ligne_tex(l: dict) -> str:
+    desig = tex(l["designation"])
+    if l["reference"] not in ("", "—"):
+        desig += r"\newline{\color{gray}" + tex(l["reference"]) + "}"
+    return " & ".join([tex(l["repere"]), desig, l["qte"], tex(l["role"]), tex(l["statut"]), prix(l)]) + r"\\"
+
+
 def main() -> None:
     lignes = list(csv.DictReader((ICI / "nomenclature.csv").open(encoding="utf-8"), delimiter=";"))
-    out = [
-        "% GÉNÉRÉ par docs/schemas/gen_nomenclature.py depuis nomenclature.csv — ne pas éditer.",
-        r"{\scriptsize\ifdefined\singlespacing\singlespacing\fi\renewcommand{\arraystretch}{1.15}",
-        r"\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}",
-        r"\begin{longtable}{@{}L{1.1cm}L{5.1cm}c L{4.2cm}L{1.4cm}L{1.6cm}@{}}",
-        r"\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & "
-        r"\textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule\endhead",
-        r"\bottomrule\endfoot",
-    ]
+    blocs = []  # (titre de groupe, lignes) découpés en tableaux d'au plus LIGNES_PAR_TABLEAU lignes
     for code, titre in GROUPES.items():
-        out.append(rf"\rowcolor{{vertclair}}\multicolumn{{6}}{{@{{}}l}}{{\textbf{{{titre}}}}}\\*")
-        for l in (x for x in lignes if x["groupe"] == code):
-            desig = tex(l["designation"])
-            if l["reference"] not in ("", "—"):
-                desig += r"\newline{\color{gray}" + tex(l["reference"]) + "}"
-            out.append(" & ".join([tex(l["repere"]), desig, l["qte"], tex(l["role"]),
-                                   tex(l["statut"]), prix(l)]) + r"\\")
-        out.append(r"\addlinespace")
-    out += [r"\end{longtable}}"]
+        grp = [x for x in lignes if x["groupe"] == code]
+        for i in range(0, len(grp), LIGNES_PAR_TABLEAU):
+            blocs.append((titre + (" (suite)" if i else ""), grp[i:i + LIGNES_PAR_TABLEAU]))
+    out = ["% GÉNÉRÉ par docs/schemas/gen_nomenclature.py depuis nomenclature.csv — ne pas éditer."]
+    for n, (titre, grp) in enumerate(blocs, 1):
+        out += [r"\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}",
+                rf"\caption{{Nomenclature des composants ({n}/{len(blocs)})}}",
+                r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c"
+                r">{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}"
+                r">{\raggedright\arraybackslash}p{1.6cm}@{}}",
+                r"\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & "
+                r"\textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule",
+                rf"\rowcolor{{vertclair}}\multicolumn{{6}}{{@{{}}l}}{{\textbf{{{titre}}}}}\\"]
+        out += [ligne_tex(l) for l in grp]
+        out += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (ICI / "nomenclature.tex").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"OK  nomenclature.tex ({len(lignes)} lignes)")
 
