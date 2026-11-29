@@ -1,8 +1,8 @@
 #include "ddf/controleur.h"
 
-#include "ddf/etat_json.h"
-#include "ddf/journal.h"
-#include "ddf/reference.h"
+#include "ddf/web/etat_json.h"
+#include "ddf/journal/journal.h"
+#include "ddf/diagnostic/reference.h"
 
 namespace ddf {
 

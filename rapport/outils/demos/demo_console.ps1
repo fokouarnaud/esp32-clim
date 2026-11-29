@@ -25,6 +25,13 @@ function Commande([string]$c) {
 if ($Demo -eq 'tests') {
   Titre 'Tests unitaires du coeur ddf_core sur PC (PlatformIO, env native)'
   Write-Host '  Le meme code que le firmware : grandeurs, diagnostic, surete, alertes, journal.'
+  Commande 'Get-ChildItem firmware/lib/ddf_core/src/ddf   # coeur range par couche'
+  Get-ChildItem firmware/lib/ddf_core/src/ddf -Directory | ForEach-Object {
+    $m = (Get-ChildItem $_.FullName -Filter *.h | ForEach-Object BaseName) -join ', '
+    Write-Host ('  {0,-12} {1}' -f ($_.Name + '/'), $m)
+  }
+  Write-Host ('  {0,-12} {1}' -f 'controleur', 'orchestration du cycle de 10 s')
+  Start-Sleep -Seconds 6
   Commande 'pio test -e native'
   Set-Location firmware
   & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native

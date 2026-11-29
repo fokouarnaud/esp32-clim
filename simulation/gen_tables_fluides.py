@@ -1,4 +1,4 @@
-"""Génère les tables de saturation embarquées (firmware/lib/ddf_core/src/ddf/tables_fluides.h).
+"""Génère les tables de saturation embarquées (firmware/lib/ddf_core/src/ddf/modele/tables_fluides.h).
 
 Source : CoolProp. Fluides retenus : ceux que CoolProp calcule de façon fiable et réalistes pour
 une enceinte négative au Cameroun. R448A / R449A / R452A ne sont pas dans CoolProp : à ajouter
@@ -14,7 +14,7 @@ import CoolProp.CoolProp as CP
 
 FLUIDES = ["R404A", "R507A", "R22", "R134a", "R290", "R407C"]
 T_MIN, T_MAX, PAS = -50, 65, 5
-SORTIE = Path(__file__).resolve().parent.parent / "firmware/lib/ddf_core/src/ddf/tables_fluides.h"
+SORTIE = Path(__file__).resolve().parent.parent / "firmware/lib/ddf_core/src/ddf/modele/tables_fluides.h"
 
 
 def ident(nom: str) -> str:
@@ -28,7 +28,7 @@ def main() -> None:
         f"// Source : CoolProp {CoolProp.__version__}, pression absolue (bar), {T_MIN}..{T_MAX} degC par pas de {PAS} K.",
         "#pragma once",
         "",
-        '#include "ddf/thermo.h"',
+        '#include "ddf/modele/thermo.h"',
         "",
         "namespace ddf {",
         "namespace fluides {",

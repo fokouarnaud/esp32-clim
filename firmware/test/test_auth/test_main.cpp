@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "ddf/auth.h"
+#include "ddf/web/auth.h"
 
 using namespace ddf;
 

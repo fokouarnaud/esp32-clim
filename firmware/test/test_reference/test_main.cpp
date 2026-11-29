@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-#include "ddf/reference.h"
+#include "ddf/diagnostic/reference.h"
 
 using namespace ddf;
 

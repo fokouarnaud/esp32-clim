@@ -1,7 +1,7 @@
 // US-F1 CA2/CA3 — surveillance de la carte microSD.
 #include <unity.h>
 
-#include "ddf/surveillance_sd.h"
+#include "ddf/journal/surveillance_sd.h"
 
 using namespace ddf;
 

@@ -1,7 +1,7 @@
 // Source hybride : chaque voie vient des capteurs ou du scénario.
 #include <unity.h>
 
-#include "ddf/source_hybride.h"
+#include "ddf/acquisition/source_hybride.h"
 
 using namespace ddf;
 

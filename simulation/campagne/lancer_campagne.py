@@ -56,7 +56,7 @@ def compiler_et_lancer(nb_graines: int) -> None:
         sys.exit("g++ introuvable (installer l'env native de PlatformIO)")
     env = dict(os.environ, PATH=str(Path(gxx).parent) + os.pathsep + os.environ.get("PATH", ""))
     exe = BUILD / "campagne.exe"
-    sources = sorted(str(p) for p in (CORE / "ddf").glob("*.cpp"))
+    sources = sorted(str(p) for p in (CORE / "ddf").rglob("*.cpp"))
     cmd = [gxx, "-std=gnu++14", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{CORE}",
            str(CAMPAGNE / "campagne.cpp"), *sources, "-o", str(exe)]
     subprocess.run(cmd, check=True, env=env)

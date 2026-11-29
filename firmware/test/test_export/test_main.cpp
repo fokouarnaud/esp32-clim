@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-#include "ddf/export_csv.h"
-#include "ddf/journal.h"
+#include "ddf/journal/export_csv.h"
+#include "ddf/journal/journal.h"
 
 using namespace ddf;
 

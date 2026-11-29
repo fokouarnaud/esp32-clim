@@ -5,7 +5,7 @@
 #include <set>
 #include <string>
 
-#include "ddf/persistance.h"
+#include "ddf/modele/persistance.h"
 
 using namespace ddf;
 

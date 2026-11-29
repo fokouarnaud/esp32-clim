@@ -8,9 +8,9 @@
 #include <cstdio>
 #include <cstring>
 
-#include "ddf/diagnostic.h"
-#include "ddf/scenario.h"
-#include "ddf/thermo.h"
+#include "ddf/diagnostic/diagnostic.h"
+#include "ddf/acquisition/scenario.h"
+#include "ddf/modele/thermo.h"
 
 using namespace ddf;
 

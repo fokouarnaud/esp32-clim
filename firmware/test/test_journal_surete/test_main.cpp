@@ -3,7 +3,7 @@
 
 #include <vector>
 
-#include "ddf/journal_surete.h"
+#include "ddf/surete/journal_surete.h"
 
 using namespace ddf;
 

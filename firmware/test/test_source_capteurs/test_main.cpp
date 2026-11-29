@@ -5,9 +5,9 @@
 #include <map>
 #include <vector>
 
-#include "ddf/ds18b20.h"
+#include "ddf/acquisition/ds18b20.h"
 
-#include "ddf/source_capteurs.h"
+#include "ddf/acquisition/source_capteurs.h"
 
 using namespace ddf;
 

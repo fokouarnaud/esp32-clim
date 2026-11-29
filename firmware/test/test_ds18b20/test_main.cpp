@@ -6,7 +6,7 @@
 #include <cstring>
 #include <vector>
 
-#include "ddf/ds18b20.h"
+#include "ddf/acquisition/ds18b20.h"
 
 using namespace ddf;
 

@@ -1,4 +1,4 @@
-// Adaptateurs Arduino des interfaces ddf/bus.h (env `real` uniquement).
+// Adaptateurs Arduino des interfaces ddf/hal/bus.h (env `real` uniquement).
 // Volontairement minces : toute la logique est dans ddf_core et testée sur PC.
 #pragma once
 
@@ -9,9 +9,9 @@
 #include <SPI.h>
 #include <Wire.h>
 
-#include "ddf/bus.h"
-#include "ddf/persistance.h"
-#include "ddf/source_capteurs.h"
+#include "ddf/hal/bus.h"
+#include "ddf/modele/persistance.h"
+#include "ddf/acquisition/source_capteurs.h"
 
 namespace hal {
 
@@ -75,7 +75,7 @@ class SerieArduino : public ddf::LiaisonSerie {
   HardwareSerial& s_;
 };
 
-// GPIO tout-ou-rien (ddf/tor.h) : buzzer, voyant en sortie ; ILS, opto en entrée.
+// GPIO tout-ou-rien (ddf/acquisition/tor.h) : buzzer, voyant en sortie ; ILS, opto en entrée.
 class BrochesArduino : public ddf::BrochesNumeriques {
  public:
   // GPIO39 n'a pas de tirage interne : le tirage 10 kohm de l'ILS est externe (interfaces.md).

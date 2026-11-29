@@ -4,7 +4,7 @@
 #include <cstring>
 #include <string>
 
-#include "ddf/depannage.h"
+#include "ddf/diagnostic/depannage.h"
 
 using namespace ddf;
 

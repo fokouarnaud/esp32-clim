@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "ddf/gsm.h"
+#include "ddf/alertes/gsm.h"
 
 using namespace ddf;
 

@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "ddf/tampon_sd.h"
+#include "ddf/journal/tampon_sd.h"
 
 using namespace ddf;
 

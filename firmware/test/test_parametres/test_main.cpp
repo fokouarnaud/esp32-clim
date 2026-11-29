@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-#include "ddf/parametres.h"
+#include "ddf/modele/parametres.h"
 
 using namespace ddf;
 

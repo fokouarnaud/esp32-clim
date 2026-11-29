@@ -26,7 +26,10 @@ Vérifier le cadrage par une capture de la scène (`get_source_screenshot`) avan
 - Démarrer : `python rapport/outils/enregistrer_demos.py debut <NN_nom> "<titre du bandeau>"`
 - Arrêter : `python rapport/outils/enregistrer_demos.py fin <NN_nom>` → `rapport/videos/<NN_nom>.mp4`
 - Console (tests, campagne) : `rapport/outils/demos/demo_console.ps1 -Demo tests|campagne -Fin <témoin>`
-  dans une fenêtre `powershell -WindowStyle Maximized` ; attendre le fichier témoin puis `fin`.
+  dans une fenêtre `powershell -WindowStyle Maximized` lancée par `Start-Process -PassThru`, puis
+  **`rapport/outils/demos/premier_plan.ps1 -ProcId <id>` AVANT `debut`** (sinon la console s'ouvre
+  derrière VS Code et OBS filme l'éditeur) ; attendre le fichier témoin puis `fin`. Toujours
+  contrôler une image extraite (`ffmpeg -ss <t> -frames:v 1`) avant de valider une prise.
   Script en UTF-8 **avec BOM** (PowerShell 5.1) et couleurs PlatformIO désactivées (console classique).
 - velxio.dev : skill `velxio-sim`. Navigateur Playwright au premier plan et maximisé (un seul onglet,
   panneau d'assistant réduit, `browser_resize 1366x680`), paquet chargé par le 3ᵉ `input[type=file]`
@@ -43,5 +46,8 @@ les scripts du skill `thesis-defense-pptx` (export PNG, `inspect_pptx_overflow.p
 présentation qui les embarque sont ignorées par git (volumineuses, régénérables).
 
 ## Ordre actuel
-01 tests unitaires · 02 campagne de simulation · 03 NORMAL · 04–13 F1 à F10 sur velxio.dev.
+01 tests unitaires (avec l'arborescence du cœur par couche) · 02 campagne de simulation · 03 NORMAL ·
+04–13 F1 à F10 sur velxio.dev · 14 tests de sûreté · 15 banc de capteurs (coupure HP).
+Après une modification du code, refaire 01, 02 et 14 ; les vidéos velxio ne sont à refaire que si
+le contenu aplati des paquets `simulation/velxio/*.zip` change.
 À ajouter après la mise en service : essais provoqués sur l'armoire (F3, F5, F8, F9, F10).

@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "ddf/journal.h"
+#include "ddf/journal/journal.h"
 
 using namespace ddf;
 

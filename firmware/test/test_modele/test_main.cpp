@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-#include "ddf/modele.h"
+#include "ddf/modele/modele.h"
 
 using namespace ddf;
 

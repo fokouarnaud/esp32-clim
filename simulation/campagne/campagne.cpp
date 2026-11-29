@@ -13,7 +13,7 @@
 #include <string>
 
 #include "ddf/controleur.h"
-#include "ddf/journal.h"
+#include "ddf/journal/journal.h"
 
 using namespace ddf;
 
