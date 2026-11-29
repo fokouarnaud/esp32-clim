@@ -1,7 +1,7 @@
 # AGENTS.md — DDF (FDD) d'une enceinte frigorifique négative par ESP32
 
 Projet de formation, spécialité **Froid et climatisation**, Centre de Formation Professionnelle
-**« La Vocation »** (Approche Par Compétence), Odza, Yaoundé — année 2025‑2026.
+**« La Vocation »** (Approche Par Compétence), Odza, Yaoundé — année 2026‑2027.
 Encadreur : M. Junior. Étudiants : Fokou Arnaud, Naoussi Leonel.
 
 Cible : armoire frigorifique inox, groupe **Electrolux MR22T**, fluide **R404A**, **froid négatif (~ -18 °C)**,
@@ -382,7 +382,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 
 **DoD — Rapport v1**
 1. Compilation LaTeX sans erreur ni référence indéfinie (`latexmk` propre), aucune trace « Plomberie sanitaire ».
-2. Couverture conforme : CFP La Vocation, spécialité, 2025‑2026, encadreur, deux étudiants.
+2. Couverture conforme : CFP La Vocation, spécialité, 2026‑2027, encadreur, deux étudiants.
 3. Tous les schémas listés en GOALS présents, générés depuis le dépôt (TikZ / CoolProp / KiCad).
 4. Nomenclature FCFA avec source et date pour chaque prix ; estimations marquées.
 5. Chaque affirmation de l'état de l'art citée (biblatex) ; cours en ligne cité, pas recopié.
@@ -424,7 +424,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 | Q16 | Critères d'acceptation ? | ≤ 15 min, ≥ 80 %, ≤ 1 FA/sem, SMS ≤ 2 min |
 | Q17 | Structure du rapport ? | Mémoire en 6 chapitres, style du gabarit conservé |
 | Q18 | Cadre académique ? | CFP La Vocation (APC), encadreur M. Junior, Fokou Arnaud & Naoussi Leonel |
-| Q19 | Calendrier ? | 2025‑2026, v1 sous ~4 semaines |
+| Q19 | Calendrier ? | 2026‑2027, v1 sous ~4 semaines |
 | Q20 | Prix camerounais ? | En ligne, datés, sourcés + colonne prix constaté |
 | Q21 | Usage du cours en ligne ? | Extraction + citation, identifiants hors dépôt |
 | Q22 | Organisation du dépôt ? | firmware/ simulation/ rapport/ docs/ ; tags v1.0.0 / v2.0.0 |
