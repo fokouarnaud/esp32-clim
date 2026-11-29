@@ -1,0 +1,94 @@
+% Schéma de circulation du fluide frigorigène (R404A) et implantation des capteurs CF-DDF.
+% Armoire négative, groupe Electrolux MR22T, détente par tube capillaire, dégivrage électrique.
+% Codes de voies = PRD-4. Requiert styles_schemas.tex.
+\begin{tikzpicture}[font=\small,
+  flux/.style={postaction={decorate}, decoration={markings,
+               mark=at position #1 with {\arrow{Stealth[length=2.6mm]}}}}, flux/.default=0.55,
+  serpentin/.style={decorate, decoration={zigzag, segment length=3.2mm, amplitude=2.6mm}},
+  spire/.style={decorate, decoration={coil, aspect=0.45, segment length=2.4mm, amplitude=1.6mm}},
+  ventilo/.style={circle, draw=vertnuit, fill=white, line width=0.8pt, minimum size=7mm,
+                  inner sep=0pt, font=\scriptsize\bfseries}]
+
+  % ---------- Enceinte isolée ----------
+  \draw[vertnuit, dashed, line width=0.8pt, fill=fluBP!4] (-1.6,-1.7) rectangle (5.4,2.3);
+  \node[anchor=south east, font=\scriptsize\bfseries, text=vertnuit] at (5.4,2.32)
+        {Enceinte isolée (consigne $\approx -18$\,°C)};
+
+  % ---------- Évaporateur ----------
+  \draw[vertnuit, fill=white, rounded corners=2pt] (0.15,-0.2) rectangle (4.65,1.0);
+  \draw[tuyau, fluBP, serpentin] (0.4,0.4) -- (4.4,0.4);
+  \node[etiq, anchor=north] at (2.4,-0.2) {Évaporateur (ailettes)};
+  \node[ventilo] (m3) at (1.2,1.6) {M3};
+  \node[etiq, anchor=west] at (1.65,1.6) {ventilateur évaporateur};
+  % Résistance de dégivrage
+  \draw[gray!70!black, line width=0.9pt, decorate,
+        decoration={zigzag, segment length=2mm, amplitude=1mm}] (0.7,-1.0) -- (4.1,-1.0);
+  \node[etiq, anchor=north] at (2.4,-1.1) {E1 résistance de dégivrage $\rightarrow$ opto PC817 : \codevoie{DEGIV}};
+  % Sonde d'ambiance et porte
+  \node[capteur, label={[code]below:\codevoie{T_AMB}}] at (4.9,1.75) {T};
+  \draw[vertnuit, line width=2pt] (-1.6,-1.5) -- (-1.6,0.1);
+  \node[etiq, anchor=east, text=vertnuit] at (-1.7,-0.7) {porte\\ILS :\\\codevoie{PORTE}};
+
+  % ---------- Compresseur ----------
+  \node[circle, draw=vertnuit, fill=vertclair, line width=1pt, minimum size=13mm,
+        font=\scriptsize\bfseries, align=center] (cmp) at (8.8,0.4) {M1};
+  \node[etiq, anchor=north] at (8.8,-0.3) {Compresseur hermétique\\Electrolux MR22T};
+
+  % ---------- Aspiration (BP vapeur) ----------
+  \draw[tuyau, fluBP, flux=0.22] (4.4,0.4) -- (cmp.west);
+  \node[capteur, label={[code]above:\codevoie{T_ASP}}] at (6.1,0.4) {T};
+  \draw[fluBP, line width=0.8pt] (6.9,0.4) -- (6.9,-0.55);
+  \node[capteur, label={[code]below:\codevoie{P_BP}}] at (6.9,-0.75) {P};
+  \fill[fluBP] (6.9,0.4) circle (1.6pt);
+
+  % ---------- Refoulement (HP vapeur) ----------
+  \draw[tuyau, fluHPvap, flux=0.45] (cmp.north) -- (8.8,4.6) -- (8.1,4.6);
+  \node[capteur, label={[code]right:\codevoie{T_REF}}] at (8.8,2.0) {T};
+  \draw[fluHPvap, line width=0.8pt] (8.8,4.0) -- (9.65,4.0);
+  \node[capteur, label={[code]right:\codevoie{P_HP}}] at (9.85,4.0) {P};
+  \fill[fluHPvap] (8.8,4.0) circle (1.6pt);
+
+  % ---------- Pressostat combiné HP/BP (existant) ----------
+  \node[bloc, minimum width=2.3cm] (kp) at (11.3,1.2) {B2 / B3\\pressostat\\combiné HP/BP\\(existant)};
+  \draw[gray!60!black, densely dashed] (8.8,3.0) -| (kp.north);
+  \draw[gray!60!black, densely dashed] (7.45,0.4) |- (11.3,-1.2) -- (kp.south);
+  \fill[fluHPvap] (8.8,3.0) circle (1.4pt);
+  \fill[fluBP] (7.45,0.4) circle (1.4pt);
+
+  % ---------- Condenseur ----------
+  \draw[tuyau, fluHPvap] (8.1,4.6) -- (7.9,4.6);
+  \draw[tuyau, fluHPliq, serpentin] (7.9,4.6) -- (4.5,4.6);
+  \draw[vertnuit, rounded corners=2pt] (4.3,4.0) rectangle (8.1,5.2);
+  \node[etiq, anchor=north] at (6.2,4.0) {Condenseur à air};
+  \node[ventilo] (m2) at (6.2,5.85) {M2};
+  \node[etiq, anchor=west] at (6.65,5.85) {ventilateur condenseur};
+  \draw[fleche, orange!80!black, line width=0.9pt] (6.2,6.25) -- ++(0,0.55)
+        node[above, etiq] {chaleur rejetée};
+  \node[bloc] (dht) at (10.5,5.85) {DHT11\\air entrée\\condenseur};
+  \node[code, anchor=west] at (11.25,5.85) {\codevoie{T_ACO} / \codevoie{HR_LOC}};
+  \draw[fleche, gray!70!black] (9.5,5.6) -- (8.3,5.1);
+
+  % ---------- Ligne liquide (HP liquide) ----------
+  \draw[tuyau, fluHPliq] (4.5,4.6) -- (3.3,4.6);
+  \node[draw=vertnuit, fill=white, minimum width=1.1cm, minimum height=0.42cm,
+        rounded corners=3pt] (fd) at (2.75,4.6) {};
+  \node[etiq, anchor=south] at (2.75,4.85) {filtre déshydrateur};
+  \draw[tuyau, fluHPliq, flux=0.25] (2.2,4.6) -- (-0.6,4.6);
+  \node[capteur, label={[code]below:\codevoie{T_LIQ}}] at (0.3,4.6) {T};
+
+  % ---------- Tube capillaire (détente) ----------
+  \draw[tuyau, fluHPliq] (-0.6,4.6) -- (-0.6,4.2);
+  \draw[line width=1.1pt, fluBP, spire] (-0.6,4.2) -- (-0.6,1.15);
+  \node[etiq, anchor=east] at (-0.85,3.3) {tube\\capillaire\\(détente)};
+  \draw[tuyau, fluBP, flux] (-0.6,1.15) -- (-0.6,0.4) -- (0.4,0.4);
+  \node[capteur, label={[code]left:\codevoie{T_EVI}}] at (-0.6,0.75) {T};
+
+  % ---------- Légende ----------
+  \begin{scope}[shift={(-1.6,-2.55)}]
+    \draw[tuyau, fluHPvap] (0,0) -- (0.6,0); \node[etiq, anchor=west] at (0.7,0) {HP vapeur (refoulement)};
+    \draw[tuyau, fluHPliq] (3.9,0) -- (4.5,0); \node[etiq, anchor=west] at (4.6,0) {HP liquide};
+    \draw[tuyau, fluBP] (6.5,0) -- (7.1,0); \node[etiq, anchor=west] at (7.2,0) {BP (détente, évaporation, aspiration)};
+    \node[capteur] at (0.3,-0.5) {T}; \node[etiq, anchor=west] at (0.7,-0.5) {sonde DS18B20 (bus 1-Wire GPIO13)};
+    \node[capteur] at (6.8,-0.5) {P}; \node[etiq, anchor=west] at (7.2,-0.5) {transmetteur 0,5--4,5\,V sur vanne Schrader};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+\pageTitre{ANNEXES}
+
+\section*{Annexe A -- Reproduire les figures du rapport}
+Toutes les figures techniques sont générées depuis le dépôt du projet, par des commandes à lancer
+depuis la racine du dépôt :
+\begin{itemize}
+  \item diagramme enthalpique (CoolProp) :\\
+        \texttt{python} \nolinkurl{rapport/outils/diagramme_enthalpique.py}
+  \item schémas frigorifique, de puissance et de commande et nomenclature, en TikZ :\\
+        \texttt{python} \nolinkurl{docs/schemas/construire.py}
+  \item campagne de simulation, figures et tableaux des chapitres 4 et 5 :\\
+        \texttt{python} \nolinkurl{simulation/campagne/lancer_campagne.py}
+  \item logo du centre de formation (traitement de la photo) :\\
+        \texttt{python} \nolinkurl{rapport/outils/traiter_logo.py}
+\end{itemize}

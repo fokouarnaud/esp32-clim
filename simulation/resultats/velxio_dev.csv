@@ -1,0 +1,12 @@
+scenario;confirmation_t_s;classe_confirmee;delai_s;relais;premiere_coupure_t_s;capture
+NORMAL;-;AUCUN;-;OK;-;velxio_dev_scenario_0.png
+F1;3970;F1;370;OK;-;velxio_dev_f1.png
+F2;3970;F2;370;OK;-;-
+F3;3940;F3;340;OK;-;velxio_dev_scenario_3.png
+F4;3970;F4;370;OK;-;velxio_dev_scenario_4.png
+F5;3970;F5;370;OK;-;velxio_dev_scenario_5.png
+F6;3950;F6;350;OK;-;velxio_dev_scenario_6.png
+F7;3970;F7;370;OK;-;velxio_dev_scenario_7.png
+F8;3970;F8;370;OK;-;velxio_dev_scenario_8.png
+F9;3940;F9;340;COUPE;3900;velxio_dev_scenario_9.png
+F10;3890;F10;290;OK;-;velxio_dev_scenario_10.png

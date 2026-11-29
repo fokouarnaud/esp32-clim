@@ -1,0 +1,20 @@
+% =============================================================================
+%  CHAPITRE 3 — MÉTHODOLOGIE ET CONCEPTION (rédaction partielle)
+% =============================================================================
+\partie{CHAPITRE 3}{MÉTHODOLOGIE ET CONCEPTION\\ DU SYSTÈME CF-DDF}
+
+Ce chapitre présente l'instrumentation du circuit frigorifique, l'insertion du système dans les
+circuits de puissance et de commande existants, et la nomenclature des composants. Tous les
+schémas sont générés depuis le dépôt du projet (TikZ/circuitikz).
+
+\section{Circuit frigorifique instrumenté}
+Cinq sondes DS18B20 étanches, montées sur les tuyauteries avec pâte thermique et isolant,
+mesurent le refoulement, l'entrée et la sortie du capillaire, l'aspiration et l'air de
+l'enceinte ; un DHT11 mesure l'air à l'entrée du condenseur ; deux transmetteurs de pression,
+vissés sur les vannes Schrader existantes, mesurent la HP et la BP (figure~\ref{fig:circuit-frigorifique}).
+
+\def\schemas{../docs/schemas/}
+\input{../docs/schemas/inclure_rapport}
+
+\section{Matrice symptômes -- défauts}
+\AC{tableau généré depuis la source unique partagée avec le firmware (US-H2)}

@@ -1,0 +1,17 @@
+% Tableau partagé : rapport de projet (chapitre 2) et article de revue.
+\begin{table}[H]\centering\small
+\caption{Comparaison des familles de méthodes pour une armoire surveillée par ESP32}\label{tab:comparaison}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.0cm} Y Y Y}
+\toprule
+\entete Critère & Règles sur résidus (SRB) & Modèle physique & Apprentissage sur données \\
+\midrule
+Données d'entraînement & faibles : référence saine & faibles, mais modèle à paramétrer & importantes, saines et en défaut \\
+Connaissance experte & forte (règles) & forte (modélisation) & faible \\
+Explicabilité & élevée & élevée & faible à moyenne \\
+Calcul sur ESP32 & très faible & moyen & faible (petit modèle) à impossible (modèle de fondation) \\
+Défauts simultanés & difficile & possible (découplage) & possible si appris \\
+Adaptation à une autre armoire & réapprendre la référence & refaire le modèle & réentraîner \\
+Références & \autocite{rossi1997,kim2008nist} & \autocite{li2007decoupling,li2004aceee,wichman2009} & \autocite{tassou2005,soltani2022,zhao2019ai} \\
+\bottomrule
+\end{tabularx}
+\end{table}

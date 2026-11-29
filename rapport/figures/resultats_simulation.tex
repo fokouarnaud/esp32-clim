@@ -1,0 +1,47 @@
+% GÉNÉRÉ par simulation/campagne/lancer_campagne.py — ne pas éditer.
+\newcommand{\SimGraines}{20}
+\newcommand{\SimEssais}{220}
+\newcommand{\SimEssaisDefaut}{200}
+\newcommand{\SimBonsDefaut}{200}
+\newcommand{\SimTauxBons}{100}
+\newcommand{\SimDansDelai}{200}
+\newcommand{\SimDelaiMin}{290}
+\newcommand{\SimDelaiMax}{380}
+\newcommand{\SimDelaiMoy}{357}
+\newcommand{\SimAlarmesNormal}{0}
+\newcommand{\SimFaJours}{140}
+\newcommand{\SimFaConfirmations}{0}
+\newcommand{\SimFaCoupures}{0}
+\newcommand{\SimCoupuresFneuf}{20}
+\newcommand{\SimCoupuresAutres}{0}
+\newcommand{\SimCausesCoupure}{U\_MIN}
+\newcommand{\SimRampeEssais}{150}
+\newcommand{\SimRampeBons}{150}
+\newcommand{\SimRampeMax}{550}
+\newcommand{\SimRampeOk}{oui}
+\newcommand{\SimCoupureFneufMin}{270}
+\newcommand{\SimCoupureFneufMax}{290}
+\newcommand{\SimRampeMoyLente}{484}
+\newcommand{\SimRampeMoyRapide}{307}
+\newcommand{\TableauDelaisSimulation}{%
+\begin{table}[H]\centering\footnotesize
+\caption{Résultats de la campagne de simulation par défaut (20 graines de bruit par scénario)}\label{tab:sim-delais}
+\begin{tabular}{l l c c c c c}
+\toprule
+\entete Code & Défaut & Bien classés & \multicolumn{3}{c}{Délai de confirmation (s)} & Coupures \\
+\entete & & & min & moyen & max & \\
+\midrule
+F1 & Manque de fluide & 20/20 & 360 & 371 & 380 & 0 \\
+F2 & Surcharge & 20/20 & 360 & 369 & 380 & 0 \\
+F3 & Mauvaise condensation & 20/20 & 350 & 362 & 370 & 0 \\
+F4 & Évaporateur givré & 20/20 & 360 & 370 & 380 & 0 \\
+F5 & Ventilateur évap. arrêté & 20/20 & 360 & 370 & 380 & 0 \\
+F6 & Capillaire obstrué & 20/20 & 340 & 352 & 360 & 0 \\
+F7 & Compresseur inefficace & 20/20 & 370 & 370 & 370 & 0 \\
+F8 & Porte / isolation & 20/20 & 370 & 370 & 370 & 0 \\
+F9 & Sous-tension & 20/20 & 340 & 344 & 350 & 20 \\
+F10 & Défaut de capteur & 20/20 & 290 & 290 & 290 & 0 \\
+NORMAL & Fonctionnement sain & 20/20 sans alarme & -- & -- & -- & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}}

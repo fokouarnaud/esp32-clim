@@ -1,0 +1,312 @@
+% =============================================================================
+%  ARTICLE DE REVUE — Détection et diagnostic de défauts (DDF) des enceintes
+%  frigorifiques à compression de vapeur : état de l'art et méthode pour une
+%  armoire négative à tube capillaire surveillée par microcontrôleur.
+%  Compilation (depuis rapport/article/) : latexmk -pdf article_revue.tex
+%  Sources partagées avec le rapport de projet : ../bib, ../figures, ../img (une seule version).
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[scaled=0.95]{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,amsmath,amssymb}
+\usepackage[locale=FR]{siunitx}
+\usepackage{array,tabularx,booktabs,float}
+\usepackage[labelsep=colon,font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,positioning,shapes.geometric,calc,fit,shadows,decorations.pathmorphing}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{../bib/references.bib}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2.5em}
+\appto{\bibsetup}{\raggedright}
+\setlist{itemsep=1pt, topsep=3pt}
+
+\definecolor{vertnuit}{HTML}{1B4D1F}\definecolor{vertfonce}{HTML}{2E7D32}
+\definecolor{vertmoyen}{HTML}{66BB6A}\definecolor{vertclair}{HTML}{DCEFD9}
+\definecolor{acompleter}{HTML}{E65100}
+\newcommand{\entete}{\rowcolor{vertclair}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\input{../figures/cycle_r404a_valeurs}
+
+\title{\bfseries Détection et diagnostic de défauts des enceintes frigorifiques à compression de
+vapeur : revue de l'état de l'art et choix d'une méthode pour une armoire négative à tube
+capillaire surveillée par microcontrôleur}
+\author{Arnaud \textsc{Fokou} \quad et \quad Leonel \textsc{Naoussi}\\[3pt]
+\small Centre de Formation Professionnelle \enquote{La Vocation}, Odza, Yaoundé, Cameroun\\
+\small Spécialité Froid et climatisation \quad -- \quad Encadreur : M.~Junior}
+\date{Novembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Résumé.} Une panne qui dégrade la production de froid d'une enceinte négative est
+souvent découverte trop tard, alors que la marchandise est déjà perdue. Cet article passe en revue
+les méthodes de détection et de diagnostic de défauts (DDF) des machines à compression de vapeur,
+afin de choisir une méthode applicable à une armoire négative au R404A, à détente par tube
+capillaire, surveillée par un microcontrôleur ESP32 sans connexion internet permanente. À partir
+des revues de référence et de seize travaux de recherche analysés, dont dix en texte intégral,
+nous comparons les méthodes à base de règles, à modèle physique et fondées sur les données,
+ainsi que l'apprentissage embarqué et les modèles de fondation pour séries temporelles. Les
+résultats montrent que les défauts de charge en fluide et de restriction dominent sur le terrain,
+qu'une détente à section fixe rend ces défauts plus visibles, et que les classifieurs
+d'apprentissage perdent leur fiabilité hors des régimes vus à l'entraînement. Pour une machine
+ancienne, sans modèle constructeur ni historique de défauts, une méthode à base de règles sur
+résidus, avec une référence saine apprise sur site, offre le meilleur compromis entre
+explicabilité, coût et fiabilité ; elle prépare le jeu de données nécessaire aux méthodes par
+apprentissage.
+
+\smallskip\noindent\textbf{Mots-clés :} détection et diagnostic de défauts ; réfrigération ;
+R404A ; tube capillaire ; méthode statistique à règles ; TinyML ; ESP32.
+
+\smallskip\noindent\textbf{Abstract.} This review surveys fault detection and diagnosis (FDD)
+methods for vapor-compression refrigeration in order to select one for a low-temperature R404A
+cabinet with capillary-tube expansion, monitored offline by an ESP32 microcontroller. Field data
+show that charge and restriction faults dominate; fixed expansion devices make them more visible;
+machine-learning classifiers lose reliability outside trained operating regimes. A rule-based
+residual method with an on-site learned fault-free reference is retained for the first phase.
+\end{abstract}
+
+% -----------------------------------------------------------------------------
+\section{Introduction}
+Selon l'Institut international du froid, environ 13\,\% de la production alimentaire mondiale est
+perdue faute de réfrigération ; ces 475 millions de tonnes pourraient nourrir 950 millions de
+personnes par an, et les pertes sont plus élevées dans les pays en développement
+\autocite{iir2020nutrition}. Dans ce contexte, une panne d'armoire frigorifique non détectée a un
+coût sanitaire, financier et matériel. La détection et le diagnostic automatiques de défauts (DDF,
+en anglais FDD) visent à reconnaître un défaut avant qu'il ne provoque la perte de la marchandise
+ou la destruction du compresseur \autocite{katipamula2005a,isermann2006}.
+
+Le cas étudié est une armoire négative (consigne voisine de $-18$\,°C) équipée d'un groupe
+hermétique Electrolux MR22T au R404A, d'un tube capillaire et d'un dégivrage électrique,
+exploitée au Cameroun sur un réseau électrique instable et sans internet fiable. Cet article
+répond à trois questions de recherche :
+\begin{description}[leftmargin=1.2cm, style=nextline]
+  \item[QR1] Quels défauts et quelles grandeurs mesurables caractérisent le mauvais refroidissement
+             d'une enceinte à compression de vapeur ?
+  \item[QR2] Quelle famille de méthodes de DDF convient à une machine ancienne, sans modèle
+             constructeur ni données en défaut, surveillée par un microcontrôleur ?
+  \item[QR3] Quelles lacunes de la littérature concernent ce type d'équipement et de contexte ?
+\end{description}
+
+% -----------------------------------------------------------------------------
+\section{Méthodologie de la revue}
+\paragraph{Sources.} La recherche est partie des revues de référence du domaine
+\autocite{katipamula2005a,katipamula2005b,kim2018review,zhao2019ai,mirnaghi2020,chen2023review},
+puis a remonté vers les articles fondateurs sur les machines à compression de vapeur et descendu
+vers les travaux récents consacrés à la réfrigération et à l'apprentissage embarqué. Les notices
+ont été vérifiées dans les bases FRIDOC (IIF), OSTI, PubMed Central, arXiv et sur les sites des
+éditeurs.
+
+\paragraph{Critères d'inclusion.} Travaux publiés dans une revue à comité de lecture, un rapport
+d'organisme public ou des actes de conférence ; portant sur la DDF de machines à compression de
+vapeur, sur les données publiques de DDF, ou sur l'apprentissage automatique exploitable par un
+microcontrôleur ou dans le cloud. Les ouvrages de référence, normes et règlements sont cités pour
+les bases physiques et réglementaires.
+
+\paragraph{Extraction.} Pour chaque travail, nous avons relevé le système étudié, la méthode, les
+défauts traités, les résultats chiffrés et l'apport pour le cas étudié. Le niveau de lecture est
+indiqué : texte intégral (T) lorsque le texte était en accès libre, résumé et notice (R) sinon
+(tableau~\ref{tab:travaux}).
+
+% -----------------------------------------------------------------------------
+\section{Bases physiques et défauts du circuit (QR1)}
+
+\subsection{Grandeurs du frigoriste}
+Le frigoriste raisonne sur des écarts aux températures de saturation $T_{sat}(p)$ (rosée côté
+basse pression, bulle côté haute pression) \autocite{stoecker1982,ashrae2022refrig} :
+\begin{equation}
+  SH = T_{asp} - T_{sat,ev}(p_{BP}), \quad
+  SC = T_{sat,cd}(p_{HP}) - T_{liq}, \quad
+  \Delta T_{app} = T_{sat,cd}(p_{HP}) - T_{air,cd}.
+\end{equation}
+La surchauffe $SH$, le sous-refroidissement $SC$ et l'approche du condenseur $\Delta T_{app}$
+sont les grandeurs qu'un technicien relève au manifold. Avec un tube capillaire, organe de section
+fixe, la charge en fluide est critique et les pressions s'équilibrent à l'arrêt (environ
+\FluPeqTrente\,bar relatifs à 30\,°C en R404A) \autocite{stoecker1982}. La bibliothèque CoolProp
+traite le R404A comme un fluide pseudo-pur, dont les pressions de bulle et de rosée sont données
+par des équations auxiliaires \autocite{bell2014coolprop}.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=0.78\textwidth]{../img/diagramme_ph_r404a.png}
+  \caption{Diagramme enthalpique du R404A et cycle théorique de l'armoire (CoolProp) : évaporation
+  \CyTev\,°C, condensation \CyTcd\,°C, surchauffe \CySH\,K, sous-refroidissement \CySC\,K ;
+  COP \CyCOP, refoulement \CyTref\,°C, taux de compression \CyTaux.}\label{fig:ph}
+\end{figure}
+
+Le cycle théorique de la figure~\ref{fig:ph} illustre la sévérité du froid négatif : un taux de
+compression de \CyTaux{} et un COP de \CyCOP{} rendent l'installation sensible à toute dégradation
+de l'échange à l'évaporateur ou au condenseur. Le R404A présente en outre un potentiel de
+réchauffement planétaire de 3\,922 \autocite{ue517-2014} ; son usage en entretien est restreint en
+Europe depuis 2025 \autocite{ue2024-573}, et la réduction des HFC est organisée mondialement par
+l'amendement de Kigali \autocite{kigali2016}. Une fuite est donc à la fois une panne et une
+émission à fort impact.
+
+\subsection{Défauts fréquents}
+\textcite{breuker1998a} ont établi, à partir de registres de maintenance, la liste des défauts
+fréquents des climatiseurs de toiture : fuite de fluide, fuite des clapets du compresseur,
+restriction de la ligne liquide, encrassement du condenseur et de l'évaporateur. Le NIST a imposé
+six types de défauts à une pompe à chaleur \autocite{kim2008nist}, et \textcite{wichman2009} ont
+étudié les mêmes familles sur des chambres froides commerciales. Sur le terrain,
+\textcite{li2004aceee} ont trouvé 71\,\% de machines en défaut sur 21 climatiseurs, dont 52\,\%
+avec une restriction du filtre déshydrateur et 48\,\% avec un défaut de charge ; 38\,\% cumulaient
+plus de deux défauts. Nous en déduisons dix classes de défauts pour l'armoire
+(tableau~\ref{tab:classes}).
+
+\begin{table}[H]\centering\small
+\caption{Classes de défauts retenues et signature physique attendue (réponse à QR1)}\label{tab:classes}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.9cm} >{\raggedright\arraybackslash}p{4.0cm} Y}
+\toprule
+\entete Code & Défaut & Signature principale \\
+\midrule
+F1 & Manque de fluide (fuite) & BP et HP basses, surchauffe élevée, sous-refroidissement faible, courant bas \\
+F2 & Surcharge en fluide & HP élevée, sous-refroidissement élevé, surchauffe faible \\
+F3 & Mauvaise condensation & HP et approche du condenseur élevées, refoulement chaud \\
+F4 & Évaporateur givré ou encrassé & BP basse, surchauffe faible, enceinte qui se réchauffe \\
+F5 & Ventilateur d'évaporateur arrêté & comme F4, avec courant du ventilateur nul \\
+F6 & Capillaire ou filtre obstrué & BP basse, surchauffe et sous-refroidissement élevés \\
+F7 & Compresseur inefficace & BP haute, HP basse, courant bas \\
+F8 & Isolation, porte ou joint & charge thermique élevée, enceinte chaude \\
+F9 & Sous-tension ou coupure & tension basse, courant compresseur en hausse \\
+F10 & Défaut de capteur & mesure absente, hors plage ou incohérente \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section{Résultats de la revue (QR2)}
+
+\subsection{Taxonomie}
+\textcite{katipamula2005a} classent les méthodes en trois familles, à la suite de la taxonomie des
+procédés industriels \autocite{venkat2003} : à modèle quantitatif, à modèle qualitatif et fondées
+sur l'historique des données (figure~\ref{fig:taxo}). Le processus de DDF comprend la détection,
+le diagnostic, l'évaluation de l'impact et la décision.
+
+\begin{figure}[H]\centering
+  \resizebox{\textwidth}{!}{\input{../figures/taxonomie_ddf}}
+  \caption{Taxonomie des méthodes de DDF d'après \textcite{katipamula2005a} et position de la
+  méthode retenue.}\label{fig:taxo}
+\end{figure}
+
+\subsection{Méthodes à base de règles}
+La méthode statistique à règles (SRB) de \textcite{rossi1997} compare les grandeurs mesurées à un
+modèle du fonctionnement normal ; les résidus servent à la détection, par un test statistique, et
+au diagnostic, par des règles portant sur leur sens de variation. Elle n'utilise que des
+températures et une humidité ; \textcite{breuker1998b} en ont évalué la sensibilité et le taux de
+fausses alarmes. Le rapport du NIST détaille trois briques \autocite{kim2008nist} :
+\begin{enumerate}
+  \item un modèle de référence polynomial, fonction des températures d'air extérieure et
+        intérieure et du point de rosée intérieur, pour sept grandeurs (évaporation,
+        condensation, refoulement, surchauffe, sous-refroidissement, écarts d'air aux échangeurs) ;
+  \item un détecteur de régime permanent, qui n'autorise le diagnostic que si l'écart-type de chaque
+        grandeur sur une fenêtre glissante reste inférieur à trois fois sa valeur saine ;
+  \item un graphe de règles : chaque résidu est classé en hausse, baisse ou neutre, avec une zone
+        neutre $\pm\varepsilon$ calculée pour une confiance de 99\,\% à partir des incertitudes de
+        mesure, de modèle et de répétabilité ; le défaut retenu est celui dont la probabilité
+        dépasse celle du fonctionnement sain.
+\end{enumerate}
+Les auteurs notent qu'un détendeur thermostatique compense une partie des défauts, alors qu'un
+organe de détente fixe les laisse mieux apparaître : constat favorable à une armoire à capillaire.
+
+\subsection{Méthodes à modèle physique}
+\textcite{li2007decoupling} ont proposé des caractéristiques découplées et des capteurs virtuels,
+chaque caractéristique n'étant sensible qu'à un seul défaut, ce qui permet de traiter des défauts
+simultanés. Dans leur application de terrain, \textcite{li2004aceee} utilisent l'écart entre
+surchauffe et sous-refroidissement pour la charge, la perte de charge de la ligne liquide pour la
+restriction et les débits d'air résiduels pour l'encrassement ; les données constructeur
+(cartes du compresseur et du détendeur) remplacent tout apprentissage sur site.
+\textcite{wichman2009} ont transposé l'approche aux chambres froides commerciales. Ces méthodes
+exigent cependant un modèle paramétré propre à chaque machine.
+
+\subsection{Méthodes fondées sur les données}
+Les revues décrivent l'essor des classifieurs supervisés, de l'apprentissage non supervisé et des
+méthodes hybrides, tout en soulignant leur besoin de données et leurs limites de robustesse
+\autocite{zhao2019ai,mirnaghi2020,chen2023review}. En réfrigération, \textcite{tassou2005}
+distinguent par intelligence artificielle la fuite de la surcharge. \textcite{soltani2022} ont
+comparé cinq classifieurs sur vingt défauts d'une chambre froide au R134a simulée par un modèle
+Simscape industriel (14 grandeurs) : SVM et LDA atteignent 99,6\,\% et 99,8\,\% de bonnes
+classifications sans fausse alarme dans les régimes d'entraînement, mais l'exactitude du SVM tombe
+à 76\,\% avec 92\,\% de faux positifs lorsque la consigne, la charge et l'ambiance changent, et ne
+remonte à 95\,\% qu'après réentraînement sur des régimes plus variés. \textcite{behfar2017}
+rappellent qu'un supermarché perd 15 à 20\,\% de sa charge de fluide par an et constatent que la
+DDF de ce secteur est encore jeune, faute de données en défaut à sévérité connue. Le plus grand jeu
+de données public étiqueté couvre sept systèmes CVC de bâtiments (257 cas de défaut, 8 milliards
+d'échantillons au pas d'une minute), sans aucune armoire ni chambre froide \autocite{granderson2023}.
+
+\subsection{Embarqué et modèles de fondation}
+Le TinyML permet l'inférence sur microcontrôleur \autocite{warden2019tinyml} ; le banc MLPerf Tiny
+évalue exactitude, latence et énergie, et sa tâche d'anomalie repose sur un autoencodeur d'environ
+270~Ko visant une AUC de 0,85 \autocite{banbury2021}, taille compatible avec un ESP32
+\autocite{ibrahim2019esp32}. Les modèles de fondation pour séries temporelles prévoient sans
+entraînement spécifique : Chronos (20 à 710 millions de paramètres) \autocite{ansari2024chronos},
+MOMENT (40 à 385 millions, avec une tâche de détection d'anomalies) \autocite{goswami2024moment},
+TimesFM (200 millions) \autocite{das2024timesfm}. Leur taille les réserve au cloud.
+
+\subsection{Synthèse des travaux}
+\input{../figures/tableau_travaux}
+
+% -----------------------------------------------------------------------------
+\section{Discussion}
+
+\subsection{Comparaison des familles et réponse à QR2}
+\input{../figures/tableau_comparaison}
+
+Trois résultats orientent le choix. D'abord, les défauts dominants sur le terrain (charge,
+restriction) marquent directement la surchauffe et le sous-refroidissement, d'autant plus nettement
+que la détente est fixe \autocite{li2004aceee,kim2008nist}. Ensuite, les méthodes à modèle physique
+exigent des données constructeur indisponibles pour une armoire ancienne. Enfin, les classifieurs
+se dégradent hors des régimes appris \autocite{soltani2022}, alors qu'aucune donnée en défaut
+n'existe pour notre machine. Nous retenons donc, pour une première phase, une méthode à base de
+règles sur résidus combinant les briques de la littérature :
+\begin{itemize}
+  \item une référence saine apprise sur site (moyenne et écart-type de chaque grandeur, sur 24 à
+        48~heures de marche stabilisée), à la place du modèle de fonctionnement normal ;
+  \item un codage hausse / normal / baisse à $k$ écarts-types avec un plancher par grandeur,
+        équivalent déterministe de la zone neutre du NIST ;
+  \item une matrice symptômes $\rightarrow$ défauts avec score de concordance, persistance, et
+        inhibition après démarrage et pendant le dégivrage (rôle du détecteur de régime
+        permanent) ;
+  \item des grandeurs physiques voisines des caractéristiques découplées, à savoir la surchauffe, le
+        sous-refroidissement, l'approche du condenseur, l'écart de refoulement et le courant
+        normalisé du compresseur ;
+  \item un traitement prioritaire des défauts de capteur.
+\end{itemize}
+Les données étiquetées ainsi journalisées permettront ensuite d'entraîner un petit modèle embarqué,
+le moteur de règles restant actif en secours, puis d'évaluer les modèles de fondation dans le cloud.
+
+\subsection{Lacunes (QR3)}
+\begin{enumerate}
+  \item Les travaux portent surtout sur les climatiseurs, les pompes à chaleur, les groupes d'eau
+        glacée et le froid de supermarché ; les petites armoires négatives à capillaire sont peu
+        étudiées.
+  \item L'alerte hors ligne (SMS) sur un réseau électrique instable n'est presque pas traitée ; les
+        méthodes publiées supposent un superviseur connecté.
+  \item Aucun jeu de données public ne correspond à ce type d'équipement \autocite{granderson2023}.
+  \item Nous n'avons trouvé aucune étude sur la maintenance du froid commercial au Cameroun.
+\end{enumerate}
+
+\subsection{Limites de l'étude}
+Cette revue n'applique pas de protocole systématique (de type PRISMA) : elle part des revues de
+référence et des articles qu'elles citent. Dix des seize travaux ont été lus en texte intégral ; les autres,
+publiés chez des éditeurs dont le texte n'est pas en accès libre, ont été analysés à partir de leur
+résumé et de leur notice, ce qui est signalé dans le tableau~\ref{tab:travaux}. Les chiffres du
+cycle de la figure~\ref{fig:ph} reposent sur des hypothèses et seront remplacés par des mesures.
+
+% -----------------------------------------------------------------------------
+\section{Conclusion}
+La littérature décrit trois familles de méthodes complémentaires. Pour une armoire négative à tube
+capillaire, ancienne et surveillée par un microcontrôleur sans connexion permanente, les défauts
+dominants (charge, restriction) se lisent bien dans la surchauffe et le sous-refroidissement, et
+une méthode à base de règles sur résidus avec référence apprise sur site offre le meilleur
+compromis entre explicabilité, coût et fiabilité. Ce choix répond au manque de données en défaut et
+constitue la première étape d'une démarche progressive vers l'apprentissage embarqué puis les
+modèles de fondation, qui sera validée par des défauts provoqués sur site.
+
+\printbibliography[title={Références}]
+\end{document}

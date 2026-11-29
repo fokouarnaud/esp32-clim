@@ -1,0 +1,47 @@
+---
+name: enregistrer-demos
+description: Enregistre avec OBS Studio des vidéos d'écran des démonstrations CF-DDF (tests unitaires, campagne de simulation, scénarios velxio.dev, plus tard essais sur site) et les classe dans une présentation PowerPoint pour la soutenance. À utiliser pour « faire des vidéos », « filmer les tests », « enregistrer l'écran avec OBS » ou mettre à jour les démonstrations.
+---
+
+# Enregistrer les démonstrations CF-DDF avec OBS Studio
+
+## 0. Prérequis (une fois)
+- OBS Studio ≥ 30 (WebSocket 5 intégré), ffmpeg, `python -m pip install --user obsws-python python-pptx`.
+- Serveur WebSocket : `%APPDATA%\obs-studio\plugin_config\obs-websocket\config.json`
+  (`server_enabled: true`, port 4455, mot de passe). Modifier **OBS fermé**. Le mot de passe reste
+  hors du dépôt : fichier pointé par `OBS_WS_PASSWORD_FILE` (ou variable `OBS_WS_PASSWORD`).
+- Fermer OBS par `CloseMainWindow()` ; s'il est réduit dans la zone de notification et ne répond pas,
+  un arrêt forcé déclenche au redémarrage la boîte « Détection d'un crash » : choisir
+  **Démarrer en mode normal** (le mode sans échec désactive le WebSocket).
+- Lancer OBS : `obs64.exe --minimize-to-tray --disable-shutdown-check` (répertoire de travail = `bin\64bit`).
+
+## 1. Préparer
+```powershell
+$env:OBS_WS_PASSWORD_FILE = "<fichier du mot de passe, hors dépôt>"
+python rapport/outils/enregistrer_demos.py preparer   # bandeau de titre, micro et son coupés
+```
+Vérifier le cadrage par une capture de la scène (`get_source_screenshot`) avant de filmer.
+
+## 2. Filmer
+- Démarrer : `python rapport/outils/enregistrer_demos.py debut <NN_nom> "<titre du bandeau>"`
+- Arrêter : `python rapport/outils/enregistrer_demos.py fin <NN_nom>` → `rapport/videos/<NN_nom>.mp4`
+- Console (tests, campagne) : `rapport/outils/demos/demo_console.ps1 -Demo tests|campagne -Fin <témoin>`
+  dans une fenêtre `powershell -WindowStyle Maximized` ; attendre le fichier témoin puis `fin`.
+  Script en UTF-8 **avec BOM** (PowerShell 5.1) et couleurs PlatformIO désactivées (console classique).
+- velxio.dev : skill `velxio-sim`. Navigateur Playwright au premier plan et maximisé (un seul onglet,
+  panneau d'assistant réduit, `browser_resize 1366x680`), paquet chargé par le 3ᵉ `input[type=file]`
+  (le sélecteur de fichier du menu est intercepté par Playwright MCP), `Run`, attendre `CONFIRME`
+  puis 10 s avant `fin`. Scripts par scénario : `.playwright-mcp/demo_velxio_<n>.js`.
+
+## 3. Classer pour la soutenance
+```powershell
+python rapport/outils/build_demos.py
+```
+→ `rapport/presentation_demonstrations.pptx` (une diapositive par vidéo intégrée, vignette au moment du
+résultat, « à observer » / « résultat attendu ») et `docs/demos.md` (index versionné). Contrôler avec
+les scripts du skill `thesis-defense-pptx` (export PNG, `inspect_pptx_overflow.ps1`). Les vidéos et la
+présentation qui les embarque sont ignorées par git (volumineuses, régénérables).
+
+## Ordre actuel
+01 tests unitaires · 02 campagne de simulation · 03 NORMAL · 04–13 F1 à F10 sur velxio.dev.
+À ajouter après la mise en service : essais provoqués sur l'armoire (F3, F5, F8, F9, F10).

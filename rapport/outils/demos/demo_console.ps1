@@ -1,0 +1,58 @@
+﻿# Démonstration en console, filmée par OBS (rapport/outils/enregistrer_demos.py).
+# Usage : powershell -File demo_console.ps1 -Demo tests|campagne -Fin <fichier témoin>
+param([string]$Demo, [string]$Fin)
+
+$ErrorActionPreference = 'Continue'
+$Host.UI.RawUI.WindowTitle = "CF-DDF - démonstration"
+$racine = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
+Set-Location $racine
+$env:PATH = "$env:USERPROFILE\.platformio\packages\toolchain-gccmingw32\bin;$env:PATH"
+$env:PLATFORMIO_DISABLE_COLOR = 'true'   # la console Windows classique n'interprète pas les codes ANSI
+$env:NO_COLOR = '1'
+
+function Titre([string]$t) {
+  Write-Host ''
+  Write-Host ('=' * 78) -ForegroundColor Green
+  Write-Host "  $t" -ForegroundColor Green
+  Write-Host ('=' * 78) -ForegroundColor Green
+}
+function Commande([string]$c) {
+  Write-Host ''
+  Write-Host "PS esp32-clim> $c" -ForegroundColor Yellow
+  Start-Sleep -Seconds 2
+}
+
+if ($Demo -eq 'tests') {
+  Titre 'Tests unitaires du coeur ddf_core sur PC (PlatformIO, env native)'
+  Write-Host '  Le meme code que le firmware : grandeurs, diagnostic, surete, alertes, journal.'
+  Commande 'pio test -e native'
+  Set-Location firmware
+  & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native
+  Set-Location ..
+}
+elseif ($Demo -eq 'surete') {
+  Titre 'Cas de test de surete (EPIC C) : coupure du compresseur'
+  Write-Host '  Coupure UNIQUEMENT sur HP excessive, surintensite ou sous-tension severe confirmees ;'
+  Write-Host '  anti-court-cycle >= 5 min, verrouillage apres 3 coupures/h, bypass ; F1-F10 ne coupent jamais.'
+  Set-Location firmware
+  Commande 'pio test -e native -f test_surete -v'
+  & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native -f test_surete -v |
+    Select-String -Pattern 'test_main.cpp:\d+:|test cases' | ForEach-Object { $_.Line -replace '^.*test_main.cpp:\d+: ', '  ' }
+  Commande 'pio test -e native -f test_controleur -v   # aucun defaut F1-F10 ne commande le relais'
+  & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native -f test_controleur -v |
+    Select-String -Pattern 'test_main.cpp:\d+:|test cases' | ForEach-Object { $_.Line -replace '^.*test_main.cpp:\d+: ', '  ' }
+  Set-Location ..
+}
+elseif ($Demo -eq 'campagne') {
+  Titre 'Campagne de simulation : 11 scenarios x 20 graines + 7 jours sains'
+  Write-Host '  Vrai controleur du firmware rejoue sur PC, reference apprise sur 24 h.'
+  Commande 'python simulation/campagne/lancer_campagne.py 20'
+  python simulation/campagne/lancer_campagne.py 20
+  Commande 'Import-Csv simulation/resultats/resultats.csv -Delimiter ";" | Group-Object scenario, classe_confirmee'
+  Import-Csv simulation/resultats/resultats.csv -Delimiter ';' |
+    Group-Object scenario, classe_confirmee | Select-Object Count, Name | Format-Table -AutoSize
+}
+Write-Host ''
+Write-Host '  Fin de la demonstration.' -ForegroundColor Green
+Start-Sleep -Seconds 6
+Set-Content -Path $Fin -Value 'ok'

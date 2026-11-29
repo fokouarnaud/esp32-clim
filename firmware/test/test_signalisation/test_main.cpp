@@ -1,0 +1,108 @@
+// US-D2 — buzzer (silence 30 min), voyant, texte OLED.
+#include <unity.h>
+
+#include <cmath>
+#include <string>
+
+#include "ddf/signalisation.h"
+
+using namespace ddf;
+
+void setUp() {}
+void tearDown() {}
+
+SortieDiagnostic diag(EtatDiagnostic etat, CodeDefaut d) {
+  return SortieDiagnostic{etat, d, 1.0f, CodeVoie::T_REF};
+}
+const EtatSurete SURETE_OK{false, CauseSurete::AUCUNE, false, false};
+const EtatSurete SURETE_COUPE{true, CauseSurete::HP_MAX, false, false};
+
+void test_aucun_defaut_tout_eteint() {
+  SignalisationLocale s;
+  const EtatSignalisation e = s.evaluer(0, diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN), SURETE_OK);
+  TEST_ASSERT_FALSE(e.buzzer);
+  TEST_ASSERT_TRUE(e.voyant == Voyant::ETEINT);
+}
+
+void test_suspect_voyant_clignotant_sans_buzzer() {
+  SignalisationLocale s;
+  const EtatSignalisation e = s.evaluer(0, diag(EtatDiagnostic::SUSPECT, CodeDefaut::F3), SURETE_OK);
+  TEST_ASSERT_FALSE(e.buzzer);
+  TEST_ASSERT_TRUE(e.voyant == Voyant::CLIGNOTANT);
+}
+
+void test_confirme_voyant_fixe_et_buzzer() {
+  SignalisationLocale s;
+  const EtatSignalisation e = s.evaluer(0, diag(EtatDiagnostic::CONFIRME, CodeDefaut::F3), SURETE_OK);
+  TEST_ASSERT_TRUE(e.buzzer);
+  TEST_ASSERT_TRUE(e.voyant == Voyant::FIXE);
+}
+
+void test_coupure_de_surete_voyant_fixe_et_buzzer() {
+  SignalisationLocale s;
+  const EtatSignalisation e = s.evaluer(0, diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN), SURETE_COUPE);
+  TEST_ASSERT_TRUE(e.buzzer);
+  TEST_ASSERT_TRUE(e.voyant == Voyant::FIXE);
+}
+
+void test_silence_coupe_le_buzzer_30_minutes_mais_pas_le_voyant() {
+  SignalisationLocale s;
+  const SortieDiagnostic d = diag(EtatDiagnostic::CONFIRME, CodeDefaut::F3);
+  s.evaluer(0, d, SURETE_OK);
+  s.couperBuzzer(100);
+  EtatSignalisation e = s.evaluer(100 + DUREE_SILENCE_BUZZER_S - 1, d, SURETE_OK);
+  TEST_ASSERT_FALSE(e.buzzer);
+  TEST_ASSERT_TRUE(e.voyant == Voyant::FIXE);
+  e = s.evaluer(100 + DUREE_SILENCE_BUZZER_S, d, SURETE_OK);
+  TEST_ASSERT_TRUE(e.buzzer);
+}
+
+void test_nouveau_defaut_reactive_le_buzzer_pendant_le_silence() {
+  SignalisationLocale s;
+  s.evaluer(0, diag(EtatDiagnostic::CONFIRME, CodeDefaut::F3), SURETE_OK);
+  s.couperBuzzer(10);
+  TEST_ASSERT_TRUE(s.evaluer(20, diag(EtatDiagnostic::CONFIRME, CodeDefaut::F9), SURETE_OK).buzzer);
+}
+
+// --- OLED -----------------------------------------------------------------------
+
+void test_oled_quatre_lignes_de_21_caracteres_au_plus() {
+  const TexteOled o = formaterOled({-18.4f, Qualite::OK}, {17.2f, Qualite::OK}, {1.01f, Qualite::OK},
+                                   diag(EtatDiagnostic::CONFIRME, CodeDefaut::F10), SURETE_COUPE);
+  for (const std::string& l : o.lignes) {
+    TEST_ASSERT_TRUE(l.size() > 0);
+    TEST_ASSERT_TRUE(l.size() <= OLED_COLONNES);
+  }
+}
+
+void test_oled_contenu() {
+  const TexteOled o = formaterOled({-18.4f, Qualite::OK}, {17.2f, Qualite::OK}, {1.01f, Qualite::OK},
+                                   diag(EtatDiagnostic::CONFIRME, CodeDefaut::F3), SURETE_OK);
+  TEST_ASSERT_TRUE(o.lignes[0].find("-18.4") != std::string::npos);
+  TEST_ASSERT_TRUE(o.lignes[1].find("17.2") != std::string::npos);
+  TEST_ASSERT_TRUE(o.lignes[1].find("1.0") != std::string::npos);
+  TEST_ASSERT_TRUE(o.lignes[2].find("CONFIRME") != std::string::npos);
+  TEST_ASSERT_TRUE(o.lignes[3].find("F3") != std::string::npos);
+}
+
+void test_oled_mesure_invalide_et_coupure_affichees() {
+  const TexteOled o = formaterOled(mesureInvalide(), {17.2f, Qualite::OK}, mesureInvalide(),
+                                   diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN), SURETE_COUPE);
+  TEST_ASSERT_TRUE(o.lignes[0].find("--") != std::string::npos);
+  TEST_ASSERT_TRUE(o.lignes[0].find("nan") == std::string::npos);
+  TEST_ASSERT_TRUE(o.lignes[2].find("COUPURE") != std::string::npos);
+}
+
+int main() {
+  UNITY_BEGIN();
+  RUN_TEST(test_aucun_defaut_tout_eteint);
+  RUN_TEST(test_suspect_voyant_clignotant_sans_buzzer);
+  RUN_TEST(test_confirme_voyant_fixe_et_buzzer);
+  RUN_TEST(test_coupure_de_surete_voyant_fixe_et_buzzer);
+  RUN_TEST(test_silence_coupe_le_buzzer_30_minutes_mais_pas_le_voyant);
+  RUN_TEST(test_nouveau_defaut_reactive_le_buzzer_pendant_le_silence);
+  RUN_TEST(test_oled_quatre_lignes_de_21_caracteres_au_plus);
+  RUN_TEST(test_oled_contenu);
+  RUN_TEST(test_oled_mesure_invalide_et_coupure_affichees);
+  return UNITY_END();
+}

@@ -1,0 +1,235 @@
+% =============================================================================
+%  CHAPITRE 1 — REVUE DE LITTÉRATURE (US-H1 ; jalon J1)
+% =============================================================================
+\partie{CHAPITRE 1}{REVUE DE LITTÉRATURE :\\ LE FROID PAR COMPRESSION DE VAPEUR}
+\input{figures/cycle_r404a_valeurs}
+
+Ce chapitre fixe le vocabulaire et les grandeurs physiques sur lesquels repose tout le diagnostic :
+le cycle frigorifique et sa lecture sur le diagramme enthalpique, les familles d'applications du
+froid, le fluide R404A et les pannes qui dégradent la production de froid.
+
+% -----------------------------------------------------------------------------
+\section{Le cycle frigorifique à compression de vapeur}
+
+\subsection{Principe et organes}
+Une machine frigorifique transfère de la chaleur d'un milieu froid (l'enceinte) vers un milieu
+plus chaud (le local), en consommant un travail mécanique \autocite{stoecker1982,ashrae2022refrig}.
+Le fluide frigorigène parcourt en boucle fermée quatre organes (figure~\ref{fig:cycle}) :
+\begin{itemize}
+  \item l'\textbf{évaporateur}, placé dans l'enceinte : le fluide y bout à basse pression (BP) et
+        basse température en absorbant la chaleur de l'air et des produits ;
+  \item le \textbf{compresseur} : il aspire la vapeur BP et la refoule à haute pression (HP) et
+        haute température ; c'est le seul organe qui consomme de l'énergie mécanique ;
+  \item le \textbf{condenseur} : la vapeur HP y cède sa chaleur à l'air du local, se condense puis
+        se sous-refroidit à l'état liquide ;
+  \item l'\textbf{organe de détente} : il fait chuter la pression du liquide de la HP à la BP ; sur
+        l'armoire étudiée, c'est un \textbf{tube capillaire}, simple restriction de section fixe.
+\end{itemize}
+Un filtre déshydrateur, placé sur la ligne liquide avant le capillaire, retient l'humidité et les
+impuretés qui pourraient obstruer cette restriction.
+
+\begin{figure}[H]\centering
+  \input{figures/cycle_frigorifique}
+  \caption{Principe du cycle frigorifique à compression de vapeur de l'armoire}\label{fig:cycle}
+\end{figure}
+
+\subsection{Particularités de la détente par tube capillaire}
+Le capillaire ne régule rien : son débit dépend seulement des pressions et de l'état du liquide à
+son entrée. Il en découle trois propriétés importantes pour le diagnostic
+\autocite{stoecker1982,ashrae2022refrig} :
+\begin{enumerate}
+  \item la \textbf{charge en fluide est critique} : un manque ou un excès de fluide se traduit
+        directement par une variation de la surchauffe et du sous-refroidissement, alors qu'un
+        détendeur thermostatique compenserait en partie le défaut ;
+  \item à l'arrêt, \textbf{les pressions HP et BP s'équilibrent} à travers le capillaire, ce qui
+        permet un redémarrage du compresseur avec un faible couple ; en R404A, la pression
+        d'équilibre atteint environ \FluPeqTrente\,bar relatifs pour un local à 30\,°C ;
+  \item le système ne possède pas de réservoir de liquide : toute la charge se répartit entre
+        condenseur, ligne liquide et évaporateur selon le régime de fonctionnement.
+\end{enumerate}
+Ces propriétés expliquent pourquoi l'état d'une armoire à capillaire se lit bien à travers ses
+pressions et ses écarts de température, et pourquoi un capteur de pression BP doit supporter la
+pression d'équilibre à l'arrêt.
+
+\subsection{Grandeurs mesurées et grandeurs dérivées}
+Le frigoriste ne raisonne pas sur des températures isolées, mais sur des écarts par rapport aux
+températures de saturation du fluide. Avec $T_{sat}(p)$ la température de saturation lue dans les
+tables du fluide (point de rosée côté BP, point de bulle côté HP), on définit :
+\begin{align}
+  SH &= T_{asp} - T_{sat,\,ev}(p_{BP}) && \text{surchauffe à l'aspiration} \label{eq:sh}\\
+  SC &= T_{sat,\,cd}(p_{HP}) - T_{liq} && \text{sous-refroidissement en sortie de condenseur} \label{eq:sc}\\
+  \Delta T_{app} &= T_{sat,\,cd}(p_{HP}) - T_{air,\,cd} && \text{approche du condenseur} \label{eq:app}
+\end{align}
+La surchauffe garantit que seule de la vapeur entre dans le compresseur ; le sous-refroidissement
+garantit que le capillaire reçoit du liquide sans bulles ; l'approche mesure l'efficacité du
+condenseur, qu'un encrassement ou un ventilateur arrêté dégrade. Ce sont exactement les grandeurs qu'un technicien
+relève au manifold, et que le système CF-DDF calcule en continu.
+
+\subsection{Le diagramme enthalpique}
+Le diagramme enthalpique (pression en échelle logarithmique en fonction de l'enthalpie massique)
+représente le cycle par quatre transformations : compression 1--2, désurchauffe, condensation et
+sous-refroidissement 2--3, détente isenthalpique 3--4 ($h_4 = h_3$), évaporation et surchauffe
+4--1. Il permet de calculer la production frigorifique massique, le travail de compression et le
+coefficient de performance :
+\begin{equation}
+  q_{ev} = h_1 - h_4, \qquad w = h_2 - h_1, \qquad COP = \frac{h_1 - h_4}{h_2 - h_1}.
+  \label{eq:cop}
+\end{equation}
+La figure~\ref{fig:ph} trace le cycle théorique de l'armoire avec les propriétés du R404A calculées
+par la bibliothèque libre CoolProp \autocite{bell2014coolprop}. Hypothèses : évaporation à
+\CyTev\,°C (soit environ 10\,K sous l'air de l'enceinte), condensation à \CyTcd\,°C, surchauffe
+\CySH\,K, sous-refroidissement \CySC\,K, rendement isentropique du compresseur \CyEtaIs.
+
+\figureimg{img/diagramme_ph_r404a.png}{0.92\textwidth}{Diagramme enthalpique du R404A et cycle
+théorique de l'armoire (CoolProp)}{fig:ph}
+
+\begin{table}[H]\centering
+\caption{Grandeurs du cycle théorique de l'armoire (R404A, hypothèses du texte)}\label{tab:cycle}
+\begin{tabular}{l c c}
+\toprule
+\entete Grandeur & Valeur & Unité \\
+\midrule
+Pression d'évaporation (rosée à \CyTev\,°C) & \CyPev{} (\CyPevRel{} relatifs) & bar \\
+Pression de condensation (bulle à \CyTcd\,°C) & \CyPcd{} (\CyPcdRel{} relatifs) & bar \\
+Taux de compression $p_{HP}/p_{BP}$ & \CyTaux & -- \\
+Enthalpies $h_1$ / $h_2$ / $h_3 = h_4$ & \CyHun{} / \CyHdeux{} / \CyHtrois & kJ/kg \\
+Température de refoulement & \CyTref & °C \\
+Production frigorifique massique $q_{ev}$ & \CyQev & kJ/kg \\
+Travail de compression massique $w$ & \CyW & kJ/kg \\
+Coefficient de performance COP & \CyCOP & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le taux de compression élevé et le faible COP sont caractéristiques du froid négatif : chaque
+kelvin perdu à l'évaporateur (givre, ventilateur arrêté) ou gagné au condenseur (encrassement)
+augmente sensiblement la consommation et la température de refoulement. Le cycle mesuré sur site
+sera tracé sur ce même diagramme au chapitre~5.
+
+% -----------------------------------------------------------------------------
+\section{Les applications du froid}
+
+\subsection{Réfrigération, congélation, climatisation, chambres froides}
+Le même cycle sert des usages très différents, qui se distinguent surtout par le niveau de
+température, la taille de l'enceinte et le mode de régulation
+(tableau~\ref{tab:applications}) \autocite{ashrae2022refrig,dossierChambreFroide}.
+
+\begin{table}[H]\centering\small
+\caption{Familles d'applications du froid par compression de vapeur}\label{tab:applications}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.6cm} Y Y Y}
+\toprule
+\entete Application & Températures typiques & Équipement & Particularités \\
+\midrule
+Réfrigération (froid positif) & 0 à +8\,°C dans l'enceinte & réfrigérateur, armoire et vitrine positives & conservation de courte durée ; dégivrage souvent naturel (arrêt du compresseur) \\
+Congélation (froid négatif) & $-18$ à $-25$\,°C & congélateur coffre, armoire négative & conservation longue ; givrage rapide de l'évaporateur, dégivrage électrique ou par gaz chauds \\
+Climatisation & air soufflé vers 12 à 15\,°C, local à 22--26\,°C & split, armoire de climatisation, groupe d'eau glacée & confort, déshumidification ; régime d'évaporation proche de 0 à +10\,°C \\
+Chambre froide & positive ou négative & local isolé de quelques à des milliers de m$^3$ & froid ventilé, régulateur électronique gérant dégivrage, alarmes et temporisations \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{L'armoire étudiée}
+L'équipement du projet est une armoire frigorifique négative en inox à une porte, équipée d'un
+groupe hermétique Electrolux MR22T chargé en R404A (plaque signalétique relevée sur la photo du
+groupe), d'un condenseur à air ventilé, d'un filtre déshydrateur, d'un tube capillaire, d'un
+évaporateur ventilé et d'une résistance de dégivrage. L'armoire possède un coffret électrique avec
+disjoncteur de tête, disjoncteur moteur, contacteurs et un pressostat combiné HP/BP. Son
+fonctionnement est régulé par un thermostat et une minuterie de dégivrage : l'ESP32 n'a donc pas à
+réguler, mais seulement à surveiller, ce qui conditionne le choix de la méthode de diagnostic
+(chapitre~2).
+
+% -----------------------------------------------------------------------------
+\section{Le fluide frigorigène R404A}
+Le R404A est un mélange de trois hydrofluorocarbures (HFC) : R125, R143a et R134a, dans les
+proportions massiques 44/52/4\,\%. Il est \textbf{quasi azéotropique} : son glissement de
+température à l'évaporation est faible (environ \CyGlissement\,K à \CyTev\,°C d'après CoolProp),
+ce qui autorise l'usage de tables de saturation \enquote{bulle} et \enquote{rosée} très proches.
+Il est classé A1 (faible toxicité, ininflammable) selon l'ISO~817 \autocite{iso817}. Dans
+CoolProp, le R404A est traité comme un \textbf{fluide pseudo-pur} : une seule équation d'état pour
+le mélange, complétée par des équations auxiliaires obligatoires pour les pressions de bulle et de
+rosée \autocite{bell2014coolprop} ; c'est pourquoi le firmware distingue la saturation côté BP
+(rosée) et côté HP (bulle). Sa
+température d'ébullition à la pression atmosphérique est de \FluTeb\,°C et son point critique se
+situe à \FluTcrit\,°C et \FluPcrit\,bar \autocite{bell2014coolprop} : il convient donc bien au froid
+négatif.
+
+Son principal défaut est environnemental. Sans effet sur la couche d'ozone (ODP nul), il présente
+un potentiel de réchauffement planétaire très élevé : 3\,922 fois celui du CO$_2$ selon la
+réglementation européenne \autocite{ue517-2014}. L'amendement de Kigali au Protocole de Montréal
+organise la réduction progressive des HFC à l'échelle mondiale \autocite{kigali2016}, et le
+règlement européen 2024/573 interdit depuis 2025 l'usage de fluide neuf de PRP supérieur à 2\,500
+pour l'entretien des installations de réfrigération \autocite{ue2024-573}. Deux conséquences pour
+le projet :
+\begin{itemize}
+  \item une \textbf{fuite} de R404A (défaut F1) est à la fois une panne et une émission à fort
+        impact climatique : la détecter tôt est un bénéfice environnemental ;
+  \item l'armoire pourra être reconvertie à un autre fluide ; le système CF-DDF a donc été conçu
+        avec un fluide \textbf{configurable} (tables de saturation générées par CoolProp).
+\end{itemize}
+
+% -----------------------------------------------------------------------------
+\section{Les pannes qui dégradent la production de froid}
+
+\subsection{Une typologie issue du terrain}
+Les études fondatrices sur le diagnostic des machines à compression de vapeur s'appuient sur les
+pannes les plus fréquentes relevées dans les registres de maintenance. \textcite{breuker1998a}
+ont estimé leurs fréquences et leurs coûts d'intervention à partir des fiches d'une entreprise de
+maintenance, et ont reproduit en laboratoire les défauts difficiles à diagnostiquer : fuite de
+fluide, fuite des clapets du compresseur, restriction de la ligne liquide, encrassement du
+condenseur et de l'évaporateur. Le NIST a imposé six types de défauts à une pompe à chaleur au R410A équipée
+d'un détendeur thermostatique : fuite du compresseur ou de la vanne d'inversion, débits d'air
+extérieur et intérieur incorrects, restriction de la ligne liquide, sous-charge ou surcharge en
+fluide, présence d'incondensables \autocite{kim2008nist}. Pour les enceintes frigorifiques de type
+\enquote{walk-in}, \textcite{wichman2009} ont repris ce même type de liste. Sur le terrain, l'étude
+de \textcite{li2004aceee} sur 21 climatiseurs de toiture en Californie montre l'ampleur du
+problème : 71\,\% des machines étaient touchées par des défauts, 52\,\% présentaient une
+restriction du filtre déshydrateur, 48\,\% un défaut de charge en fluide, et 38\,\% cumulaient plus
+de deux défauts simultanés. Ces deux défauts, manque de fluide et restriction, correspondent à nos
+classes F1 et F6.
+
+\subsection{Les dix classes retenues pour l'armoire}
+À partir de cette littérature et des spécificités d'une armoire négative à capillaire, nous
+retenons dix classes de défauts \enquote{mauvais refroidissement}, dont la cause racine commune est
+souvent le manque d'entretien (tableau~\ref{tab:defauts}).
+
+\begin{table}[H]\centering\small
+\caption{Classes de défauts retenues et signature physique attendue}\label{tab:defauts}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.95cm} >{\raggedright\arraybackslash}p{3.6cm} Y}
+\toprule
+\entete Code & Défaut & Signature physique principale \\
+\midrule
+F1 & Manque de fluide (fuite) & BP et HP basses, surchauffe élevée, sous-refroidissement faible, courant compresseur bas \\
+F2 & Surcharge en fluide & HP élevée, sous-refroidissement élevé, surchauffe faible \\
+F3 & Mauvaise condensation & HP et approche du condenseur élevées, refoulement chaud, courant élevé \\
+F4 & Évaporateur givré ou encrassé & BP basse, surchauffe faible, enceinte qui se réchauffe \\
+F5 & Ventilateur évaporateur hors service & comme F4, avec courant du ventilateur nul \\
+F6 & Capillaire ou filtre obstrué & BP basse, surchauffe élevée, sous-refroidissement élevé \\
+F7 & Compresseur inefficace & BP haute, HP basse, faible écart de pression, courant bas \\
+F8 & Isolation, porte ou joint & charge thermique élevée : BP et surchauffe en hausse, enceinte chaude \\
+F9 & Sous-tension ou coupure secteur & tension basse, courant compresseur en hausse \\
+F10 & Défaut de capteur & mesure absente, hors plage ou incohérente \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Plusieurs défauts partagent une partie de leur signature (F1 et F6, F4 et F5) : c'est
+précisément la difficulté du diagnostic, et la raison pour laquelle on combine plusieurs
+grandeurs plutôt qu'un seuil unique sur la température de l'enceinte. La matrice complète
+\enquote{symptômes $\rightarrow$ défauts}, avec causes, conséquences et actions de dépannage, est
+présentée au chapitre~3.
+
+\subsection{Conséquences}
+Les conséquences d'un défaut non détecté sont de trois ordres : \textbf{sanitaires} (rupture de la
+chaîne du froid, produits à détruire), \textbf{financières} (perte de marchandise, surconsommation
+électrique, intervention en urgence) et \textbf{matérielles} (compresseur surchauffé, retour de
+liquide, grillage du moteur sur sous-tension). Les pertes alimentaires liées à l'absence ou à la
+défaillance du froid sont d'ailleurs bien plus élevées dans les pays en développement
+\autocite{iir2020nutrition}.
+
+\conclusionPartielle
+L'état d'une armoire négative à capillaire se lit à travers un petit nombre de grandeurs : pressions
+HP et BP converties en températures de saturation, surchauffe, sous-refroidissement, approche du
+condenseur, température de refoulement, courants et tension. Les pannes courantes y laissent des
+signatures caractéristiques mais partiellement communes. Il reste à choisir la méthode qui, à
+partir de ces grandeurs, détecte et isole le défaut de façon fiable sur un microcontrôleur : c'est
+l'objet de l'état de l'art du chapitre~2.

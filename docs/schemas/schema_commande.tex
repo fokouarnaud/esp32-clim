@@ -1,0 +1,72 @@
+% Schéma de commande 230 V de l'armoire + insertion du relais de coupure CF-DDF (US-C1, US-C2).
+% Principe (AGENTS.md, Sûreté) : contact NF de K1 EN SÉRIE dans la chaîne existante
+% (thermostat + pressostats restent maîtres) ; K1 au repos = compresseur autorisé.
+% Câblage existant (minuterie KT, B4) à relever sur site. Requiert styles_schemas.tex.
+\begin{circuitikz}[font=\scriptsize, line width=0.6pt,
+  bobine/.style={draw, line width=0.9pt, minimum width=1.1cm, minimum height=0.5cm,
+                 fill=white, inner sep=1pt, font=\scriptsize\bfseries},
+  sig/.style={tbt, font=\scriptsize, align=left}]
+
+  % ---------- Rails 230 V ----------
+  \draw[line width=1pt] (-0.4,11) node[left, align=right]{$L_{cde}$\\(après $F_1$)} -- (10.2,11);
+  \draw[line width=1pt] (-0.4,0) node[left]{$N_{cde}$} -- (10.2,0);
+
+  % ---------- Branche 1 : moteur de la minuterie de dégivrage ----------
+  \draw (0.8,11) node[circ]{} -- (0.8,6.0);
+  \node[circle, draw, line width=0.8pt, minimum size=9mm, fill=white] at (0.8,5.5) {KT};
+  \node[anchor=east, align=right] at (0.3,5.5) {moteur\\minuterie\\dégivrage};
+  \draw (0.8,5.0) -- (0.8,0) node[circ]{};
+
+  % ---------- Branche 2 : froid (compresseur + ventilateurs) ----------
+  \draw (4,11) node[circ]{} to[ncs, l_={KT froid}] (4,9.4)
+        to[ncs, l_={$B_1$ thermostat}] (4,7.8)
+        to[ncs, l_={$B_2$ pressostat HP}] (4,6.2)
+        to[nos, l_={$B_3$ pressostat BP}] (4,4.6) node[circ]{}
+        to[ncs, l_={\textbf{$K_1$ (NF)}}, color=tbt] (4,3.0) node[circ]{} -- (4,2.35);
+  % Bypass manuel S2 en parallèle sur K1
+  \draw (4,4.6) -- (5.7,4.6) to[nos, l={$S_2$ bypass}] (5.7,3.0) -- (4,3.0);
+  % Bobine KM1 et antiparasite RC1
+  \node[bobine] (km1) at (4,2.1) {$KM_1$};
+  \draw (km1.south) -- (4,0) node[circ]{};
+  \draw (4,2.6) node[circ]{} -- (2.5,2.6) to[R, l_={RC1}] (2.5,1.3) to[C] (2.5,0.2) -- (2.5,0) node[circ]{};
+  \node[anchor=north, align=center] at (4,-0.15) {M1, M2, M3\\(schéma de puissance)};
+
+  % ---------- Branche 3 : dégivrage ----------
+  \draw (8.6,11) node[circ]{} to[nos, l={KT dégivrage}] (8.6,9.4)
+        to[ncs, l_={\shortstack{$B_4$ fin de dégivrage\\(si présent)}}] (8.6,7.8) -- (8.6,2.35);
+  \node[bobine] (km2) at (8.6,2.1) {$KM_2$};
+  \draw (km2.south) -- (8.6,0) node[circ]{};
+  \node[anchor=north, align=center] at (8.6,-0.15) {E1\\(schéma de puissance)};
+  \draw[dashed, gray] (4,10.2) -- (8.6,10.2);
+  \node[gray, above] at (6.3,10.2) {KT : un seul inverseur};
+
+  % ---------- Séparation 230 V / TBT ----------
+  \draw[acompleter, line width=1pt, dash pattern=on 6pt off 3pt] (11.0,11.6) -- (11.0,-1.2);
+  \node[acompleter, rotate=90, anchor=south] at (10.95,5.5) {\textbf{isolement $\geq$ 6\,mm : 230\,V | très basse tension}};
+
+  % ---------- Étage de commande de K1 (carte CF-DDF, 5 V) ----------
+  \begin{scope}[color=tbt]
+    \draw[line width=1pt] (12.0,10.6) node[left]{+5\,V} -- (17.2,10.6);
+    \node[bobine, draw=tbt, text=tbt] (k1) at (15,8.8) {$K_1$};
+    \node[anchor=west, align=left, text=tbt] at (15.65,8.8) {JQC-3FF-S-Z 5\,V\\69\,$\Omega$, 71\,mA};
+    \draw (15,10.6) node[circ]{} -- (k1.north);
+    \draw (15,10.0) node[circ]{} -- (13.4,10.0) to[D, l_={$D_1$ 1N4007}, invert] (13.4,7.6) -- (15,7.6) node[circ]{};
+    \draw (k1.south) -- (15,7.1);
+    \node[npn, anchor=C] (q3) at (15,7.1) {};
+    \node[anchor=west, text=tbt] at ($(q3.E)+(0.15,0.35)$) {$Q_3$ 2N2222};
+    \draw (q3.E) -- ++(0,-0.4) node[ground]{};
+    \draw (q3.B) -- (13.6,6.35) node[circ]{} to[R, l_={$R_1$ 470\,$\Omega$}] (12.1,6.35) to[short, -o] (11.7,6.35)
+          node[below, align=center]{GPIO2\\(actif haut)};
+    \draw (13.6,6.35) to[R, l={$R_2$ 10\,k$\Omega$}] (13.6,4.6) node[ground]{};
+  \end{scope}
+  \node[bloctbt, text width=5.6cm, align=left, anchor=north west] at (11.6,3.9) {%
+    \textbf{Fail-safe} : ESP32 hors tension, en reset ou planté $\Rightarrow$ GPIO2 en haute impédance,
+    $R_2$ bloque $Q_3$, $K_1$ au repos, contact NF fermé $\Rightarrow$ compresseur autorisé.\\[2pt]
+    \textbf{Coupure} uniquement sur HP excessive, surintensité compresseur ou sous-tension sévère
+    confirmées (US-C1) ; anti-court-cycle $\geq$ 5\,min, verrouillage après 3 coupures/h.\\[2pt]
+    \textbf{S2} : 2\textsuperscript{e} pôle TBT pour la lecture du bypass (US-C2) : GPIO à affecter (point ouvert).};
+
+  % ---------- Avertissement ----------
+  \node[anchor=north west, acompleter, align=left] at (-0.4,-1.3)
+       {\textbf{Schéma relais $\rightarrow$ contacteur à valider et signer par l'encadreur avant toute mise sous tension (DoD Sûreté n°4).}};
+\end{circuitikz}

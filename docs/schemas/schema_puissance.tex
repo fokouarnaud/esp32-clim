@@ -1,0 +1,84 @@
+% Schéma de puissance (monophasé 230 V) de l'armoire + points de mesure CF-DDF.
+% Appareils existants relevés sur la photo 07 (Q1 C16, porte-fusibles, GV2, deux contacteurs) :
+% câblage exact À RELEVER sur site. En violet : ajouts CF-DDF (très basse tension en sortie).
+% Requiert styles_schemas.tex. Prévoir une page en paysage (pdflscape) dans le rapport.
+\begin{circuitikz}[font=\scriptsize, line width=0.6pt,
+  moteur/.style={circle, draw, line width=0.8pt, minimum size=10mm, inner sep=0pt,
+                 font=\scriptsize\bfseries, align=center, fill=white},
+  ta/.style={tbt, line width=1.1pt},
+  sig/.style={tbt, font=\scriptsize, align=left}]
+
+  % ---------- Arrivée et disjoncteur de tête ----------
+  \node[left, align=right] at (-0.6,8) {\textbf{L}\\230\,V $\sim$};
+  \draw (-0.6,8) to[nos] (1.4,8);
+  \node[left] at (-0.6,0) {\textbf{N}};
+  \draw (-0.6,0) to[nos] (1.4,0);  \draw (0.4,0) -- (1.6,0);  \draw (0.4,8) -- (1.6,8);
+  \draw[dashed] (0.4,7.75) -- (0.4,0.25);
+  \node[align=center] at (0.4,8.75) {$Q_1$ disjoncteur\\C16 (existant)};
+  \draw[green!45!black, line width=1.2pt] (-0.6,-0.8) node[left, text=black]{\textbf{PE}} -- (23.4,-0.8);
+  \node[green!35!black, anchor=north west] at (1.5,-0.85)
+       {masses de M1, M2, M3, E1, du boîtier CF-DDF et de la carrosserie reliées au PE};
+
+  % ---------- Barres L et N ----------
+  \draw[line width=1pt] (1.4,8) -- (21,8);
+  \draw[line width=1pt] (1.4,0) -- (22.9,0);
+
+  % ---------- Mesure de tension secteur (TV1) ----------
+  \draw (2.8,8) node[circ]{} to[fuse, l_={$F_2$ 0,5\,A}] (2.8,5.6);
+  \node[bloctbt, minimum width=1.7cm, minimum height=1.1cm] (tv) at (2.8,4.8) {TV1\\ZMPT101B};
+  \draw (2.8,5.6) -- (tv.north);  \draw (tv.south) -- (2.8,0) node[circ]{};
+  \node[sig, anchor=west] at (2.9,3.6) {$\rightarrow$ \codevoie{U_SEC}\\(GPIO36)};
+
+  % ---------- Alimentation de la carte CF-DDF ----------
+  \draw (4.9,8) node[circ]{} to[fuse, l_={$F_3$ 1\,A}] (4.9,5.8) node[circ]{} -- (6.5,5.8);
+  \draw (4.9,5.8) to[varistor, l_={RV1 275\,V}] (4.9,0) node[circ]{};
+  \node[bloctbt, minimum width=1.9cm, minimum height=1.3cm] (hlk) at (6.5,4.4) {U8\\HLK-10M05\\230\,V / 5\,V 2\,A};
+  \draw (6.5,5.8) -- (hlk.north);  \draw (hlk.south) -- (6.5,0) node[circ]{};
+  \draw[tbt, fleche, line width=0.9pt] (hlk.east) -- ++(1.3,0) node[midway, above, sig]{5\,V TBT};
+  \node[sig, anchor=north] at (8.3,4.3) {vers carte\\CF-DDF};
+
+  % ---------- Départ circuit de commande ----------
+  \draw (10.2,8) node[circ]{} to[fuse, l_={$F_1$ (existant)}] (10.2,5.4) to[short, -o] (10.2,4.6)
+        node[below, align=center]{$L_{cde}$ vers\\schéma de\\commande};
+  \draw (11.1,0) node[circ]{} to[short, -o] (11.1,1.6) node[above]{$N_{cde}$};
+
+  % ---------- Compresseur M1 ----------
+  \draw (12.5,8) node[circ]{} to[nos, l_={$Q_2$ disj. moteur GV2}] (12.5,6.4)
+        to[nos, l_={$KM_1$}] (12.5,4.8) node[circ]{} -- (12.5,3.15);
+  \draw[ta] (12.5,4.1) ellipse (0.38 and 0.13);
+  \node[sig, anchor=west] at (12.95,4.1) {TA1 SCT-013-030\\$\rightarrow$ \codevoie{I_CMP} (GPIO34)};
+  \node[moteur] at (12.5,2.65) {M1\\[-1pt]1$\sim$};
+  \node[anchor=west, align=left] at (13.05,2.65) {compresseur\\MR22T + C1};
+  \draw (12.5,2.15) -- (12.5,0) node[circ]{};
+
+  % ---------- Ventilateur condenseur M2 (sur KM1) ----------
+  \draw (12.5,4.8) -- (18.1,4.8);
+  \draw (15.3,4.8) node[circ]{} -- (15.3,3.15);
+  \node[moteur] at (15.3,2.65) {M2\\[-1pt]1$\sim$};
+  \node[anchor=west, align=left] at (15.85,2.65) {ventilateur\\condenseur};
+  \draw (15.3,2.15) -- (15.3,0) node[circ]{};
+
+  % ---------- Ventilateur évaporateur M3 (sur KM1) ----------
+  \draw (18.1,4.8) -- (18.1,3.15);
+  \draw[ta] (18.1,4.1) ellipse (0.38 and 0.13);
+  \node[sig, anchor=west] at (18.55,4.1) {TA2 SCT-013-005\\$\rightarrow$ \codevoie{I_VEV} (GPIO35)};
+  \node[moteur] at (18.1,2.65) {M3\\[-1pt]1$\sim$};
+  \node[anchor=west, align=left] at (18.65,2.65) {ventilateur\\évaporateur};
+  \draw (18.1,2.15) -- (18.1,0) node[circ]{};
+
+  % ---------- Résistance de dégivrage E1 (sur KM2) ----------
+  \draw (21,8) to[nos, l_={$KM_2$}] (21,5.8) node[circ]{} -- (21,5.0)
+        to[R, l_={$E_1$ dégivrage}] (21,1.2) -- (21,0) node[circ]{};
+  \draw (21,5.8) -- (22.9,5.8);
+  \node[bloctbt, minimum width=1.9cm, minimum height=1.4cm] (opto) at (22.9,3.4)
+       {U3 PC817\\2$\times$47\,k$\Omega$ 1\,W\\+ 1N4007};
+  \draw (22.9,5.8) -- (opto.north);  \draw (opto.south) -- (22.9,0);
+  \node[sig, anchor=west] at (23.0,2.15) {$\rightarrow$ \codevoie{DEGIV}\\(GPIO14)};
+
+  % ---------- Notes ----------
+  \node[anchor=north west, align=left, text width=22cm] at (-0.6,-1.4) {%
+    Repères : Q1, F1, Q2, KM1, KM2, M1--M3, E1 existants (photo 07, câblage exact à relever sur site ; attribution
+    de KM2 au dégivrage à confirmer). Ajouts CF-DDF en violet : TA1/TA2 pinces non intrusives (aucun fil coupé),
+    TV1 et U8 protégés par fusibles, PC817 en parallèle sur E1. Isolement $\geq$ 6\,mm entre 230\,V et très basse tension.\\
+    \textcolor{acompleter}{\textbf{Intervention 230\,V hors tension, par ou sous le contrôle de l'encadreur.}}};
+\end{circuitikz}
