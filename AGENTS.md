@@ -2,7 +2,7 @@
 
 Projet de formation, spécialité **Froid et climatisation**, Centre de Formation Professionnelle
 **« La Vocation »** (Approche Par Compétence), Odza, Yaoundé — année 2025‑2026.
-Encadreur : M. Junior. Étudiants : Fokou Arnaud, Noumbe Leonel.
+Encadreur : M. Junior. Étudiants : Fokou Arnaud, Naoussi Leonel.
 
 Cible : armoire frigorifique inox, groupe **Electrolux MR22T**, fluide **R404A**, **froid négatif (~ -18 °C)**,
 détente par **tube capillaire**, dégivrage **électrique**.
@@ -423,7 +423,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 | Q15 | Simulation (skill `velxio-sim` absent) ? | HAL sim/real + scénarios F1–F10 ; skill `velxio-sim` créé — **révisé le 29/11/2026 : velxio.dev en ligne** (DS18B20 réel, gratuit), Docker local abandonné |
 | Q16 | Critères d'acceptation ? | ≤ 15 min, ≥ 80 %, ≤ 1 FA/sem, SMS ≤ 2 min |
 | Q17 | Structure du rapport ? | Mémoire en 6 chapitres, style du gabarit conservé |
-| Q18 | Cadre académique ? | CFP La Vocation (APC), encadreur M. Junior, Fokou Arnaud & Noumbe Leonel |
+| Q18 | Cadre académique ? | CFP La Vocation (APC), encadreur M. Junior, Fokou Arnaud & Naoussi Leonel |
 | Q19 | Calendrier ? | 2025‑2026, v1 sous ~4 semaines |
 | Q20 | Prix camerounais ? | En ligne, datés, sourcés + colonne prix constaté |
 | Q21 | Usage du cours en ligne ? | Extraction + citation, identifiants hors dépôt |
