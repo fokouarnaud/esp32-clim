@@ -113,7 +113,12 @@ Les méthodes quantitatives génèrent les résidus à partir d'un modèle therm
 \textcite{li2007decoupling} ont introduit des \textbf{caractéristiques découplées} et des
 \textbf{capteurs virtuels} : chaque caractéristique, construite à partir de la physique du cycle,
 n'est sensible qu'à un seul défaut, ce qui permet de diagnostiquer \emph{plusieurs défauts
-simultanés} avec des mesures peu coûteuses. \textcite{wichman2009} ont ensuite transposé cette
+simultanés} avec des mesures peu coûteuses. Dans leur application de terrain, \textcite{li2004aceee} explicitent ces caractéristiques : l'écart
+entre surchauffe et sous-refroidissement pour la charge en fluide, la perte de charge de la ligne
+liquide pour une restriction, les débits d'air résiduels pour l'encrassement des échangeurs. Les
+modèles en ligne sont remplacés par des données constructeur (cartes du compresseur et du
+détendeur), ce qui évite tout apprentissage sur le site ; sur 21 machines réelles, la méthode a
+diagnostiqué la plupart des défauts présents. \textcite{wichman2009} ont ensuite transposé cette
 approche aux chambres froides positives et négatives commerciales, en provoquant les défauts en
 laboratoire.
 
@@ -219,47 +224,12 @@ Le tableau~\ref{tab:travaux} récapitule les travaux de recherche analysés, ce 
 système CF-DDF et le niveau de lecture (T : texte intégral ; R : résumé et notice
 bibliographique).
 
-\begin{table}[H]\centering\footnotesize\renewcommand{\arraystretch}{1.15}
-\caption{Synthèse des travaux de recherche analysés}\label{tab:travaux}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.1cm} Y c}
-\toprule
-\entete Travail & Système étudié & Méthode & Apport pour CF-DDF & Lect. \\
-\midrule
-\textcite{rossi1997} & climatiseur de toiture & règles statistiques sur résidus (SRB) & codage hausse/baisse des résidus ; mesures de température seules & R \\
-\textcite{breuker1998a,breuker1998b} & climatiseur de toiture & registres de maintenance, essais en laboratoire & liste des défauts fréquents ; critères d'évaluation & R \\
-\textcite{tassou2005} & installation frigorifique & IA et suivi de performances & distinguer fuite et surcharge & R \\
-\textcite{li2007decoupling} & climatiseurs & caractéristiques découplées, capteurs virtuels & grandeurs physiques sensibles à un seul défaut & R \\
-\textcite{kim2008nist} & pompe à chaleur R410A, détendeur thermostatique & modèle polynomial, détecteur de régime permanent, graphe de règles & zone neutre à 99\,\%, inhibition hors régime permanent ; détente fixe plus favorable & T \\
-\textcite{wichman2009} & chambres froides positives et négatives & découplage appliqué au froid commercial & transposition au froid commercial & R \\
-\textcite{behfar2017} & froid de supermarché & revue + données de terrain & fuites fréquentes ; manque de jeux de données & R \\
-\textcite{soltani2022} & chambre froide R134a (modèle Simscape) & 5 classifieurs, 20 défauts & 99,8\,\% en régime connu, 76\,\% hors régime : couvrir les régimes & T \\
-\textcite{granderson2023} & CVC de bâtiments commerciaux & jeu de données étiqueté public & aucun jeu équivalent pour les armoires & R \\
-\textcite{bell2014coolprop} & propriétés des fluides & équations d'état de Helmholtz & R404A pseudo-pur, saturation bulle et rosée & T \\
-\textcite{banbury2021} & microcontrôleurs & banc MLPerf Tiny & autoencodeur d'anomalie $\approx$ 270~Ko, AUC $\geq$ 0,85 & T \\
-\textcite{ansari2024chronos,goswami2024moment,das2024timesfm} & séries temporelles & modèles de fondation & 20 à 710~M paramètres : cloud, phase~3 & T \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\input{figures/tableau_travaux}
 
 % -----------------------------------------------------------------------------
 \section{Synthèse comparative et positionnement}
 
-\begin{table}[H]\centering\small
-\caption{Comparaison des familles de méthodes pour une armoire surveillée par ESP32}\label{tab:comparaison}
-\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{3.0cm} Y Y Y}
-\toprule
-\entete Critère & Règles sur résidus (SRB) & Modèle physique & Apprentissage sur données \\
-\midrule
-Données d'entraînement & faibles : référence saine & faibles, mais modèle à paramétrer & importantes, saines et en défaut \\
-Connaissance experte & forte (règles) & forte (modélisation) & faible \\
-Explicabilité & élevée & élevée & faible à moyenne \\
-Calcul sur ESP32 & très faible & moyen & faible (petit modèle) à impossible (modèle de fondation) \\
-Défauts simultanés & difficile & possible (découplage) & possible si appris \\
-Adaptation à une autre armoire & réapprendre la référence & refaire le modèle & réentraîner \\
-Références & \autocite{rossi1997,kim2008nist} & \autocite{li2007decoupling,wichman2009} & \autocite{tassou2005,soltani2022,zhao2019ai} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\input{figures/tableau_comparaison}
 
 \paragraph{Choix pour la phase 1.} Faute de modèle constructeur et de données en défaut, nous
 retenons une méthode \textbf{à base de connaissances, dans l'esprit de la méthode SRB}
@@ -308,6 +278,6 @@ par apprentissage des phases suivantes.
 protocole PRISMA : elle part des revues de référence et des articles qu'elles citent. Le
 tableau~\ref{tab:travaux} indique, pour chaque travail, s'il a été lu en texte intégral ou à
 partir de son résumé et de sa notice (éditeurs dont le texte n'est pas en accès libre). Les textes
-intégraux des articles de Rossi et Braun, Li et Braun, Wichman et Braun et Behfar et al. seront
+intégraux des articles de Rossi et Braun, Li et Braun (2007), Wichman et Braun et Behfar et al. seront
 consultés via une bibliothèque pour la version finale ; aucune source sur le froid commercial au
 Cameroun n'a encore été trouvée.

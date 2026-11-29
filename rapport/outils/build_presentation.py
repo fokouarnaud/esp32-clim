@@ -462,17 +462,18 @@ source(s, "Ibrahim (2019) ; Warden et Situnayake (2019) ; Banbury et al. (2021) 
 
 # ------------------------------------------------------------------ 14 bis. Travaux et niveau de lecture
 s = nouvelle("Travaux analysés et niveau de lecture", "Synthèse", notes=(
-    "Le tableau 4 du mémoire récapitule les travaux. Cinq ont été lus en texte intégral : le rapport NIST, Soltani et al., "
-    "CoolProp, MLPerf Tiny et les modèles de fondation. Les autres, publiés chez des éditeurs fermés, ont été lus sur "
+    "Le tableau 4 du mémoire récapitule seize travaux. Huit ont été lus en texte intégral : Li et Braun 2004, le rapport NIST, "
+    "Soltani et al., CoolProp, MLPerf Tiny et les trois modèles de fondation. Les autres, publiés chez des éditeurs fermés, ont été lus sur "
     "résumé et notice ; leurs textes intégraux seront consultés en bibliothèque pour la version finale."))
 table(s, 0.5, 1.55, 12.35, [["Travail", "Méthode", "Apport pour CF-DDF", "Lecture"],
       ["Rossi et Braun (1997)", "règles sur résidus (SRB)", "codage hausse / baisse", "résumé"],
+      ["Li et Braun (2004, terrain)", "découplage, données constructeur", "71 % en défaut ; charge, restriction", "intégral"],
       ["Li et Braun (2007) ; Wichman et Braun (2009)", "découplage, capteurs virtuels", "grandeurs physiques ; froid commercial", "résumé"],
       ["Kim et al., NIST (2008)", "modèle, régime permanent, règles", "zone neutre 99 %, inhibitions", "intégral"],
       ["Soltani et al. (2022)", "5 classifieurs, 20 défauts", "couvrir tous les régimes", "intégral"],
       ["Bell et al. (2014), CoolProp", "équations d'état", "R404A pseudo-pur, bulle / rosée", "intégral"],
       ["MLPerf Tiny ; Chronos, MOMENT, TimesFM", "TinyML ; fondation", "phase 2 embarquée ; phase 3 cloud", "intégral"]],
-      [3.9, 3.0, 3.85, 1.6], 13, 0.68)
+      [3.9, 3.0, 3.85, 1.6], 13, 0.6)
 source(s, "Chapitre 2, tableau 4 (synthèse des travaux de recherche analysés).")
 
 # ------------------------------------------------------------------ 15. Synthèse
@@ -507,7 +508,7 @@ s = nouvelle("Conclusion et suite du travail", "Synthèse", notes=(
     "règles avec référence apprise. Limite : revue non systématique, plusieurs articles lus sur résumé seulement. "
     "Suite : conception (schémas, nomenclature, déjà rédigés au chapitre 3), réalisation, essais sur site."))
 card(s, 0.5, 1.6, 4.0, 4.85, "Acquis", ["Grandeurs à mesurer", "Signatures des 10 défauts", "Méthode justifiée"])
-card(s, 4.67, 1.6, 4.0, 4.85, "Limites de la revue", ["Pas de protocole PRISMA", "5 textes intégraux, autres sur résumé",
+card(s, 4.67, 1.6, 4.0, 4.85, "Limites de la revue", ["Pas de protocole PRISMA", "8 travaux sur 16 lus en intégral",
      "Sources camerounaises à ajouter"], head=ORANGE)
 card(s, 8.83, 1.6, 4.0, 4.85, "Suite", ["Ch. 3 : schémas, nomenclature", "Ch. 4 : firmware, simulation", "Ch. 5 : essais sur site"])
 
