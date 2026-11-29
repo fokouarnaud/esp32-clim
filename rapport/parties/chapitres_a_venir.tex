@@ -1,3 +1,109 @@
-% Chapitre 6 : rédigé après les essais sur site (jalons J3-J4 du PRD-6).
+% =============================================================================
+%  CHAPITRE 6 — PERSPECTIVES : PHASES 2 ET 3 (jalons J5-J6 du PRD-6)
+% =============================================================================
 \partie{CHAPITRE 6}{PERSPECTIVES : PHASES 2 ET 3}
-\AC{jeu de données hybride, IA embarquée, cloud de support, modèles de fondation et assistant}
+
+La phase~1 livre un diagnostic à base de règles, entièrement hors ligne. Ce chapitre présente les
+deux phases suivantes du projet : l'intelligence artificielle embarquée avec un cloud de support
+(phase~2), puis l'intelligence artificielle dans le cloud (phase~3). Elles ne seront engagées
+qu'après la validation de la version~1 sur l'armoire ; le moteur de règles restera actif en secours
+et la sûreté restera pilotée par les seules règles de la phase~1.
+
+% -----------------------------------------------------------------------------
+\section{Constituer un jeu de données}
+L'état de l'art a montré qu'aucun jeu de données public ne couvre les petites armoires négatives à
+capillaire (chapitre~2) et que la fiabilité d'un classifieur dépend d'abord de la couverture des
+régimes de fonctionnement par les données d'entraînement \autocite{soltani2022}. Le jeu de données
+de la phase~2 sera donc \textbf{hybride} :
+\begin{itemize}
+  \item \textbf{données réelles étiquetées} : le journal CSV de la phase~1 (une ligne toutes les
+        10\,s, étiquette de période) sur l'armoire en fonctionnement sain et pendant les défauts que
+        l'on peut provoquer sans risque, F3, F5, F8, F9 et F10 ;
+  \item \textbf{données simulées calibrées} pour les défauts que l'on ne doit pas provoquer, F1,
+        F2, F6 et F7 : le générateur de scénarios du chapitre~4 sera recalé sur le point de
+        fonctionnement mesuré sur site et enrichi d'un bruit, de démarrages, de dégivrages et
+        d'ouvertures de porte réalistes ;
+  \item \textbf{données publiques} lorsque les grandeurs sont compatibles, par exemple les cas
+        côté fluide des climatiseurs de toiture \autocite{granderson2023}.
+\end{itemize}
+Le découpage en ensembles d'entraînement, de validation et de test se fera par blocs de temps,
+sans fuite temporelle, et le test final portera uniquement sur des données réelles. Chaque version
+du jeu de données sera figée et identifiée par une empreinte, pour que les expériences restent
+reproductibles depuis le dépôt.
+
+% -----------------------------------------------------------------------------
+\section{Intelligence artificielle embarquée}
+
+\subsection{Modèles comparés}
+Plusieurs familles de petits modèles seront comparées sur le même jeu de test réel : forêts
+aléatoires et arbres boostés, perceptron multicouche, réseaux convolutifs ou récurrents à une
+dimension sur des fenêtres de mesures, et un détecteur d'anomalie entraîné sur le seul
+fonctionnement sain, sur le modèle de la tâche de MLPerf Tiny \autocite{banbury2021}. Le critère
+principal sera le score F1 macro, moyenne des scores des onze classes, qui ne favorise pas les
+classes fréquentes. Il sera mis en regard de la latence d'inférence, de la mémoire vive et de la
+mémoire flash occupées sur l'ESP32 \autocite{warden2019tinyml}.
+
+\subsection{Contraintes de l'ESP32}
+Le firmware de la phase~1 compilé pour l'armoire occupe 16\,\% de la mémoire vive (52~Ko sur
+320~Ko) mais 86\,\% de la partition d'application (1,13~Mo sur 1,25~Mo). Un modèle embarqué
+nécessitera donc un nouveau partitionnement de la mémoire flash de 4~Mo, en réduisant l'espace de
+mise à jour à distance ou le système de fichiers de la page web. Les cibles retenues sont au plus
+100~Ko de mémoire vive et 200\,ms de latence par inférence, avec un score F1 macro supérieur à
+celui des règles de la phase~1 sur les mêmes données réelles.
+
+\subsection{Coexistence avec les règles}
+Le modèle ne remplacera pas le moteur de règles : les deux diagnostics seront calculés et affichés,
+et un désaccord sera signalé au technicien. La coupure du compresseur restera décidée par le
+module de sûreté, sur la haute pression, la surintensité ou la sous-tension sévère uniquement.
+
+% -----------------------------------------------------------------------------
+\section{Cloud de support}
+Le cloud servira au suivi à distance, sans devenir indispensable au diagnostic :
+\begin{itemize}
+  \item envoi des mesures en MQTT chiffré (TLS), agrégées toutes les 1 à 5~minutes, et immédiat sur
+        défaut, pour limiter la consommation de données mobiles ;
+  \item tampon sur la carte microSD pendant les coupures d'internet, rejoué sans doublon au retour
+        de la connexion ;
+  \item plateforme libre et auto-hébergée (ThingsBoard CE, ou Node-RED avec InfluxDB et Grafana),
+        sans service cloud payant ;
+  \item notifications Telegram, WhatsApp ou SMS, en complément des SMS de la phase~1 ;
+  \item tracé du cycle mesuré sur le diagramme enthalpique du R404A, comparé au cycle sain.
+\end{itemize}
+La validation de la phase~2 prévoit 72~heures de fonctionnement avec coupures d'internet simulées,
+sans perte de données après rejeu et sans interruption du diagnostic local.
+
+% -----------------------------------------------------------------------------
+\section{Phase 3 : intelligence artificielle dans le cloud}
+
+\subsection{Modèles de fondation pour séries temporelles}
+Les modèles de fondation présentés au chapitre~2, Chronos, MOMENT et TimesFM
+\autocite{ansari2024chronos,goswami2024moment,das2024timesfm}, comptent des dizaines à des centaines
+de millions de paramètres et tourneront donc dans le cloud. Ils seront utilisés sans entraînement
+spécifique, ou affinés sur le jeu de données de la phase~2, pour repérer des dérives que la matrice
+ne connaît pas : l'écart entre la prévision et la mesure, ou l'erreur de reconstruction, servira
+d'indicateur d'anomalie. Il n'est pas prévu d'entraîner un tel modèle à partir de zéro.
+
+\subsection{Assistant de dépannage}
+Un grand modèle de langage produira, à partir du diagnostic et des mesures, une explication et une
+procédure de dépannage en français, destinées au technicien et à l'exploitant. Deux garde-fous
+sont imposés : l'assistant cite les mesures sur lesquelles il s'appuie, et il ne commande jamais
+l'armoire.
+
+% -----------------------------------------------------------------------------
+\section{Synthèse}
+
+\begin{table}[H]\centering\small
+\caption{Feuille de route des phases du projet CF-DDF}\label{tab:feuille-route}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.2cm} Y >{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+\entete Phase & Contenu & Validation \\
+\midrule
+Phase 1 (v1.0.0) & Règles embarquées hors ligne, sûreté, SMS, page web locale, journal & Critères
+d'acceptation sur site (chapitre~5) \\
+Phase 2 (v2.0.0) & Jeu de données hybride, petit modèle sur l'ESP32, cloud de support MQTT & F1
+macro réel supérieur aux règles, $\leq$ 100~Ko, $\leq$ 200\,ms, 72~h sans perte \\
+Phase 3 & Modèles de fondation et assistant de dépannage dans le cloud & Dérives repérées,
+explications citant les mesures \\
+\bottomrule
+\end{tabularx}
+\end{table}

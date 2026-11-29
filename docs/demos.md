@@ -1,6 +1,7 @@
 # Démonstrations vidéo CF-DDF (OBS Studio)
 
 Ordre de passage pendant la soutenance. Vidéos dans `rapport/videos/` (ignoré par git, régénérables) ; présentation `rapport/presentation_demonstrations.pptx` (`python rapport/outils/build_demos.py`).
+**Reproduire les résultats** : [`reproduire_demos.md`](reproduire_demos.md) ; banc de capteurs en ligne : <https://velxio.dev/fokouarnaud/esp32clim/>.
 Enregistrement : `rapport/outils/enregistrer_demos.py` (OBS WebSocket) et `rapport/outils/demos/demo_console.ps1` ; scénarios Velxio pilotés par Playwright MCP (skill `enregistrer-demos`).
 
 | Démo | Titre | Fichier | Durée | À observer | Résultat attendu |
