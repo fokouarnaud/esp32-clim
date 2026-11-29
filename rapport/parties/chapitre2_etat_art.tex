@@ -160,14 +160,20 @@ faux positifs ; elle remonte à 95\,\% après réentraînement sur des données 
 de régimes plus large. La leçon est directe : la fiabilité d'un classifieur dépend d'abord de la
 \textbf{couverture des régimes de fonctionnement} par les données d'entraînement.
 
-Dans le froid commercial, \textcite{behfar2017} concluent que la DDF des
-supermarchés n'en est qu'à ses débuts, que les fuites de fluide y sont fréquentes, et que des jeux
-de données de réfrigération supplémentaires sont nécessaires.
+Dans le froid commercial, \textcite{behfar2017} rappellent qu'un magasin perd en moyenne 15 à 20\,\%
+de sa charge de fluide chaque année par fuite. Leur revue montre que la régulation propriétaire
+des installations de supermarché pousse vers des modèles \enquote{boîte noire} ; l'analyse des
+données de quatre magasins (pas de 15~minutes) teste l'adaptation des indicateurs de la DDF des
+climatiseurs. Ils concluent que la DDF des supermarchés n'en est qu'à ses débuts et qu'il manque
+des données en défaut à niveau de sévérité connu.
 
 \subsection{Disponibilité des données}
-Le plus grand jeu de données public étiqueté de fonctionnement sain et en défaut concerne les
-systèmes CVC de bâtiments commerciaux (simulation, bancs d'essai et sites réels)
-\autocite{granderson2023}. Nous n'avons pas trouvé de jeu de données public équivalent pour les
+Le plus grand jeu de données public étiqueté de fonctionnement sain et en défaut couvre sept
+systèmes CVC de bâtiments commerciaux (centrales de traitement d'air, climatiseurs de toiture,
+ventilo-convecteurs, chaufferie, groupe d'eau glacée\ldots) : 257 cas de défaut, 8 milliards
+d'échantillons au pas d'une minute, issus de simulations, de bancs d'essai et de deux sites réels
+\autocite{granderson2023}. Seuls les climatiseurs de toiture y présentent des défauts côté fluide,
+dont une sous-charge observée sur site ; aucune armoire ni chambre froide n'y figure. Nous n'avons pas trouvé de jeu de données public équivalent pour les
 petites armoires négatives à capillaire. C'est pourquoi le système CF-DDF journalise ses mesures
 étiquetées dès la phase~1 : elles constitueront le jeu de données de la phase~2.
 
@@ -278,6 +284,7 @@ par apprentissage des phases suivantes.
 protocole PRISMA : elle part des revues de référence et des articles qu'elles citent. Le
 tableau~\ref{tab:travaux} indique, pour chaque travail, s'il a été lu en texte intégral ou à
 partir de son résumé et de sa notice (éditeurs dont le texte n'est pas en accès libre). Les textes
-intégraux des articles de Rossi et Braun, Li et Braun (2007), Wichman et Braun et Behfar et al. seront
+intégraux des articles de Rossi et Braun, Breuker et Braun, Tassou et Grace, Li et Braun (2007) et
+Wichman et Braun, réservés aux abonnés de leurs éditeurs, seront
 consultés via une bibliothèque pour la version finale ; aucune source sur le froid commercial au
 Cameroun n'a encore été trouvée.

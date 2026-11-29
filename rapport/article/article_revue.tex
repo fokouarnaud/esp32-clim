@@ -3,7 +3,7 @@
 %  frigorifiques à compression de vapeur : état de l'art et méthode pour une
 %  armoire négative à tube capillaire surveillée par microcontrôleur.
 %  Compilation (depuis rapport/article/) : latexmk -pdf article_revue.tex
-%  Sources partagées avec le mémoire : ../bib, ../figures, ../img (une seule version).
+%  Sources partagées avec le rapport de projet : ../bib, ../figures, ../img (une seule version).
 % =============================================================================
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -51,7 +51,7 @@ souvent découverte trop tard, alors que la marchandise est déjà perdue. Cet a
 les méthodes de détection et de diagnostic de défauts (DDF) des machines à compression de vapeur,
 afin de choisir une méthode applicable à une armoire négative au R404A, à détente par tube
 capillaire, surveillée par un microcontrôleur ESP32 sans connexion internet permanente. À partir
-des revues de référence et de seize travaux de recherche analysés, dont huit en texte intégral,
+des revues de référence et de seize travaux de recherche analysés, dont dix en texte intégral,
 nous comparons les méthodes à base de règles, à modèle physique et fondées sur les données,
 ainsi que l'apprentissage embarqué et les modèles de fondation pour séries temporelles. Les
 résultats montrent que les défauts de charge en fluide et de restriction dominent sur le terrain,
@@ -234,8 +234,10 @@ Simscape industriel (14 grandeurs) : SVM et LDA atteignent 99,6\,\% et 99,8\,\% 
 classifications sans fausse alarme dans les régimes d'entraînement, mais l'exactitude du SVM tombe
 à 76\,\% avec 92\,\% de faux positifs lorsque la consigne, la charge et l'ambiance changent, et ne
 remonte à 95\,\% qu'après réentraînement sur des régimes plus variés. \textcite{behfar2017}
-constatent que la DDF du froid de supermarché est encore jeune et manque de données ; le plus grand
-jeu de données public étiqueté concerne les systèmes CVC de bâtiments \autocite{granderson2023}.
+rappellent qu'un supermarché perd 15 à 20\,\% de sa charge de fluide par an et constatent que la
+DDF de ce secteur est encore jeune, faute de données en défaut à sévérité connue. Le plus grand jeu
+de données public étiqueté couvre sept systèmes CVC de bâtiments (257 cas de défaut, 8 milliards
+d'échantillons au pas d'une minute), sans aucune armoire ni chambre froide \autocite{granderson2023}.
 
 \subsection{Embarqué et modèles de fondation}
 Le TinyML permet l'inférence sur microcontrôleur \autocite{warden2019tinyml} ; le banc MLPerf Tiny
@@ -291,7 +293,7 @@ le moteur de règles restant actif en secours, puis d'évaluer les modèles de f
 
 \subsection{Limites de l'étude}
 Cette revue n'applique pas de protocole systématique (de type PRISMA) : elle part des revues de
-référence et des articles qu'elles citent. Huit des seize travaux ont été lus en texte intégral ; les autres,
+référence et des articles qu'elles citent. Dix des seize travaux ont été lus en texte intégral ; les autres,
 publiés chez des éditeurs dont le texte n'est pas en accès libre, ont été analysés à partir de leur
 résumé et de leur notice, ce qui est signalé dans le tableau~\ref{tab:travaux}. Les chiffres du
 cycle de la figure~\ref{fig:ph} reposent sur des hypothèses et seront remplacés par des mesures.

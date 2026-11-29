@@ -1,4 +1,4 @@
-"""Présentation « Revue de littérature et état de l'art » du mémoire CF-DDF (skill latex-pdf-soutenance).
+"""Présentation « Revue de littérature et état de l'art » du rapport de projet CF-DDF (skill latex-pdf-soutenance).
 
 Usage : python rapport/outils/build_presentation.py rapport rapport/presentation_revue.pptx
 
@@ -262,19 +262,19 @@ textbox(s, 0.6, 0.45, 5.5, 0.9, "RÉPUBLIQUE DU CAMEROUN\nMinistère de l'Emploi
 textbox(s, 7.2, 0.45, 5.5, 0.9, "REPUBLIC OF CAMEROON\nMinistry of Employment and Vocational Training", 11, True, GRIS, PP_ALIGN.RIGHT)
 image(s, SRC / "img" / "logo_cfp.png", 0.7, 1.45, 1.4, 1.4)
 textbox(s, 2.3, 1.5, 8.7, 0.5, f"{I['InfoCFP']} — {I['InfoCFPLieu']}", 15, True, NUIT, PP_ALIGN.CENTER)
-textbox(s, 2.3, 2.0, 8.7, 0.5, "Mémoire de fin de formation — revue de littérature et état de l'art", 17, False, GRIS, PP_ALIGN.CENTER)
+textbox(s, 2.3, 2.0, 8.7, 0.5, "Rapport de projet — revue de littérature et état de l'art", 17, False, GRIS, PP_ALIGN.CENTER)
 banniere(s, 1.0, 2.75, 11.3, 1.75, f"{I['InfoTheme']}\n{I['InfoSousTheme']}", 26)
 textbox(s, 0.8, 4.7, 11.7, 0.5, f"Spécialité : {I['InfoSpecialite']} — {I['InfoApproche']}", 15, True, NUIT, PP_ALIGN.CENTER)
 textbox(s, 0.8, 5.3, 5.6, 1.0, f"Présenté par\n{I['InfoEtudiant']}", 15, True, TEXTE, PP_ALIGN.CENTER)
 textbox(s, 6.9, 5.3, 5.6, 1.0, f"Encadreur\n{I['InfoEncadreur']}", 15, True, TEXTE, PP_ALIGN.CENTER)
 textbox(s, 0.8, 6.5, 11.7, 0.4, f"Année de formation {I['InfoSession']}", 13, True, VERT, PP_ALIGN.CENTER)
 s.notes_slide.notes_text_frame.text = (
-    "Bonjour. Nous présentons la première partie de notre mémoire : la revue de littérature sur le froid "
+    "Bonjour. Nous présentons la première partie de notre rapport de projet : la revue de littérature sur le froid "
     "par compression de vapeur et l'état de l'art de la détection et du diagnostic de défauts, qui justifient "
     "la méthode retenue pour notre système CF-DDF.")
 
 # ------------------------------------------------------------------ 2. Plan
-s = nouvelle("Plan de la présentation", notes="La présentation suit les chapitres 1 et 2 du mémoire.")
+s = nouvelle("Plan de la présentation", notes="La présentation suit les chapitres 1 et 2 du rapport de projet.")
 plan = [("Contexte et problème", "Pourquoi surveiller une armoire négative ?"),
         ("Le froid par compression de vapeur", "Cycle, grandeurs du frigoriste, diagramme enthalpique"),
         ("Le R404A et les pannes", "Fluide, réglementation, dix classes de défauts"),
@@ -462,8 +462,8 @@ source(s, "Ibrahim (2019) ; Warden et Situnayake (2019) ; Banbury et al. (2021) 
 
 # ------------------------------------------------------------------ 14 bis. Travaux et niveau de lecture
 s = nouvelle("Travaux analysés et niveau de lecture", "Synthèse", notes=(
-    "Le tableau 4 du mémoire récapitule seize travaux. Huit ont été lus en texte intégral : Li et Braun 2004, le rapport NIST, "
-    "Soltani et al., CoolProp, MLPerf Tiny et les trois modèles de fondation. Les autres, publiés chez des éditeurs fermés, ont été lus sur "
+    "Le tableau 4 du rapport récapitule seize travaux. Dix ont été lus en texte intégral : Li et Braun 2004, le rapport NIST, "
+    "Soltani et al., Behfar et al., Granderson et al., CoolProp, MLPerf Tiny et les trois modèles de fondation. Les autres, publiés chez des éditeurs fermés, ont été lus sur "
     "résumé et notice ; leurs textes intégraux seront consultés en bibliothèque pour la version finale."))
 table(s, 0.5, 1.55, 12.35, [["Travail", "Méthode", "Apport pour CF-DDF", "Lecture"],
       ["Rossi et Braun (1997)", "règles sur résidus (SRB)", "codage hausse / baisse", "résumé"],
@@ -508,7 +508,7 @@ s = nouvelle("Conclusion et suite du travail", "Synthèse", notes=(
     "règles avec référence apprise. Limite : revue non systématique, plusieurs articles lus sur résumé seulement. "
     "Suite : conception (schémas, nomenclature, déjà rédigés au chapitre 3), réalisation, essais sur site."))
 card(s, 0.5, 1.6, 4.0, 4.85, "Acquis", ["Grandeurs à mesurer", "Signatures des 10 défauts", "Méthode justifiée"])
-card(s, 4.67, 1.6, 4.0, 4.85, "Limites de la revue", ["Pas de protocole PRISMA", "8 travaux sur 16 lus en intégral",
+card(s, 4.67, 1.6, 4.0, 4.85, "Limites de la revue", ["Pas de protocole PRISMA", "10 travaux sur 16 lus en intégral",
      "Sources camerounaises à ajouter"], head=ORANGE)
 card(s, 8.83, 1.6, 4.0, 4.85, "Suite", ["Ch. 3 : schémas, nomenclature", "Ch. 4 : firmware, simulation", "Ch. 5 : essais sur site"])
 
