@@ -1,11 +1,12 @@
 // Point d'entrée de l'env `real` — ESP32-DevKitC V4 (clone 38 broches, WROOM-32).
 // Assemblage uniquement : toute la logique (diagnostic, sûreté, alertes, journal, routes,
-// pilotes DS18B20 / PCF8574 / SIM800L) vit dans ddf_core et est testée sur PC.
+// pilotes DS18B20 / E-S tout-ou-rien / SIM800L) vit dans ddf_core et est testée sur PC.
 //
 // Brochage (AGENTS.md) : relais de coupure GPIO2 (NPN, actif haut), SPI 18/19/23,
 // bus 1-Wire DS18B20 GPIO13, CS SD 27, I2C 21/22
-// (PCF8574 0x20, DS3231, SSD1306 0x3C), UART2 16/17 (SIM800L), DHT11 GPIO4,
-// ADC1 : HP 32, BP 33, I compresseur 34, I ventilateur 35, U secteur 36.
+// (DS3231 0x68, SSD1306 0x3C), UART2 16/17 (SIM800L), DHT11 GPIO4,
+// ADC1 : HP 32, BP 33, I compresseur 34, I ventilateur 35, U secteur 36,
+// buzzer GPIO25, voyant GPIO26, ILS de porte GPIO39 (VN), opto dégivrage GPIO14.
 #include <Adafruit_SSD1306.h>
 #include <Arduino.h>
 #include <AsyncTCP.h>
@@ -33,7 +34,7 @@
 #include "ddf/journal.h"
 #include "ddf/journal_surete.h"
 #include "ddf/modem.h"
-#include "ddf/pcf8574.h"
+#include "ddf/tor.h"
 #include "ddf/persistance.h"
 #include "ddf/reseau.h"
 #include "ddf/routes.h"
@@ -49,9 +50,6 @@ using namespace ddf;
 namespace {
 
 constexpr int BROCHE_RELAIS = 2;  // NPN (base 470 ohm) + 10 kohm base-masse + diode : repos au reset
-// Adresse I2C du PCF8574 : 0x20-0x27 (PCF8574), 0x38-0x3F (PCF8574A) ; adaptateur LCD souvent
-// 0x27 ou 0x3F. À relever au scanner I2C ; ne pas coïncider avec l'OLED (0x3C) ni le DS3231 (0x68).
-constexpr uint8_t ADRESSE_PCF8574 = 0x20;
 constexpr int CS_SD = 27;
 constexpr int BROCHE_DHT = 4;
 constexpr long CYCLE_DDF_MS = 10000;
@@ -69,7 +67,8 @@ hal::SerieArduino uartGsm(Serial2);
 hal::AdcArduino adc;
 hal::DhtArduino dht(BROCHE_DHT);
 hal::StockageNvs nvs;
-Pcf8574Es pcf(i2c, ADRESSE_PCF8574);
+hal::BrochesArduino gpio;
+EsTor tor(gpio);  // buzzer GPIO25, voyant GPIO26, ILS GPIO39, opto GPIO14
 AffectationSondes affectation{};
 SourceCapteurs* capteurs = nullptr;
 TableParametres parametres;
@@ -200,7 +199,7 @@ void setup() {
   digitalWrite(BROCHE_RELAIS, niveauBrocheAuDemarrage(LogiqueRelais::ACTIF_HAUT) ? HIGH : LOW);
   pinMode(BROCHE_RELAIS, OUTPUT);
   Wire.begin(21, 22);
-  pcf.initialiser();
+  gpio.configurer(tor.brochage());  // buzzer et voyant éteints, entrées ILS / opto
 
   Serial.begin(115200);
   esp_task_wdt_config_t wdt{static_cast<uint32_t>(DELAI_WATCHDOG_MS), 0, true};
@@ -226,7 +225,7 @@ void setup() {
     for (int k = 0; k < 8; ++k) Serial.printf("0x%02X%s", affectation.sondes[i].o[k], k < 7 ? "," : "}\n");
   }
 #endif
-  static SourceCapteurs source(oneWire, dht, adc, pcf, affectation);
+  static SourceCapteurs source(oneWire, dht, adc, tor, affectation);
   capteurs = &source;
   if (!capteurs->initialiser()) Serial.println("Sondes DS18B20 : affectation incomplete ou bus muet");
 
@@ -280,7 +279,7 @@ void loop() {
     const EtatSignalisation sig = signalisation.evaluer(t, dernier.diagnostic, dernier.surete);
     digitalWrite(BROCHE_RELAIS,
                  niveauBrocheRelais(dernier.surete.couperCompresseur, LogiqueRelais::ACTIF_HAUT) ? HIGH : LOW);
-    pcf.appliquerSorties(sig.buzzer, sig.voyant != Voyant::ETEINT);
+    tor.appliquerSorties(sig.buzzer, sig.voyant != Voyant::ETEINT);
     historique.traiter(t, dernier.diagnostic);
     for (const ActionSurete& a : journalSurete.traiter(t, dernier.surete)) Serial.print(JournalSurete::ligneCsv(a).c_str());
     traiterNotifications(dernier.notifications, dernier);

@@ -46,6 +46,14 @@ class BusOneWire {
   virtual std::uint8_t lireOctet() = 0;
 };
 
+// Broches tout-ou-rien de l'ESP32 (entrées ILS / opto, sorties buzzer / voyant).
+class BrochesNumeriques {
+ public:
+  virtual ~BrochesNumeriques() = default;
+  virtual bool lire(int broche) = 0;  // niveau logique lu
+  virtual void ecrire(int broche, bool niveau) = 0;
+};
+
 class LecteurDht {
  public:
   virtual ~LecteurDht() = default;

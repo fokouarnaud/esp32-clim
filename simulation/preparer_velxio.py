@@ -2,7 +2,7 @@
 
 Deux modes :
   python simulation/preparer_velxio.py <n>          scénario n rejoué (0 = NORMAL, 1..10 = F1..F10)
-  python simulation/preparer_velxio.py capteurs     sondes et capteurs câblés (composants Velxio)
+  python simulation/preparer_velxio.py capteurs     sondes et capteurs câblés (velxio.dev, composants achetables)
 
 Velxio importe un .zip dont il garde les .ino/.h/.cpp à plat et compile lui-même le projet.
 On y place le MÊME coeur ddf_core que les envs PlatformIO ; seule la forme des #include change
@@ -18,7 +18,6 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 DDF = RACINE / "firmware/lib/ddf_core/src/ddf"
 SRC = RACINE / "firmware/src"
-CHIPS = RACINE / "simulation/velxio/chips"
 SORTIE = RACINE / "simulation/velxio"
 INCLUDE_LOCAL = re.compile(r'#include\s+"(?:ddf|hal_real)/([a-z0-9_]+\.h)"')
 
@@ -52,45 +51,53 @@ def diagramme_scenario():
     }
 
 
+# Composant DS18B20 de velxio.dev (vrai bus 1-Wire, recherche d'adresses) : type relevé dans
+# l'éditeur en ligne une fois connecté. Températures brutes = T x 16 (point sain du modèle,
+# affiché par le firmware au démarrage : « sain T_xxx = ... »).
+TYPE_DS18B20 = "ds18b20"
+SONDES = [("t_ref", "T_REF", 56.0), ("t_liq", "T_LIQ", 33.0), ("t_evi", "T_EVI", -27.0),
+          ("t_asp", "T_ASP", -22.0), ("t_amb", "T_AMB", -18.0)]
+
+
 def diagramme_capteurs():
-    # Températures (DS18B20) : option payante dans Velxio -> valeurs du modèle.
+    """Uniquement des composants achetables (AGENTS.md), câblés comme sur la carte réelle."""
     parts = [partie(CARTE, "esp", 0, 0)]
     cx = []
     parts += [
         partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "440"}),
         partie("wokwi-potentiometer", "pot_bp", -260, 20, {"value": "151"}),
         partie("wokwi-dht22", "dht_cond", -260, 160, {"temperature": "30", "humidity": "60"}),
-        partie("chip-pcf8574q", "pcf", 560, 120),
-        partie("wokwi-slide-switch", "sw_porte", 760, 60, {"value": "0"}),
-        partie("wokwi-slide-switch", "sw_degiv", 760, 140, {"value": "0"}),
-        partie("wokwi-resistor", "r_rel", 700, 220, {"value": "220"}),
-        partie("wokwi-led", "led_relais", 800, 220, {"color": "yellow", "label": "RELAIS"}),
-        partie("wokwi-resistor", "r_buz", 700, 280, {"value": "220"}),
-        partie("wokwi-led", "led_buzzer", 800, 280, {"color": "orange", "label": "BUZZER"}),
-        partie("wokwi-resistor", "r_voy", 700, 340, {"value": "220"}),
-        partie("wokwi-led", "led_alarme", 800, 340, {"color": "red", "label": "ALARME"}),
-        partie("wokwi-ssd1306", "oled", 560, -120),
+        partie("wokwi-resistor", "r_ow", -120, -260, {"value": "4700"}),
+        # ILS de porte (GPIO39) et opto de dégivrage (GPIO14) : interrupteurs à niveau franc.
+        partie("wokwi-slide-switch", "sw_porte", 300, 60, {"value": "0"}),
+        partie("wokwi-slide-switch", "sw_degiv", 300, 140, {"value": "0"}),
+        partie("wokwi-resistor", "r_rel", 260, 220, {"value": "220"}),
+        partie("wokwi-led", "led_relais", 360, 220, {"color": "yellow", "label": "RELAIS"}),
+        partie("wokwi-resistor", "r_buz", 260, 280, {"value": "220"}),
+        partie("wokwi-led", "led_buzzer", 360, 280, {"color": "orange", "label": "BUZZER"}),
+        partie("wokwi-resistor", "r_voy", 260, 340, {"value": "220"}),
+        partie("wokwi-led", "led_alarme", 360, 340, {"color": "red", "label": "ALARME"}),
+        partie("wokwi-ssd1306", "oled", 300, -120),
     ]
+    for i, (pid, _, t) in enumerate(SONDES):
+        parts.append(partie(TYPE_DS18B20, pid, -260 + 110 * i, -330, {"temperature": str(t)}))
+        cx += [[f"{pid}:DQ", "esp:13", "green", []], [f"{pid}:GND", GND, "black", []],
+               [f"{pid}:VCC", "esp:3V3", "red", []]]
+    cx += [["r_ow:1", "esp:3V3", "red", []], ["r_ow:2", "esp:13", "green", []]]
     cx += [
         ["esp:3V3", "pot_hp:VCC", "red", []], [GND, "pot_hp:GND", "black", []], ["pot_hp:SIG", "esp:32", "green", []],
         ["esp:3V3", "pot_bp:VCC", "red", []], [GND, "pot_bp:GND", "black", []], ["pot_bp:SIG", "esp:33", "green", []],
         ["esp:3V3", "dht_cond:VCC", "red", []], [GND, "dht_cond:GND", "black", []], ["dht_cond:SDA", "esp:4", "green", []],
-        ["esp:21", "pcf:SDA", "blue", []], ["esp:22", "pcf:SCL", "orange", []],
-        ["esp:3V3", "pcf:VCC", "red", []], [GND, "pcf:GND", "black", []],
         ["esp:21", "oled:SDA", "blue", []], ["esp:22", "oled:SCL", "orange", []],
         ["esp:3V3", "oled:VCC", "red", []], [GND, "oled:GND", "black", []],
-        # Interrupteurs à niveau franc (Velxio ne modélise pas le tirage d'une broche en l'air ;
-        # sur la carte réelle, tirages 10 kohm, voir docs/conception/interfaces.md).
-        # Porte : position 0 (1-2) = masse = porte fermée ; position 1 (2-3) = 3,3 V = ouverte.
-        ["sw_porte:2", "pcf:P3", "purple", []], ["sw_porte:1", GND, "black", []], ["sw_porte:3", "esp:3V3", "red", []],
-        # Dégivrage : position 0 (1-2) = 3,3 V = inactif ; position 1 (2-3) = masse = résistance alimentée.
-        ["sw_degiv:2", "pcf:P4", "purple", []], ["sw_degiv:1", "esp:3V3", "red", []], ["sw_degiv:3", GND, "black", []],
+        # Porte : position 0 (1-2) = masse = ILS fermé = porte fermée ; position 1 (2-3) = 3,3 V = ouverte.
+        ["sw_porte:2", "esp:VN", "purple", []], ["sw_porte:1", GND, "black", []], ["sw_porte:3", "esp:3V3", "red", []],
+        # Dégivrage : position 0 (1-2) = 3,3 V = opto bloqué ; position 1 (2-3) = masse = résistance alimentée.
+        ["sw_degiv:2", "esp:14", "purple", []], ["sw_degiv:1", "esp:3V3", "red", []], ["sw_degiv:3", GND, "black", []],
     ]
-    # Relais de coupure : GPIO2 actif haut (le transistor NPN du montage réel est représenté par le voyant).
-    cx += [["esp:2", "r_rel:1", "orange", []], ["r_rel:2", "led_relais:A", "orange", []], ["led_relais:C", GND, "black", []]]
-    # Buzzer et voyant actifs bas : anode au 3V3 via la résistance, cathode sur la broche du PCF8574.
-    for r, led, p in [("r_buz", "led_buzzer", "P1"), ("r_voy", "led_alarme", "P2")]:
-        cx += [["esp:3V3", f"{r}:1", "red", []], [f"{r}:2", f"{led}:A", "red", []], [f"{led}:C", f"pcf:{p}", "black", []]]
+    # Sorties actives haut : relais GPIO2 (NPN sur la carte réelle), buzzer GPIO25, voyant GPIO26.
+    for r, led, b in [("r_rel", "led_relais", "2"), ("r_buz", "led_buzzer", "25"), ("r_voy", "led_alarme", "26")]:
+        cx += [[f"esp:{b}", f"{r}:1", "orange", []], [f"{r}:2", f"{led}:A", "orange", []], [f"{led}:C", GND, "black", []]]
     return {"version": 1, "author": "cf-ddf", "editor": "velxio", "parts": parts,
             "connections": SERIE + cx, "dependencies": {}}
 
@@ -123,8 +130,6 @@ def preparer_capteurs() -> Path:
         z.writestr("sketch.ino", sketch)
         ecrire_coeur(z)
         z.writestr("adaptateurs.h", aplatir((SRC / "hal_real/adaptateurs.h").read_text(encoding="utf-8")))
-        for f in sorted(CHIPS.glob("*.chip.*")):
-            z.writestr(f.name, f.read_text(encoding="utf-8"))
         z.writestr("libraries.txt", "DHT sensor library\nAdafruit Unified Sensor\nAdafruit SSD1306\nAdafruit GFX Library\nAdafruit BusIO\nOneWire\n")
         z.writestr("diagram.json", json.dumps(diagramme_capteurs(), indent=2))
     return archive

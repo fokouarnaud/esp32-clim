@@ -11,9 +11,9 @@ const CodeVoie VOIES_SONDES[5] = {CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_
 }  // namespace
 
 SourceCapteurs::SourceCapteurs(BusOneWire& oneWire, LecteurDht& dht, EntreeAnalogique& adc,
-                               Pcf8574Es& pcf, const AffectationSondes& sondes, const BrochageReel& b,
+                               EsTor& tor, const AffectationSondes& sondes, const BrochageReel& b,
                                const ConfigCapteurs& c)
-    : sondes_(oneWire), affectation_(sondes), dht_(dht), adc_(adc), pcf_(pcf), b_(b), c_(c) {
+    : sondes_(oneWire), affectation_(sondes), dht_(dht), adc_(adc), tor_(tor), b_(b), c_(c) {
   for (std::size_t i = 0; i < NB_VOIES; ++i) voies_[i] = voieParDefaut(static_cast<CodeVoie>(i));
 }
 
@@ -62,10 +62,10 @@ Echantillon SourceCapteurs::lire(long t) {
   poser(CodeVoie::I_VEV, iVev.valeur, !iVev.estValide());
   poser(CodeVoie::U_SEC, uSec.valeur, !uSec.estValide());
 
-  EntreesTor tor{};
-  const bool torOk = pcf_.lireEntrees(tor);
-  poser(CodeVoie::PORTE, tor.porteOuverte ? 1.0f : 0.0f, !torOk);
-  poser(CodeVoie::DEGIV, tor.degivrage ? 1.0f : 0.0f, !torOk);
+  // GPIO directes : toujours lisibles ; un fil d'ILS coupé se lit « porte ouverte » (tirage haut).
+  const EntreesTor tor = tor_.lireEntrees();
+  poser(CodeVoie::PORTE, tor.porteOuverte ? 1.0f : 0.0f, false);
+  poser(CodeVoie::DEGIV, tor.degivrage ? 1.0f : 0.0f, false);
   return e;
 }
 

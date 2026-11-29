@@ -16,7 +16,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | 13 | Bus 1-Wire des 5 DS18B20 (T_REF, T_LIQ, T_EVI, T_ASP, T_AMB) | **tirage 4,7 kΩ** vers 3,3 V ; alimentation 3 fils (pas parasite) |
 | 27 | CS carte microSD | tirage 10 kΩ vers 3,3 V |
 | 18 / 19 / 23 | SPI SCK / MISO / MOSI | carte microSD |
-| 21 / 22 | I2C SDA / SCL (PCF8574 0x20, DS3231 0x68, SSD1306 0x3C) | **une seule** paire de tirages 4,7 kΩ vers 3,3 V |
+| 21 / 22 | I2C SDA / SCL (DS3231 0x68, SSD1306 0x3C) | **une seule** paire de tirages 4,7 kΩ vers 3,3 V |
 | 16 / 17 | UART2 RX / TX ↔ SIM800L TXD / RXD | diviseur sur RXD du SIM800L (voir §3) |
 | 32 / 33 | ADC1 : pression HP / BP | après pont diviseur + filtre RC |
 | 34 / 35 | ADC1 : courant compresseur / ventilateur évaporateur | entrée seule ; point milieu 1,65 V |
@@ -33,8 +33,8 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | SCT-013-030 (30 A/1 V) | tension alternative ±1,41 V crête | **point milieu ≈ 1,3 V** : 15 kΩ (vers 3,3 V) / 10 kΩ (vers masse) + 10 µF → signal centré dans la plage 150–2450 mV de l'ADC ; ±1,1 V utiles (≈ 23 A crête avec le -030, large pour un compresseur de ~3 A) | 15 kΩ, 10 kΩ, 10 µF, prise jack 3,5 mm |
 | SCT-013-005 (ventilateur) | idem, 5 A/1 V | idem | idem |
 | ZMPT101B | alternatif centré sur Vcc/2 | **alimenter le module en 3,3 V** ; régler le gain pour rester dans 0,15–2,45 V (plage de précision de l'ADC) | module ZMPT101B |
-| ILS de porte | contact sec | **tirage 10 kΩ** vers 3,3 V + anti-rebond 10 kΩ / 100 nF → PCF8574 P3 | ILS + aimant, 10 kΩ, 100 nF |
-| PC817 dégivrage | côté 230 V | entrée : **2 × 47 kΩ 1 W en série + 1N4007 antiparallèle** ; sortie : collecteur → P4 avec **tirage 10 kΩ** | PC817, 2 × 47 kΩ 1 W, 1N4007, 10 kΩ |
+| ILS de porte | contact sec | **tirage 10 kΩ** vers 3,3 V + anti-rebond 10 kΩ / 100 nF → **GPIO39 (VN)**, entrée seule sans tirage interne : le 10 kΩ externe est obligatoire ; fil coupé = lu « porte ouverte » | ILS + aimant, 10 kΩ, 100 nF |
+| PC817 dégivrage | côté 230 V | entrée : **2 × 47 kΩ 1 W en série + 1N4007 antiparallèle** ; sortie : collecteur → **GPIO14** avec **tirage 10 kΩ** (0 = dégivrage actif) | PC817, 2 × 47 kΩ 1 W, 1N4007, 10 kΩ |
 
 ## 3. Actionneurs, communication, alimentation
 
@@ -42,8 +42,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 |---|---|---|
 | **Relais de coupure** (JQC-3FF-S-Z 5 V, bobine 69 Ω / 71,4 mA) | GPIO2 → **470 Ω** → base **NPN** (2N2222, Ic max 600 mA) ; **10 kΩ base-masse** ; **diode 1N4007** en roue libre. Si le module relais possède déjà son transistor (module 3 broches VCC/GND/IN), vérifier qu'il est à **déclenchement haut** (« high level trigger ») : alors GPIO2 → IN suffit | fail-safe matériel : au reset la GPIO est en haute impédance, la résistance base-masse bloque le transistor → relais au repos → compresseur autorisé |
 | **Contact NF du relais** | en série dans le circuit de commande de **KM1** : thermostat → pressostats HP/BP → **NF relais** → bobine KM1 | ne jamais couper la puissance compresseur directement ; **varistance ou RC** sur la bobine KM1 ; fusible sur le circuit de commande |
-| Buzzer, voyant | PCF8574 P1, P2 (actifs bas ; le PCF8574 absorbe jusqu'à 25 mA par broche) | buzzer actif 5 V via transistor si > 20 mA |
-| Adresse I2C du PCF8574 | `ADRESSE_PCF8574` dans `main_real.cpp` | PCF8574 : 0x20–0x27 ; PCF8574A : 0x38–0x3F ; adaptateur LCD souvent 0x27 ou 0x3F ; relever au scanner I2C, éviter 0x3C (OLED) et 0x68 (DS3231) |
+| Buzzer, voyant | **GPIO25** (buzzer), **GPIO26** (voyant), actifs haut ; une GPIO fournit au plus ~20 mA | buzzer actif 5 V via transistor NPN (base 1 kΩ) ; LED + 220–330 Ω |
 | Écran SSD1306, RTC DS3231 | I2C | modules 3,3 V ; pile CR2032 sur le DS3231 |
 | SIM800L | UART2 | alimentation **4,0 V / 2 A dédiée** (buck) + **≥ 1000 µF** au plus près ; **diviseur 1 kΩ / 2 kΩ** sur RXD (logique 2,8 V) ; antenne dégagée |
 | Alimentation générale | HLK-10M05 (230 V → 5 V / 2 A) | fusible + varistance en entrée ; 5 V → régulateur 3,3 V de la carte ; masses communes en étoile ; 100 nF par module |
@@ -58,7 +57,6 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | Sondes DS18B20 étanches (×5) | **retenues** (révision du 28/11/2026, à la place de PT100 + MAX31865 non trouvés localement) | à confirmer en boutique |
 | Transmetteurs de pression 0,5–4,5 V (1/4" SAE) | fournisseurs frigoristes ou en ligne | à vérifier |
 | SIM800L | **non trouvé localement** à ce stade | à vérifier |
-| PCF8574 (module « I/O expansion » ou adaptateur I2C de LCD 1602/2004, qui est une carte PCF8574) | courant dans les kits Arduino | à vérifier en boutique ; **« pcf8574q » = nom du modèle de simulation Velxio, pas une référence commerciale** |
 | SCT-013, ZMPT101B, DS3231, SSD1306, microSD, PC817, 2N2222, 1N4007, résistances, condensateurs | courants dans les boutiques Arduino | à vérifier en boutique (Mokolo, marché Central) |
 | HLK-10M05, boîtier IP65, buck 4 V | à vérifier | — |
 
@@ -66,12 +64,12 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 
 | Réel | Simulation |
 |---|---|
-| DS18B20 | valeurs du modèle (DS18B20 en option payante dans Velxio) |
+| DS18B20 | composant DS18B20 de velxio.dev (vrai bus 1-Wire, gratuit en ligne ; absent de la version Docker) |
 | Transmetteur + pont diviseur | potentiomètre (tension après le pont, 0–3,3 V) |
 | DHT11 | DHT22 (seul modèle disponible ; même bibliothèque) |
-| PCF8574 (sorties buzzer/voyant) | composant personnalisé `pcf8574q` |
-| ILS de porte, opto dégivrage | valeurs du modèle (entrées des composants personnalisés non pilotables par un interrupteur passif dans Velxio) |
+| ILS de porte, opto dégivrage | interrupteurs à glissière sur GPIO39 / GPIO14 |
 | NPN + relais | voyant sur GPIO2 (actif haut) |
+| Buzzer, voyant | LED sur GPIO25 / GPIO26 (actives haut) |
 | SCT-013, ZMPT101B | valeurs du modèle (pas d'équivalent dans Velxio) |
 
 ## 6. Valeurs vérifiées sur les fiches techniques (28/11/2026)
@@ -82,7 +80,6 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | DS18B20 | ±0,5 °C (−10…+85 °C), −55…+125 °C, 12 bits en 750 ms max, tirage 4,7 kΩ | [fiche Maxim/ADI](https://wcm-cce.cldnet.analog.com/media/cn/technical-documentation/data-sheets/2812.pdf), [miroir](https://www.scribd.com/document/319156803/Temperature-Sensor-Data-Sheet) |
 | SIM800L | 3,4–4,4 V (4,0 V recommandé), pics 2 A, UART 2,8 V max, ≥ 1000 µF | [Cirkit Designer](https://docs.cirkitdesigner.com/component/bc24ab86-e515-42a7-8adb-8142536680f5/sim800l), [manuel SIMCom](https://manualshive.com/en/manual/simcom/sim800l/1274849?page=21) |
 | Relais JQC-3FF-S-Z 5 V | bobine 69 Ω ±10 %, 71,4 mA, 0,36 W ; contact 10 A 250 VAC | [fiche Tongling](https://datasheetcafe.com/jqc-3ff-s-z-relay-datasheet-pinout/), [Conrad](https://www.conrad.com/en/p/tianbo-electronics-hjr-3ff-s-z-5vdc-pcb-relay-5-v-dc-15-a-1-change-over-1-pc-s-1366512.html) |
-| PCF8574 / PCF8574A | adresses 0x20–0x27 / 0x38–0x3F ; sorties quasi-bidirectionnelles, absorption 25 mA | fiche NXP/TI (à joindre en annexe) |
 
 Restent à confirmer sur leur fiche : transmetteurs de pression (modèle acheté), SCT-013 (version -030 / -005),
 ZMPT101B, HLK-10M05, DHT11, DS3231, SSD1306 — dès que les références exactes achetées sont connues.
@@ -102,3 +99,11 @@ réglage du pressostat HP ; une valeur réglée par l'admin (NVS) reste priorita
 | R22 | 21,7 | 0–500 psi |
 | R290 | 18,9 | 0–500 psi (fluide inflammable : matériel et procédures adaptés) |
 | R134a | 14,6 | 0–300 psi (meilleure résolution) |
+
+## 8. Retrait du PCF8574 (29/11/2026)
+
+Le PCF8574 avait été ajouté quand les 5 MAX31865 occupaient 5 broches de sélection SPI. Les DS18B20
+partagent un seul fil (GPIO13) : les GPIO libérées suffisent pour le buzzer (25), le voyant (26),
+l'ILS (39/VN) et l'opto (14). Un composant de moins à trouver au Cameroun (aucune source datée
+trouvée), un câblage plus simple et, en simulation, plus de composant personnalisé.
+GPIO39 est une entrée seule sans tirage interne : le tirage 10 kΩ de l'ILS est indispensable.

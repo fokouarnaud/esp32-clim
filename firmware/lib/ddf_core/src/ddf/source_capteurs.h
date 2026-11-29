@@ -6,7 +6,7 @@
 #include "ddf/capteurs.h"
 #include "ddf/controleur.h"
 #include "ddf/ds18b20.h"
-#include "ddf/pcf8574.h"
+#include "ddf/tor.h"
 
 namespace ddf {
 
@@ -39,7 +39,7 @@ struct ConfigCapteurs {
 
 class SourceCapteurs : public SourceMesures {
  public:
-  SourceCapteurs(BusOneWire& oneWire, LecteurDht& dht, EntreeAnalogique& adc, Pcf8574Es& pcf,
+  SourceCapteurs(BusOneWire& oneWire, LecteurDht& dht, EntreeAnalogique& adc, EsTor& tor,
                  const AffectationSondes& sondes, const BrochageReel& b = BrochageReel(),
                  const ConfigCapteurs& c = ConfigCapteurs());
 
@@ -56,7 +56,7 @@ class SourceCapteurs : public SourceMesures {
   AffectationSondes affectation_;
   LecteurDht& dht_;
   EntreeAnalogique& adc_;
-  Pcf8574Es& pcf_;
+  EsTor& tor_;
   BrochageReel b_;
   ConfigCapteurs c_;
   Voie voies_[NB_VOIES];

@@ -80,12 +80,12 @@ class FauxAdc : public EntreeAnalogique {
   }
 };
 
-class FauxI2c : public BusI2c {
+// GPIO tout-ou-rien : par défaut porte fermée (ILS à 0) et opto bloqué (dégivrage inactif, 1).
+class FaussesBroches : public BrochesNumeriques {
  public:
-  std::uint8_t broches = 0xF7;  // porte fermée (P3=0), pas de dégivrage (P4=1)
-  bool repond = true;
-  bool ecrire(std::uint8_t, const std::uint8_t*, std::size_t) override { return repond; }
-  bool lire(std::uint8_t, std::uint8_t* d, std::size_t) override { *d = broches; return repond; }
+  std::map<int, bool> niveau{{39, false}, {14, true}};
+  bool lire(int b) override { return niveau.count(b) ? niveau[b] : true; }
+  void ecrire(int b, bool v) override { niveau[b] = v; }
 };
 
 AffectationSondes affectation() {
@@ -98,10 +98,10 @@ struct Banc {
   FauxOneWire ow;
   FauxDht dht;
   FauxAdc adc;
-  FauxI2c i2c;
-  Pcf8574Es pcf{i2c};
+  FaussesBroches gpio;
+  EsTor tor{gpio};
   BrochageReel b;
-  SourceCapteurs src{ow, dht, adc, pcf, affectation(), b};
+  SourceCapteurs src{ow, dht, adc, tor, affectation(), b};
   Banc() {
     for (int i = 1; i <= 5; ++i) ow.t[static_cast<std::uint8_t>(i)] = -18.0f;
     adc.volts[b.adcHp] = 2.5f * 0.545f;           // 17,25 bar (pont 10 k / 12 k)
@@ -122,7 +122,7 @@ void test_initialisation_refuse_une_adresse_invalide() {
   Banc k;
   AffectationSondes a = affectation();
   a.sondes[2].o[7] ^= 0xFF;
-  SourceCapteurs s{k.ow, k.dht, k.adc, k.pcf, a, k.b};
+  SourceCapteurs s{k.ow, k.dht, k.adc, k.tor, a, k.b};
   TEST_ASSERT_FALSE(s.initialiser());
 }
 
@@ -175,14 +175,14 @@ void test_pannes_rendent_les_voies_invalides() {
   k.ow.t[4] = NAN;                       // sonde T_ASP débranchée
   k.dht.ok = false;                      // DHT11 muet
   k.adc.volts[k.b.adcBp] = 0.0f;         // fil BP coupé
-  k.i2c.repond = false;                  // PCF8574 muet
+  k.gpio.niveau.erase(39);               // fil de l'ILS coupé : tirage haut
   const Echantillon e = k.src.lire(0);
   TEST_ASSERT_FALSE(e.m(CodeVoie::T_ASP).estValide());
   TEST_ASSERT_FALSE(e.m(CodeVoie::T_ACO).estValide());
   TEST_ASSERT_FALSE(e.m(CodeVoie::HR_LOC).estValide());
   TEST_ASSERT_FALSE(e.m(CodeVoie::P_BP).estValide());
-  TEST_ASSERT_FALSE(e.m(CodeVoie::PORTE).estValide());
-  TEST_ASSERT_FALSE(e.m(CodeVoie::DEGIV).estValide());
+  // Fil d'ILS coupé : lu « porte ouverte » (valeur sûre qui déclenche l'alerte), jamais 0 silencieux.
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, e.m(CodeVoie::PORTE).valeur);
   TEST_ASSERT_TRUE(e.m(CodeVoie::T_REF).estValide());  // les autres restent bonnes
   TEST_ASSERT_TRUE(e.m(CodeVoie::P_HP).estValide());
 }
@@ -196,7 +196,8 @@ void test_dht11_hors_plage_invalide() {
 
 void test_entrees_tor_porte_et_degivrage() {
   Banc k;
-  k.i2c.broches = 0xFF & ~0x10;  // porte ouverte (P3=1), dégivrage actif (P4=0)
+  k.gpio.niveau[39] = true;   // ILS ouvert : porte ouverte
+  k.gpio.niveau[14] = false;  // opto passant : dégivrage actif
   k.src.initialiser();
   const Echantillon e = k.src.lire(0);
   TEST_ASSERT_EQUAL_FLOAT(1.0f, e.m(CodeVoie::PORTE).valeur);

@@ -75,6 +75,22 @@ class SerieArduino : public ddf::LiaisonSerie {
   HardwareSerial& s_;
 };
 
+// GPIO tout-ou-rien (ddf/tor.h) : buzzer, voyant en sortie ; ILS, opto en entrée.
+class BrochesArduino : public ddf::BrochesNumeriques {
+ public:
+  // GPIO39 n'a pas de tirage interne : le tirage 10 kohm de l'ILS est externe (interfaces.md).
+  void configurer(const ddf::BrochageTor& b) {
+    digitalWrite(b.buzzer, LOW);
+    pinMode(b.buzzer, OUTPUT);
+    digitalWrite(b.voyant, LOW);
+    pinMode(b.voyant, OUTPUT);
+    pinMode(b.porte, INPUT);
+    pinMode(b.degivrage, INPUT_PULLUP);  // en plus du 10 kohm externe
+  }
+  bool lire(int broche) override { return digitalRead(broche) == HIGH; }
+  void ecrire(int broche, bool niveau) override { digitalWrite(broche, niveau ? HIGH : LOW); }
+};
+
 class AdcArduino : public ddf::EntreeAnalogique {
  public:
   std::uint16_t lireBrut(int b) override { return static_cast<std::uint16_t>(analogRead(b)); }

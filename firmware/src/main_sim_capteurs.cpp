@@ -1,9 +1,11 @@
-// Env `sim_capteurs` (US-G1/G3) : simulation Velxio AVEC sondes et capteurs câblés.
-// Mêmes pilotes que l'env `real` (PCF8574, DHT, transmetteurs de pression) sur des composants
-// Velxio. Viennent du modèle : les 5 températures (le DS18B20 n'existe qu'en option payante dans
-// Velxio), I compresseur, I ventilateur, U secteur, porte et dégivrage.
+// Env `sim_capteurs` (US-G1/G3) : simulation velxio.dev AVEC sondes et capteurs câblés.
+// Mêmes pilotes que l'env `real` sur de vrais modèles de composants : 5 DS18B20 sur le bus 1-Wire
+// (GPIO13), DHT22, transmetteurs de pression (potentiomètres après pont), ILS / opto (interrupteurs
+// sur GPIO39 / GPIO14), buzzer / voyant (GPIO25 / GPIO26), relais (GPIO2), OLED.
+// Viennent du modèle : I compresseur, I ventilateur, U secteur (pas de SCT-013 ni de ZMPT101B
+// dans aucun simulateur) et les températures si les 5 sondes ne sont pas trouvées.
 // Réglages par défaut = point de fonctionnement sain : on provoque un défaut en tournant
-// un potentiomètre de pression.
+// un potentiomètre, en changeant la température d'une sonde ou en ouvrant la porte.
 #include <Adafruit_SSD1306.h>
 #include <Arduino.h>
 
@@ -12,21 +14,24 @@
 #include "ddf/source_capteurs.h"
 #include "ddf/source_hybride.h"
 #include "ddf/supervision.h"
+#include "ddf/tor.h"
 #include "hal_real/adaptateurs.h"
 
 using namespace ddf;
 
 namespace {
 constexpr int BROCHE_RELAIS = 2;  // comme l'env real : NPN actif haut sur GPIO2
-hal::OneWireArduino oneWire(BrochageReel().brocheOneWire);  // non câblé en simulation
-hal::I2cArduino i2c;
+const CodeVoie kSondes[5] = {CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_EVI, CodeVoie::T_ASP, CodeVoie::T_AMB};
+hal::OneWireArduino oneWire(BrochageReel().brocheOneWire);
 hal::AdcArduino adc;
-hal::DhtArduino dht(4, DHT22);  // Velxio fournit un DHT22 ; le montage réel a un DHT11
-Pcf8574Es pcf(i2c);
-SourceCapteurs capteurs(oneWire, dht, adc, pcf, AffectationSondes{});
+hal::DhtArduino dht(4, DHT22);  // le simulateur fournit un DHT22 ; le montage réel a un DHT11
+hal::BrochesArduino gpio;
+EsTor tor(gpio);
+AffectationSondes affectation{};
+SourceCapteurs* capteurs = nullptr;
 const ParametresScenario kModele;
 SourceScenario modele(GenerateurScenario(CodeDefaut::AUCUN, 2024, kModele));
-SourceHybride source(capteurs, modele);
+SourceHybride* source = nullptr;
 TableParametres parametres;
 ControleurDdf* controleur = nullptr;
 SignalisationLocale signalisation;
@@ -35,37 +40,55 @@ long tSimule = 0;
 EtatDiagnostic etatPrec = EtatDiagnostic::AUCUN;
 CodeDefaut defautPrec = CodeDefaut::AUCUN;
 
-
 float val(const Mesure& m) { return m.estValide() ? m.valeur : -999.0f; }
 }  // namespace
 
 void setup() {
   digitalWrite(BROCHE_RELAIS, niveauBrocheAuDemarrage(LogiqueRelais::ACTIF_HAUT) ? HIGH : LOW);
   pinMode(BROCHE_RELAIS, OUTPUT);  // fail-safe d'abord
+  gpio.configurer(tor.brochage());
   Wire.begin(21, 22);
-  pcf.initialiser();
   Serial.begin(115200);
   analogSetAttenuation(ADC_11db);
   dht.begin();
-  capteurs.initialiser();
-  Serial.println("CF-DDF sim_capteurs : DHT22, pressions HP/BP cablees ; temperatures du modele");
-  // PORTE et DEGIV restent sur le modèle : dans Velxio, les entrées d'un composant personnalisé
-  // ne voient pas le niveau imposé par un interrupteur passif (limite du simulateur ; la lecture
-  // PCF8574 est couverte par test_pcf8574 et le sera sur la carte réelle).
-  for (CodeVoie v : {CodeVoie::T_ACO, CodeVoie::HR_LOC, CodeVoie::P_HP, CodeVoie::P_BP})
-    source.utiliserCapteur(v, true);
 
-  static ControleurDdf c(source, parametres, kModele.courantNominalA);
-  controleur = &c;
-  // US-B1 : référence apprise sur 24 h simulées du modèle sain (mêmes valeurs que les réglages).
+  // Sondes : découverte sur le bus (ordre de recherche = ordre de câblage du diagramme).
+  const int n = oneWire.chercher(affectation);
+  Serial.printf("DS18B20 trouvees : %d (attendu 5)\n", n);
+  for (int i = 0; i < n; ++i) {
+    Serial.printf("  sonde %d : ", i);
+    for (int k = 0; k < 8; ++k) Serial.printf("%02X", affectation.sondes[i].o[k]);
+    Serial.println();
+  }
+  static SourceCapteurs c(oneWire, dht, adc, tor, affectation);
+  capteurs = &c;
+  capteurs->initialiser();
+  static SourceHybride h(*capteurs, modele);
+  source = &h;
+  for (CodeVoie v : {CodeVoie::T_ACO, CodeVoie::HR_LOC, CodeVoie::P_HP, CodeVoie::P_BP, CodeVoie::PORTE,
+                     CodeVoie::DEGIV})
+    source->utiliserCapteur(v, true);
+  if (n == 5)
+    for (CodeVoie v : kSondes) source->utiliserCapteur(v, true);
+  Serial.println(n == 5 ? "Temperatures : sondes DS18B20" : "Temperatures : modele (sondes absentes)");
+
+  // Point sain du modèle, à reporter sur les sondes du diagramme (température brute = T x 16).
   const GenerateurScenario sain(CodeDefaut::AUCUN, 7, kModele);
+  const Echantillon e0 = sain.echantillon(3000);
+  for (CodeVoie v : kSondes)
+    Serial.printf("  sain %s = %.1f degC (brut %d)\n", codeVoieTexte(v), e0.m(v).valeur,
+                  static_cast<int>(lroundf(e0.m(v).valeur * 16.0f)));
+
+  static ControleurDdf ctl(*source, parametres, kModele.courantNominalA);
+  controleur = &ctl;
+  // US-B1 : référence apprise sur 24 h simulées du modèle sain (mêmes valeurs que les réglages).
   ApprentissageReference a;
   for (long t = 0; t <= 24L * 3600L; t += 10) {
     const Echantillon e = sain.echantillon(t);
     a.ajouter(t, extraireGrandeurs(e, calculerGrandeurs(e, sain.courantNominal())), t >= 300, false);
   }
   ReferenceSaine ref = referenceParDefaut();
-  if (a.terminer(ref) == ResultatApprentissage::ACCEPTE) c.definirReference(ref);
+  if (a.terminer(ref) == ResultatApprentissage::ACCEPTE) ctl.definirReference(ref);
   ecran.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   Serial.println("Pret : tourner un reglage pour provoquer un defaut.");
 }
@@ -74,16 +97,18 @@ void loop() {
   const ResultatCycle r = controleur->cycle(tSimule);
   const EtatSignalisation sig = signalisation.evaluer(tSimule, r.diagnostic, r.surete);
   digitalWrite(BROCHE_RELAIS, niveauBrocheRelais(r.surete.couperCompresseur, LogiqueRelais::ACTIF_HAUT) ? HIGH : LOW);
-  pcf.appliquerSorties(sig.buzzer, sig.voyant != Voyant::ETEINT);
+  tor.appliquerSorties(sig.buzzer, sig.voyant != Voyant::ETEINT);
   const bool changement = r.diagnostic.etat != etatPrec || r.diagnostic.defaut != defautPrec;
   if (changement || tSimule % 60 == 0) {
     const Defaut* d = catalogueDefaut(r.diagnostic.defaut);
     const Echantillon& e = r.echantillon;
-    Serial.printf("t=%lds etat=%s defaut=%s T_AMB=%.1f T_ASP=%.1f HP=%.2f BP=%.2f T_ACO=%.1f porte=%.0f degiv=%.0f SH=%.1f\n",
+    Serial.printf("t=%lds etat=%s defaut=%s T_REF=%.1f T_LIQ=%.1f T_EVI=%.1f T_ASP=%.1f T_AMB=%.1f HP=%.2f BP=%.2f "
+                  "T_ACO=%.1f porte=%.0f degiv=%.0f SH=%.1f\n",
                   tSimule, texteEtatDiagnostic(r.diagnostic.etat), d != nullptr ? d->codeTexte : "-",
-                  val(e.m(CodeVoie::T_AMB)), val(e.m(CodeVoie::T_ASP)), val(e.m(CodeVoie::P_HP)),
-                  val(e.m(CodeVoie::P_BP)), val(e.m(CodeVoie::T_ACO)), val(e.m(CodeVoie::PORTE)), val(e.m(CodeVoie::DEGIV)),
-                  val(r.derivees.surchauffe));
+                  val(e.m(CodeVoie::T_REF)), val(e.m(CodeVoie::T_LIQ)), val(e.m(CodeVoie::T_EVI)),
+                  val(e.m(CodeVoie::T_ASP)), val(e.m(CodeVoie::T_AMB)), val(e.m(CodeVoie::P_HP)),
+                  val(e.m(CodeVoie::P_BP)), val(e.m(CodeVoie::T_ACO)), val(e.m(CodeVoie::PORTE)),
+                  val(e.m(CodeVoie::DEGIV)), val(r.derivees.surchauffe));
   }
   const TexteOled o = formaterOled(r.echantillon.m(CodeVoie::T_AMB), r.echantillon.m(CodeVoie::P_HP),
                                    r.echantillon.m(CodeVoie::P_BP), r.diagnostic, r.surete);
