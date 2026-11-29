@@ -111,3 +111,7 @@ rapport/*.pdf
 rapport/outils/_build/
 rapport/article/*.pdf
 simulation/campagne/_build/
+
+# Vidéos de démonstration (OBS) et présentation qui les embarque : volumineuses, régénérables
+rapport/videos/
+rapport/presentation_demonstrations.pptx
