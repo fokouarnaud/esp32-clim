@@ -43,3 +43,7 @@ dans l'éditeur en ligne) sur GPIO13 + 4,7 kΩ, DHT22, potentiomètres HP/BP, IL
 `DS18B20 trouvees : 5 (attendu 5)`, `Sondes identifiees par leur temperature`, puis
 `t=360s etat=AUCUN defaut=- T_REF=87.1 T_LIQ=37.7 T_EVI=-28.8 T_ASP=-22.1 T_AMB=-18.2 HP=18.14
 BP=1.01 T_ACO=30.0 porte=0 degiv=0 SH=7.8`. Capture : `velxio_dev_ds18b20_sain.png`.
+Coupure HP (sûreté US-C1) sur le même banc : potentiomètre HP à 672 → `HP=30.00` > 26 bar →
+voyants RELAIS, BUZZER et ALARME allumés ; diagnostic `etat=AUCUN` (la coupure relève de la
+sûreté, pas d'un défaut F1–F10). Capture : `velxio_dev_coupure_hp.png` (remplace
+`velxio_capteurs_hp_coupure.png`, ancienne carte et ancien pont).
