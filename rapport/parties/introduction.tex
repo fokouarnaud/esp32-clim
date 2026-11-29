@@ -1,0 +1,42 @@
+\pageTitre{INTRODUCTION GÉNÉRALE}
+
+\paragraph{Contexte.}
+Le froid est un maillon essentiel de la sécurité alimentaire. Selon l'Institut international du
+froid, environ 13\,\% de la production alimentaire mondiale est perdue faute de réfrigération,
+et les 475 millions de tonnes ainsi perdues pourraient nourrir 950 millions de personnes par an ;
+ces pertes sont particulièrement élevées dans les pays en développement, où la capacité
+frigorifique disponible est bien plus faible \autocite{iir2020nutrition}. Au Cameroun, commerces
+d'alimentation, poissonneries, restaurants et structures de santé s'appuient sur des armoires
+et chambres froides souvent anciennes, exploitées sur un réseau électrique instable, et dont
+l'entretien est irrégulier.
+
+\paragraph{Problème.}
+Une panne qui dégrade la production de froid (fuite de fluide, condenseur encrassé,
+ventilateur arrêté, porte mal fermée, sous-tension\ldots) est fréquemment découverte trop tard :
+la marchandise est déjà décongelée, le compresseur a souffert, et le dépannage coûte cher.
+L'exploitant ne dispose en général que d'un thermomètre ; le technicien, lui, n'arrive qu'après
+coup, sans historique des mesures. La question centrale de ce travail est donc la suivante :
+\begin{center}
+\itshape Comment détecter tôt, et à faible coût, le défaut probable d'une armoire frigorifique
+négative, l'expliquer au technicien et alerter l'exploitant, sans dépendre d'internet ?
+\end{center}
+
+\paragraph{Objectifs.}
+Nous concevons et réalisons le système \textbf{CF-DDF} (détection et diagnostic de défauts,
+DDF, en anglais \textit{Fault Detection and Diagnosis}, FDD) sur une armoire réelle : groupe
+Electrolux MR22T, fluide R404A, détente par tube capillaire, dégivrage électrique, consigne
+voisine de $-18$\,°C. Un microcontrôleur ESP32 acquiert en continu les températures, pressions,
+courants et tension du circuit ; il calcule les grandeurs du frigoriste (températures de
+saturation, surchauffe, sous-refroidissement) ; il reconnaît le défaut probable parmi dix classes
+F1 à F10 ; il alerte par SMS, appel, buzzer et page web locale ; il ne coupe le compresseur que
+sur trois défauts graves (haute pression, surintensité, sous-tension sévère).
+
+\paragraph{Démarche et plan.}
+Le \textbf{chapitre~1} rappelle les bases du froid par compression de vapeur, les familles
+d'applications, le fluide R404A et les pannes typiques du circuit. Le \textbf{chapitre~2} dresse
+l'état de l'art de la détection et du diagnostic de défauts des installations frigorifiques,
+des méthodes à base de règles aux modèles d'intelligence artificielle, afin de justifier le choix
+d'une méthode adaptée à notre contexte. Le \textbf{chapitre~3} présente la conception :
+circuit frigorifique instrumenté, schémas de puissance et de commande, nomenclature. Les
+chapitres suivants, en cours de rédaction, décriront la réalisation (firmware, simulation,
+installation), les résultats et les perspectives.

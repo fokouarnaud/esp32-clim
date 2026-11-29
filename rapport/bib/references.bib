@@ -1,0 +1,348 @@
+% =============================================================================
+%  Bibliographie du mémoire CF-DDF (biblatex/biber).
+%  Règle : articles et rapports vérifiés en ligne le 29/11/2026 (titre, auteurs, revue,
+%  volume, pages) ; ouvrages, normes et règlements = références de base. Un DOI ou un lieu de
+%  publication n'est indiqué que s'il a été confirmé (sinon : prépublication arXiv seule).
+% =============================================================================
+
+% ------------------------------------------------------------ Froid : bases
+@book{stoecker1982,
+  author    = {Stoecker, Wilbert F. and Jones, Jerold W.},
+  title     = {Refrigeration and Air Conditioning},
+  edition   = {2},
+  publisher = {McGraw-Hill},
+  location  = {New York},
+  date      = {1982},
+  langid    = {english}
+}
+
+@book{ashrae2022refrig,
+  author       = {{ASHRAE}},
+  title        = {2022 ASHRAE Handbook -- Refrigeration (SI Edition)},
+  publisher    = {American Society of Heating, Refrigerating and Air-Conditioning Engineers},
+  location     = {Atlanta},
+  date         = {2022},
+  langid       = {english}
+}
+
+@article{bell2014coolprop,
+  author  = {Bell, Ian H. and Wronski, Jorrit and Quoilin, Sylvain and Lemort, Vincent},
+  title   = {Pure and Pseudo-pure Fluid Thermophysical Property Evaluation and the Open-Source Thermophysical Property Library {CoolProp}},
+  journal = {Industrial \& Engineering Chemistry Research},
+  volume  = {53},
+  number  = {6},
+  pages   = {2498--2508},
+  date    = {2014},
+  doi     = {10.1021/ie4033999},
+  langid  = {english}
+}
+
+@misc{dossierChambreFroide,
+  author       = {{CFP La Vocation}},
+  title        = {Revue de littérature et conception technique : de la chambre froide à la mini-chambre froide pilotée par {ESP32}},
+  howpublished = {Dossier technique, support de cours, 5~p.},
+  date         = {2026},
+  langid       = {french}
+}
+
+% ------------------------------------------------------------ Fluide et réglementation
+@standard{iso817,
+  author       = {{ISO}},
+  title        = {ISO 817:2014 -- Fluides frigorigènes : désignation et classification de sécurité},
+  organization = {Organisation internationale de normalisation},
+  date         = {2014},
+  langid       = {french}
+}
+
+@legislation{ue517-2014,
+  author  = {{Parlement européen et Conseil de l'Union européenne}},
+  title   = {Règlement (UE) n\textsuperscript{o}~517/2014 relatif aux gaz à effet de serre fluorés},
+  journal = {Journal officiel de l'Union européenne},
+  volume  = {L~150},
+  date    = {2014-04-16},
+  langid  = {french}
+}
+
+@legislation{ue2024-573,
+  author  = {{Parlement européen et Conseil de l'Union européenne}},
+  title   = {Règlement (UE) 2024/573 relatif aux gaz à effet de serre fluorés},
+  journal = {Journal officiel de l'Union européenne},
+  date    = {2024-02-07},
+  url     = {https://eur-lex.europa.eu/eli/reg/2024/573/oj},
+  urldate = {2026-11-29},
+  langid  = {french}
+}
+
+@misc{kigali2016,
+  author       = {{PNUE -- Secrétariat de l'ozone}},
+  title        = {Amendement de Kigali au Protocole de Montréal relatif à des substances qui appauvrissent la couche d'ozone},
+  howpublished = {Programme des Nations unies pour l'environnement},
+  date         = {2016},
+  langid       = {french}
+}
+
+@report{iir2020nutrition,
+  author      = {Dupont, Jean-Luc and El Ahmar, Amira and Guilpart, Jacques},
+  title       = {The Role of Refrigeration in Worldwide Nutrition},
+  type        = {6\textsuperscript{th} Informatory Note on Refrigeration and Food},
+  institution = {Institut international du froid (IIF/IIR)},
+  location    = {Paris},
+  date        = {2020},
+  doi         = {10.18462/iir.INfood06.03.2020},
+  langid      = {english}
+}
+
+% ------------------------------------------------------------ DDF : cadres et revues
+@article{katipamula2005a,
+  author  = {Katipamula, Srinivas and Brambley, Michael R.},
+  title   = {Methods for Fault Detection, Diagnostics, and Prognostics for Building Systems -- A Review, Part~{I}},
+  journal = {HVAC\&R Research},
+  volume  = {11},
+  number  = {1},
+  pages   = {3--25},
+  date    = {2005},
+  langid  = {english}
+}
+
+@article{katipamula2005b,
+  author  = {Katipamula, Srinivas and Brambley, Michael R.},
+  title   = {Methods for Fault Detection, Diagnostics, and Prognostics for Building Systems -- A Review, Part~{II}},
+  journal = {HVAC\&R Research},
+  volume  = {11},
+  number  = {2},
+  pages   = {169--187},
+  date    = {2005},
+  langid  = {english}
+}
+
+@article{kim2018review,
+  author  = {Kim, Woohyun and Katipamula, Srinivas},
+  title   = {A Review of Fault Detection and Diagnostics Methods for Building Systems},
+  journal = {Science and Technology for the Built Environment},
+  volume  = {24},
+  number  = {1},
+  pages   = {3--21},
+  date    = {2018},
+  doi     = {10.1080/23744731.2017.1318008},
+  langid  = {english}
+}
+
+@article{venkat2003,
+  author  = {Venkatasubramanian, Venkat and Rengaswamy, Raghunathan and Yin, Kewen and Kavuri, Surya N.},
+  title   = {A Review of Process Fault Detection and Diagnosis: Part~{I}: Quantitative Model-Based Methods},
+  journal = {Computers \& Chemical Engineering},
+  volume  = {27},
+  number  = {3},
+  pages   = {293--311},
+  date    = {2003},
+  doi     = {10.1016/S0098-1354(02)00160-6},
+  langid  = {english}
+}
+
+@book{isermann2006,
+  author    = {Isermann, Rolf},
+  title     = {Fault-Diagnosis Systems: An Introduction from Fault Detection to Fault Tolerance},
+  publisher = {Springer},
+  location  = {Berlin},
+  date      = {2006},
+  langid    = {english}
+}
+
+@article{zhao2019ai,
+  author  = {Zhao, Yang and Li, Tingting and Zhang, Xuejun and Zhang, Chaobo},
+  title   = {Artificial Intelligence-Based Fault Detection and Diagnosis Methods for Building Energy Systems: Advantages, Challenges and the Future},
+  journal = {Renewable and Sustainable Energy Reviews},
+  volume  = {109},
+  pages   = {85--101},
+  date    = {2019},
+  langid  = {english}
+}
+
+@article{mirnaghi2020,
+  author  = {Mirnaghi, Maryam Sadat and Haghighat, Fariborz},
+  title   = {Fault Detection and Diagnosis of Large-Scale {HVAC} Systems in Buildings Using Data-Driven Methods: A Comprehensive Review},
+  journal = {Energy and Buildings},
+  volume  = {229},
+  pages   = {110492},
+  date    = {2020},
+  langid  = {english}
+}
+
+@article{chen2023review,
+  author  = {Chen, Zhelun and O'Neill, Zheng and Wen, Jin and others},
+  title   = {A Review of Data-Driven Fault Detection and Diagnostics for Building {HVAC} Systems},
+  journal = {Applied Energy},
+  volume  = {339},
+  pages   = {121030},
+  date    = {2023},
+  doi     = {10.1016/j.apenergy.2023.121030},
+  langid  = {english}
+}
+
+% ------------------------------------------------------------ DDF : compression de vapeur
+@article{rossi1997,
+  author  = {Rossi, Todd M. and Braun, James E.},
+  title   = {A Statistical, Rule-Based Fault Detection and Diagnostic Method for Vapor Compression Air Conditioners},
+  journal = {HVAC\&R Research},
+  volume  = {3},
+  number  = {1},
+  pages   = {19--37},
+  date    = {1997},
+  doi     = {10.1080/10789669.1997.10391359},
+  langid  = {english}
+}
+
+@article{breuker1998a,
+  author  = {Breuker, Mark S. and Braun, James E.},
+  title   = {Common Faults and Their Impacts for Rooftop Air Conditioners},
+  journal = {HVAC\&R Research},
+  volume  = {4},
+  number  = {3},
+  pages   = {303--318},
+  date    = {1998},
+  langid  = {english}
+}
+
+@article{breuker1998b,
+  author  = {Breuker, Mark S. and Braun, James E.},
+  title   = {Evaluating the Performance of a Fault Detection and Diagnostic System for Vapor Compression Equipment},
+  journal = {HVAC\&R Research},
+  volume  = {4},
+  number  = {4},
+  date    = {1998},
+  langid  = {english}
+}
+
+@article{li2007decoupling,
+  author  = {Li, Haorong and Braun, James E.},
+  title   = {Decoupling Features and Virtual Sensors for Diagnosis of Faults in Vapor Compression Air Conditioners},
+  journal = {International Journal of Refrigeration},
+  volume  = {30},
+  number  = {3},
+  pages   = {546--564},
+  date    = {2007},
+  langid  = {english}
+}
+
+@report{kim2008nist,
+  author      = {Kim, Minsung and Yoon, Seok Ho and Payne, W. Vance and Domanski, Piotr A.},
+  title       = {Cooling Mode Fault Detection and Diagnosis Method for a Residential Heat Pump},
+  type        = {NIST Special Publication 1087},
+  institution = {National Institute of Standards and Technology},
+  location    = {Gaithersburg},
+  date        = {2008},
+  url         = {https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1087.pdf},
+  langid      = {english}
+}
+
+@article{wichman2009,
+  author  = {Wichman, Adam and Braun, James E.},
+  title   = {Fault Detection and Diagnostics for Commercial Coolers and Freezers},
+  journal = {HVAC\&R Research},
+  volume  = {15},
+  number  = {1},
+  pages   = {77--99},
+  date    = {2009},
+  langid  = {english}
+}
+
+@article{tassou2005,
+  author  = {Tassou, Savvas A. and Grace, Ian N.},
+  title   = {Fault Diagnosis and Refrigerant Leak Detection in Vapour Compression Refrigeration Systems},
+  journal = {International Journal of Refrigeration},
+  volume  = {28},
+  number  = {5},
+  date    = {2005},
+  langid  = {english}
+}
+
+@article{behfar2017,
+  author  = {Behfar, Alireza and Yuill, David and Yu, Yuebin},
+  title   = {Automated Fault Detection and Diagnosis Methods for Supermarket Equipment ({RP-1615})},
+  journal = {Science and Technology for the Built Environment},
+  volume  = {23},
+  number  = {8},
+  pages   = {1253--1266},
+  date    = {2017},
+  doi     = {10.1080/23744731.2017.1333352},
+  langid  = {english}
+}
+
+@article{soltani2022,
+  author  = {Soltani, Zahra and Sørensen, Kresten Kjær and Leth, John and Bendtsen, Jan Dimon},
+  title   = {Fault Detection and Diagnosis in Refrigeration Systems Using Machine Learning Algorithms},
+  journal = {International Journal of Refrigeration},
+  volume  = {144},
+  pages   = {34--45},
+  date    = {2022},
+  doi     = {10.1016/j.ijrefrig.2022.08.008},
+  langid  = {english}
+}
+
+@article{granderson2023,
+  author  = {Granderson, Jessica and Lin, Guanjing and Chen, Yimin and Casillas, Armando and Wen, Jin and Chen, Zhelun and Im, Piljae and Huang, Sen and Ling, Jiazhen},
+  title   = {A Labeled Dataset for Building {HVAC} Systems Operating in Faulted and Fault-Free States},
+  journal = {Scientific Data},
+  volume  = {10},
+  pages   = {342},
+  date    = {2023},
+  doi     = {10.1038/s41597-023-02197-w},
+  langid  = {english}
+}
+
+% ------------------------------------------------------------ Embarqué, IA
+@book{ibrahim2019esp32,
+  author    = {Ibrahim, Dogan},
+  title     = {The Complete {ESP32} Projects Guide: 59 Experiments with Arduino {IDE} and Python},
+  publisher = {Elektor},
+  date      = {2019},
+  langid    = {english}
+}
+
+@inproceedings{banbury2021,
+  author    = {Banbury, Colby and Reddi, Vijay Janapa and others},
+  title     = {{MLPerf} Tiny Benchmark},
+  booktitle = {Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks},
+  date      = {2021},
+  eprint    = {2106.07597},
+  eprinttype = {arxiv},
+  langid    = {english}
+}
+
+@book{warden2019tinyml,
+  author    = {Warden, Pete and Situnayake, Daniel},
+  title     = {TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers},
+  publisher = {O'Reilly Media},
+  date      = {2019},
+  langid    = {english}
+}
+
+@misc{ansari2024chronos,
+  author     = {Ansari, Abdul Fatir and others},
+  title      = {Chronos: Learning the Language of Time Series},
+  date       = {2024},
+  eprint     = {2403.07815},
+  eprinttype = {arxiv},
+  langid     = {english}
+}
+
+@misc{goswami2024moment,
+  author     = {Goswami, Mononito and others},
+  title      = {{MOMENT}: A Family of Open Time-series Foundation Models},
+  date       = {2024},
+  eprint     = {2402.03885},
+  eprinttype = {arxiv},
+  langid     = {english}
+}
+
+@inproceedings{das2024timesfm,
+  author     = {Das, Abhimanyu and Kong, Weihao and Sen, Rajat and Zhou, Yichen},
+  title      = {A Decoder-Only Foundation Model for Time-Series Forecasting},
+  booktitle  = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series     = {PMLR},
+  volume     = {235},
+  date       = {2024},
+  eprint     = {2310.10688},
+  eprinttype = {arxiv},
+  langid     = {english}
+}

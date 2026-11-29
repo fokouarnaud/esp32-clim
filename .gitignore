@@ -102,3 +102,10 @@ simulation/velxio/*.zip
 .playwright-mcp/
 simulation/velxio/*.png
 firmware/include/sondes.h
+
+# Schémas du rapport : PDF/PNG régénérables (python docs/schemas/construire.py)
+docs/schemas/_build/
+
+# Rapport (mémoire) : PDF et figures intermédiaires régénérables (CLAUDE.md : pas de .pdf versionné)
+rapport/*.pdf
+rapport/outils/_build/

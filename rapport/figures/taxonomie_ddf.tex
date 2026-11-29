@@ -1,0 +1,33 @@
+% Taxonomie des méthodes de DDF, d'après Katipamula et Brambley (2005, partie I),
+% redessinée ; la position retenue pour CF-DDF est mise en évidence (v1 puis v2).
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  n0/.style={draw=vertnuit, fill=vertfonce, text=white, rounded corners=3pt, font=\small\bfseries,
+             align=center, inner sep=4pt},
+  n1/.style={draw=vertnuit, fill=vertclair, rounded corners=3pt, font=\scriptsize\bfseries,
+             align=center, inner sep=3pt, text width=3.2cm},
+  n2/.style={draw=vertnuit!70, fill=white, rounded corners=2pt, align=center, inner sep=2.5pt,
+             text width=2.25cm, anchor=north},
+  cf/.style={line width=1.6pt, draw=acompleter},
+  lien/.style={draw=vertnuit!80, line width=0.6pt}]
+  \node[n0] (r) at (0,0) {Méthodes de détection et de diagnostic de défauts};
+
+  \node[n1] (mq) at (-5.5,-1.5) {À modèle quantitatif\\{\normalfont (connaissance a priori)}};
+  \node[n1] (ml) at ( 0.0,-1.5) {À modèle qualitatif\\{\normalfont (connaissance a priori)}};
+  \node[n1] (hi) at ( 5.5,-1.5) {Fondées sur l'historique\\{\normalfont (données de procédé)}};
+  \foreach \x in {mq,ml,hi} \draw[lien] (r.south) -- ++(0,-0.4) -| (\x.north);
+
+  \node[n2] (q1) at (-6.9,-2.7) {Modèle physique détaillé};
+  \node[n2] (q2) at (-4.1,-2.7) {Modèle physique simplifié, capteurs virtuels};
+  \node[n2] (l1) at (-1.4,-2.7) {À base de règles : expert, premiers principes, seuils};
+  \node[n2] (l2) at ( 1.4,-2.7) {Physique qualitative};
+  \node[n2] (h1) at ( 4.1,-2.7) {Boîte noire : statistiques, réseaux de neurones, reconnaissance de formes};
+  \node[n2] (h2) at ( 6.9,-2.7) {Boîte grise : modèle physique + paramètres appris};
+  \foreach \p/\e in {mq/q1,mq/q2,ml/l1,ml/l2,hi/h1,hi/h2} \draw[lien] (\p.south) -- ++(0,-0.3) -| (\e.north);
+
+  \draw[cf, rounded corners=3pt] ($(l1.north west)+(-0.08,0.08)$) rectangle ($(l1.south east)+(0.08,-0.08)$);
+  \draw[cf, dashed, rounded corners=3pt] ($(h1.north west)+(-0.08,0.08)$) rectangle ($(h1.south east)+(0.08,-0.08)$);
+  \node[text=acompleter, font=\scriptsize\bfseries, align=center] at (-1.4,-4.75)
+       {CF-DDF v1 : matrice de symptômes\\+ références apprises sur site};
+  \node[text=acompleter, font=\scriptsize\bfseries, align=center] at (4.1,-4.75)
+       {CF-DDF v2 : petit modèle\\embarqué (phase 2)};
+\end{tikzpicture}
