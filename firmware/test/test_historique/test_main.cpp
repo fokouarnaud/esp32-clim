@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-#include "ddf/historique.h"
-#include "ddf/journal.h"
+#include "ddf/journal/historique.h"
+#include "ddf/journal/journal.h"
 
 using namespace ddf;
 

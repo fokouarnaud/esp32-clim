@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "ddf/capteurs.h"
+#include "ddf/acquisition/capteurs.h"
 
 using namespace ddf;
 

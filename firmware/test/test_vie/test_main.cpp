@@ -3,8 +3,8 @@
 
 #include <string>
 
-#include "ddf/alertes.h"
-#include "ddf/vie.h"
+#include "ddf/alertes/alertes.h"
+#include "ddf/alertes/vie.h"
 
 using namespace ddf;
 

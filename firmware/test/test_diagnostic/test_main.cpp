@@ -1,7 +1,7 @@
 // US-B2 CA3/CA4 (persistance, inhibitions) et US-B3 (F10 prioritaire).
 #include <unity.h>
 
-#include "ddf/diagnostic.h"
+#include "ddf/diagnostic/diagnostic.h"
 
 using namespace ddf;
 

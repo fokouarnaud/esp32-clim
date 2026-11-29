@@ -12,7 +12,7 @@ if grep -rn "CF_DDF_SIM\|CF_DDF_REAL\|SCENARIO" "$SRC/ddf" --include=*.h --inclu
   echo "ECHEC : le coeur ddf/ depend de l'environnement"; exit 1
 fi
 diff_n=0; n=0
-for f in "$SRC"/ddf/*.cpp; do
+for f in $(find "$SRC/ddf" -name "*.cpp" | sort); do
   b=$(basename "$f" .cpp)
   for env in SIM REAL; do
     "$GXX" -std=gnu++14 -Wall -Wextra -Werror -Os -mlongcalls -I"$SRC" -DCF_DDF_$env -c "$f" -o "$TMP/$b.$env.o"

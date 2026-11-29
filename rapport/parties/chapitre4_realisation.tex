@@ -13,7 +13,11 @@ Le firmware est développé avec PlatformIO (cadriciel Arduino) pour l'ESP32. To
 est regroupée dans une bibliothèque \texttt{ddf\_core} écrite en C++ standard, sans dépendance à
 l'Arduino : acquisition et qualité des mesures, grandeurs dérivées (tables de saturation du
 fluide), apprentissage de la référence saine, matrice de diagnostic, sûreté, alertes, journal CSV
-et page web. Trois environnements de compilation partagent ce même cœur :
+et page web. Ses modules sont rangés par couche, un dossier par fonction : interfaces matérielles
+abstraites (\texttt{hal}), modèle de données et thermodynamique (\texttt{modele}), acquisition,
+diagnostic, sûreté, alertes, journal et web ; un contrôleur orchestre le cycle de 10\,s. La sûreté
+ne dépend que des mesures, jamais du diagnostic. Trois environnements de compilation partagent ce
+même cœur :
 \begin{itemize}
   \item \texttt{native} : le cœur est compilé et testé sur PC (326 tests unitaires) ;
   \item \texttt{sim} : sur ESP32, les mesures viennent d'un \textbf{scénario rejoué} au lieu des

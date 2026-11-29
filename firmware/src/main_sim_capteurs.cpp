@@ -10,11 +10,11 @@
 #include <Arduino.h>
 
 #include "ddf/controleur.h"
-#include "ddf/signalisation.h"
-#include "ddf/source_capteurs.h"
-#include "ddf/source_hybride.h"
-#include "ddf/supervision.h"
-#include "ddf/tor.h"
+#include "ddf/alertes/signalisation.h"
+#include "ddf/acquisition/source_capteurs.h"
+#include "ddf/acquisition/source_hybride.h"
+#include "ddf/surete/supervision.h"
+#include "ddf/acquisition/tor.h"
 #include "hal_real/adaptateurs.h"
 
 using namespace ddf;

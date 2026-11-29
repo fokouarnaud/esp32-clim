@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-#include "ddf/thermo.h"
+#include "ddf/modele/thermo.h"
 
 using namespace ddf;
 

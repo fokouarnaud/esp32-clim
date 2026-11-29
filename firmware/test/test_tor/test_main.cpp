@@ -3,7 +3,7 @@
 
 #include <map>
 
-#include "ddf/tor.h"
+#include "ddf/acquisition/tor.h"
 
 using namespace ddf;
 

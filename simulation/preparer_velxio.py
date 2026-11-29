@@ -6,7 +6,7 @@ Deux modes :
 
 Velxio importe un .zip dont il garde les .ino/.h/.cpp à plat et compile lui-même le projet.
 On y place le MÊME coeur ddf_core que les envs PlatformIO ; seule la forme des #include change
-("ddf/x.h" -> "x.h", "hal_real/x.h" -> "x.h"). Les sources ne sont pas modifiées.
+("ddf/couche/x.h" -> "x.h", "hal_real/x.h" -> "x.h"). Les sources ne sont pas modifiées.
 Sortie : simulation/velxio/cf-ddf-<mode>.zip
 """
 import json
@@ -19,7 +19,7 @@ RACINE = Path(__file__).resolve().parent.parent
 DDF = RACINE / "firmware/lib/ddf_core/src/ddf"
 SRC = RACINE / "firmware/src"
 SORTIE = RACINE / "simulation/velxio"
-INCLUDE_LOCAL = re.compile(r'#include\s+"(?:ddf|hal_real)/([a-z0-9_]+\.h)"')
+INCLUDE_LOCAL = re.compile(r'#include\s+"(?:ddf|hal_real)/(?:[a-z_]+/)?([a-z0-9_]+\.h)"')
 
 # Carte réelle du projet : ESP32-DevKitC V4 (clone 38 broches). Velxio la propose sous ce type ;
 # ses broches de masse s'appellent GND.1 / GND.2 / GND.3 (pas « GND »).
@@ -107,7 +107,7 @@ def aplatir(texte: str) -> str:
 
 
 def ecrire_coeur(z: zipfile.ZipFile) -> None:
-    for f in sorted(DDF.glob("*.[hc]*")):
+    for f in sorted(DDF.rglob("*.[hc]*")):
         z.writestr(f.name, aplatir(f.read_text(encoding="utf-8")))
 
 

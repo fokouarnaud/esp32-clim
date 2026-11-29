@@ -5,12 +5,12 @@
 #include <string>
 #include <vector>
 
-#include "ddf/alertes.h"
-#include "ddf/diagnostic.h"
-#include "ddf/parametres.h"
-#include "ddf/scenario.h"
-#include "ddf/surete.h"
-#include "ddf/thermo.h"
+#include "ddf/alertes/alertes.h"
+#include "ddf/diagnostic/diagnostic.h"
+#include "ddf/modele/parametres.h"
+#include "ddf/acquisition/scenario.h"
+#include "ddf/surete/surete.h"
+#include "ddf/modele/thermo.h"
 
 namespace ddf {
 

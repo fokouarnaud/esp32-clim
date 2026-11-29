@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "ddf/reseau.h"
+#include "ddf/web/reseau.h"
 
 using namespace ddf;
 

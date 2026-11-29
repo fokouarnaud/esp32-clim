@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-#include "ddf/matrice.h"
+#include "ddf/diagnostic/matrice.h"
 
 using namespace ddf;
 

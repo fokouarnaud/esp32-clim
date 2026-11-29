@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "ddf/alertes.h"
+#include "ddf/alertes/alertes.h"
 
 using namespace ddf;
 
