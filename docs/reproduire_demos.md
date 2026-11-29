@@ -27,6 +27,12 @@ cd esp32-clim
 
 Sous Windows, si `pio` n'est pas dans le PATH : `%USERPROFILE%\.platformio\penv\Scripts\pio.exe`.
 La première commande PlatformIO télécharge les chaînes de compilation (quelques minutes).
+Sous Windows, l'env `native` a besoin de `gcc`/`g++` dans le PATH ; sinon tous les tests finissent
+en `ERRORED` (« 'gcc' n'est pas reconnu… »). Utiliser celui de PlatformIO :
+
+```powershell
+$env:PATH = "$env:USERPROFILE\.platformio\packages\toolchain-gccmingw32\bin;$env:PATH"
+```
 
 ## 1. Démo 1 — tests unitaires du cœur `ddf_core`
 
