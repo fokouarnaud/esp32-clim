@@ -1,0 +1,34 @@
+% Figures et nomenclature du chapitre 3 (Méthodologie et conception), US-H1.
+% Dans main.tex du rapport :  \input{<chemin>/docs/schemas/styles_schemas}  (préambule)
+% puis, dans le chapitre 3 :  \def\schemas{<chemin>/docs/schemas/}\input{\schemas inclure_rapport}
+\providecommand{\schemas}{}
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{\input{\schemas circuit_frigorifique}}
+  \caption{Circulation du fluide frigorigène (R404A) et implantation des capteurs CF-DDF}
+  \label{fig:circuit-frigorifique}
+\end{figure}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \resizebox{\linewidth}{!}{\input{\schemas schema_puissance}}
+  \caption{Schéma de puissance de l'armoire et points de mesure électriques (TA1, TA2, TV1, U3)}
+  \label{fig:schema-puissance}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \resizebox{!}{0.82\textheight}{\input{\schemas schema_commande}}
+  \caption{Schéma de commande : contact NF du relais de coupure K1 en série dans la chaîne de sécurité}
+  \label{fig:schema-commande}
+\end{figure}
+\end{landscape}
+
+\subsection*{Nomenclature des composants}
+Les prix sont relevés en boutique ou en ligne avec source et date ; une case \og à relever\fg{}
+signifie qu'aucun prix vérifié n'est encore disponible.
+\input{\schemas nomenclature}

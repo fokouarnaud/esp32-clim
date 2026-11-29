@@ -1,0 +1,30 @@
+% Styles communs aux schémas CF-DDF (circulation du fluide, puissance, commande).
+% À charger dans le préambule du rapport après tikz : \input{.../styles_schemas}
+% Paquets requis en plus du gabarit : circuitikz (option european ajoutée ici).
+\usepackage[european,straightvoltages]{circuitikz}
+% babel : neutralise les caractères actifs du français (« ! » utilisé en interne par circuitikz)
+\usetikzlibrary{babel,arrows.meta,positioning,calc,fit,decorations.pathmorphing,decorations.markings,backgrounds}
+\providecolor{vertnuit}{HTML}{1B4D1F}
+\providecolor{vertfonce}{HTML}{2E7D32}
+\providecolor{vertclair}{HTML}{DCEFD9}
+\providecolor{bandeau}{HTML}{DDE1F0}
+\providecolor{acompleter}{HTML}{E65100}
+% Couleurs du fluide (code usuel du frigoriste)
+\definecolor{fluHPvap}{HTML}{C62828}   % refoulement, vapeur HP surchauffée
+\definecolor{fluHPliq}{HTML}{EF6C00}   % ligne liquide HP
+\definecolor{fluBP}{HTML}{1565C0}      % BP : sortie capillaire, évaporateur, aspiration
+\definecolor{tbt}{HTML}{6A1B9A}        % très basse tension (carte CF-DDF)
+\tikzset{
+  tuyau/.style={line width=1.6pt, line cap=round},
+  capteur/.style={circle, draw=vertnuit, fill=white, line width=0.9pt, inner sep=1.6pt,
+                  font=\scriptsize\bfseries, text=vertnuit},
+  etiq/.style={font=\scriptsize, align=center},
+  code/.style={font=\scriptsize\ttfamily, text=vertnuit},
+  bloc/.style={draw=vertnuit, fill=vertclair, rounded corners=2pt, align=center,
+               font=\scriptsize, inner sep=3pt},
+  bloctbt/.style={draw=tbt, fill=tbt!8, rounded corners=2pt, align=center,
+                  font=\scriptsize, inner sep=3pt},
+  fleche/.style={-{Stealth[length=2.2mm]}},
+}
+% \codevoie{T_REF} : code de voie imposé par le PRD-4
+\newcommand{\codevoie}[1]{\texttt{\detokenize{#1}}}

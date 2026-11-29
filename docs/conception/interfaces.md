@@ -100,6 +100,18 @@ réglage du pressostat HP ; une valeur réglée par l'admin (NVS) reste priorita
 | R290 | 18,9 | 0–500 psi (fluide inflammable : matériel et procédures adaptés) |
 | R134a | 14,6 | 0–300 psi (meilleure résolution) |
 
+**Transmetteur BP** : avec un tube capillaire, HP et BP s'équilibrent à l'arrêt. En R404A, la BP
+atteint alors ≈ 13,3 bar relatifs à 30 °C et 15,2 bar à 35 °C (CoolProp, 29/11/2026). Un capteur
+0–150 psi (10,3 bar) saturerait à chaque arrêt ; on retient donc **0–300 psi (20,7 bar)** côté BP.
+
+## 7 bis. Schémas du rapport (29/11/2026)
+
+Les schémas de circulation du fluide, de puissance et de commande, ainsi que la nomenclature,
+sont dans `docs/schemas/` (TikZ/circuitikz, source unique `nomenclature.csv`), compilés par
+`python docs/schemas/construire.py`. Point ouvert : la lecture de l'état du bypass S2 (US-C2,
+« bypass journalisé ») demande un 2ᵉ pôle TBT et **une GPIO libre, encore à affecter** (aucune n'est
+réservée dans le brochage actuel ; à décider avant le schéma KiCad).
+
 ## 8. Retrait du PCF8574 (29/11/2026)
 
 Le PCF8574 avait été ajouté quand les 5 MAX31865 occupaient 5 broches de sélection SPI. Les DS18B20
