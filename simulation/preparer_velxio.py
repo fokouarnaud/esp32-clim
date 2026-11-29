@@ -22,6 +22,11 @@ CHIPS = RACINE / "simulation/velxio/chips"
 SORTIE = RACINE / "simulation/velxio"
 INCLUDE_LOCAL = re.compile(r'#include\s+"(?:ddf|hal_real)/([a-z0-9_]+\.h)"')
 
+# Carte réelle du projet : ESP32-DevKitC V4 (clone 38 broches). Velxio la propose sous ce type ;
+# ses broches de masse s'appellent GND.1 / GND.2 / GND.3 (pas « GND »).
+CARTE = "board-velxio-esp32-devkit-c-v4"  # forme Velxio : board-velxio-<carte>
+GND = "esp:GND.1"
+
 SERIE = [["esp:TX", "$serialMonitor:RX", "", []], ["esp:RX", "$serialMonitor:TX", "", []]]
 
 
@@ -33,15 +38,15 @@ def diagramme_scenario():
     return {
         "version": 1, "author": "cf-ddf", "editor": "velxio",
         "parts": [
-            partie("board-velxio-esp32", "esp", 0, 0),
+            partie(CARTE, "esp", 0, 0),
             partie("wokwi-resistor", "r1", 160, 60, {"value": "220"}),
             partie("wokwi-led", "alarme", 260, 0, {"color": "red", "label": "ALARME"}),
             partie("wokwi-resistor", "r2", 160, 160, {"value": "220"}),
             partie("wokwi-led", "relais", 260, 100, {"color": "yellow", "label": "RELAIS"}),
         ],
         "connections": SERIE + [
-            ["esp:2", "r1:1", "green", []], ["r1:2", "alarme:A", "green", []], ["alarme:C", "esp:GND", "black", []],
-            ["esp:26", "r2:1", "orange", []], ["r2:2", "relais:A", "orange", []], ["relais:C", "esp:GND", "black", []],
+            ["esp:2", "r1:1", "green", []], ["r1:2", "alarme:A", "green", []], ["alarme:C", GND, "black", []],
+            ["esp:26", "r2:1", "orange", []], ["r2:2", "relais:A", "orange", []], ["relais:C", GND, "black", []],
         ],
         "dependencies": {},
     }
@@ -49,7 +54,7 @@ def diagramme_scenario():
 
 def diagramme_capteurs():
     # Températures (DS18B20) : option payante dans Velxio -> valeurs du modèle.
-    parts = [partie("board-velxio-esp32", "esp", 0, 0)]
+    parts = [partie(CARTE, "esp", 0, 0)]
     cx = []
     parts += [
         partie("wokwi-potentiometer", "pot_hp", -260, -120, {"value": "440"}),
@@ -67,22 +72,22 @@ def diagramme_capteurs():
         partie("wokwi-ssd1306", "oled", 560, -120),
     ]
     cx += [
-        ["esp:3V3", "pot_hp:VCC", "red", []], ["esp:GND", "pot_hp:GND", "black", []], ["pot_hp:SIG", "esp:32", "green", []],
-        ["esp:3V3", "pot_bp:VCC", "red", []], ["esp:GND", "pot_bp:GND", "black", []], ["pot_bp:SIG", "esp:33", "green", []],
-        ["esp:3V3", "dht_cond:VCC", "red", []], ["esp:GND", "dht_cond:GND", "black", []], ["dht_cond:SDA", "esp:4", "green", []],
+        ["esp:3V3", "pot_hp:VCC", "red", []], [GND, "pot_hp:GND", "black", []], ["pot_hp:SIG", "esp:32", "green", []],
+        ["esp:3V3", "pot_bp:VCC", "red", []], [GND, "pot_bp:GND", "black", []], ["pot_bp:SIG", "esp:33", "green", []],
+        ["esp:3V3", "dht_cond:VCC", "red", []], [GND, "dht_cond:GND", "black", []], ["dht_cond:SDA", "esp:4", "green", []],
         ["esp:21", "pcf:SDA", "blue", []], ["esp:22", "pcf:SCL", "orange", []],
-        ["esp:3V3", "pcf:VCC", "red", []], ["esp:GND", "pcf:GND", "black", []],
+        ["esp:3V3", "pcf:VCC", "red", []], [GND, "pcf:GND", "black", []],
         ["esp:21", "oled:SDA", "blue", []], ["esp:22", "oled:SCL", "orange", []],
-        ["esp:3V3", "oled:VCC", "red", []], ["esp:GND", "oled:GND", "black", []],
+        ["esp:3V3", "oled:VCC", "red", []], [GND, "oled:GND", "black", []],
         # Interrupteurs à niveau franc (Velxio ne modélise pas le tirage d'une broche en l'air ;
         # sur la carte réelle, tirages 10 kohm, voir docs/conception/interfaces.md).
         # Porte : position 0 (1-2) = masse = porte fermée ; position 1 (2-3) = 3,3 V = ouverte.
-        ["sw_porte:2", "pcf:P3", "purple", []], ["sw_porte:1", "esp:GND", "black", []], ["sw_porte:3", "esp:3V3", "red", []],
+        ["sw_porte:2", "pcf:P3", "purple", []], ["sw_porte:1", GND, "black", []], ["sw_porte:3", "esp:3V3", "red", []],
         # Dégivrage : position 0 (1-2) = 3,3 V = inactif ; position 1 (2-3) = masse = résistance alimentée.
-        ["sw_degiv:2", "pcf:P4", "purple", []], ["sw_degiv:1", "esp:3V3", "red", []], ["sw_degiv:3", "esp:GND", "black", []],
+        ["sw_degiv:2", "pcf:P4", "purple", []], ["sw_degiv:1", "esp:3V3", "red", []], ["sw_degiv:3", GND, "black", []],
     ]
     # Relais de coupure : GPIO2 actif haut (le transistor NPN du montage réel est représenté par le voyant).
-    cx += [["esp:2", "r_rel:1", "orange", []], ["r_rel:2", "led_relais:A", "orange", []], ["led_relais:C", "esp:GND", "black", []]]
+    cx += [["esp:2", "r_rel:1", "orange", []], ["r_rel:2", "led_relais:A", "orange", []], ["led_relais:C", GND, "black", []]]
     # Buzzer et voyant actifs bas : anode au 3V3 via la résistance, cathode sur la broche du PCF8574.
     for r, led, p in [("r_buz", "led_buzzer", "P1"), ("r_voy", "led_alarme", "P2")]:
         cx += [["esp:3V3", f"{r}:1", "red", []], [f"{r}:2", f"{led}:A", "red", []], [f"{led}:C", f"pcf:{p}", "black", []]]

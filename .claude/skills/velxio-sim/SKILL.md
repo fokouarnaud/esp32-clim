@@ -21,7 +21,7 @@ Au démarrage, le conteneur réinstalle des cœurs Arduino : attendre que `http:
 python simulation/preparer_velxio.py <n>   # 0 = NORMAL, 1..10 = F1..F10
 ```
 Produit `simulation/velxio/cf-ddf-scenario<n>.zip` : `sketch.ino` (main_sim), les `.h/.cpp` de `ddf_core`
-à plat (seuls les `#include "ddf/x.h"` deviennent `"x.h"`) et `diagram.json` (carte `board-velxio-esp32`,
+à plat (seuls les `#include "ddf/x.h"` deviennent `"x.h"`) et `diagram.json` (carte `board-velxio-esp32-devkit-c-v4` = ESP32-DevKitC V4 du projet,
 voyant ALARME sur GPIO2, voyant RELAIS sur GPIO26). Ne pas fusionner en un seul fichier : des fonctions
 internes de même nom existent dans plusieurs `.cpp`.
 
@@ -39,7 +39,8 @@ internes de même nom existent dans plusieurs `.cpp`.
   `libraries.txt`) : Adafruit GFX Library, Adafruit Unified Sensor, Adafruit SSD1306,
   DHT sensor library, Adafruit BusIO (script : `.playwright-mcp/libs.js`).
 - Pour modifier un fichier sans perdre les bibliothèques : `monaco.editor.getEditors()[0].getModel().setValue(...)`.
-- Masse de la carte : `esp:GND` (pas `GND.1`). Potentiomètre : `value` 0–1023 (DOM `wokwi-potentiometer`).
+- Carte : type `board-velxio-esp32-devkit-c-v4` (forme Velxio `board-velxio-<carte>`) ; masses `esp:GND.1/2/3`
+  (pas `GND`), GPIO36 = `VP`. Potentiomètre : `value` 0–1023 (DOM `wokwi-potentiometer`).
 - Défaut provoqué : potentiomètre HP à 672 -> HP ≈ 30 bar -> voyant RELAIS (sûreté HP_MAX).
   (pont 0,545 : au-delà de ~760 la tension dépasse 4,6 V et la voie passe en « court-circuit » -> F10).
 

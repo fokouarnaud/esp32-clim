@@ -24,3 +24,13 @@ Révision du 28/11/2026 : les PT100 + MAX31865 sont remplacées par des DS18B20 
 localement). Le composant personnalisé `max31865` est retiré ; en simulation, les 5 températures
 viennent désormais du modèle (DS18B20 en option payante dans Velxio). Les essais ci-dessus
 restent valables pour les pressions, le DHT, l'OLED et le relais.
+
+## Révision du 29/11/2026 — carte ESP32-DevKitC V4
+
+Le diagramme utilise désormais la carte réelle du projet : type Velxio
+`board-velxio-esp32-devkit-c-v4` (« ESP32 DevKit C V4 » ; masses `GND.1/2/3`, GPIO36 = `VP`).
+Essai refait (paquet `capteurs`, 6 bibliothèques dont OneWire) : « Compiling for ESP32 DevKit C V4…
+✓ Compilation successful », puis `t=480s etat=AUCUN defaut=- T_AMB=-18.2 T_ASP=-22.0 HP=18.15
+BP=1.01 T_ACO=30.0 porte=0 degiv=0 SH=8.0` ; OLED « Etat OK / Aucun defaut ».
+`velxio_capteurs_sain.png` est remplacée par cette capture (sans MAX31865).
+`velxio_capteurs_hp_coupure.png` date de l'ancienne carte et de l'ancien pont (0,66) : à refaire.
