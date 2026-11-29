@@ -1,5 +1,8 @@
 #include "ddf/source_capteurs.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <cmath>
 #include <vector>
 
@@ -67,6 +70,26 @@ Echantillon SourceCapteurs::lire(long t) {
   poser(CodeVoie::PORTE, tor.porteOuverte ? 1.0f : 0.0f, false);
   poser(CodeVoie::DEGIV, tor.degivrage ? 1.0f : 0.0f, false);
   return e;
+}
+
+bool affecterParTemperature(const AdresseOneWire trouvees[5], const float temperatures[5], int n,
+                            const float attendues[5], AffectationSondes& a) {
+  if (n != 5) return false;
+  for (int i = 0; i < 5; ++i)
+    if (!std::isfinite(temperatures[i])) return false;
+  int ordre[5] = {0, 1, 2, 3, 4};  // ordre[voie] = indice de la sonde découverte
+  int meilleur[5] = {0, 1, 2, 3, 4};
+  float ecartMin = INFINITY;
+  do {  // 5! = 120 rangements : recherche exhaustive
+    float ecart = 0.0f;
+    for (int v = 0; v < 5; ++v) ecart += std::fabs(temperatures[ordre[v]] - attendues[v]);
+    if (ecart < ecartMin) {
+      ecartMin = ecart;
+      std::copy(ordre, ordre + 5, meilleur);
+    }
+  } while (std::next_permutation(ordre, ordre + 5));
+  for (int v = 0; v < 5; ++v) a.sondes[v] = trouvees[meilleur[v]];
+  return true;
 }
 
 }  // namespace ddf

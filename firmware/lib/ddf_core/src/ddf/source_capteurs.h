@@ -16,6 +16,13 @@ struct AffectationSondes {
   AdresseOneWire sondes[5];
 };
 
+// Simulation uniquement : le simulateur attribue lui-même les adresses ROM. On range les 5 sondes
+// découvertes sur les voies T_REF..T_AMB en minimisant l'écart total entre leur température et la
+// valeur attendue (point sain) : équivalent du relevé « une sonde à la fois » sur l'armoire.
+// false si n != 5 ou si une température est invalide (affectation inchangée).
+bool affecterParTemperature(const AdresseOneWire trouvees[5], const float temperatures[5], int n,
+                            const float attendues[5], AffectationSondes& a);
+
 struct BrochageReel {
   int brocheOneWire = 13;  // bus 1-Wire des DS18B20, tirage 4,7 kohm vers 3,3 V
   int adcHp = 32;

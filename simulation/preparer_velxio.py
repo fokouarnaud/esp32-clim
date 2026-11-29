@@ -51,12 +51,12 @@ def diagramme_scenario():
     }
 
 
-# Composant DS18B20 de velxio.dev (vrai bus 1-Wire, recherche d'adresses) : type relevé dans
-# l'éditeur en ligne une fois connecté. Températures brutes = T x 16 (point sain du modèle,
-# affiché par le firmware au démarrage : « sain T_xxx = ... »).
-TYPE_DS18B20 = "ds18b20"
-SONDES = [("t_ref", "T_REF", 56.0), ("t_liq", "T_LIQ", 33.0), ("t_evi", "T_EVI", -27.0),
-          ("t_asp", "T_ASP", -22.0), ("t_amb", "T_AMB", -18.0)]
+# Composant DS18B20 de velxio.dev : type « pro-ds18b20 » (catalogue : pro_only = false, gratuit en
+# ligne, absent de la version Docker), broches GND / VCC / DQ, propriété « temperature » en °C.
+# Valeurs = point sain du modèle (affiché par le firmware au démarrage : « sain T_xxx = ... »).
+TYPE_DS18B20 = "pro-ds18b20"
+SONDES = [("t_ref", "T_REF", 87.1), ("t_liq", "T_LIQ", 37.7), ("t_evi", "T_EVI", -28.8),
+          ("t_asp", "T_ASP", -22.1), ("t_amb", "T_AMB", -18.2)]
 
 
 def diagramme_capteurs():

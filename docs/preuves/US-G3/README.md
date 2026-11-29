@@ -34,3 +34,12 @@ Essai refait (paquet `capteurs`, 6 bibliothèques dont OneWire) : « Compiling f
 BP=1.01 T_ACO=30.0 porte=0 degiv=0 SH=8.0` ; OLED « Etat OK / Aucun defaut ».
 `velxio_capteurs_sain.png` est remplacée par cette capture (sans MAX31865).
 `velxio_capteurs_hp_coupure.png` date de l'ancienne carte et de l'ancien pont (0,66) : à refaire.
+
+## Révision du 29/11/2026 — velxio.dev en ligne, composants achetables uniquement
+
+Banc `capteurs` sans PCF8574 ni composant personnalisé : 5 DS18B20 réels (`pro-ds18b20`, gratuit
+dans l'éditeur en ligne) sur GPIO13 + 4,7 kΩ, DHT22, potentiomètres HP/BP, ILS (GPIO39) et opto
+(GPIO14) en interrupteurs, buzzer / voyant / relais sur GPIO25 / 26 / 2, OLED. Sortie série :
+`DS18B20 trouvees : 5 (attendu 5)`, `Sondes identifiees par leur temperature`, puis
+`t=360s etat=AUCUN defaut=- T_REF=87.1 T_LIQ=37.7 T_EVI=-28.8 T_ASP=-22.1 T_AMB=-18.2 HP=18.14
+BP=1.01 T_ACO=30.0 porte=0 degiv=0 SH=7.8`. Capture : `velxio_dev_ds18b20_sain.png`.

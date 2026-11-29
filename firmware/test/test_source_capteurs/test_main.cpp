@@ -214,6 +214,31 @@ void test_chaine_complete_avec_le_controleur() {
   TEST_ASSERT_FALSE(r.surete.couperCompresseur);
 }
 
+// Simulation : sondes découvertes dans un ordre quelconque, rangées par température attendue.
+void test_affectation_par_temperature() {
+  AdresseOneWire trouvees[5];
+  for (int i = 0; i < 5; ++i) trouvees[i] = adresse(static_cast<std::uint8_t>(10 + i));
+  const float lues[5] = {-22.0f, -18.1f, -28.9f, 37.5f, 87.0f};    // ordre de découverte
+  const float attendues[5] = {87.1f, 37.7f, -28.8f, -22.1f, -18.2f};  // T_REF..T_AMB
+  AffectationSondes a{};
+  TEST_ASSERT_TRUE(affecterParTemperature(trouvees, lues, 5, attendues, a));
+  TEST_ASSERT_EQUAL_UINT8(14, a.sondes[0].o[6]);  // T_REF <- 87,0
+  TEST_ASSERT_EQUAL_UINT8(13, a.sondes[1].o[6]);  // T_LIQ <- 37,5
+  TEST_ASSERT_EQUAL_UINT8(12, a.sondes[2].o[6]);  // T_EVI <- -28,9
+  TEST_ASSERT_EQUAL_UINT8(10, a.sondes[3].o[6]);  // T_ASP <- -22,0
+  TEST_ASSERT_EQUAL_UINT8(11, a.sondes[4].o[6]);  // T_AMB <- -18,1
+}
+
+void test_affectation_par_temperature_refusee_si_incomplete() {
+  AdresseOneWire trouvees[5];
+  for (int i = 0; i < 5; ++i) trouvees[i] = adresse(static_cast<std::uint8_t>(10 + i));
+  const float lues[5] = {-22.0f, NAN, -28.9f, 37.5f, 87.0f};
+  const float attendues[5] = {87.1f, 37.7f, -28.8f, -22.1f, -18.2f};
+  AffectationSondes a{};
+  TEST_ASSERT_FALSE(affecterParTemperature(trouvees, lues, 5, attendues, a));
+  TEST_ASSERT_FALSE(affecterParTemperature(trouvees, lues, 4, attendues, a));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_initialisation_lance_une_conversion);
@@ -226,5 +251,7 @@ int main() {
   RUN_TEST(test_dht11_hors_plage_invalide);
   RUN_TEST(test_entrees_tor_porte_et_degivrage);
   RUN_TEST(test_chaine_complete_avec_le_controleur);
+  RUN_TEST(test_affectation_par_temperature);
+  RUN_TEST(test_affectation_par_temperature_refusee_si_incomplete);
   return UNITY_END();
 }

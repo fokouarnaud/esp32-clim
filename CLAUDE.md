@@ -27,9 +27,13 @@ fait foi. Toute proposition qui sort du périmètre doit être signalée, pas im
 - Rapport : partir de `tex_export_src/` (futur `rapport/`) avec le skill `latex-pdf-soutenance` ;
   remplacer les données « Plomberie sanitaire » de `config/infos.tex` ; ne pas versionner
   `.aux/.log/.pdf/.synctex.gz` etc.
-- Simulation : Velxio tourne en local (Docker `C:\Docker\velxio\docker-compose.yml`, http://localhost:3080/editor),
-  piloté par Playwright MCP. Le skill `velxio-sim` est **à créer** (modèle : `C:\Docker\velxio\.claude\skills\velxio-stop`) ;
-  ne jamais supprimer le volume `velxio_velxio_cache`.
+- Simulation : **velxio.dev en ligne** (offre gratuite, compte de l'utilisateur, projets publics),
+  pilotée par **Playwright MCP** avec le skill `velxio-sim`. Depuis le 29/11/2026 la version Docker
+  locale est abandonnée (conteneur et image supprimés) : elle n'a pas le DS18B20, réservé à l'éditeur
+  en ligne (`pro-ds18b20`, gratuit). L'utilisateur se connecte lui-même ; aucun identifiant ne
+  transite par Claude. Le volume Docker `velxio_velxio_cache` est conservé (ne pas le supprimer).
+- Composants : uniquement des pièces réelles et achetables (firmware comme simulation) ; pas de
+  composant personnalisé de simulation sans équivalent commercial.
 - Firmware : `pio run -e sim` / `pio run -e real` ; le moteur DDF ne dépend que de la HAL.
 - Site de cours ESP32 : identifiants demandés en session, **jamais** écrits dans un fichier.
 - Git : travailler sur `develop` ; ne committer / taguer que sur demande explicite.

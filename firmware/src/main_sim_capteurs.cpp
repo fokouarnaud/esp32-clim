@@ -60,6 +60,26 @@ void setup() {
     for (int k = 0; k < 8; ++k) Serial.printf("%02X", affectation.sondes[i].o[k]);
     Serial.println();
   }
+  // Le simulateur attribue lui-même les adresses ROM : on identifie chaque sonde par sa
+  // température, au plus près du point sain du modèle (sur l'armoire : include/sondes.h).
+  const GenerateurScenario sain(CodeDefaut::AUCUN, 7, kModele);
+  const Echantillon e0 = sain.echantillon(3000);
+  float attendues[5];
+  for (int v = 0; v < 5; ++v) attendues[v] = e0.m(kSondes[v]).valeur;
+  if (n == 5) {
+    Ds18b20Bus bus(oneWire);
+    bus.lancerConversion();
+    delay(800);
+    float lues[5];
+    for (int i = 0; i < 5; ++i) {
+      const Mesure m = bus.lire(affectation.sondes[i]);
+      lues[i] = m.estValide() ? m.valeur : NAN;
+    }
+    AdresseOneWire trouvees[5];
+    for (int i = 0; i < 5; ++i) trouvees[i] = affectation.sondes[i];
+    if (affecterParTemperature(trouvees, lues, 5, attendues, affectation))
+      Serial.println("Sondes identifiees par leur temperature");
+  }
   static SourceCapteurs c(oneWire, dht, adc, tor, affectation);
   capteurs = &c;
   capteurs->initialiser();
@@ -72,12 +92,7 @@ void setup() {
     for (CodeVoie v : kSondes) source->utiliserCapteur(v, true);
   Serial.println(n == 5 ? "Temperatures : sondes DS18B20" : "Temperatures : modele (sondes absentes)");
 
-  // Point sain du modèle, à reporter sur les sondes du diagramme (température brute = T x 16).
-  const GenerateurScenario sain(CodeDefaut::AUCUN, 7, kModele);
-  const Echantillon e0 = sain.echantillon(3000);
-  for (CodeVoie v : kSondes)
-    Serial.printf("  sain %s = %.1f degC (brut %d)\n", codeVoieTexte(v), e0.m(v).valeur,
-                  static_cast<int>(lroundf(e0.m(v).valeur * 16.0f)));
+  for (int v = 0; v < 5; ++v) Serial.printf("  sain %s = %.1f degC\n", codeVoieTexte(kSondes[v]), attendues[v]);
 
   static ControleurDdf ctl(*source, parametres, kModele.courantNominalA);
   controleur = &ctl;

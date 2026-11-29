@@ -41,7 +41,7 @@ Ordre de priorité = ordre de livraison.
    mesures temps réel (WebSocket), diagnostic, historique, export CSV, étiquetage du mode/défaut ;
    lecture libre, réglages/étiquetage/bypass sous login.
 7. **Journaliser** : CSV toutes les 10 s sur microSD, horodatage RTC DS3231, étiquettes → dataset phase 2.
-8. **Simuler** dans Velxio : même firmware, env PlatformIO `sim` (HAL simulée, scénarios rejoués
+8. **Simuler** dans Velxio (velxio.dev en ligne, offre gratuite) : même firmware, env PlatformIO `sim` (HAL simulée, scénarios rejoués
    normal + F1–F10 issus d'un modèle R404A, potentiomètres pour la démo) puis env `real` sur l'armoire.
 9. **Rapport v1 (LaTeX, style `tex_export_src`)** structuré en mémoire :
    Intro → Ch1 Revue (cycle frigorifique ; réfrigération / congélation / climatisation / chambre froide ;
@@ -420,7 +420,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 | Q12 | Réseau / app ? | AP+STA, page web WebSocket, mDNS, pas d'app native |
 | Q13 | Alerte sans internet ? | SIM800L SMS/appel + buzzer + OLED |
 | Q14 | Journalisation ? | microSD CSV 10 s, RTC DS3231, étiquetage via web |
-| Q15 | Simulation (skill `velxio-sim` absent) ? | HAL sim/real + scénarios F1–F10 ; skill `velxio-sim` à créer |
+| Q15 | Simulation (skill `velxio-sim` absent) ? | HAL sim/real + scénarios F1–F10 ; skill `velxio-sim` créé — **révisé le 29/11/2026 : velxio.dev en ligne** (DS18B20 réel, gratuit), Docker local abandonné |
 | Q16 | Critères d'acceptation ? | ≤ 15 min, ≥ 80 %, ≤ 1 FA/sem, SMS ≤ 2 min |
 | Q17 | Structure du rapport ? | Mémoire en 6 chapitres, style du gabarit conservé |
 | Q18 | Cadre académique ? | CFP La Vocation (APC), encadreur M. Junior, Fokou Arnaud & Noumbe Leonel |
