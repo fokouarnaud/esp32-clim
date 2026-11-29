@@ -110,3 +110,4 @@ docs/schemas/_build/
 rapport/*.pdf
 rapport/outils/_build/
 rapport/article/*.pdf
+simulation/campagne/_build/

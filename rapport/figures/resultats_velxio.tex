@@ -1,0 +1,21 @@
+% Relevés du moniteur série sur velxio.dev (29/11/2026), source : simulation/resultats/velxio_dev.csv
+\begin{table}[H]\centering\footnotesize
+\caption{Exécution des onze scénarios sur velxio.dev (ESP32-DevKitC V4 émulé, 29/11/2026)}\label{tab:velxio}
+\begin{tabular}{l c c c >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\entete Scénario & Confirmation (s) & Classe confirmée & Délai (s) & Relais \\
+\midrule
+NORMAL & aucune ($\leq$ 5\,400) & -- & -- & au repos \\
+F1 & 3\,970 & F1 & 370 & au repos \\
+F2 & 3\,970 & F2 & 370 & au repos \\
+F3 & 3\,940 & F3 & 340 & au repos \\
+F4 & 3\,970 & F4 & 370 & au repos \\
+F5 & 3\,970 & F5 & 370 & au repos \\
+F6 & 3\,950 & F6 & 350 & au repos \\
+F7 & 3\,970 & F7 & 370 & au repos \\
+F8 & 3\,970 & F8 & 370 & au repos \\
+F9 & 3\,940 & F9 & 340 & coupé dès 3\,900\,s (sûreté U\_MIN) \\
+F10 & 3\,890 & F10 & 290 & au repos \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,128 @@
+% =============================================================================
+%  CHAPITRE 5 — RÉSULTATS ET DISCUSSION (simulation rédigée ; essais sur site à compléter)
+% =============================================================================
+\partie{CHAPITRE 5}{RÉSULTATS ET DISCUSSION}
+
+Ce chapitre présente les résultats obtenus en simulation, les confronte aux critères
+d'acceptation du projet et en discute les limites. Les résultats des essais sur l'armoire seront
+ajoutés après la mise en service.
+
+% -----------------------------------------------------------------------------
+\section{Résultats en simulation}
+
+\subsection{Classement des défauts}
+La campagne native totalise \SimEssais{} essais : \SimEssaisDefaut{} essais avec défaut (dix défauts
+$\times$ \SimGraines{} graines) et \SimGraines{} essais en fonctionnement sain. Les
+\SimBonsDefaut{} défauts simulés sont tous confirmés dans la bonne classe, soit
+\SimTauxBons\,\% de bon classement, et aucun scénario sain ne déclenche d'alarme. La matrice de
+confusion (figure~\ref{fig:sim-confusion}) est donc parfaitement diagonale. Les onze scénarios
+exécutés dans l'ESP32 émulé sur velxio.dev donnent les mêmes classes et des délais du même ordre,
+de 290 à 370\,s (tableau~\ref{tab:velxio}, chapitre~4) : le firmware compilé pour la carte se
+comporte comme le cœur testé sur PC.
+
+\figureimg{img/sim_matrice_confusion.png}{0.72\textwidth}{Matrice de confusion de la campagne de
+simulation : scénario simulé en ligne, classe confirmée par CF-DDF en colonne}{fig:sim-confusion}
+
+\subsection{Délais de détection}
+Le tableau~\ref{tab:sim-delais} et la figure~\ref{fig:sim-delais} donnent les délais entre
+l'apparition du défaut et sa confirmation. Ils vont de \SimDelaiMin{} à \SimDelaiMax\,s, avec une
+moyenne de \SimDelaiMoy\,s, soit environ six minutes, bien en dessous du critère de 15~minutes.
+L'état \texttt{SUSPECT} apparaît dès la première ou la deuxième minute ; la confirmation attend
+ensuite les 30 cycles de persistance (5~minutes), qui filtrent les variations passagères. Le défaut
+de capteur F10 est le plus rapide (\SimDelaiMin\,s) : une sonde absente est reconnue
+immédiatement, sans attendre l'installation progressive d'un écart.
+
+\TableauDelaisSimulation
+
+\figureimg{img/sim_delais.png}{0.92\textwidth}{Délais de confirmation du bon diagnostic par défaut
+(\SimGraines{} graines) et premier passage à l'état SUSPECT}{fig:sim-delais}
+
+\subsection{Évolution des grandeurs}
+La figure~\ref{fig:sim-series} montre, pour quatre défauts, l'évolution des grandeurs du frigoriste
+enregistrées dans le journal CSV du firmware. Les signatures attendues au chapitre~1 se retrouvent :
+\begin{itemize}
+  \item \textbf{F1, manque de fluide} : la surchauffe monte, le sous-refroidissement et l'approche
+        du condenseur baissent ;
+  \item \textbf{F3, mauvaise condensation} : l'approche du condenseur augmente fortement ;
+  \item \textbf{F5, ventilateur de l'évaporateur arrêté} : la surchauffe baisse et l'enceinte se
+        réchauffe ;
+  \item \textbf{F6, capillaire obstrué} : surchauffe et sous-refroidissement montent ensemble.
+\end{itemize}
+Dans les quatre cas, la température de l'enceinte remonte de plusieurs kelvins : un simple
+thermomètre finirait par voir le problème, mais sans pouvoir en indiquer la cause.
+
+\figureimg{img/sim_series.png}{\textwidth}{Évolution des grandeurs pour quatre défauts simulés
+(graine de référence) : apparition à 60~min, confirmation par CF-DDF}{fig:sim-series}
+
+\subsection{Vitesse d'apparition du défaut}
+La rampe d'apparition a été portée à 60\,s, 300\,s et 900\,s (\SimRampeEssais{} essais,
+figure~\ref{fig:sim-rampe}). Tous les défauts restent bien classés (\SimRampeBons/\SimRampeEssais).
+Le délai moyen passe de \SimRampeMoyRapide\,s pour un défaut brutal à \SimRampeMoyLente\,s
+lorsque le défaut met 15~minutes à s'installer, avec un maximum de \SimRampeMax\,s. Le critère de
+15~minutes est respecté, mais un défaut plus lent encore, comme une fuite très progressive sur
+plusieurs jours, serait détecté plus tard que son apparition : le délai se mesure alors à partir du
+moment où l'écart dépasse le seuil, non à partir du début de la dégradation.
+
+\figureimg{img/sim_rampe.png}{0.92\textwidth}{Délai moyen de confirmation selon la vitesse
+d'apparition du défaut}{fig:sim-rampe}
+
+\subsection{Fausses alarmes et sûreté}
+Sur \SimFaJours{} jours de fonctionnement sain simulés (sept jours pour chacune des \SimGraines{}
+graines), le système n'émet \textbf{aucune} confirmation de défaut et \textbf{aucune} coupure
+(\SimFaConfirmations{} confirmation, \SimFaCoupures{} coupure). Côté sûreté, seul le scénario F9 fait
+couper le compresseur (\SimCoupuresFneuf{} coupures sur \SimGraines{} essais, cause
+\SimCausesCoupure), entre \SimCoupureFneufMin{} et \SimCoupureFneufMax\,s après le début de la
+baisse de tension. La coupure est décidée par le module de sûreté sur la mesure de tension, et non
+par le diagnostic. Aucun des neuf autres défauts ne commande le relais (\SimCoupuresAutres{}
+coupure), conformément à la règle de conception : l'ESP32 ne coupe que sur haute pression,
+surintensité ou sous-tension sévère.
+
+% -----------------------------------------------------------------------------
+\section{Confrontation aux critères d'acceptation}
+
+\begin{table}[H]\centering\small
+\caption{Critères d'acceptation du projet : résultats en simulation}\label{tab:criteres}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{2.6cm} Y >{\raggedright\arraybackslash}p{2.2cm}}
+\toprule
+\entete Critère & Cible & Simulation & Sur site \\
+\midrule
+Bon classement des défauts & $\geq$ 80\,\% & \SimTauxBons\,\% (\SimBonsDefaut/\SimEssaisDefaut) & \textcolor{acompleter}{à mesurer} \\
+Délai de détection & $\leq$ 15\,min & \SimDelaiMin{} à \SimDelaiMax\,s ($\leq$ \SimRampeMax\,s avec rampe lente) & \textcolor{acompleter}{à mesurer} \\
+Fausses alarmes en fonctionnement sain & $\leq$ 1 par semaine & 0 sur \SimFaJours{} jours & \textcolor{acompleter}{7 jours à enregistrer} \\
+Coupure seulement sur défaut grave & HP, I, U uniquement & seul F9 (U\_MIN) & \textcolor{acompleter}{à vérifier} \\
+SMS après confirmation & $\leq$ 2\,min & dans le même cycle (test unitaire) & \textcolor{acompleter}{à mesurer} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section{Discussion et limites de la simulation}
+Ces résultats démontrent que la chaîne logicielle complète fonctionne : acquisition, calcul des
+grandeurs, apprentissage, diagnostic, persistance, sûreté et journal. Le même code tourne à
+l'identique sur PC et dans l'ESP32 émulé. Ils ne suffisent pas pour autant à valider le diagnostic
+sur une armoire réelle :
+\begin{enumerate}
+  \item \textbf{Cohérence par construction.} Les écarts imposés par le générateur ont été choisis
+        avec la même connaissance experte que la matrice de diagnostic. Le score de 100\,\% montre
+        donc que la matrice, les seuils et la persistance sont cohérents entre eux, pas que les
+        défauts réels produisent exactement ces signatures.
+  \item \textbf{Bruit faible et stationnaire.} Le bruit de mesure est uniforme et de faible
+        amplitude. Sur sept jours sains, aucun état \texttt{SUSPECT} n'apparaît : sur site, les
+        démarrages, le dégivrage, les ouvertures de porte et la charge variable produiront bien plus
+        de variations.
+  \item \textbf{Régime simplifié.} Le compresseur tourne en continu, sans cycles marche/arrêt ni
+        dégivrage ; les inhibitions correspondantes sont couvertes par les tests unitaires, mais pas
+        par la campagne.
+  \item \textbf{Un défaut à la fois, à pleine intensité.} Les défauts simultanés et les défauts
+        partiels, peu marqués, ne sont pas simulés ; or la littérature montre que les défauts
+        multiples sont fréquents sur le terrain (chapitre~2).
+\end{enumerate}
+Les essais sur l'armoire, avec les défauts que l'on peut provoquer sans risque (F3, F5, F8, F9 et
+F10), et l'enregistrement de sept jours de fonctionnement sain sont donc indispensables pour
+conclure.
+
+% -----------------------------------------------------------------------------
+\section{Résultats sur site}
+\AC{défauts provoqués F3, F5, F8, F9, F10 (au moins 3 essais chacun), matrice de confusion et
+délais réels, fausses alarmes sur 7 jours, délai de réception des SMS, cycle mesuré tracé sur le
+diagramme enthalpique}
