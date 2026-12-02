@@ -21,6 +21,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | 32 / 33 | ADC1 : pression HP / BP | après pont diviseur + filtre RC |
 | 34 / 35 | ADC1 : courant compresseur / ventilateur évaporateur | entrée seule ; point milieu 1,65 V |
 | 36 (VP) | ADC1 : tension secteur (ZMPT101B) | entrée seule |
+| 5 | Lecture du bypass S2 (2ᵉ pôle TBT, contact vers la masse) | tirage 10 kΩ vers 3,3 V + RC 10 kΩ/100 nF ; broche de démarrage maintenue haute (décision du 02/12/2026) |
 | à éviter | 0, 12, 15 (démarrage), 6–11 (flash), ADC2 (inutilisable avec le WiFi) | |
 
 ## 2. Capteurs : ce qu'ils fournissent et l'adaptation vers 3,3 V
@@ -110,7 +111,14 @@ Les schémas de circulation du fluide, de puissance et de commande, ainsi que la
 sont dans `docs/schemas/` (TikZ/circuitikz, source unique `nomenclature.csv`), compilés par
 `python docs/schemas/construire.py`. Point ouvert : la lecture de l'état du bypass S2 (US-C2,
 « bypass journalisé ») demande un 2ᵉ pôle TBT et **une GPIO libre, encore à affecter** (aucune n'est
-réservée dans le brochage actuel ; à décider avant le schéma KiCad).
+réservée dans le brochage actuel ; à décider avant le schéma KiCad). **Levé le 02/12/2026 : GPIO5.**
+
+## 7 ter. Carte électronique KiCad (02/12/2026)
+
+La carte (`docs/schemas/kicad/`) est une **plaque pastillée 12 x 18 cm en très basse tension seule** :
+ESP32 enfiché, modules sur supports, adaptations, borniers à vis pour toutes les arrivées. Le 230 V
+(Q1, F1–F3, RV1, HLK-10M05, KM1, module relais, module opto) reste dans le coffret de l'armoire.
+Vérification des schémas, audit de la carte et consignes de montage : `docs/schemas/kicad/verification.md`.
 
 ## 8. Retrait du PCF8574 (29/11/2026)
 

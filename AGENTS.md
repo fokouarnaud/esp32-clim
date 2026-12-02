@@ -82,7 +82,9 @@ SMS reçu ≤ 2 min après confirmation.
   libre) ; bus 1-Wire des DS18B20 sur GPIO13 (tirage 4,7 kΩ) ; SPI 18/19/23 + CS 27 (microSD) ; I2C 21/22 (OLED, RTC) ;
   UART2 16/17 (SIM800L) ; entrées analogiques **ADC1 uniquement** (GPIO 32–36 ; ADC2 inutilisable
   avec le WiFi) ; buzzer GPIO25 et voyant GPIO26 (actifs haut), ILS de porte GPIO39/VN (entrée seule,
-  tirage 10 kΩ externe), opto PC817 de dégivrage GPIO14 (tirage 10 kΩ) ; DHT11 sur GPIO4.
+  tirage 10 kΩ externe), opto PC817 de dégivrage GPIO14 (tirage 10 kΩ) ; DHT11 sur GPIO4 ; lecture du bypass S2 sur GPIO5
+  (tirage 10 kΩ). Carte ESP32 sur plaque pastillée en très basse tension seule, montée dans le coffret
+  (KiCad : `docs/schemas/kicad/`).
 - **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/20 k + RC sur les
   transmetteurs 0,5–4,5 V ; point milieu 1,65 V pour les SCT-013 ; tirages 4,7 kΩ I2C (une paire),
   10 kΩ sur les CS SPI, le DHT11, l'ILS et l'opto ; 100 nF de découplage par module ; diviseur sur
@@ -213,7 +215,9 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
 - **US‑D2 (M)** — En tant que personne sur place, je veux buzzer + voyant + OLED, afin de voir le
   défaut sans téléphone. — CA : OLED affiche T ambiance, HP/BP, état, code défaut ; buzzer coupable 30 min.
 - **US‑D3 (S)** — En tant que technicien, je veux un SMS de « retour secteur » et un SMS quotidien de
-  bon fonctionnement (option), afin de savoir que le système vit.
+  bon fonctionnement (option), afin de savoir que le système vit. — CA (ajouté le 02/12/2026) :
+  un SMS « ETAT » d'un contact actif reçoit en réponse les mesures clés (T enceinte, HP, BP, SH, SC,
+  approche, U, état du compresseur) en ≤ 160 caractères ; tout autre numéro est ignoré.
 
 #### EPIC E — Interface web locale [P1]
 

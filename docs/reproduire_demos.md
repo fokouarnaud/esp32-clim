@@ -130,7 +130,65 @@ bypass ; relais jamais commandé par F1 à F8 ni F10).
    voyants **RELAIS**, **BUZZER** et **ALARME** s'allument : c'est la sûreté (`HP_MAX`) qui coupe,
    le diagnostic reste `etat=AUCUN`. Ramener le potentiomètre : réarmement après l'anti-court-cycle.
 
-## 6. Rapport et présentations
+## 6. Démo 16 — tableau de bord sur smartphone (US-E2)
+
+Sur l'armoire, le technicien se connecte au WiFi **« CF-DDF »** de l'ESP32 et ouvre
+`http://cf-ddf.local` ou `http://192.168.4.1` : la page (`ddf/web/page_tableau.cpp`) affiche en
+temps réel (WebSocket `/ws`, une mise à jour par seconde ; repli sur `/api/etat` toutes les 2 s)
+l'état du diagnostic, la fiche « Que faire ? », HP/BP avec leurs Tsat, surchauffe,
+sous-refroidissement, approche condenseur, températures, courants, tension, porte et dégivrage.
+Aucune application à installer, aucun internet : c'est le navigateur du téléphone.
+
+Sans ESP32, le PC joue l'armoire avec le **même cœur** (vrai `ControleurDdf`, même page) :
+
+```sh
+python simulation/tableau_web/serveur_banc.py 3 3500 1.0   # F3 rejoué dès t = 3500 s, 1 cycle/s
+```
+
+- navigateur du PC : <http://localhost:8080> ;
+- smartphone Android en USB (débogage USB activé) : `adb reverse tcp:8080 tcp:8080`, puis
+  `http://localhost:8080` dans Chrome ; ou, sur le même WiFi que le PC, `http://<IP du PC>:8080`.
+
+**Attendu** : « En direct » en haut à droite ; « Fonctionnement normal » (HP ≈ 18,2 bar,
+approche ≈ 12 K), puis vers t = 3 700 s « Défaut suspecté F3 », puis vers t = 3 940 s
+« Défaut confirmé F3 · Mauvaise condensation » avec la fiche de dépannage, HP ≈ 23 bar,
+approche condenseur ≈ 22 K. Captures : `docs/preuves/US-E2/smartphone_*.png` (Samsung
+Galaxy A20s, Android 11).
+
+Par **SMS** (sans internet, SIM800L) : le firmware `real` envoie l'alerte au défaut confirmé puis
+appelle si elle n'est pas acquittée (US-D1) ; à vérifier sur site avec la carte SIM.
+
+## 7. Démo 17 — alertes et interrogation par SMS, sans internet (US-D1, US-D3)
+
+L'alerte à distance passe par le réseau GSM (SIM800L), jamais par internet :
+
+```
+Armoire -> ESP32 -> (UART) -> SIM800L ~~ réseau GSM ~~> téléphone du contact (même basique)
+```
+
+Sur PC, le banc fait tourner le **vrai** contrôleur, la **vraie** gestion des notifications et le
+**vrai** pilote AT du modem ; seul le module SIM800L est simulé (numéros factices) :
+
+```sh
+python simulation/alertes/lancer_banc_alertes.py 3 600   # F3, appel si non acquitté après 600 s
+```
+
+**Attendu** (sortie archivée : `docs/preuves/US-D3/banc_alertes_F3.txt`) :
+
+| t simulé | Événement |
+|---|---|
+| 3 300 s | le Technicien envoie « ETAT » : réponse `CF-01 ETAT NORMAL Tenc=-17.9C HP=18.1b BP=1.01b SH=8.1K SC=4.2K APP=12.1K U=218V CMP=OK` |
+| 3 360 s | un numéro hors liste envoie « ETAT » : ignoré (aucune mesure ne fuit) |
+| 3 940 s | F3 confirmé : SMS `CF-01 ALERTE F3 Mauvaise condensation. T=-12.8C. Nettoyer le condenseur…` au contact 1 |
+| 4 060 s | l'Exploitant envoie « Etat » : `CF-01 ETAT CONFIRME F3 … HP=23.1b … APP=22.1K …` |
+| 4 540 s | pas d'acquittement : appel au contact 1 (sonne 25 s puis `ATH`), SMS au contact 2 |
+| 5 140 s | toujours rien : appel au contact 2, SMS au contact 3 |
+| 5 260 s | l'Exploitant répond « OK » : acquitté, fin des appels et rappels |
+
+Sur site, il reste à insérer une SIM réelle, renseigner les contacts (NVS, jamais dans le dépôt)
+et chronométrer la réception du SMS (critère : ≤ 2 min après la confirmation).
+
+## 8. Rapport et présentations
 
 ```sh
 cd rapport

@@ -8,7 +8,7 @@
   sig/.style={tbt, font=\scriptsize, align=left}]
 
   % ---------- Rails 230 V ----------
-  \draw[line width=1pt] (-0.4,11) node[left, align=right]{$L_{cde}$\\(après $F_1$)} -- (10.2,11);
+  \draw[line width=1pt] (-0.4,11) node[left, align=right]{$L_{cde}$\\(après $F_1$,\\sect. porte-fus. 2P)} -- (10.2,11);
   \draw[line width=1pt] (-0.4,0) node[left]{$N_{cde}$} -- (10.2,0);
 
   % ---------- Branche 1 : moteur de la minuterie de dégivrage ----------
@@ -64,7 +64,7 @@
     $R_2$ bloque $Q_3$, $K_1$ au repos, contact NF fermé $\Rightarrow$ compresseur autorisé.\\[2pt]
     \textbf{Coupure} uniquement sur HP excessive, surintensité compresseur ou sous-tension sévère
     confirmées (US-C1) ; anti-court-cycle $\geq$ 5\,min, verrouillage après 3 coupures/h.\\[2pt]
-    \textbf{S2} : 2\textsuperscript{e} pôle TBT pour la lecture du bypass (US-C2) : GPIO à affecter (point ouvert).};
+    \textbf{S2} : 2\textsuperscript{e} pôle TBT pour la lecture du bypass (US-C2), sur GPIO5 (tirage 10\,k$\Omega$).};
 
   % ---------- Avertissement ----------
   \node[anchor=north west, acompleter, align=left] at (-0.4,-1.3)

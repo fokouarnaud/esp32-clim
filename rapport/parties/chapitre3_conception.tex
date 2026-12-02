@@ -16,5 +16,52 @@ vissés sur les vannes Schrader existantes, mesurent la HP et la BP (figure~\ref
 \def\schemas{../docs/schemas/}
 \input{../docs/schemas/inclure_rapport}
 
+\section{Carte électronique de surveillance}
+Le schéma électronique est réalisé avec KiCad (figure~\ref{fig:schema-kicad}). La carte ne porte que
+la très basse tension : l'ESP32 enfiché sur deux supports, les adaptations des signaux (ponts
+diviseurs des transmetteurs de pression, points milieux des pinces SCT-013, filtres RC et tirages)
+et des borniers à vis pour toutes les arrivées. Le disjoncteur, le sectionneur porte-fusibles, les
+contacteurs, l'alimentation HLK-10M05 et ses protections, le module relais de coupure et le module
+opto du dégivrage restent dans le coffret de l'armoire : la carte reçoit seulement le 5\,V et les
+signaux des capteurs. Le buzzer et le voyant sont montés sur la porte du coffret.
+
+La carte est réalisée sur une plaque pastillée de 12 $\times$ 18\,cm (figure~\ref{fig:carte-kicad}),
+pour remplacer les fils volants de la plaque d'essai. Les composants sont placés sur la grille de
+2,54\,mm, les borniers ouverts vers les bords, et la carte est fixée par quatre entretoises dans la
+partie libre du coffret, du côté opposé aux contacteurs. Le contrôle électrique du schéma (ERC) et
+celui de la carte (DRC, avec la cohérence entre schéma et carte) ne relèvent aucune erreur ; une
+liste de câblage point à point, générée depuis la carte, guide le montage
+(\nolinkurl{docs/schemas/kicad/production/liste_cablage.md}).
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{../docs/schemas/kicad/production/schema_cf-ddf.pdf}
+  \caption{Schéma électronique de la carte de surveillance CF-DDF (KiCad)}\label{fig:schema-kicad}
+\end{figure}
+\end{landscape}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth,trim=230 160 220 150,clip]{../docs/schemas/kicad/production/rendu_3d.png}
+  \caption{Implantation de la carte CF-DDF sur plaque pastillée 12 $\times$ 18\,cm (rendu KiCad)}\label{fig:carte-kicad}
+\end{figure}
+
 \section{Matrice symptômes -- défauts}
-\AC{tableau généré depuis la source unique partagée avec le firmware (US-H2)}
+Le diagnostic compare chaque grandeur à la référence saine apprise sur site et la code en hausse,
+baisse ou inchangée (seuil $k\sigma$). Chaque défaut est décrit par la ligne de symptômes qu'il
+provoque (tableau~\ref{tab:matrice}) : son score est la part des symptômes attendus effectivement
+observés, et le défaut retenu est celui de meilleur score, au-dessus d'un seuil, après une
+persistance de 30 cycles de 10\,s. Les grandeurs marquées d'un point ne servent pas à reconnaître
+le défaut. Le défaut de capteur (F10) est traité à part et en priorité : une voie invalide ne peut
+pas produire un faux diagnostic F1 à F9.
+
+Ce tableau et les fiches de dépannage (tableau~\ref{tab:fiches}) sont générés depuis le code du
+firmware lui-même (\texttt{python} \nolinkurl{rapport/outils/gen_matrice.py}) : le rapport, la page web et
+les SMS utilisent donc la même source, sans recopie.
+
+\input{figures/matrice_symptomes}
+
+Aucun des dix défauts n'autorise la coupure du compresseur (\NbDefautsCoupure{} sur 10) : elle ne
+dépend que des trois conditions de sûreté (HP excessive, surintensité du compresseur, sous-tension
+sévère confirmées).

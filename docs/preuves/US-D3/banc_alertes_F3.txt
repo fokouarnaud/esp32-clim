@@ -1,0 +1,38 @@
+Banc des alertes CF-DDF : scenario F3, defaut introduit a t=3600 s, appel si non acquitte apres 600 s
+Contacts (factices) : Technicien, Exploitant, Encadreur
+
+  t= 3000s (50:00)  ESP32 -> SIM800L : AT
+  t= 3000s (50:00)  ESP32 -> SIM800L : ATE0
+  t= 3000s (50:00)  ESP32 -> SIM800L : AT+CMGF=1
+  t= 3000s (50:00)  ESP32 -> SIM800L : AT+CNMI=2,2,0,0,0
+  t= 3300s (55:00)  <<< Technicien (+237600000001) envoie "ETAT" a l'armoire
+  t= 3300s (55:00)  ESP32 -> SIM800L : AT+CMGS="+237600000001"
+  t= 3300s (55:00)  ESP32 -> SIM800L : CF-01 ETAT NORMAL Tenc=-17.9C HP=18.1b BP=1.01b SH=8.1K SC=4.2K APP=12.1K U=218V CMP=OK<Ctrl-Z>
+  t= 3300s (55:00)  >>> SMS recu par Technicien (+237600000001) : "CF-01 ETAT NORMAL Tenc=-17.9C HP=18.1b BP=1.01b SH=8.1K SC=4.2K APP=12.1K U=218V CMP=OK"
+  t= 3360s (56:00)  <<< numero inconnu (+237699999999) envoie "ETAT" a l'armoire
+  t= 3360s (56:00)  SMS ignore (numero hors liste ou texte inconnu)
+t= 3650s (60:50)  DIAGNOSTIC : SUSPECT F3
+t= 3940s (65:40)  DIAGNOSTIC : CONFIRME F3
+  t= 3940s (65:40)  ESP32 -> SIM800L : AT+CMGS="+237600000001"
+  t= 3940s (65:40)  ESP32 -> SIM800L : CF-01 ALERTE F3 Mauvaise condensation. T=-12.8C. Nettoyer le condenseur, verifier le ventilateur condenseur, degager la circulation d'air.<Ctrl-Z>
+  t= 3940s (65:40)  >>> SMS recu par Technicien (+237600000001) : "CF-01 ALERTE F3 Mauvaise condensation. T=-12.8C. Nettoyer le condenseur, verifier le ventilateur condenseur, degager la circulation d'air."
+  t= 4060s (67:40)  <<< Exploitant (+237600000002) envoie "Etat" a l'armoire
+  t= 4060s (67:40)  ESP32 -> SIM800L : AT+CMGS="+237600000002"
+  t= 4060s (67:40)  ESP32 -> SIM800L : CF-01 ETAT CONFIRME F3 Tenc=-13.1C HP=23.1b BP=1.37b SH=7.8K SC=3.8K APP=22.1K U=219V CMP=OK<Ctrl-Z>
+  t= 4060s (67:40)  >>> SMS recu par Exploitant (+237600000002) : "CF-01 ETAT CONFIRME F3 Tenc=-13.1C HP=23.1b BP=1.37b SH=7.8K SC=3.8K APP=22.1K U=219V CMP=OK"
+  t= 4540s (75:40)  ESP32 -> SIM800L : ATD+237600000001;
+  t= 4540s (75:40)  >>> Le telephone de Technicien (+237600000001) SONNE
+  t= 4565s (76:05)  ESP32 -> SIM800L : ATH
+  t= 4565s (76:05)  ESP32 -> SIM800L : AT+CMGS="+237600000002"
+  t= 4565s (76:05)  ESP32 -> SIM800L : CF-01 ALERTE F3 Mauvaise condensation. T=-12.9C. Nettoyer le condenseur, verifier le ventilateur condenseur, degager la circulation d'air.<Ctrl-Z>
+  t= 4565s (76:05)  >>> SMS recu par Exploitant (+237600000002) : "CF-01 ALERTE F3 Mauvaise condensation. T=-12.9C. Nettoyer le condenseur, verifier le ventilateur condenseur, degager la circulation d'air."
+  t= 5140s (85:40)  ESP32 -> SIM800L : ATD+237600000002;
+  t= 5140s (85:40)  >>> Le telephone de Exploitant (+237600000002) SONNE
+  t= 5165s (86:05)  ESP32 -> SIM800L : ATH
+  t= 5165s (86:05)  ESP32 -> SIM800L : AT+CMGS="+237600000003"
+  t= 5165s (86:05)  ESP32 -> SIM800L : CF-01 ALERTE F3 Mauvaise condensation. T=-13.0C. Nettoyer le condenseur, verifier le ventilateur condenseur, degager la circulation d'air.<Ctrl-Z>
+  t= 5165s (86:05)  >>> SMS recu par Encadreur (+237600000003) : "CF-01 ALERTE F3 Mauvaise condensation. T=-13.0C. Nettoyer le condenseur, verifier le ventilateur condenseur, degager la circulation d'air."
+  t= 5260s (87:40)  <<< Exploitant (+237600000002) envoie "OK" a l'armoire
+  t= 5260s (87:40)  ACQUITTE par Exploitant : fin des appels et rappels
+
+Fin du banc.

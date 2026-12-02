@@ -39,7 +39,7 @@ Les essais sur l'armoire réelle restent à réaliser.
 | Dossier | Contenu |
 |---|---|
 | `firmware/` | PlatformIO : cœur `lib/ddf_core` (C++14, testé sur PC), envs `native`, `sim`, `sim_capteurs`, `real` |
-| `simulation/` | campagne native, paquets velxio.dev (`preparer_velxio.py`), résultats CSV |
+| `simulation/` | campagne native, paquets velxio.dev (`preparer_velxio.py`), banc du tableau de bord smartphone (`tableau_web/`), banc des alertes SMS (`alertes/`), résultats CSV |
 | `rapport/` | rapport LaTeX, article de revue, présentations, outils de génération |
 | `docs/` | conception, schémas TikZ, preuves par User Story, index des démos (`demos.md`) |
 

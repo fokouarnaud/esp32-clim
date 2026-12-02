@@ -14,7 +14,7 @@
   \node[left] at (-0.6,0) {\textbf{N}};
   \draw (-0.6,0) to[nos] (1.4,0);  \draw (0.4,0) -- (1.6,0);  \draw (0.4,8) -- (1.6,8);
   \draw[dashed] (0.4,7.75) -- (0.4,0.25);
-  \node[align=center] at (0.4,8.75) {$Q_1$ disjoncteur\\C16 (existant)};
+  \node[align=center] at (0.4,8.95) {$Q_1$ disjoncteur 3P C16\\(existant, 2 pôles utilisés)};
   \draw[green!45!black, line width=1.2pt] (-0.6,-0.8) node[left, text=black]{\textbf{PE}} -- (23.4,-0.8);
   \node[green!35!black, anchor=north west] at (1.5,-0.85)
        {masses de M1, M2, M3, E1, du boîtier CF-DDF et de la carrosserie reliées au PE};
@@ -38,12 +38,12 @@
   \node[sig, anchor=north] at (8.3,4.3) {vers carte\\CF-DDF};
 
   % ---------- Départ circuit de commande ----------
-  \draw (10.2,8) node[circ]{} to[fuse, l_={$F_1$ (existant)}] (10.2,5.4) to[short, -o] (10.2,4.6)
+  \draw (10.2,8) node[circ]{} to[fuse, l_={\shortstack[l]{$F_1$ sectionneur\\porte-fusibles 2P}}] (10.2,5.4) to[short, -o] (10.2,4.6)
         node[below, align=center]{$L_{cde}$ vers\\schéma de\\commande};
   \draw (11.1,0) node[circ]{} to[short, -o] (11.1,1.6) node[above]{$N_{cde}$};
 
   % ---------- Compresseur M1 ----------
-  \draw (12.5,8) node[circ]{} to[nos, l_={$Q_2$ disj. moteur GV2}] (12.5,6.4)
+  \draw (12.5,8) node[circ]{} to[nos, l={\shortstack[l]{$Q_2$ disj.\\moteur GV2}}] (12.5,6.4)
         to[nos, l_={$KM_1$}] (12.5,4.8) node[circ]{} -- (12.5,3.15);
   \draw[ta] (12.5,4.1) ellipse (0.38 and 0.13);
   \node[sig, anchor=west] at (12.95,4.1) {TA1 SCT-013-030\\$\rightarrow$ \codevoie{I_CMP} (GPIO34)};
@@ -79,6 +79,7 @@
   \node[anchor=north west, align=left, text width=22cm] at (-0.6,-1.4) {%
     Repères : Q1, F1, Q2, KM1, KM2, M1--M3, E1 existants (photo 07, câblage exact à relever sur site ; attribution
     de KM2 au dégivrage à confirmer). Ajouts CF-DDF en violet : TA1/TA2 pinces non intrusives (aucun fil coupé),
-    TV1 et U8 protégés par fusibles, PC817 en parallèle sur E1. Isolement $\geq$ 6\,mm entre 230\,V et très basse tension.\\
+    TV1 et U8 protégés par fusibles, PC817 en parallèle sur E1 ; F2, F3, RV1, U8, TV1 et U3 restent dans le coffret : la carte
+    ESP32 (plaque pastillée, très basse tension seule) ne reçoit que le 5\,V et les signaux. Différentiel 30\,mA à vérifier en amont.\\
     \textcolor{acompleter}{\textbf{Intervention 230\,V hors tension, par ou sous le contrôle de l'encadreur.}}};
 \end{circuitikz}

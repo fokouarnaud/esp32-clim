@@ -18,7 +18,7 @@ firmware/
 │   ├── surete/               coupure HP / I / U, anti-court-cycle, verrouillage, relais fail-safe, journal de sûreté
 │   ├── alertes/              SMS et appels (SIM800L), buzzer / voyant / OLED, signes de vie
 │   ├── journal/              CSV PRD-4, historique, export, tampon et surveillance microSD
-│   └── web/                  routes HTTP, authentification, audit, JSON d'état, réseau AP/STA
+│   └── web/                  page du smartphone, routes HTTP, authentification, audit, JSON d'état, réseau AP/STA
 ├── test/test_<module>/       tests Unity (pio test -e native), un dossier par module
 └── outils/verifier_ddf_identique.sh   preuve que ddf/ est identique entre sim et real
 ```

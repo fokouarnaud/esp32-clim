@@ -29,6 +29,14 @@ Seule la \enquote{source de mesures} change d'un environnement à l'autre ; le m
 est identique au bit près, ce qui garantit que le code vérifié en simulation est celui qui tournera
 sur l'armoire.
 
+Le suivi à distance se fait sans application ni internet : l'ESP32 crée le point d'accès WiFi
+\enquote{CF-DDF} et sert une page web (\nolinkurl{http://cf-ddf.local}) que le navigateur du
+smartphone affiche. Les mesures, les grandeurs dérivées (Tsat, surchauffe, sous-refroidissement,
+approche condenseur) et l'état du diagnostic y sont rafraîchis chaque seconde par WebSocket, avec
+la fiche de dépannage du défaut actif. Hors de portée du WiFi, l'alerte part par SMS puis par appel
+(SIM800L), sans internet ; un contact peut aussi envoyer \enquote{ETAT} par SMS pour recevoir en
+réponse les mesures clés (température de l'enceinte, HP, BP, surchauffe, sous-refroidissement).
+
 % -----------------------------------------------------------------------------
 \section{Chaîne de simulation}
 

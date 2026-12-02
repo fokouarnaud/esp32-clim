@@ -34,9 +34,11 @@
 #include "ddf/journal/journal.h"
 #include "ddf/surete/journal_surete.h"
 #include "ddf/alertes/modem.h"
+#include "ddf/alertes/sms_etat.h"
 #include "ddf/acquisition/tor.h"
 #include "ddf/modele/persistance.h"
 #include "ddf/web/reseau.h"
+#include "ddf/web/page_tableau.h"
 #include "ddf/web/routes.h"
 #include "ddf/alertes/signalisation.h"
 #include "ddf/acquisition/source_capteurs.h"
@@ -127,6 +129,10 @@ void ecrireJournal(const std::string& ligne) {
 }
 
 void configurerWeb() {
+  // US-E2 : tableau de bord du smartphone (AP « CF-DDF », http://cf-ddf.local ou 192.168.4.1).
+  serveur.on("/", HTTP_GET, [](AsyncWebServerRequest* r) {
+    r->send(acces(r, Methode::GET), "text/html; charset=utf-8", pageTableauDeBord());
+  });
   serveur.on("/api/etat", HTTP_GET, [](AsyncWebServerRequest* r) {
     r->send(acces(r, Methode::GET), "application/json", dernierJson);
   });
@@ -266,11 +272,15 @@ void setup() {
 void loop() {
   const long tMs = static_cast<long>(millis());
   modem.traiter(tMs);
-  for (const SmsRecu& s : modem.smsRecus())
+  for (const SmsRecu& s : modem.smsRecus()) {
     if (acquittementValide(s, contacts)) {
       controleur->acquitter();
       historique.acquitter(maintenantUtc());
+    } else if (demandeEtatValide(s, contacts)) {  // US-D3 : mesures à distance, sans internet
+      modem.envoyerSms(s.numero, formaterSmsEtat(INSTALLATION, dernier.echantillon, dernier.derivees,
+                                                  dernier.diagnostic, dernier.surete));
     }
+  }
 
   if (tMs >= prochainCycleMs) {
     prochainCycleMs = tMs + CYCLE_DDF_MS;

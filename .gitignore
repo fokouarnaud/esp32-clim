@@ -111,7 +111,18 @@ rapport/*.pdf
 rapport/outils/_build/
 rapport/article/*.pdf
 simulation/campagne/_build/
+simulation/tableau_web/_build/
+simulation/alertes/_build/
 
 # Vidéos de démonstration (OBS) et présentation qui les embarque : volumineuses, régénérables
 rapport/videos/
 rapport/presentation_demonstrations.pptx
+
+# KiCad (docs/schemas/kicad) : intermédiaires régénérables par construire_tout.sh ;
+# production/ (PDF, rendu, liste de câblage) reste versionné car inclus dans le rapport
+docs/schemas/kicad/_build/
+docs/schemas/kicad/*.kicad_prl
+docs/schemas/kicad/*-backups/
+docs/schemas/kicad/fp-info-cache
+docs/schemas/kicad/erc.json
+docs/schemas/kicad/cf-ddf.net
