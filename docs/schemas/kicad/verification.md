@@ -63,10 +63,10 @@ Grille d'audit (kicad-happy) :
 ## 3 bis. Prototype sur plaques perforées KAMEU (2026-12-03)
 
 Avant le circuit imprimé, le montage se fait sur plaques perforées du commerce local
-(KAMEU SHOPs, Yaoundé : 4 x 6 cm à 400 FCFA ; 5 x 7 cm). Une seule 4 x 6 ne porte que l'ESP32 :
-le montage est réparti en **6 plaques** reliées par câbles Dupont (A ESP32, B pressions,
-C courants/tension, D arrivées 5 V/relais/opto/sondes en 5 x 7, E bus/GSM/façade en 5 x 7,
-F porte/bypass/DHT11). Dessins et liste des fils : `docs/schemas/plaques/` (générés depuis la
+(KAMEU SHOPs, Yaoundé : 4 x 6 cm à 400 FCFA). Une seule 4 x 6 ne porte que l'ESP32 : le montage
+est réparti en **8 plaques 4 x 6** reliées par câbles Dupont (A ESP32, B pressions,
+C courants/tension, D arrivée 5 V/relais/opto, E bus I2C/SPI, F porte/bypass, G sondes/DHT11/façade,
+H GSM), soit 3 200 FCFA de plaques. Dessins et liste des fils : `docs/schemas/plaques/` (générés depuis la
 netlist du schéma par `construire_plaques.py`). Le schéma de commande montre désormais le
 **module relais K1** dans le coffret, IN sur GPIO2, R2 10 kΩ sur la plaque D.
 

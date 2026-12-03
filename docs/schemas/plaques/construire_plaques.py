@@ -4,16 +4,17 @@ Usage (Python de KiCad 9, depuis la racine du dépôt) :
   "C:\\Program Files\\KiCad\\9.0\\bin\\python.exe" docs/schemas/plaques/construire_plaques.py
 
 Source : la netlist du schéma KiCad (docs/schemas/kicad/cf-ddf.net). Le montage est réparti sur
-6 plaques pastillées 4 x 6 cm (14 x 20 trous, pas 2,54 mm), reliées par des câbles Dupont :
+8 plaques pastillées 4 x 6 cm (14 x 20 trous, pas 2,54 mm), reliées par des câbles Dupont :
   A  ESP32 enfiché + barrettes mâles de sortie      B  pressions HP/BP (ponts, filtres RC)
-  C  courants SCT-013 et tension ZMPT101B           D  arrivée 5 V, relais, opto, sondes DS18B20     E  bus I2C/SPI, GSM et façade (buzzer, voyant)
-  F  contact de porte, bypass S2, DHT11
+  C  courants SCT-013 et tension ZMPT101B           D  arrivée 5 V, relais, opto dégivrage
+  E  bus I2C/SPI (écran, horloge, microSD)          F  contact de porte, bypass S2
+  G  sondes DS18B20, DHT11, façade (buzzer, voyant) H  GSM SIM800L
 Chaque plaque reçoit une barrette mâle « H » (signaux venant de l'ESP32 et rails d'alimentation).
 Les empreintes KiCad donnent la position exacte des broches ; chaque composant est placé broche 1
 sur un trou, sans chevauchement (grille d'occupation).
 
 Sorties (docs/schemas/plaques/) :
-  plaques_abc.tex, plaques_def.tex dessins TikZ (vue côté composants, fils côté soudure)
+  plaques_abcd.tex, plaques_efgh.tex dessins TikZ (vue côté composants, fils côté soudure)
   cablage_plaques.md               fils de chaque plaque et câbles Dupont entre plaques
 """
 import math
@@ -26,17 +27,18 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 NETLIST = os.path.join(ICI, "..", "kicad", "cf-ddf.net")
 BIB = r"C:\Program Files\KiCad\9.0\share\kicad\footprints"
 P = 2.54
-COLS, LIGS = 14, 20  # plaque 4 x 6 cm (KAMEU « Plaque perforée 4*6 »)
-# Plaque 5 x 7 cm (KAMEU « Plaque perforée 5*7 », 18 x 24 trous) là où 4 borniers à vis ne tiennent pas en 4 x 6.
-FORMATS = {"D": (18, 24), "E": (18, 24)}
+COLS, LIGS = 14, 20  # plaque 4 x 6 cm (KAMEU « Plaque perforée 4*6 »), pour toutes les plaques
+FORMATS = {}
 
 PLAQUES = {
     "A": "ESP32",
     "B": "Pressions HP / BP",
     "C": "Courants et tension secteur",
-    "D": "Arrivée 5 V, relais, opto, sondes DS18B20",
-    "E": "Bus I2C / SPI, GSM et façade",
-    "F": "Porte, bypass S2, DHT11",
+    "D": "Arrivée 5 V, relais, opto dégivrage",
+    "E": "Bus I2C / SPI : écran, horloge, microSD",
+    "F": "Porte, bypass S2",
+    "G": "Sondes DS18B20, DHT11, façade (buzzer, voyant)",
+    "H": "GSM SIM800L (alimentation 4,0 V, pont RXD)",
 }
 # Composants de chaque plaque, dans l'ordre de placement (borniers d'abord, vers les bords).
 GROUPES = {
@@ -44,23 +46,26 @@ GROUPES = {
     "A": ["C11", "C12"],
     "B": ["J6", "J7", "R7", "R10", "R8", "R11", "R9", "R12", "C3", "C4"],
     "C": ["J8", "J9", "J10", "R13", "R14", "R15", "R16", "C5", "C6"],
-    "D": ["J3", "J4", "J5", "J11", "C1", "C2", "R2", "R5", "R17", "C7"],
-    "F": ["J13", "J14", "J12", "R18", "R19", "R20", "C8", "R21", "R22", "C9"],
-    "E": ["J20", "J15", "J16", "J17", "J18", "J19", "C10", "Q4", "R23", "R24", "R25",
-          "R26", "R27", "R28", "R29", "R30"],
+    "D": ["J3", "J4", "J5", "C1", "C2", "R2", "R5"],
+    "E": ["J15", "J16", "J17", "R26", "R27", "R28"],
+    "F": ["J13", "J14", "R19", "R20", "C8", "R21", "R22", "C9"],
+    "G": ["J20", "J11", "J12", "Q4", "R17", "C7", "R18", "R23", "R24", "R25"],
+    "H": ["J18", "J19", "C10", "R29", "R30"],
 }
 # Barrette « H » de chaque plaque : signaux reçus par câble Dupont (ordre des broches).
 HARNAIS = {
     "B": ["+5V", "GND", "P_HP", "P_BP"],
     "C": ["+3V3", "GND", "I_CMP", "I_VEV", "U_SEC"],
-    "D": ["+5V", "+3V3", "GND", "RELAIS", "DEGIV", "ONEWIRE"],
-    "F": ["+3V3", "GND", "PORTE", "BYPASS", "DHT"],
-    "E": ["+5V", "+3V3", "GND", "BUZ", "VOY", "SDA", "SCL", "MOSI", "MISO", "SCK", "SD_CS", "TX2", "RX2"],
+    "D": ["+5V", "+3V3", "GND", "RELAIS", "DEGIV"],
+    "E": ["+5V", "+3V3", "GND", "SDA", "SCL", "MOSI", "MISO", "SCK", "SD_CS"],
+    "F": ["+3V3", "GND", "PORTE", "BYPASS"],
+    "G": ["+5V", "+3V3", "GND", "ONEWIRE", "DHT", "BUZ", "VOY"],
+    "H": ["+5V", "GND", "TX2", "RX2"],
 }
 # Rotations (degrés) : résistances verticales pour gagner de la place.
 ROTATIONS = {r: 90 for r in ["R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16",
                              "R2", "R5", "R17", "R18", "R19", "R20", "R21", "R22",
-                             "R23", "R24", "R25", "R26", "R27", "R28", "R30"]}
+                             "R23", "R26", "R27", "R28", "R30"]}
 # Borniers à vis verticaux : deux par rangée sur une plaque de 14 trous de large.
 ROTATIONS.update({r: 90 for r in ["J3", "J4", "J5", "J11", "J13", "J14"]})
 COULEURS = {"GND": "black", "+5V": "red", "+3V3": "orange", "+4V_GSM": "magenta"}
@@ -231,7 +236,7 @@ def main():
                r"\textcolor{black}{\textbf{noir} GND}, \textcolor{red}{\textbf{rouge} +5\,V}, "
                r"\textcolor{orange}{\textbf{orange} +3,3\,V}, \textcolor{magenta}{\textbf{magenta} +4\,V GSM}, "
                r"\textcolor{blue!70}{\textbf{bleu} signaux}. Cercle rouge : broche hors grille (pattes à cambrer).};")
-    for nom, lot in (("plaques_abc.tex", "ABC"), ("plaques_def.tex", "DEF")):
+    for nom, lot in (("plaques_abcd.tex", "ABCD"), ("plaques_efgh.tex", "EFGH")):
         corps, ox = [], 0.0
         for k in lot:
             corps += dessin(plaques[k], ox)
@@ -240,7 +245,7 @@ def main():
         texte = legende.replace("at (0,-6.5)", f"at (-0.35,{bas:.2f})").replace("text width=16cm", f"text width={ox - 1.2:.1f}cm")
         open(os.path.join(ICI, nom), "w", encoding="utf-8").write("\n".join(entete + corps + [texte, r"\end{tikzpicture}"]) + "\n")
     # Liste de câblage
-    md = ["# Câblage CF-DDF sur plaques perforées 4 x 6 cm (KAMEU SHOPs)", "",
+    md = ["# Câblage CF-DDF sur 8 plaques perforées 4 x 6 cm (KAMEU SHOPs)", "",
           "Trous comptés depuis le coin haut gauche, vue côté composants (C = colonne 0–13, L = ligne 0–19).",
           "Plaque A : chaque broche du support J1 (col. 2) / J2 (col. 12) est reliée par un pont de soudure",
           "à la broche de même numéro de la barrette mâle HA1 (col. 0) / HA2 (col. 13).", ""]

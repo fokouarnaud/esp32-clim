@@ -1,4 +1,4 @@
-# Câblage CF-DDF sur plaques perforées 4 x 6 cm (KAMEU SHOPs)
+# Câblage CF-DDF sur 8 plaques perforées 4 x 6 cm (KAMEU SHOPs)
 
 Trous comptés depuis le coin haut gauche, vue côté composants (C = colonne 0–13, L = ligne 0–19).
 Plaque A : chaque broche du support J1 (col. 2) / J2 (col. 12) est reliée par un pont de soudure
@@ -70,51 +70,66 @@ Plaque A : chaque broche du support J1 (col. 2) / J2 (col. 12) est reliée par u
 | MID2 | R16.1 (C0-L14) → C6.1 (C7-L13) → J9.S (C6-L2) → R15.2 (C13-L7) |
 | U_SEC | HC.5 (C4-L19) → J10.2 (C10-L1) |
 
-## Plaque D — Arrivée 5 V, relais, opto, sondes DS18B20
+## Plaque D — Arrivée 5 V, relais, opto dégivrage
 
 | Réseau | Chaîne de câblage |
 |---|---|
-| +3V3 | C7.1 (C0-L16) → J5.1 (C2-L12) → J11.1 (C9-L14) → R17.1 (C14-L19) → R5.1 (C17-L12) → HD.2 (C1-L23) |
-| +5V | HD.1 (C0-L23) → J3.1 (C2-L3) → J4.1 (C9-L5) → C2.1 (C14-L5) → C1.1 (C14-L1) |
-| DEGIV | J5.3 (C2-L8) → R5.2 (C17-L8) → HD.5 (C4-L23) |
-| GND | C7.2 (C1-L16) → J5.2 (C2-L10) → J11.3 (C9-L10) → J4.2 (C9-L3) → C1.2 (C15-L1) → C2.2 (C15-L5) → R2.2 (C14-L8) → J3.2 (C2-L1) → HD.3 (C2-L23) |
-| ONEWIRE | HD.6 (C5-L23) → J11.2 (C9-L12) → R17.2 (C14-L15) |
-| RELAIS | HD.4 (C3-L23) → R2.1 (C14-L12) → J4.3 (C9-L1) |
+| +3V3 | HD.2 (C1-L19) → R5.1 (C7-L18) → J5.1 (C2-L12) |
+| +5V | HD.1 (C0-L19) → C1.1 (C7-L10) → C2.1 (C11-L9) → J4.1 (C9-L5) → J3.1 (C2-L3) |
+| DEGIV | J5.3 (C2-L8) → R5.2 (C7-L14) → HD.5 (C4-L19) |
+| GND | J3.2 (C2-L1) → J5.2 (C2-L10) → C1.2 (C8-L10) → C2.2 (C12-L9) → R2.2 (C11-L12) → J4.2 (C9-L3) → HD.3 (C2-L19) |
+| RELAIS | HD.4 (C3-L19) → R2.1 (C11-L16) → J4.3 (C9-L1) |
 
-## Plaque E — Bus I2C / SPI, GSM et façade
-
-| Réseau | Chaîne de câblage |
-|---|---|
-| +3V3 | R28.1 (C0-L19) → R26.1 (C3-L18) → R27.1 (C6-L18) → HE.2 (C1-L23) → J15.2 (C11-L1) → J16.5 (C14-L4) |
-| +4V_GSM | J19.2 (C0-L8) → C10.1 (C4-L9) → J18.4 (C11-L9) |
-| +5V | HE.1 (C0-L23) → J20.1 (C1-L2) → J18.1 (C11-L6) → J17.2 (C17-L1) |
-| BUZ | HE.4 (C3-L23) → R23.1 (C10-L16) |
-| BUZ_C | J20.2 (C3-L2) → Q4.3 (C16-L9) |
-| GND | J19.6 (C0-L12) → C10.2 (C6-L9) → J18.3 (C11-L8) → J18.2 (C11-L7) → J16.6 (C14-L5) → Q4.1 (C14-L9) → R24.2 (C13-L12) → R30.2 (C16-L19) → HE.3 (C2-L23) → J20.4 (C7-L2) → J15.1 (C11-L0) → J17.1 (C17-L0) |
-| GSM_RXD | J19.4 (C0-L10) → R29.2 (C13-L19) → R30.1 (C16-L23) |
-| MISO | HE.9 (C8-L23) → J17.3 (C17-L2) |
-| MOSI | HE.8 (C7-L23) → J17.4 (C17-L3) |
-| Q4_B | R23.2 (C10-L12) → R24.1 (C13-L16) → Q4.2 (C15-L9) |
-| RX2 | J19.5 (C0-L11) → HE.13 (C12-L23) |
-| SCK | HE.10 (C9-L23) → J17.5 (C17-L4) |
-| SCL | R27.2 (C6-L14) → HE.7 (C6-L23) → J15.3 (C11-L2) → J16.3 (C14-L2) |
-| SDA | R26.2 (C3-L14) → HE.6 (C5-L23) → J15.4 (C11-L3) → J16.4 (C14-L3) |
-| SD_CS | R28.2 (C0-L15) → HE.11 (C10-L23) → J17.6 (C17-L5) |
-| TX2 | R29.1 (C9-L19) → HE.12 (C11-L23) |
-| VOY | HE.5 (C4-L23) → R25.1 (C16-L16) |
-| VOY_A | J20.3 (C5-L2) → R25.2 (C16-L12) |
-
-## Plaque F — Porte, bypass S2, DHT11
+## Plaque E — Bus I2C / SPI : écran, horloge, microSD
 
 | Réseau | Chaîne de câblage |
 |---|---|
-| +3V3 | J12.1 (C0-L7) → R18.1 (C3-L11) → R19.1 (C6-L11) → R21.1 (C12-L14) → HF.1 (C0-L19) |
-| BYPASS | R22.2 (C0-L12) → C9.1 (C3-L14) → HF.4 (C3-L19) |
-| BYPASS_IN | R22.1 (C0-L16) → R21.2 (C12-L10) → J14.1 (C9-L3) |
-| DHT | J12.2 (C0-L8) → R18.2 (C3-L7) → HF.5 (C4-L19) |
-| GND | J12.3 (C0-L9) → C9.2 (C4-L14) → HF.2 (C1-L19) → J13.2 (C2-L1) → J14.2 (C9-L1) → C8.2 (C13-L7) |
-| PORTE | HF.3 (C2-L19) → R20.2 (C9-L7) → C8.1 (C12-L7) |
-| PORTE_IN | J13.1 (C2-L3) → R19.2 (C6-L7) → R20.1 (C9-L11) |
+| +3V3 | J15.2 (C0-L1) → J16.5 (C3-L4) → R26.1 (C9-L4) → R27.1 (C12-L4) → R28.1 (C0-L10) → HE.2 (C1-L19) |
+| +5V | HE.1 (C0-L19) → J17.2 (C6-L1) |
+| GND | J15.1 (C0-L0) → J17.1 (C6-L0) → J16.6 (C3-L5) → HE.3 (C2-L19) |
+| MISO | J17.3 (C6-L2) → HE.7 (C6-L19) |
+| MOSI | HE.6 (C5-L19) → J17.4 (C6-L3) |
+| SCK | J17.5 (C6-L4) → HE.8 (C7-L19) |
+| SCL | J15.3 (C0-L2) → J16.3 (C3-L2) → R27.2 (C12-L0) → HE.5 (C4-L19) |
+| SDA | J15.4 (C0-L3) → J16.4 (C3-L3) → R26.2 (C9-L0) → HE.4 (C3-L19) |
+| SD_CS | R28.2 (C0-L6) → J17.6 (C6-L5) → HE.9 (C8-L19) |
+
+## Plaque F — Porte, bypass S2
+
+| Réseau | Chaîne de câblage |
+|---|---|
+| +3V3 | R19.1 (C0-L11) → HF.1 (C0-L19) → R21.1 (C10-L11) |
+| BYPASS | HF.4 (C3-L19) → C9.1 (C6-L10) → R22.2 (C13-L7) |
+| BYPASS_IN | J14.1 (C9-L3) → R21.2 (C10-L7) → R22.1 (C13-L11) |
+| GND | HF.2 (C1-L19) → C9.2 (C7-L10) → C8.2 (C7-L7) → J14.2 (C9-L1) → J13.2 (C2-L1) |
+| PORTE | HF.3 (C2-L19) → R20.2 (C3-L7) → C8.1 (C6-L7) |
+| PORTE_IN | R19.2 (C0-L7) → J13.1 (C2-L3) → R20.1 (C3-L11) |
+
+## Plaque G — Sondes DS18B20, DHT11, façade (buzzer, voyant)
+
+| Réseau | Chaîne de câblage |
+|---|---|
+| +3V3 | HG.2 (C1-L19) → J11.1 (C2-L12) → R17.1 (C7-L11) → C7.1 (C10-L9) → R18.1 (C10-L16) → J12.1 (C11-L0) |
+| +5V | HG.1 (C0-L19) → J20.1 (C1-L2) |
+| BUZ | HG.6 (C5-L19) → R23.1 (C13-L16) |
+| BUZ_C | J20.2 (C3-L2) → Q4.3 (C13-L6) |
+| DHT | HG.5 (C4-L19) → R18.2 (C10-L12) → J12.2 (C11-L1) |
+| GND | J11.3 (C2-L8) → C7.2 (C11-L9) → Q4.1 (C11-L6) → J12.3 (C11-L2) → J20.4 (C7-L2) → R24.2 (C4-L16) → HG.3 (C2-L19) |
+| ONEWIRE | J11.2 (C2-L10) → R17.2 (C7-L7) → HG.4 (C3-L19) |
+| Q4_B | R24.1 (C0-L16) → R23.2 (C13-L12) → Q4.2 (C12-L6) |
+| VOY | HG.7 (C6-L19) → R25.1 (C9-L19) |
+| VOY_A | J20.3 (C5-L2) → R25.2 (C13-L19) |
+
+## Plaque H — GSM SIM800L (alimentation 4,0 V, pont RXD)
+
+| Réseau | Chaîne de câblage |
+|---|---|
+| +4V_GSM | J18.4 (C0-L3) → J19.2 (C3-L1) → C10.1 (C7-L2) |
+| +5V | J18.1 (C0-L0) → HH.1 (C0-L19) |
+| GND | J18.2 (C0-L1) → J18.3 (C0-L2) → J19.6 (C3-L5) → C10.2 (C9-L2) → R30.2 (C13-L0) → HH.2 (C1-L19) |
+| GSM_RXD | J19.4 (C3-L3) → R29.2 (C10-L7) → R30.1 (C13-L4) |
+| RX2 | J19.5 (C3-L4) → HH.4 (C3-L19) |
+| TX2 | HH.3 (C2-L19) → R29.1 (C6-L7) |
 
 ## Câbles Dupont entre plaques
 
@@ -134,22 +149,27 @@ Plaque A : chaque broche du support J1 (col. 2) / J2 (col. 12) est reliée par u
 | D | HD.3 | GND | HA1.14, HA2.1 |
 | D | HD.4 | RELAIS | HA2.15 |
 | D | HD.5 | DEGIV | HA1.12 |
-| D | HD.6 | ONEWIRE | HA1.15 |
+| E | HE.1 | +5V | HA1.19 |
+| E | HE.2 | +3V3 | HA1.1 |
+| E | HE.3 | GND | HA1.14, HA2.1 |
+| E | HE.4 | SDA | HA2.6 |
+| E | HE.5 | SCL | HA2.3 |
+| E | HE.6 | MOSI | HA2.2 |
+| E | HE.7 | MISO | HA2.8 |
+| E | HE.8 | SCK | HA2.9 |
+| E | HE.9 | SD_CS | HA1.11 |
 | F | HF.1 | +3V3 | HA1.1 |
 | F | HF.2 | GND | HA1.14, HA2.1 |
 | F | HF.3 | PORTE | HA1.4 |
 | F | HF.4 | BYPASS | HA2.10 |
-| F | HF.5 | DHT | HA2.13 |
-| E | HE.1 | +5V | HA1.19 |
-| E | HE.2 | +3V3 | HA1.1 |
-| E | HE.3 | GND | HA1.14, HA2.1 |
-| E | HE.4 | BUZ | HA1.9 |
-| E | HE.5 | VOY | HA1.10 |
-| E | HE.6 | SDA | HA2.6 |
-| E | HE.7 | SCL | HA2.3 |
-| E | HE.8 | MOSI | HA2.2 |
-| E | HE.9 | MISO | HA2.8 |
-| E | HE.10 | SCK | HA2.9 |
-| E | HE.11 | SD_CS | HA1.11 |
-| E | HE.12 | TX2 | HA2.11 |
-| E | HE.13 | RX2 | HA2.12 |
+| G | HG.1 | +5V | HA1.19 |
+| G | HG.2 | +3V3 | HA1.1 |
+| G | HG.3 | GND | HA1.14, HA2.1 |
+| G | HG.4 | ONEWIRE | HA1.15 |
+| G | HG.5 | DHT | HA2.13 |
+| G | HG.6 | BUZ | HA1.9 |
+| G | HG.7 | VOY | HA1.10 |
+| H | HH.1 | +5V | HA1.19 |
+| H | HH.2 | GND | HA1.14, HA2.1 |
+| H | HH.3 | TX2 | HA2.11 |
+| H | HH.4 | RX2 | HA2.12 |

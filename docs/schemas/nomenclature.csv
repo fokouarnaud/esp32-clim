@@ -46,6 +46,5 @@ cfddf;H1;Buzzer actif 5 V + 2N2222 + 1 kΩ;—;1;Alarme sonore (GPIO25);électro
 cfddf;H2;Voyant LED + 330 Ω;—;1;Alarme visuelle (GPIO26);électronique;à acheter;20;"KAMEU SHOPs (Yaoundé), relevé le 02/12/2026 ; lot de 100 à 2 000";led;https://kameu-cm.com/produit/eclairage-led-a-5-couleurs-5mm-100-pieces/
 cfddf;—;Passifs d'adaptation;10 kΩ/12 kΩ 1 % ×2, 1 kΩ ×4, 15 kΩ ×2, 10 kΩ ×8, 4,7 kΩ ×2, 2 kΩ, 100 nF ×12, 10 µF ×2, jack 3,5 mm ×2;1;Ponts diviseurs, filtres, points milieux, tirages;électronique;à acheter;;;;
 cfddf;—;Boîtier IP65, borniers, presse-étoupes, gaine Armaflex, pâte thermique, colliers;—;1;Intégration et pose des sondes;—;à acheter;;;;
-cfddf;PL1;Plaque perforée 4 x 6 cm (plaques A, B, C, F);double face pastillée, 14 x 20 trous;4;Montage TBT sans fils volants;électronique;à acheter;400;KAMEU SHOPs (Yaoundé), relevé le 02/12/2026;plaque_perforee;https://kameu-cm.com/produit/plaque-perforee-46/
-cfddf;PL2;Plaque perforée 5 x 7 cm (plaques D, E);double face pastillée, 18 x 24 trous;2;Plaques à 4 borniers et modules;électronique;à acheter;;;;
+cfddf;PL1;Plaque perforée 4 x 6 cm (plaques A à H);double face pastillée, 14 x 20 trous;8;Montage TBT sans fils volants;électronique;à acheter;400;KAMEU SHOPs (Yaoundé), relevé le 02/12/2026;plaque_perforee;https://kameu-cm.com/produit/plaque-perforee-46/
 cfddf;—;Connectique des plaques;supports femelles 1x19 x2, barrettes mâles, borniers à vis 5,08 mm, câbles Dupont, entretoises M3;1;Liaisons entre plaques et arrivées;électronique;à acheter;;;;

@@ -27,25 +27,25 @@ signaux des capteurs. Le buzzer et le voyant sont montés sur la porte du coffre
 
 Pour le prototype, le montage est réalisé sur des plaques perforées du commerce local (KAMEU
 SHOPs, Yaoundé, 400\,FCFA la plaque de 4 $\times$ 6\,cm), afin de remplacer les fils volants de la
-plaque d'essai. Une seule plaque ne peut pas tout porter : le montage est réparti en six plaques
-fonctionnelles reliées par des câbles Dupont, chacune avec une barrette mâle d'arrivée
-(figures~\ref{fig:plaques-abc} et~\ref{fig:plaques-def}) :
+plaque d'essai. Une seule plaque ne peut pas tout porter : le montage est réparti en huit plaques
+4 $\times$ 6\,cm fonctionnelles, reliées par des câbles Dupont, chacune avec une barrette mâle
+d'arrivée (figures~\ref{fig:plaques-abcd} et~\ref{fig:plaques-efgh}) :
 \begin{itemize}
-  \item \textbf{A} (4 $\times$ 6) : l'ESP32 sur deux supports femelles, chaque broche reprise par un
-        pont de soudure sur une barrette mâle, et les découplages sous la carte ;
-  \item \textbf{B} (4 $\times$ 6) : ponts diviseurs et filtres RC des transmetteurs HP et BP ;
-  \item \textbf{C} (4 $\times$ 6) : jacks et points milieux des pinces SCT-013, connecteur du ZMPT101B ;
-  \item \textbf{D} (5 $\times$ 7) : arrivée 5\,V, module relais, module opto et sondes DS18B20 ;
-  \item \textbf{E} (5 $\times$ 7) : écran, horloge, carte microSD, GSM et façade (buzzer, voyant) ;
-  \item \textbf{F} (4 $\times$ 6) : contact de porte, bypass S2 et DHT11.
+  \item \textbf{A} : l'ESP32 sur deux supports femelles, chaque broche reprise par un pont de soudure
+        sur une barrette mâle, et les découplages sous la carte ;
+  \item \textbf{B} : ponts diviseurs et filtres RC des transmetteurs HP et BP ;
+  \item \textbf{C} : jacks et points milieux des pinces SCT-013, connecteur du ZMPT101B ;
+  \item \textbf{D} : arrivée 5\,V, module relais et module opto du dégivrage ;
+  \item \textbf{E} : bus I2C et SPI (écran, horloge, carte microSD) ;
+  \item \textbf{F} : contact de porte et bypass S2 ;
+  \item \textbf{G} : sondes DS18B20, DHT11 et façade (buzzer, voyant) ;
+  \item \textbf{H} : module GSM SIM800L (alimentation 4,0\,V, pont sur RXD).
 \end{itemize}
-Les plaques D et E prennent le format 5 $\times$ 7\,cm de la même boutique : leurs borniers à vis et
-connecteurs de modules ne tiennent pas sur 14 $\times$ 20 trous. Les dessins sont générés depuis le
-schéma KiCad (\texttt{python} \nolinkurl{docs/schemas/plaques/construire_plaques.py}) : chaque
-composant est placé broche~1 sur un trou, sans chevauchement, et la liste des fils de chaque plaque
-et des câbles entre plaques est donnée dans \nolinkurl{docs/schemas/plaques/cablage_plaques.md}.
-Les plaques sont fixées par entretoises dans la partie libre du coffret, du côté opposé aux
-contacteurs.
+Les dessins sont générés depuis le schéma KiCad (\texttt{python}
+\nolinkurl{docs/schemas/plaques/construire_plaques.py}) : chaque composant est placé broche~1 sur un
+trou, sans chevauchement, et la liste des fils de chaque plaque et des câbles entre plaques est
+donnée dans \nolinkurl{docs/schemas/plaques/cablage_plaques.md}. Les plaques sont fixées par
+entretoises dans la partie libre du coffret, du côté opposé aux contacteurs.
 
 Un circuit imprimé unique de 12 $\times$ 18\,cm est déjà routé sous KiCad pour une version
 ultérieure ; le contrôle électrique du schéma (ERC) et celui de la carte (DRC, cohérence entre schéma
@@ -62,16 +62,16 @@ et carte) ne relèvent aucune erreur (\nolinkurl{docs/schemas/kicad/}).
 \begin{landscape}
 \begin{figure}[p]
   \centering
-  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_abc}}
-  \caption{Montage sur plaques perforées 4 $\times$ 6\,cm : plaques A (ESP32), B (pressions) et C (courants, tension)}\label{fig:plaques-abc}
+  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_abcd}}
+  \caption{Montage sur plaques perforées 4 $\times$ 6\,cm : plaques A (ESP32), B (pressions), C (courants, tension) et D (arrivées)}\label{fig:plaques-abcd}
 \end{figure}
 \end{landscape}
 
 \begin{landscape}
 \begin{figure}[p]
   \centering
-  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_def}}
-  \caption{Montage sur plaques perforées : plaques D (5 $\times$ 7, arrivées), E (5 $\times$ 7, bus et GSM) et F (4 $\times$ 6, entrées TOR)}\label{fig:plaques-def}
+  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_efgh}}
+  \caption{Montage sur plaques perforées 4 $\times$ 6\,cm : plaques E (bus), F (porte, bypass), G (sondes, façade) et H (GSM)}\label{fig:plaques-efgh}
 \end{figure}
 \end{landscape}
 
