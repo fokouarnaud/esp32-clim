@@ -127,3 +127,5 @@ docs/schemas/kicad/fp-info-cache
 docs/schemas/kicad/erc.json
 docs/schemas/kicad/cf-ddf.net
 docs/schemas/plaques/_build/
+# Étiquette du coffret avec le VRAI mot de passe WiFi (secrets.h) : jamais versionnée
+docs/etiquette/_build/

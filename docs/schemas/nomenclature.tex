@@ -1,6 +1,6 @@
 % GÉNÉRÉ par docs/schemas/gen_nomenclature.py depuis nomenclature.csv — ne pas éditer.
 \begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
-\caption{Nomenclature des composants (1/4)}
+\caption{Nomenclature des composants (1/3)}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
 \toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
 \rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements existants de l'armoire (relevés sur photos, à confirmer sur site)}}\\
@@ -24,16 +24,13 @@ B4 & Thermostat de fin de dégivrage\newline{\color{gray}si présent, à vérifi
 \end{tabular}
 \end{table}
 \begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
-\caption{Nomenclature des composants (2/4)}
+\caption{Nomenclature des composants (2/3)}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
 \toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
 \rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements ajoutés par le système CF-DDF}}\\
 A1 & Carte ESP32\newline{\color{gray}ESP32-DevKitC V4 (clone 38 broches, WROOM-32)} & 1 & Acquisition, diagnostic, web, alertes & possédé & 6\,500\newline{\color{gray}KAMEU SHOPs}\\
-K1 & Relais de coupure 5 V\newline{\color{gray}JQC-3FF-S-Z (bobine 69 \si{\ohm}, contact 10 A 250 VAC), contact NF utilisé} & 1 & Coupure KM1 sur défaut grave (US-C1) & possédé & 1\,000\newline{\color{gray}KOM\_Tech}\\
-Q3 & Transistor NPN\newline{\color{gray}2N2222 (Ic 600 mA)} & 1 & Commande de la bobine K1 & à acheter & 100\newline{\color{gray}KAMEU SHOPs}\\
-R1 & Résistance 470 \si{\ohm} 1/4 W & 1 & Base de Q3 & à acheter & 100 \textit{est.}\newline{\color{gray}Composants Faciles}\\
-R2 & Résistance 10 k\si{\ohm} 1/4 W & 1 & Base-masse de Q3 (fail-safe) & à acheter & 100 \textit{est.}\newline{\color{gray}Composants Faciles}\\
-D1 & Diode 1N4007 & 1 & Roue libre de K1 & à acheter & 100\newline{\color{gray}KAMEU SHOPs}\\
+K1 & Module relais de coupure 5 V (1 canal)\newline{\color{gray}JQC-3FF-S-Z, transistor et diode intégrés, déclenchement haut (VCC/GND/IN), contact NF utilisé} & 1 & Coupure KM1 sur défaut grave (US-C1) & possédé & 1\,000\newline{\color{gray}KOM\_Tech}\\
+R2 & Résistance 10 k\si{\ohm} 1/4 W & 1 & Maintien de IN au niveau bas (fail-safe), plaque D & à acheter & 100 \textit{est.}\newline{\color{gray}Composants Faciles}\\
 S2 & Commutateur de bypass 2 pôles\newline{\color{gray}modèle à choisir (un pôle 230 V, un pôle TBT pour la lecture)} & 1 & Bypass manuel de K1 (US-C2) & à acheter & \textcolor{acompleter}{à relever}\\
 RC1 & Module RC antiparasite bobine\newline{\color{gray}0,1 \textmu{}F classe X2 + 100 \si{\ohm} 1 W (ou varistance 275 VAC)} & 1 & Protège K1 à l'ouverture de KM1 & à acheter & \textcolor{acompleter}{à relever}\\
 BT1--BT5 & Sonde de température étanche\newline{\color{gray}DS18B20 inox 3 fils} & 5 & T\_REF, T\_LIQ, T\_EVI, T\_ASP, T\_AMB & à acheter & 3\,000\newline{\color{gray}KOM\_Tech}\\
@@ -44,17 +41,17 @@ B6 & Transmetteur de pression BP\newline{\color{gray}0,5--4,5 V, 5 V, 0--300 psi
 TA1 & Pince ampèremétrique\newline{\color{gray}SCT-013-030 (30 A / 1 V)} & 1 & I\_CMP & à acheter & 6\,000\newline{\color{gray}KOM\_Tech}\\
 TA2 & Pince ampèremétrique\newline{\color{gray}SCT-013-005 (5 A / 1 V)} & 1 & I\_VEV & à acheter & 6\,000 \textit{est.}\newline{\color{gray}KOM\_Tech}\\
 TV1 & Capteur de tension\newline{\color{gray}module ZMPT101B (alimenté en 3,3 V)} & 1 & U\_SEC & à acheter & 2\,500\newline{\color{gray}KAMEU SHOPs}\\
+F2 & Fusible 0,5 A + porte-fusible\newline{\color{gray}5$\times$20 mm} & 1 & Protection de TV1 & à acheter & 500\newline{\color{gray}KAMEU SHOPs}\\
+B7 & Contact de porte\newline{\color{gray}ILS + aimant} & 1 & PORTE (GPIO39, tirage 10 k\si{\ohm}) & à acheter & \textcolor{acompleter}{à relever}\\
+U3 & Optocoupleur\newline{\color{gray}PC817 + 2 $\times$ 47 k\si{\ohm} 1 W + 1N4007} & 1 & DEGIV (GPIO14) & à acheter & 500\newline{\color{gray}KAMEU SHOPs}\\
 \bottomrule
 \end{tabular}
 \end{table}
 \begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
-\caption{Nomenclature des composants (3/4)}
+\caption{Nomenclature des composants (3/3)}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
 \toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
 \rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements ajoutés par le système CF-DDF (suite)}}\\
-F2 & Fusible 0,5 A + porte-fusible\newline{\color{gray}5$\times$20 mm} & 1 & Protection de TV1 & à acheter & 500\newline{\color{gray}KAMEU SHOPs}\\
-B7 & Contact de porte\newline{\color{gray}ILS + aimant} & 1 & PORTE (GPIO39, tirage 10 k\si{\ohm}) & à acheter & \textcolor{acompleter}{à relever}\\
-U3 & Optocoupleur\newline{\color{gray}PC817 + 2 $\times$ 47 k\si{\ohm} 1 W + 1N4007} & 1 & DEGIV (GPIO14) & à acheter & 500\newline{\color{gray}KAMEU SHOPs}\\
 U4 & Module GSM\newline{\color{gray}SIM800L} & 1 & SMS et appel (US-D1) & à acheter & 7\,000\newline{\color{gray}KOM\_Tech}\\
 U9 & Convertisseur abaisseur\newline{\color{gray}module LM2596 réglé à 4,0 V (2 A) + condensateur $\geq$ 1000 \textmu{}F} & 1 & Alimentation SIM800L & à acheter & 3\,000\newline{\color{gray}KOM\_Tech}\\
 U5 & Écran OLED\newline{\color{gray}SSD1306 0,96" I2C (0x3C)} & 1 & Affichage local (US-D2) & à acheter & 3\,500\newline{\color{gray}KOM\_Tech}\\
@@ -68,20 +65,12 @@ H2 & Voyant LED + 330 \si{\ohm} & 1 & Alarme visuelle (GPIO26) & à acheter & 20
 --- & Passifs d'adaptation\newline{\color{gray}10 k\si{\ohm}/12 k\si{\ohm} 1 \% $\times$2, 1 k\si{\ohm} $\times$4, 15 k\si{\ohm} $\times$2, 10 k\si{\ohm} $\times$8, 4,7 k\si{\ohm} $\times$2, 2 k\si{\ohm}, 100 nF $\times$12, 10 \textmu{}F $\times$2, jack 3,5 mm $\times$2} & 1 & Ponts diviseurs, filtres, points milieux, tirages & à acheter & \textcolor{acompleter}{à relever}\\
 --- & Boîtier IP65, borniers, presse-étoupes, gaine Armaflex, pâte thermique, colliers & 1 & Intégration et pose des sondes & à acheter & \textcolor{acompleter}{à relever}\\
 PL1 & Plaque perforée 4 x 6 cm (plaques A à H)\newline{\color{gray}double face pastillée, 14 x 20 trous} & 8 & Montage TBT sans fils volants & à acheter & 400\newline{\color{gray}KAMEU SHOPs}\\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.15}
-\caption{Nomenclature des composants (4/4)}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.1cm}c>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{1.6cm}@{}}
-\toprule \textbf{Repère} & \textbf{Désignation / référence} & \textbf{Qté} & \textbf{Rôle} & \textbf{Statut} & \textbf{Prix u. (FCFA)}\\ \midrule
-\rowcolor{vertclair}\multicolumn{6}{@{}l}{\textbf{Équipements ajoutés par le système CF-DDF (suite)}}\\
 --- & Connectique des plaques\newline{\color{gray}supports femelles 1x19 x2, barrettes mâles, borniers à vis 5,08 mm, câbles Dupont, entretoises M3} & 1 & Liaisons entre plaques et arrivées & à acheter & \textcolor{acompleter}{à relever}\\
 \bottomrule
 \end{tabular}
 \end{table}
-\newcommand{\BudgetAchats}{149\,340}
-\newcommand{\BudgetEstime}{88\,170}
+\newcommand{\BudgetAchats}{149\,040}
+\newcommand{\BudgetEstime}{88\,070}
 \newcommand{\BudgetPossede}{8\,500}
 \newcommand{\BudgetARelever}{6}
 \begin{table}[H]\centering\small
@@ -91,11 +80,11 @@ PL1 & Plaque perforée 4 x 6 cm (plaques A à H)\newline{\color{gray}double face
 \textbf{Fournisseur} & \textbf{Lignes} & \textbf{Montant (FCFA)}\\ \midrule
 Ubuy Cameroun (import US) & 3 & 81\,870\\
 KOM\_Tech (Yaoundé) & 8 & 42\,750\\
-Composants Faciles (Douala) & 5 & 17\,300\\
-KAMEU SHOPs (Yaoundé) & 8 & 7\,420\\
+Composants Faciles (Douala) & 4 & 17\,200\\
+KAMEU SHOPs (Yaoundé) & 6 & 7\,220\\
 \midrule
-\textbf{Total des achats chiffrés} & 24 & \textbf{149\,340}\\
-\quad dont estimations (\textit{est.}) & & 88\,170\\
+\textbf{Total des achats chiffrés} & 21 & \textbf{149\,040}\\
+\quad dont estimations (\textit{est.}) & & 88\,070\\
 Matériel déjà possédé (valeur de remplacement) & & 8\,500\\
 Lignes encore à relever & 6 & \\
 \multicolumn{3}{@{}l}{\footnotesize\quad S2, RC1, B7, Passifs d'adaptation, Boîtier IP65, Connectique des plaques}\\

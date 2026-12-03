@@ -19,7 +19,7 @@ diagnostic, sûreté, alertes, journal et web ; un contrôleur orchestre le cycl
 ne dépend que des mesures, jamais du diagnostic. Trois environnements de compilation partagent ce
 même cœur :
 \begin{itemize}
-  \item \texttt{native} : le cœur est compilé et testé sur PC (339 tests unitaires) ;
+  \item \texttt{native} : le cœur est compilé et testé sur PC (345 tests unitaires) ;
   \item \texttt{sim} : sur ESP32, les mesures viennent d'un \textbf{scénario rejoué} au lieu des
         capteurs ;
   \item \texttt{real} : sur l'ESP32 de l'armoire, les mesures viennent des pilotes des capteurs
@@ -29,9 +29,29 @@ Seule la \enquote{source de mesures} change d'un environnement à l'autre ; le m
 est identique au bit près, ce qui garantit que le code vérifié en simulation est celui qui tournera
 sur l'armoire.
 
-Le suivi à distance se fait sans application ni internet : l'ESP32 crée le point d'accès WiFi
-\enquote{CF-DDF} et sert une page web (\nolinkurl{http://cf-ddf.local}) que le navigateur du
-smartphone affiche. Les mesures, les grandeurs dérivées (Tsat, surchauffe, sous-refroidissement,
+Le suivi sur place se fait sans application ni internet : l'ESP32 crée son propre point d'accès
+WiFi \enquote{CF-DDF}, protégé par un mot de passe (WPA2), et sert une page web que le navigateur du
+smartphone affiche. Pour que l'utilisateur n'ait rien à taper, le point d'accès fonctionne en
+\textbf{portail captif}, comme le WiFi d'un hôtel : un petit serveur DNS de l'ESP32 répond à tous
+les noms, et le test de connexion du téléphone est redirigé vers le tableau de bord ; dès qu'il
+rejoint le réseau, le téléphone propose \enquote{Se connecter au réseau} et ouvre la page. Une
+étiquette collée dans la porte du coffret porte deux QR codes : le premier connecte au WiFi sans
+saisir le mot de passe, le second ouvre la page (\nolinkurl{http://192.168.4.1}) si elle ne s'est
+pas ouverte d'elle-même (figure~\ref{fig:etiquette}). Le nom \nolinkurl{http://cf-ddf.local} reste
+utilisable sur les appareils qui résolvent les noms locaux (mDNS) : ordinateurs, iPhone, Android
+récents ; il n'est pas garanti avant Android~12. Essai du 3 décembre 2026 sur un ESP32 réel (sans
+capteurs) et un smartphone sous Android~14 : le téléphone a proposé \enquote{Se connecter au
+réseau} et ouvert seul le tableau de bord ; dans Chrome, \nolinkurl{http://192.168.4.1} et
+\nolinkurl{http://cf-ddf.local} affichent les mesures en direct, le nom demandant environ 5~s de
+plus au premier chargement. La portée est celle du WiFi de l'ESP32, quelques dizaines de mètres.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{../docs/etiquette/etiquette_exemple.png}
+  \caption{Étiquette du coffret (exemple, mot de passe fictif) : WiFi puis tableau de bord en deux scans}\label{fig:etiquette}
+\end{figure}
+
+Les mesures, les grandeurs dérivées (Tsat, surchauffe, sous-refroidissement,
 approche condenseur) et l'état du diagnostic y sont rafraîchis chaque seconde par WebSocket, avec
 la fiche de dépannage du défaut actif. Hors de portée du WiFi, l'alerte part par SMS puis par appel
 (SIM800L), sans internet ; un contact peut aussi envoyer \enquote{ETAT} par SMS pour recevoir en

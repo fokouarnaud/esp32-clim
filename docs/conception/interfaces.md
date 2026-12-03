@@ -19,7 +19,7 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | 21 / 22 | I2C SDA / SCL (DS3231 0x68, SSD1306 0x3C) | **une seule** paire de tirages 4,7 kΩ vers 3,3 V |
 | 16 / 17 | UART2 RX / TX ↔ SIM800L TXD / RXD | diviseur sur RXD du SIM800L (voir §3) |
 | 32 / 33 | ADC1 : pression HP / BP | après pont diviseur + filtre RC |
-| 34 / 35 | ADC1 : courant compresseur / ventilateur évaporateur | entrée seule ; point milieu 1,65 V |
+| 34 / 35 | ADC1 : courant compresseur / ventilateur évaporateur | entrée seule ; point milieu ≈ 1,3 V (15 kΩ / 10 kΩ, voir §2) |
 | 36 (VP) | ADC1 : tension secteur (ZMPT101B) | entrée seule |
 | 5 | Lecture du bypass S2 (2ᵉ pôle TBT, contact vers la masse) | tirage 10 kΩ vers 3,3 V + RC 10 kΩ/100 nF ; broche de démarrage maintenue haute (décision du 02/12/2026) |
 | à éviter | 0, 12, 15 (démarrage), 6–11 (flash), ADC2 (inutilisable avec le WiFi) | |
@@ -112,6 +112,14 @@ sont dans `docs/schemas/` (TikZ/circuitikz, source unique `nomenclature.csv`), c
 `python docs/schemas/construire.py`. Point ouvert : la lecture de l'état du bypass S2 (US-C2,
 « bypass journalisé ») demande un 2ᵉ pôle TBT et **une GPIO libre, encore à affecter** (aucune n'est
 réservée dans le brochage actuel ; à décider avant le schéma KiCad). **Levé le 02/12/2026 : GPIO5.**
+
+## 7 quater. Portail captif et étiquette QR (03/12/2026)
+
+Le point d'accès « CF-DDF » est un portail captif : `DNSServer` répond 192.168.4.1 à tous les noms
+et `ddf/web/portail.cpp` redirige les tests de connexion (Android `generate_204`, Apple
+`hotspot-detect.html`, Windows `connecttest.txt`, Firefox `success.txt`) vers le tableau de bord.
+Les accès par adresse IP (AP ou WiFi du site) et par `cf-ddf(.local)` ne sont jamais redirigés.
+Étiquette QR du coffret : `docs/etiquette/gen_etiquette.py` (mot de passe lu dans `secrets.h`).
 
 ## 7 ter. Carte électronique KiCad (02/12/2026)
 

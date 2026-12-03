@@ -152,7 +152,7 @@ def sources(lignes: list) -> list:
         o += [r"\begin{figure}[H]\centering"]
         for k, (c, rep, f, u) in enumerate(caps[i:i + CAPTURES_PAR_FIGURE]):
             o.append(rf"\begin{{minipage}}[t]{{0.485\textwidth}}\centering"
-                     rf"\fbox{{\includegraphics[{cadre(u)}width=0.97\linewidth]{{{CAPTURES}{c}.jpg}}}}\\[1pt]"
+                     rf"\fbox{{\includegraphics[{cadre(u)}width=0.92\linewidth]{{{CAPTURES}{c}.jpg}}}}\\[1pt]"
                      rf"{{\scriptsize {tex(rep)} -- {tex(f)}}}\end{{minipage}}"
                      + (r"\hfill" if k % 2 == 0 else r"\\[8pt]"))
         o.append(rf"\caption{{Captures des fiches produits ({i // CAPTURES_PAR_FIGURE + 1}/{nb}), "

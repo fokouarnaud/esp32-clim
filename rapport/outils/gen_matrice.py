@@ -94,13 +94,13 @@ def tableau_matrice(defauts: list[list[str]]) -> list[str]:
          + r">{\centering\arraybackslash}p{0.98cm}" * n + "@{}}",
          r"\toprule",
          r"\textbf{Code} & \textbf{Défaut} & "
-         + " & ".join(r"\rotatebox{60}{" + lab + "}" for _, lab in GRANDEURS) + r"\\",
+         + " & ".join(r"\makebox[0pt][l]{\rotatebox{60}{" + lab + "}}" for _, lab in GRANDEURS) + r"\\",
          r"\midrule"]
     for i, d in enumerate(defauts):
         code, libelle, tendances = d[0], d[1], d[7:]
         couleur = r"\rowcolor{vertclair}" if i % 2 else ""
         if all(t == "X" for t in tendances):  # F10 : règle dédiée, hors matrice
-            l.append(couleur + rf"\textbf{{{code}}} & {tex(libelle)} & \multicolumn{{{n}}}{{l}}"
+            l.append(couleur + rf"\textbf{{{code}}} & {tex(libelle)} & \multicolumn{{{n}}}{{>{{\raggedright\arraybackslash}}p{{9.6cm}}}}"
                      r"{\textit{règle dédiée~: toute voie invalide lève F10 et désactive les règles qui l'utilisent}}\\")
         else:
             l.append(couleur + rf"\textbf{{{code}}} & {tex(libelle)} & "

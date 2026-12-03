@@ -4,7 +4,7 @@
 \caption{Matrice symptômes -- défauts~: tendance attendue de chaque grandeur par rapport à la référence saine apprise ($\uparrow$ hausse, $\downarrow$ baisse, $=$ inchangée, \textcolor{gray}{$\cdot$} non discriminante)}\label{tab:matrice}
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}@{}}
 \toprule
-\textbf{Code} & \textbf{Défaut} & \rotatebox{60}{Tsat évap. (BP)} & \rotatebox{60}{Tsat cond. (HP)} & \rotatebox{60}{Surchauffe} & \rotatebox{60}{Sous-refroid.} & \rotatebox{60}{Approche cond.} & \rotatebox{60}{$\Delta T$ refoul.} & \rotatebox{60}{I comp. (norm.)} & \rotatebox{60}{I ventil. évap.} & \rotatebox{60}{T enceinte} & \rotatebox{60}{U secteur}\\
+\textbf{Code} & \textbf{Défaut} & \makebox[0pt][l]{\rotatebox{60}{Tsat évap. (BP)}} & \makebox[0pt][l]{\rotatebox{60}{Tsat cond. (HP)}} & \makebox[0pt][l]{\rotatebox{60}{Surchauffe}} & \makebox[0pt][l]{\rotatebox{60}{Sous-refroid.}} & \makebox[0pt][l]{\rotatebox{60}{Approche cond.}} & \makebox[0pt][l]{\rotatebox{60}{$\Delta T$ refoul.}} & \makebox[0pt][l]{\rotatebox{60}{I comp. (norm.)}} & \makebox[0pt][l]{\rotatebox{60}{I ventil. évap.}} & \makebox[0pt][l]{\rotatebox{60}{T enceinte}} & \makebox[0pt][l]{\rotatebox{60}{U secteur}}\\
 \midrule
 \textbf{F1} & Manque de fluide / fuite & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & $=$ & $\uparrow$ & $=$\\
 \rowcolor{vertclair}\textbf{F2} & Surcharge de fluide & $\uparrow$ & $\uparrow$ & $\downarrow$ & $\uparrow$ & $\uparrow$ & $\downarrow$ & $\uparrow$ & $=$ & \textcolor{gray}{$\cdot$} & $=$\\
@@ -15,7 +15,7 @@
 \textbf{F7} & Compresseur inefficace (mauvaise compression) & $\uparrow$ & $\downarrow$ & \textcolor{gray}{$\cdot$} & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & $=$ & $\uparrow$ & $=$\\
 \rowcolor{vertclair}\textbf{F8} & Isolation / porte / joint & $\uparrow$ & \textcolor{gray}{$\cdot$} & $\uparrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $=$ & $\uparrow$ & $=$\\
 \textbf{F9} & Sous-tension / coupure secteur & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\uparrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\downarrow$\\
-\rowcolor{vertclair}\textbf{F10} & Défaut capteur & \multicolumn{10}{l}{\textit{règle dédiée~: toute voie invalide lève F10 et désactive les règles qui l'utilisent}}\\
+\rowcolor{vertclair}\textbf{F10} & Défaut capteur & \multicolumn{10}{>{\raggedright\arraybackslash}p{9.6cm}}{\textit{règle dédiée~: toute voie invalide lève F10 et désactive les règles qui l'utilisent}}\\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -78,20 +78,21 @@ SMS reçu ≤ 2 min après confirmation.
 - **Composants** : **uniquement des composants réels, référencés et achetables** ; disponibilité au
   Cameroun vérifiée (source + date), sinon « à vérifier en boutique ». Carte : ESP32-DevKitC V4
   (clone 38 broches). Détail des interfaces : `docs/conception/interfaces.md`.
-- **Brochage** : relais de coupure **GPIO2 via transistor NPN** (10 kΩ base-masse, diode de roue
-  libre) ; bus 1-Wire des DS18B20 sur GPIO13 (tirage 4,7 kΩ) ; SPI 18/19/23 + CS 27 (microSD) ; I2C 21/22 (OLED, RTC) ;
+- **Brochage** : relais de coupure **GPIO2** vers l'entrée IN d'un **module relais** à déclenchement
+  haut (transistor et diode intégrés), **10 kΩ de maintien au niveau bas** sur IN (relais nu : NPN,
+  10 kΩ base-masse, diode de roue libre) ; bus 1-Wire des DS18B20 sur GPIO13 (tirage 4,7 kΩ) ; SPI 18/19/23 + CS 27 (microSD) ; I2C 21/22 (OLED, RTC) ;
   UART2 16/17 (SIM800L) ; entrées analogiques **ADC1 uniquement** (GPIO 32–36 ; ADC2 inutilisable
   avec le WiFi) ; buzzer GPIO25 et voyant GPIO26 (actifs haut), ILS de porte GPIO39/VN (entrée seule,
   tirage 10 kΩ externe), opto PC817 de dégivrage GPIO14 (tirage 10 kΩ) ; DHT11 sur GPIO4 ; lecture du bypass S2 sur GPIO5
   (tirage 10 kΩ). Carte ESP32 sur plaque pastillée en très basse tension seule, montée dans le coffret
   (KiCad : `docs/schemas/kicad/`).
-- **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/20 k + RC sur les
-  transmetteurs 0,5–4,5 V ; point milieu 1,65 V pour les SCT-013 ; tirages 4,7 kΩ I2C (une paire),
+- **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/12 k + RC sur les
+  transmetteurs 0,5–4,5 V (4,5 V → 2,45 V) ; point milieu ≈ 1,3 V (15 k/10 k) pour les SCT-013 ; tirages 4,7 kΩ I2C (une paire),
   10 kΩ sur les CS SPI, le DHT11, l'ILS et l'opto ; 100 nF de découplage par module ; diviseur sur
   RXD du SIM800L (2,8 V) et alimentation 4 V/2 A + ≥ 1000 µF ; varistance/RC sur la bobine KM1.
 - **Sûreté** : relais **NF fail‑safe en série** dans la chaîne existante (thermostat + pressostats restent
   maîtres) ; ESP32 planté, en reset ou hors tension = relais au repos (garanti par la résistance
-  base-masse du NPN) = compresseur autorisé ; watchdog ; relais → bobine de contacteur, jamais en
+  de 10 kΩ qui maintient IN au niveau bas) = compresseur autorisé ; watchdog ; relais → bobine de contacteur, jamais en
   direct sur le compresseur ; interventions 230 V hors tension par l'encadreur.
 - **Installation** : pression sur vannes Schrader existantes (pas de brasure) ; DS18B20 avec pâte thermique,
   collier, Armaflex ; séparation nette basse tension / 230 V ; boîtier hors flux chaud du condenseur.
@@ -99,7 +100,8 @@ SMS reçu ≤ 2 min après confirmation.
 - **Logiciel** : PlatformIO, framework Arduino, envs `sim` / `real` ; cœur sans Arduino
   `lib/ddf_core/src/ddf/` découpé par couche `hal/ modele/ acquisition/ diagnostic/ surete/
   alertes/ journal/ web/` (+ `controleur`), `src/` = un `main_*.cpp` par env + `hal_real/`
-  (détail : `firmware/README.md`) ; ESPAsyncWebServer + WebSocket ; LittleFS pour la page web.
+  (détail : `firmware/README.md`) ; ESPAsyncWebServer + WebSocket ; page web intégrée au programme
+  (`ddf/web/page_tableau.cpp`, pas de LittleFS ; partition de fichiers libre pour la phase 2).
 - **Hors‑ligne d'abord** : la phase 1 fonctionne sans internet ; la phase 2 continue à diagnostiquer
   pendant les coupures internet (inférence embarquée).
 - **Contexte camerounais** : réseau électrique instable, data mobile coûteuse, prix en **FCFA**
@@ -224,6 +226,9 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
 - **US‑E1 (M)** — En tant que technicien, je veux me connecter au WiFi « CF‑DDF » et ouvrir
   `cf-ddf.local` ou `192.168.4.1`, afin d'accéder au système sans routeur.
   - CA : AP toujours actif, STA optionnel avec reconnexion auto ; page chargée ≤ 3 s sur smartphone.
+  - CA (ajouté le 03/12/2026) : portail captif — le téléphone qui rejoint « CF-DDF » ouvre seul le
+    tableau de bord (DNS de l'ESP32 + redirection des tests de connexion) ; étiquette QR (WiFi + page)
+    dans le coffret, générée hors dépôt avec le vrai mot de passe.
 - **US‑E2 (M)** — En tant que technicien, je veux un tableau de bord temps réel (WebSocket ≤ 2 s)
   des mesures, grandeurs dérivées, état et défaut actif.
 - **US‑E3 (M)** — En tant que technicien, je veux l'historique des alarmes et l'export CSV filtré par

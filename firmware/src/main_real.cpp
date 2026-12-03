@@ -10,6 +10,7 @@
 #include <Adafruit_SSD1306.h>
 #include <Arduino.h>
 #include <AsyncTCP.h>
+#include <DNSServer.h>
 #include <ESPAsyncWebServer.h>
 #include <ESPmDNS.h>
 #include <RTClib.h>
@@ -39,6 +40,7 @@
 #include "ddf/modele/persistance.h"
 #include "ddf/web/reseau.h"
 #include "ddf/web/page_tableau.h"
+#include "ddf/web/portail.h"
 #include "ddf/web/routes.h"
 #include "ddf/alertes/signalisation.h"
 #include "ddf/acquisition/source_capteurs.h"
@@ -88,6 +90,7 @@ RTC_DS3231 rtc;
 Adafruit_SSD1306 ecran(128, 64, &Wire, -1);
 AsyncWebServer serveur(80);
 AsyncWebSocket ws("/ws");
+DNSServer dns;  // portail captif : tous les noms -> 192.168.4.1 (US-E1)
 DiffuseurWebSocket diffuseur;
 std::vector<Contact> contacts;
 Utilisateur admin{"admin", Role::ADMIN, CF_SEL_ADMIN, ""};
@@ -175,6 +178,12 @@ void configurerWeb() {
     r->send(code);
   });
   serveur.onNotFound([](AsyncWebServerRequest* r) {
+    // Portail captif : les tests de connexion du téléphone ouvrent le tableau de bord.
+    const std::string vers = redirectionPortail(r->host().c_str(), r->url().c_str());
+    if (!vers.empty()) {
+      r->redirect(vers.c_str());
+      return;
+    }
     r->send(acces(r, r->method() == HTTP_POST ? Methode::POST : Methode::GET));
   });
   serveur.addHandler(&ws);
@@ -188,6 +197,8 @@ void configurerReseau() {
   WiFi.softAP(SSID_AP, c.motDePasseAp.c_str());
   if (staActive(c)) WiFi.begin(c.ssidSite.c_str(), c.motDePasseSite.c_str());
   MDNS.begin(NOM_MDNS);
+  dns.setErrorReplyCode(DNSReplyCode::NoError);
+  dns.start(53, "*", WiFi.softAPIP());
 }
 
 void traiterNotifications(const std::vector<ActionNotification>& actions, const ResultatCycle& r) {
@@ -309,6 +320,7 @@ void loop() {
 
   if (diffuseur.doitDiffuser(tMs, false)) ws.textAll(dernierJson);
   ws.cleanupClients();
+  dns.processNextRequest();
 
   superviseur.signalerVivante(tacheBoucle, tMs);
   if (superviseur.rafraichirWatchdog(tMs)) esp_task_wdt_reset();

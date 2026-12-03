@@ -41,7 +41,7 @@ cd firmware
 pio test -e native
 ```
 
-**Attendu** : `339 test cases: 339 succeeded`. Les tests couvrent les grandeurs dérivées, la
+**Attendu** : `345 test cases: 345 succeeded`. Les tests couvrent les grandeurs dérivées, la
 matrice de diagnostic, la persistance, les inhibitions, la sûreté, les alertes et le journal CSV.
 
 ## 2. Démo 2 — campagne de simulation native
@@ -132,8 +132,18 @@ bypass ; relais jamais commandé par F1 à F8 ni F10).
 
 ## 6. Démo 16 — tableau de bord sur smartphone (US-E2)
 
-Sur l'armoire, le technicien se connecte au WiFi **« CF-DDF »** de l'ESP32 et ouvre
-`http://cf-ddf.local` ou `http://192.168.4.1` : la page (`ddf/web/page_tableau.cpp`) affiche en
+Sur l'armoire, le technicien **scanne le QR « WiFi »** de l'étiquette du coffret (ou rejoint
+« CF-DDF » avec le mot de passe WPA2 de `secrets.h`). Le point d'accès est un **portail captif**
+(`ddf/web/portail.cpp` + `DNSServer`) : le téléphone affiche « Se connecter au réseau » et ouvre
+seul le tableau de bord. Sinon : second QR, ou **`http://192.168.4.1`** ; `http://cf-ddf.local`
+marche aussi sur les appareils qui résolvent les noms mDNS (PC, iPhone, Android 12 et plus — non
+garanti avant ; essayé le 03/12/2026 sur Android 14 : portail, IP et nom OK, preuves dans
+`docs/preuves/US-E1/`). Portée : celle du WiFi de l'ESP32 (quelques dizaines de mètres) ; au-delà, ce sont
+les SMS (démo 17).
+
+Étiquette à imprimer : `python docs/etiquette/gen_etiquette.py` (lit `CF_MDP_AP` dans
+`firmware/include/secrets.h` → `docs/etiquette/_build/etiquette_coffret.png`, jamais versionnée ;
+sans `secrets.h`, produit l'exemple `docs/etiquette/etiquette_exemple.png`). La page (`ddf/web/page_tableau.cpp`) affiche en
 temps réel (WebSocket `/ws`, une mise à jour par seconde ; repli sur `/api/etat` toutes les 2 s)
 l'état du diagnostic, la fiche « Que faire ? », HP/BP avec leurs Tsat, surchauffe,
 sous-refroidissement, approche condenseur, températures, courants, tension, porte et dégivrage.

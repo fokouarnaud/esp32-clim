@@ -44,10 +44,14 @@ classes fréquentes. Il sera mis en regard de la latence d'inférence, de la mé
 mémoire flash occupées sur l'ESP32 \autocite{warden2019tinyml}.
 
 \subsection{Contraintes de l'ESP32}
-Le firmware de la phase~1 compilé pour l'armoire occupe 16\,\% de la mémoire vive (52~Ko sur
-320~Ko) mais 86\,\% de la partition d'application (1,13~Mo sur 1,25~Mo). Un modèle embarqué
-nécessitera donc un nouveau partitionnement de la mémoire flash de 4~Mo, en réduisant l'espace de
-mise à jour à distance ou le système de fichiers de la page web. Les cibles retenues sont au plus
+Le firmware de la phase~1 compilé pour l'armoire (relevé du 3~décembre 2026, page web, portail
+captif et SMS \enquote{ETAT} compris) occupe 16\,\% de la mémoire vive (52~Ko sur 320~Ko) mais
+88\,\% de la partition d'application (1\,123~Ko sur 1\,280~Ko). La table de partitions par défaut
+de la mémoire flash de 4~Mo réserve deux partitions d'application de 1\,280~Ko, pour la mise à jour
+à distance, et une partition de fichiers de 1\,408~Ko qui reste inutilisée, car la page web est
+intégrée au programme. Un modèle embarqué nécessitera donc un nouveau partitionnement, qui pourra
+récupérer cette partition de fichiers pour agrandir les partitions d'application sans renoncer à
+la mise à jour à distance. Les cibles retenues sont au plus
 100~Ko de mémoire vive et 200\,ms de latence par inférence, avec un score F1 macro supérieur à
 celui des règles de la phase~1 sur les mêmes données réelles.
 
