@@ -1,0 +1,89 @@
+% Schéma de raccordement final : coffret (puissance, commande) <-> 8 plaques perforées 4 x 6 cm
+% (A à H) <-> capteurs. Concorde avec schema_puissance.tex, schema_commande.tex, le schéma KiCad
+% (docs/schemas/kicad/) et le plan de montage (docs/schemas/plaques/cablage_plaques.md).
+% Requiert styles_schemas.tex. Page en paysage dans le rapport.
+\begin{tikzpicture}[font=\scriptsize, line width=0.6pt,
+  plaque/.style={draw=tbt, fill=tbt!8, rounded corners=2pt, align=center, text width=2.6cm,
+                 minimum height=1.35cm, font=\scriptsize},
+  app/.style={draw, fill=gray!8, rounded corners=2pt, align=center, minimum height=0.9cm,
+              text width=3.0cm, font=\scriptsize},
+  capt/.style={app, fill=blue!5, text width=3.2cm},
+  hv/.style={draw=red!70!black, line width=0.9pt},
+  dup/.style={draw=tbt, line width=1.1pt},
+  terrain/.style={draw=blue!60!black, line width=0.7pt, -{Stealth[length=1.8mm]}},
+  lab/.style={font=\tiny, fill=white, inner sep=0.8pt, text=blue!60!black}]
+
+  % ================= Coffret électrique de l'armoire (230 V) =================
+  \draw[red!70!black, dashed, rounded corners=4pt] (-0.4,-0.4) rectangle (7.6,12.6);
+  \node[anchor=north west, red!70!black, font=\footnotesize\bfseries] at (-0.3,12.5) {Coffret de l'armoire (230\,V)};
+  \node[app] (q1)   at (1.7,11.2) {$Q_1$ disj. 3P C16\\$F_1$ sect. porte-fus. 2P};
+  \node[app] (u8)   at (5.6,11.2) {$F_3$ 1\,A + RV1\\U8 HLK-10M05 230\,V/5\,V};
+  \node[app] (km1)  at (1.7,8.8)  {chaîne KT, B1, B2, B3\\$\rightarrow$ bobine KM1};
+  \node[app] (k1)   at (5.6,8.8)  {\textbf{module relais $K_1$}\\contact NF en série};
+  \node[app] (e1)   at (1.7,6.4)  {KM2 $\rightarrow$ E1 (dégivrage)};
+  \node[app] (opto) at (5.6,6.4)  {\textbf{module opto}\\PC817 sur E1};
+  \node[app] (tv1)  at (1.7,4.0)  {$F_2$ 0,5\,A\\TV1 ZMPT101B};
+  \node[app] (m1)   at (5.6,4.0)  {M1, M2, M3 (sur KM1)\\pinces TA1 (M1), TA2 (M3)};
+  \node[app] (fac)  at (3.6,1.2)  {porte du coffret :\\buzzer, voyant, écran OLED};
+  \draw[hv] (q1) -- (u8);
+  \draw[hv] (q1) -- (km1);
+  \draw[hv] (km1) -- (k1);
+  \draw[hv] (km1) -- (e1);
+  \draw[hv] (e1) -- (opto);
+  \draw[hv] (q1.west) -- ++(-0.25,0) |- (tv1.west);
+  \draw[hv] (k1.south) -- (m1.north);
+
+  % ================= Plaques perforées 4 x 6 cm (très basse tension) =================
+  \draw[tbt, dashed, rounded corners=4pt] (8.6,-0.4) rectangle (19.0,12.6);
+  \node[anchor=north west, tbt, font=\footnotesize\bfseries] at (8.7,12.5) {Plaques perforées 4 $\times$ 6\,cm (très basse tension)};
+  \node[plaque, text width=2.0cm, minimum height=9.6cm] (A) at (13.8,5.9)
+       {\textbf{A}\\[2pt]ESP32\\sur supports\\[2pt]barrettes\\mâles\\HA1 / HA2};
+  \node[plaque] (D) at (10.4,10.6) {\textbf{D} arrivée 5\,V, relais, opto\\{\tiny 5\,V, RELAIS, DEGIV}};
+  \node[plaque] (B) at (10.4,8.1)  {\textbf{B} pressions HP / BP\\{\tiny P\_HP, P\_BP}};
+  \node[plaque] (C) at (10.4,5.6)  {\textbf{C} courants, tension\\{\tiny I\_CMP, I\_VEV, U\_SEC}};
+  \node[plaque] (G) at (10.4,3.1)  {\textbf{G} sondes, DHT11, façade\\{\tiny ONEWIRE, DHT, BUZ, VOY}};
+  \node[plaque] (H) at (17.2,10.6) {\textbf{H} GSM SIM800L\\{\tiny TX2, RX2, 5\,V}};
+  \node[plaque] (E) at (17.2,7.4)  {\textbf{E} écran, horloge, SD\\{\tiny SDA, SCL, SPI, CS}};
+  \node[plaque] (F) at (17.2,4.2)  {\textbf{F} porte, bypass S2\\{\tiny PORTE, BYPASS}};
+  \foreach \p in {D, B, C, G} { \draw[dup] (\p.east) -- (A.west |- \p.east); }
+  \foreach \p in {H, E, F} { \draw[dup] (\p.west) -- (A.east |- \p.west); }
+  \node[tbt, font=\tiny, align=center] at (13.8,0.3) {câbles Dupont (violet) : signaux + 5\,V, 3,3\,V, GND\\liste complète : \texttt{cablage\_plaques.md}};
+
+  % ================= Liaisons coffret -> borniers des plaques =================
+  \draw[terrain] (u8.east) -- (8.0,11.2) |- ([yshift=8pt]D.west);
+  \node[lab, anchor=south west] at (7.7,11.25) {5\,V, GND $\rightarrow$ J3};
+  \draw[terrain] ([yshift=-4pt]D.west) -- (8.3,10.46) |- (k1.east);
+  \node[lab, anchor=north west] at (7.75,8.75) {J4 : VCC, GND, IN};
+  \draw[terrain] (opto.east) -- (8.45,6.4) |- ([yshift=-12pt]D.west);
+  \node[lab, anchor=north west] at (7.75,6.35) {OUT $\rightarrow$ J5};
+  \draw[terrain] (tv1.east) -- (3.65,4.0) -- (3.65,2.6) -- (8.15,2.6) |- ([yshift=-8pt]C.west);
+  \node[lab, anchor=north] at (6.4,2.55) {ZMPT $\rightarrow$ J10};
+  \draw[terrain] (m1.east) -- (8.0,4.0) |- ([yshift=6pt]C.west);
+  \node[lab, anchor=south west] at (7.6,4.05) {pinces $\rightarrow$ jacks J8, J9};
+  \draw[terrain] (fac.east) -- (8.3,1.2) |- ([yshift=-10pt]G.west);
+  \node[lab, anchor=north west] at (5.6,1.15) {buzzer, voyant $\rightarrow$ J20};
+  \draw[terrain] (fac.south) -- (3.6,-0.1) -- (16.2,-0.1) -- (16.2,6.6) -- ([xshift=-10pt]E.south);
+  \node[lab, anchor=south] at (12.0,-0.05) {écran OLED $\rightarrow$ J15 (plaque E)};
+
+  % ================= Capteurs de l'armoire =================
+  \node[capt] (sp) at (21.2,10.0) {transmetteurs HP et BP\\(vannes Schrader)};
+  \node[capt] (sd) at (21.2,7.6)  {5 sondes DS18B20\\DHT11 (air condenseur)};
+  \node[capt] (sg) at (21.2,12.0) {antenne GSM (hors\\parties métalliques)};
+  \node[capt] (sf) at (21.2,4.2)  {ILS de porte,\\interrupteur S2 (pôle TBT)};
+  \draw[terrain] (sg.west) -- (18.6,12.0) |- (H.north);
+  \draw[terrain] (sp.west) -- (19.3,10.0) -- (19.3,9.3) -- (9.0,9.3) |- ([yshift=8pt]B.west);
+  \node[lab, anchor=south] at (15.6,9.35) {HP, BP $\rightarrow$ J6, J7};
+  \draw[terrain] (sd.west) -- (19.5,7.6) -- (19.5,1.8) -- (9.0,1.8) |- ([yshift=-6pt]G.west);
+  \node[lab, anchor=north] at (15.6,1.75) {sondes $\rightarrow$ J11, DHT11 $\rightarrow$ J12};
+  \draw[terrain] (sf.west) -- (F.east);
+  \node[lab, anchor=south] at (19.2,4.25) {J13, J14};
+
+  % ================= Légende =================
+  \node[anchor=north west, align=left, text width=24cm, font=\scriptsize] at (-0.4,-0.7) {%
+    \textcolor{red!70!black}{\textbf{rouge}} : 230\,V (coffret uniquement) ;
+    \textcolor{tbt}{\textbf{violet}} : câbles Dupont entre plaques ;
+    \textcolor{blue!60!black}{\textbf{bleu}} : câbles des capteurs et des modules du coffret vers les borniers des plaques.
+    Aucun 230\,V sur les plaques. Fail-safe : ESP32 éteint, en reset ou planté $\Rightarrow$ entrée IN du module relais
+    tirée au niveau bas par R2 (plaque D) $\Rightarrow$ contact NF fermé $\Rightarrow$ froid autorisé.\\
+    \textcolor{acompleter}{\textbf{Raccordements 230\,V hors tension, par ou sous le contrôle de l'encadreur ; schéma relais $\rightarrow$ KM1 validé et signé avant mise sous tension.}}};
+\end{tikzpicture}

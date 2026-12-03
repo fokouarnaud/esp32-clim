@@ -29,7 +29,8 @@ Pour le prototype, le montage est réalisé sur des plaques perforées du commer
 SHOPs, Yaoundé, 400\,FCFA la plaque de 4 $\times$ 6\,cm), afin de remplacer les fils volants de la
 plaque d'essai. Une seule plaque ne peut pas tout porter : le montage est réparti en huit plaques
 4 $\times$ 6\,cm fonctionnelles, reliées par des câbles Dupont, chacune avec une barrette mâle
-d'arrivée (figures~\ref{fig:plaques-abcd} et~\ref{fig:plaques-efgh}) :
+d'arrivée (figures~\ref{fig:plaques-abcd} et~\ref{fig:plaques-efgh}). Le schéma de raccordement
+(figure~\ref{fig:raccordement}) montre comment les plaques se branchent sur le coffret et sur les capteurs :
 \begin{itemize}
   \item \textbf{A} : l'ESP32 sur deux supports femelles, chaque broche reprise par un pont de soudure
         sur une barrette mâle, et les découplages sous la carte ;
@@ -56,6 +57,14 @@ et carte) ne relèvent aucune erreur (\nolinkurl{docs/schemas/kicad/}).
   \centering
   \includegraphics[width=\linewidth]{../docs/schemas/kicad/production/schema_cf-ddf.pdf}
   \caption{Schéma électronique de la carte de surveillance CF-DDF (KiCad)}\label{fig:schema-kicad}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \resizebox{\linewidth}{!}{\input{../docs/schemas/schema_raccordement}}
+  \caption{Schéma de raccordement final : coffret de l'armoire, plaques perforées A à H et capteurs}\label{fig:raccordement}
 \end{figure}
 \end{landscape}
 
