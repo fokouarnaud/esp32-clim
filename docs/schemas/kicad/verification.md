@@ -60,6 +60,16 @@ Grille d'audit (kicad-happy) :
 | Module microSD | alimenté en 5 V (régulateur + adaptation 3,3 V sur le module) | à vérifier sur le module acheté |
 | Hors grille 2,54 mm | jacks J8/J9 (CUI SJ1-3533NG), C10 (pas 5,00 mm) : pattes à cambrer ou trous à percer | signalé dans la liste de câblage (`*`) |
 
+## 3 bis. Prototype sur plaques perforées KAMEU (2026-12-03)
+
+Avant le circuit imprimé, le montage se fait sur plaques perforées du commerce local
+(KAMEU SHOPs, Yaoundé : 4 x 6 cm à 400 FCFA ; 5 x 7 cm). Une seule 4 x 6 ne porte que l'ESP32 :
+le montage est réparti en **6 plaques** reliées par câbles Dupont (A ESP32, B pressions,
+C courants/tension, D arrivées 5 V/relais/opto/sondes en 5 x 7, E bus/GSM/façade en 5 x 7,
+F porte/bypass/DHT11). Dessins et liste des fils : `docs/schemas/plaques/` (générés depuis la
+netlist du schéma par `construire_plaques.py`). Le schéma de commande montre désormais le
+**module relais K1** dans le coffret, IN sur GPIO2, R2 10 kΩ sur la plaque D.
+
 ## 4. Montage dans le coffret (photo 07)
 
 - **Emplacement** : partie droite de la platine, sur le rail DIN libre en haut à droite (à côté de F1)

@@ -25,13 +25,31 @@ contacteurs, l'alimentation HLK-10M05 et ses protections, le module relais de co
 opto du dégivrage restent dans le coffret de l'armoire : la carte reçoit seulement le 5\,V et les
 signaux des capteurs. Le buzzer et le voyant sont montés sur la porte du coffret.
 
-La carte est réalisée sur une plaque pastillée de 12 $\times$ 18\,cm (figure~\ref{fig:carte-kicad}),
-pour remplacer les fils volants de la plaque d'essai. Les composants sont placés sur la grille de
-2,54\,mm, les borniers ouverts vers les bords, et la carte est fixée par quatre entretoises dans la
-partie libre du coffret, du côté opposé aux contacteurs. Le contrôle électrique du schéma (ERC) et
-celui de la carte (DRC, avec la cohérence entre schéma et carte) ne relèvent aucune erreur ; une
-liste de câblage point à point, générée depuis la carte, guide le montage
-(\nolinkurl{docs/schemas/kicad/production/liste_cablage.md}).
+Pour le prototype, le montage est réalisé sur des plaques perforées du commerce local (KAMEU
+SHOPs, Yaoundé, 400\,FCFA la plaque de 4 $\times$ 6\,cm), afin de remplacer les fils volants de la
+plaque d'essai. Une seule plaque ne peut pas tout porter : le montage est réparti en six plaques
+fonctionnelles reliées par des câbles Dupont, chacune avec une barrette mâle d'arrivée
+(figures~\ref{fig:plaques-abc} et~\ref{fig:plaques-def}) :
+\begin{itemize}
+  \item \textbf{A} (4 $\times$ 6) : l'ESP32 sur deux supports femelles, chaque broche reprise par un
+        pont de soudure sur une barrette mâle, et les découplages sous la carte ;
+  \item \textbf{B} (4 $\times$ 6) : ponts diviseurs et filtres RC des transmetteurs HP et BP ;
+  \item \textbf{C} (4 $\times$ 6) : jacks et points milieux des pinces SCT-013, connecteur du ZMPT101B ;
+  \item \textbf{D} (5 $\times$ 7) : arrivée 5\,V, module relais, module opto et sondes DS18B20 ;
+  \item \textbf{E} (5 $\times$ 7) : écran, horloge, carte microSD, GSM et façade (buzzer, voyant) ;
+  \item \textbf{F} (4 $\times$ 6) : contact de porte, bypass S2 et DHT11.
+\end{itemize}
+Les plaques D et E prennent le format 5 $\times$ 7\,cm de la même boutique : leurs borniers à vis et
+connecteurs de modules ne tiennent pas sur 14 $\times$ 20 trous. Les dessins sont générés depuis le
+schéma KiCad (\texttt{python} \nolinkurl{docs/schemas/plaques/construire_plaques.py}) : chaque
+composant est placé broche~1 sur un trou, sans chevauchement, et la liste des fils de chaque plaque
+et des câbles entre plaques est donnée dans \nolinkurl{docs/schemas/plaques/cablage_plaques.md}.
+Les plaques sont fixées par entretoises dans la partie libre du coffret, du côté opposé aux
+contacteurs.
+
+Un circuit imprimé unique de 12 $\times$ 18\,cm est déjà routé sous KiCad pour une version
+ultérieure ; le contrôle électrique du schéma (ERC) et celui de la carte (DRC, cohérence entre schéma
+et carte) ne relèvent aucune erreur (\nolinkurl{docs/schemas/kicad/}).
 
 \begin{landscape}
 \begin{figure}[p]
@@ -41,11 +59,21 @@ liste de câblage point à point, générée depuis la carte, guide le montage
 \end{figure}
 \end{landscape}
 
-\begin{figure}[H]
+\begin{landscape}
+\begin{figure}[p]
   \centering
-  \includegraphics[width=0.9\textwidth,trim=230 160 220 150,clip]{../docs/schemas/kicad/production/rendu_3d.png}
-  \caption{Implantation de la carte CF-DDF sur plaque pastillée 12 $\times$ 18\,cm (rendu KiCad)}\label{fig:carte-kicad}
+  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_abc}}
+  \caption{Montage sur plaques perforées 4 $\times$ 6\,cm : plaques A (ESP32), B (pressions) et C (courants, tension)}\label{fig:plaques-abc}
 \end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_def}}
+  \caption{Montage sur plaques perforées : plaques D (5 $\times$ 7, arrivées), E (5 $\times$ 7, bus et GSM) et F (4 $\times$ 6, entrées TOR)}\label{fig:plaques-def}
+\end{figure}
+\end{landscape}
 
 \section{Matrice symptômes -- défauts}
 Le diagnostic compare chaque grandeur à la référence saine apprise sur site et la code en hausse,

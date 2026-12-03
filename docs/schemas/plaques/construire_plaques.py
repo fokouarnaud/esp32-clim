@@ -4,16 +4,16 @@ Usage (Python de KiCad 9, depuis la racine du dépôt) :
   "C:\\Program Files\\KiCad\\9.0\\bin\\python.exe" docs/schemas/plaques/construire_plaques.py
 
 Source : la netlist du schéma KiCad (docs/schemas/kicad/cf-ddf.net). Le montage est réparti sur
-5 plaques pastillées 4 x 6 cm (14 x 20 trous, pas 2,54 mm), reliées par des câbles Dupont :
+6 plaques pastillées 4 x 6 cm (14 x 20 trous, pas 2,54 mm), reliées par des câbles Dupont :
   A  ESP32 enfiché + barrettes mâles de sortie      B  pressions HP/BP (ponts, filtres RC)
-  C  courants SCT-013 et tension ZMPT101B           D  arrivée 5 V, relais, opto, sondes, TOR
-  E  bus I2C/SPI, GSM et façade (buzzer, voyant)
+  C  courants SCT-013 et tension ZMPT101B           D  arrivée 5 V, relais, opto, sondes DS18B20     E  bus I2C/SPI, GSM et façade (buzzer, voyant)
+  F  contact de porte, bypass S2, DHT11
 Chaque plaque reçoit une barrette mâle « H » (signaux venant de l'ESP32 et rails d'alimentation).
 Les empreintes KiCad donnent la position exacte des broches ; chaque composant est placé broche 1
 sur un trou, sans chevauchement (grille d'occupation).
 
 Sorties (docs/schemas/plaques/) :
-  plaques_abc.tex, plaques_de.tex  dessins TikZ (vue côté composants, fils côté soudure)
+  plaques_abc.tex, plaques_def.tex dessins TikZ (vue côté composants, fils côté soudure)
   cablage_plaques.md               fils de chaque plaque et câbles Dupont entre plaques
 """
 import math
@@ -26,35 +26,43 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 NETLIST = os.path.join(ICI, "..", "kicad", "cf-ddf.net")
 BIB = r"C:\Program Files\KiCad\9.0\share\kicad\footprints"
 P = 2.54
-COLS, LIGS = 14, 20  # plaque 4 x 6 cm
+COLS, LIGS = 14, 20  # plaque 4 x 6 cm (KAMEU « Plaque perforée 4*6 »)
+# Plaque 5 x 7 cm (KAMEU « Plaque perforée 5*7 », 18 x 24 trous) là où 4 borniers à vis ne tiennent pas en 4 x 6.
+FORMATS = {"D": (18, 24), "E": (18, 24)}
 
 PLAQUES = {
     "A": "ESP32",
     "B": "Pressions HP / BP",
     "C": "Courants et tension secteur",
-    "D": "Arrivée 5 V, relais, opto, entrées TOR",
+    "D": "Arrivée 5 V, relais, opto, sondes DS18B20",
     "E": "Bus I2C / SPI, GSM et façade",
+    "F": "Porte, bypass S2, DHT11",
 }
 # Composants de chaque plaque, dans l'ordre de placement (borniers d'abord, vers les bords).
 GROUPES = {
+    # Plaque A : découplages bas, entre les supports, sous la carte ESP32 enfichée.
+    "A": ["C11", "C12"],
     "B": ["J6", "J7", "R7", "R10", "R8", "R11", "R9", "R12", "C3", "C4"],
     "C": ["J8", "J9", "J10", "R13", "R14", "R15", "R16", "C5", "C6"],
-    "D": ["J3", "J4", "J5", "J11", "J13", "J14", "J12", "C1", "C2", "R2", "R5", "R17", "C7",
-          "R18", "R19", "R20", "C8", "R21", "R22", "C9"],
+    "D": ["J3", "J4", "J5", "J11", "C1", "C2", "R2", "R5", "R17", "C7"],
+    "F": ["J13", "J14", "J12", "R18", "R19", "R20", "C8", "R21", "R22", "C9"],
     "E": ["J20", "J15", "J16", "J17", "J18", "J19", "C10", "Q4", "R23", "R24", "R25",
-          "R26", "R27", "R28", "R29", "R30", "C11", "C12"],
+          "R26", "R27", "R28", "R29", "R30"],
 }
 # Barrette « H » de chaque plaque : signaux reçus par câble Dupont (ordre des broches).
 HARNAIS = {
     "B": ["+5V", "GND", "P_HP", "P_BP"],
     "C": ["+3V3", "GND", "I_CMP", "I_VEV", "U_SEC"],
-    "D": ["+5V", "+3V3", "GND", "RELAIS", "DEGIV", "ONEWIRE", "PORTE", "BYPASS", "DHT"],
+    "D": ["+5V", "+3V3", "GND", "RELAIS", "DEGIV", "ONEWIRE"],
+    "F": ["+3V3", "GND", "PORTE", "BYPASS", "DHT"],
     "E": ["+5V", "+3V3", "GND", "BUZ", "VOY", "SDA", "SCL", "MOSI", "MISO", "SCK", "SD_CS", "TX2", "RX2"],
 }
 # Rotations (degrés) : résistances verticales pour gagner de la place.
 ROTATIONS = {r: 90 for r in ["R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16",
                              "R2", "R5", "R17", "R18", "R19", "R20", "R21", "R22",
-                             "R23", "R24", "R25", "R26", "R27", "R28", "R29", "R30"]}
+                             "R23", "R24", "R25", "R26", "R27", "R28", "R30"]}
+# Borniers à vis verticaux : deux par rangée sur une plaque de 14 trous de large.
+ROTATIONS.update({r: 90 for r in ["J3", "J4", "J5", "J11", "J13", "J14"]})
 COULEURS = {"GND": "black", "+5V": "red", "+3V3": "orange", "+4V_GSM": "magenta"}
 
 
@@ -72,19 +80,20 @@ def lire_netlist():
 class Plaque:
     def __init__(self, nom):
         self.nom = nom
-        self.occupe = [[False] * LIGS for _ in range(COLS)]
+        self.cols, self.ligs = FORMATS.get(nom, (COLS, LIGS))
+        self.occupe = [[False] * self.ligs for _ in range(self.cols)]
         self.parts = []  # (ref, valeur, cadre (c0,l0,c1,l1), [(broche, col, lig, net, hors_grille)])
 
     def libre(self, c0, l0, c1, l1):
         """Le corps peut déborder d'un trou au-delà du bord ; les cases dans la plaque doivent être libres."""
-        if c0 < -1 or l0 < -1 or c1 > COLS or l1 > LIGS:
+        if c0 < -1 or l0 < -1 or c1 > self.cols or l1 > self.ligs:
             return False
-        return not any(self.occupe[c][l] for c in range(max(c0, 0), min(c1, COLS - 1) + 1)
-                       for l in range(max(l0, 0), min(l1, LIGS - 1) + 1))
+        return not any(self.occupe[c][l] for c in range(max(c0, 0), min(c1, self.cols - 1) + 1)
+                       for l in range(max(l0, 0), min(l1, self.ligs - 1) + 1))
 
     def marquer(self, c0, l0, c1, l1):
-        for c in range(max(c0, 0), min(c1, COLS - 1) + 1):
-            for l in range(max(l0, 0), min(l1, LIGS - 1) + 1):
+        for c in range(max(c0, 0), min(c1, self.cols - 1) + 1):
+            for l in range(max(l0, 0), min(l1, self.ligs - 1) + 1):
                 self.occupe[c][l] = True
 
 
@@ -109,16 +118,18 @@ def geometrie(m, rot):
     return cadre, broches
 
 
-def placer(pl, ref, valeur, m, rot, nets, col=None, lig=None):
+def placer(pl, ref, valeur, m, rot, nets, col=None, lig=None, force=False):
     cadre, broches = geometrie(m, rot)
-    essais = [(col, lig)] if col is not None else [(c, l) for l in range(LIGS) for c in range(COLS)]
+    essais = [(col, lig)] if col is not None else [(c, l) for l in range(pl.ligs) for c in range(pl.cols)]
     for c, l in essais:
         cad = (c + cadre[0], l + cadre[1], c + cadre[2], l + cadre[3])
-        dedans = all(0 <= c + x < COLS - 0.4 + 0.5 and 0 <= l + y < LIGS - 0.4 + 0.5 for _, x, y, _ in broches)
-        if dedans and pl.libre(*cad):
+        dedans = all(0 <= c + x < pl.cols + 0.1 and 0 <= l + y < pl.ligs + 0.1 for _, x, y, _ in broches)
+        if dedans and (force or pl.libre(*cad)):
             pl.marquer(*cad)
             pl.parts.append((ref, valeur, cad, [(n, c + x, l + y, nets.get((ref, n), ""), h) for n, x, y, h in broches]))
             return
+    for l in range(pl.ligs):
+        print("%2d " % l + "".join("#" if pl.occupe[c][l] else "." for c in range(pl.cols)))
     raise SystemExit(f"Plaque {pl.nom} : pas de place pour {ref}")
 
 
@@ -128,21 +139,25 @@ def construire():
     # --- Plaque A : supports de l'ESP32 et barrettes mâles juste à côté (pont de soudure) ---
     a = plaques["A"]
     for ref, col in (("J1", 2), ("J2", 12)):
-        placer(a, ref, comps[ref][0], empreinte(comps[ref][1]), 0, nets, col, 0)
+        placer(a, ref, comps[ref][0], empreinte(comps[ref][1]), 0, nets, col, 0, force=True)
     sortie = {}
     for ref, src, col in (("HA1", "J1", 0), ("HA2", "J2", 13)):
         m = empreinte("Connector_PinHeader_2.54mm:PinHeader_1x19_P2.54mm_Vertical")
         ann = {(ref, str(i)): nets.get((src, str(i)), "") for i in range(1, 20)}
-        placer(a, ref, f"barrette mâle 1x19 (pont vers {src})", m, 0, ann, col, 0)
+        placer(a, ref, f"barrette mâle 1x19 (pont vers {src})", m, 0, ann, col, 0, force=True)
         sortie.update({(ref, i): net for (r, i), net in ann.items()})
     # --- Plaques B à E : barrette H puis groupe fonctionnel ---
     for k, refs in GROUPES.items():
         pl = plaques[k]
+        if k == "A":
+            for ref in refs:
+                placer(pl, ref, comps[ref][0], empreinte(comps[ref][1]), 0, nets)
+            continue
         h = f"H{k}"
         n = len(HARNAIS[k])
         m = empreinte(f"Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical")
         ann = {(h, str(i + 1)): net for i, net in enumerate(HARNAIS[k])}
-        placer(pl, h, f"barrette mâle 1x{n} (câbles Dupont)", m, 90, ann, 0, LIGS - 1)
+        placer(pl, h, f"barrette mâle 1x{n} (câbles Dupont)", m, 90, ann, 0, pl.ligs - 1)
         for ref in refs:
             placer(pl, ref, comps[ref][0], empreinte(comps[ref][1]), ROTATIONS.get(ref, 0), nets)
     return plaques, sortie
@@ -171,17 +186,20 @@ def tex_echappe(s):
     return s.replace("_", r"\_").replace("#", r"\#").replace("%", r"\%").replace("&", r"\&")
 
 
+ECHELLE = 0.4  # cm par pas de 2,54 mm sur le dessin
+
+
 def dessin(pl, ox):
-    """TikZ d'une plaque ; 1 trou = 0,3 cm ; origine (ox, 0), lignes vers le bas."""
-    k = 0.3
+    """TikZ d'une plaque ; 1 trou = ECHELLE cm ; origine (ox, 0), lignes vers le bas."""
+    k = ECHELLE
     o = [rf"\begin{{scope}}[shift={{({ox},0)}}]",
-         rf"\fill[green!12] (-0.35,0.35) rectangle ({(COLS - 1) * k + 0.35},{-(LIGS - 1) * k - 0.35});",
-         rf"\draw[green!45!black, line width=0.6pt] (-0.35,0.35) rectangle ({(COLS - 1) * k + 0.35},{-(LIGS - 1) * k - 0.35});",
-         rf"\node[anchor=south, font=\footnotesize\bfseries] at ({(COLS - 1) * k / 2},0.4) {{Plaque {pl.nom}}};",
-         rf"\node[anchor=south, font=\scriptsize, text width=4.6cm, align=center] at ({(COLS - 1) * k / 2},0.75) "
+         rf"\fill[green!12] (-0.35,0.35) rectangle ({(pl.cols - 1) * k + 0.35},{-(pl.ligs - 1) * k - 0.35});",
+         rf"\draw[green!45!black, line width=0.6pt] (-0.35,0.35) rectangle ({(pl.cols - 1) * k + 0.35},{-(pl.ligs - 1) * k - 0.35});",
+         rf"\node[anchor=south, font=\footnotesize\bfseries] at ({(pl.cols - 1) * k / 2},0.4) {{Plaque {pl.nom}}};",
+         rf"\node[anchor=south, font=\scriptsize, text width=4.6cm, align=center] at ({(pl.cols - 1) * k / 2},0.75) "
          rf"{{{tex_echappe(PLAQUES[pl.nom])}}};"]
-    for c in range(COLS):
-        for l in range(LIGS):
+    for c in range(pl.cols):
+        for l in range(pl.ligs):
             o.append(rf"\fill[gray!55] ({c * k},{-l * k}) circle (0.035);")
     for ref, val, (c0, l0, c1, l1), broches in pl.parts:
         o.append(rf"\draw[blue!50!black, fill=white, fill opacity=0.85, rounded corners=1pt] "
@@ -213,11 +231,14 @@ def main():
                r"\textcolor{black}{\textbf{noir} GND}, \textcolor{red}{\textbf{rouge} +5\,V}, "
                r"\textcolor{orange}{\textbf{orange} +3,3\,V}, \textcolor{magenta}{\textbf{magenta} +4\,V GSM}, "
                r"\textcolor{blue!70}{\textbf{bleu} signaux}. Cercle rouge : broche hors grille (pattes à cambrer).};")
-    for nom, lot in (("plaques_abc.tex", "ABC"), ("plaques_de.tex", "DE")):
-        corps = []
-        for i, k in enumerate(lot):
-            corps += dessin(plaques[k], i * 5.6)
-        open(os.path.join(ICI, nom), "w", encoding="utf-8").write("\n".join(entete + corps + [legende, r"\end{tikzpicture}"]) + "\n")
+    for nom, lot in (("plaques_abc.tex", "ABC"), ("plaques_def.tex", "DEF")):
+        corps, ox = [], 0.0
+        for k in lot:
+            corps += dessin(plaques[k], ox)
+            ox += (plaques[k].cols - 1) * ECHELLE + 1.6
+        bas = -(max(plaques[k].ligs for k in lot) - 1) * ECHELLE - 0.7
+        texte = legende.replace("at (0,-6.5)", f"at (-0.35,{bas:.2f})").replace("text width=16cm", f"text width={ox - 1.2:.1f}cm")
+        open(os.path.join(ICI, nom), "w", encoding="utf-8").write("\n".join(entete + corps + [texte, r"\end{tikzpicture}"]) + "\n")
     # Liste de câblage
     md = ["# Câblage CF-DDF sur plaques perforées 4 x 6 cm (KAMEU SHOPs)", "",
           "Trous comptés depuis le coin haut gauche, vue côté composants (C = colonne 0–13, L = ligne 0–19).",

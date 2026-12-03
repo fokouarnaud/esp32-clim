@@ -126,3 +126,4 @@ docs/schemas/kicad/*-backups/
 docs/schemas/kicad/fp-info-cache
 docs/schemas/kicad/erc.json
 docs/schemas/kicad/cf-ddf.net
+docs/schemas/plaques/_build/
