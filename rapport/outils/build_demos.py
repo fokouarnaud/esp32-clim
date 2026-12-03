@@ -33,7 +33,7 @@ TEXTE, BLANC = RGBColor(0x22, 0x2B, 0x33), RGBColor(0xFF, 0xFF, 0xFF)
 DEMOS = [
     ("01_tests_unitaires", "Tests unitaires du firmware", "Tests",
      "pio test -e native : le cœur ddf_core (grandeurs, diagnostic, sûreté, alertes, journal) testé sur PC.",
-     "326 tests sur 326 réussis", 4),
+     "339 tests sur 339 réussis", 4),
     ("02_campagne_simulation", "Campagne de simulation", "Tests",
      "Le vrai contrôleur rejoue 11 scénarios × 20 graines et 7 jours sains par graine, référence apprise sur 24 h.",
      "200/200 défauts bien classés, 0 fausse alarme sur 140 jours", 4),
@@ -78,6 +78,14 @@ DEMOS = [
      "Banc à composants achetables (5 DS18B20, DHT22, potentiomètres HP/BP, OLED) ; on tourne le "
      "potentiomètre HP au-delà de 26 bar.",
      "HP ≈ 30 bar : voyant RELAIS allumé (sûreté HP_MAX), diagnostic inchangé", 6),
+    ("16_tableau_smartphone", "Tableau de bord sur smartphone", "Interface web",
+     "Page servie par l'ESP32 (ici par le banc PC avec le vrai contrôleur), ouverte dans Chrome sur un "
+     "Samsung Galaxy A20s ; défaut F3 rejoué, mise à jour en direct par WebSocket.",
+     "« En direct » ; normal, puis Défaut suspecté F3, puis Défaut confirmé F3 avec la fiche « Que faire ? »", 3),
+    ("17_alertes_sms", "Alertes sans internet : SMS, appel, SMS ETAT", "Alertes",
+     "Vrai contrôleur, vraie gestion des notifications et vrai pilote AT ; seul le SIM800L est simulé. "
+     "Un contact envoie « ETAT », un numéro inconnu est ignoré, puis F3 est confirmé.",
+     "SMS d'alerte au cycle de confirmation (t = 3940 s), appel et escalade après 600 s, « OK » acquitte", 3),
 ]
 
 

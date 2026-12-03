@@ -66,7 +66,12 @@ Le cloud servira au suivi à distance, sans devenir indispensable au diagnostic 
         de la connexion ;
   \item plateforme libre et auto-hébergée (ThingsBoard CE, ou Node-RED avec InfluxDB et Grafana),
         sans service cloud payant ;
-  \item notifications Telegram, WhatsApp ou SMS, en complément des SMS de la phase~1 ;
+  \item notifications Telegram (gratuites) en complément des alertes de la phase~1 (SMS, appel,
+        interrogation par SMS \enquote{ETAT}), qui restent le canal principal car elles ne dépendent
+        pas d'internet ; les notifications push du navigateur sont écartées, car elles exigent une
+        page sécurisée (HTTPS) et une connexion internet ;
+  \item tableau de bord à distance (Grafana ou ThingsBoard), qui prolonge la page web locale
+        consultée sur le smartphone à portée du WiFi de l'armoire ;
   \item tracé du cycle mesuré sur le diagramme enthalpique du R404A, comparé au cycle sain.
 \end{itemize}
 La validation de la phase~2 prévoit 72~heures de fonctionnement avec coupures d'internet simulées,
@@ -98,7 +103,8 @@ l'armoire.
 \toprule
 \entete Phase & Contenu & Validation \\
 \midrule
-Phase 1 (v1.0.0) & Règles embarquées hors ligne, sûreté, SMS, page web locale, journal & Critères
+Phase 1 (v1.0.0) & Règles embarquées hors ligne, sûreté, SMS, appel et SMS \enquote{ETAT}, page web
+locale sur smartphone, journal & Critères
 d'acceptation sur site (chapitre~5) \\
 Phase 2 (v2.0.0) & Jeu de données hybride, petit modèle sur l'ESP32, cloud de support MQTT & F1
 macro réel supérieur aux règles, $\leq$ 100~Ko, $\leq$ 200\,ms, 72~h sans perte \\

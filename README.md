@@ -19,7 +19,7 @@ surintensité ou sous-tension sévère.
 
 ```sh
 git clone https://github.com/fokouarnaud/esp32-clim.git && cd esp32-clim
-cd firmware && pio test -e native && cd ..          # 326 tests unitaires
+cd firmware && pio test -e native && cd ..          # 339 tests unitaires
 python simulation/campagne/lancer_campagne.py        # 200/200 défauts bien classés, 0 fausse alarme
 ```
 

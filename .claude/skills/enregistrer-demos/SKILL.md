@@ -47,7 +47,9 @@ présentation qui les embarque sont ignorées par git (volumineuses, régénéra
 
 ## Ordre actuel
 01 tests unitaires (avec l'arborescence du cœur par couche) · 02 campagne de simulation · 03 NORMAL ·
-04–13 F1 à F10 sur velxio.dev · 14 tests de sûreté · 15 banc de capteurs (coupure HP).
+04–13 F1 à F10 sur velxio.dev · 14 tests de sûreté · 15 banc de capteurs (coupure HP) ·
+16 tableau de bord smartphone (banc `serveur_banc.py` + adb) · 17 alertes SMS (mode console `alertes`).
+Arrêter l'enregistrement AVANT que la console ne se ferme, sinon couper la fin (`ffmpeg -t … -c copy`).
 Après une modification du code, refaire 01, 02 et 14 ; les vidéos velxio ne sont à refaire que si
 le contenu aplati des paquets `simulation/velxio/*.zip` change.
 À ajouter après la mise en service : essais provoqués sur l'armoire (F3, F5, F8, F9, F10).

@@ -37,7 +37,7 @@ firmware/
 ## Commandes
 
 ```sh
-pio test -e native          # 326 tests (Windows : g++ de PlatformIO dans le PATH, voir ../docs/reproduire_demos.md)
+pio test -e native          # 339 tests (Windows : g++ de PlatformIO dans le PATH, voir ../docs/reproduire_demos.md)
 pio run -e real             # firmware de l'armoire
 pio run -e sim              # scénario pour Velxio (-DSCENARIO=n)
 sh outils/verifier_ddf_identique.sh
