@@ -2,7 +2,7 @@
 {% block contenu %}
 <section class="compte-page" aria-labelledby="titre-compte">
   <h1 id="titre-compte">{% translate "Créer un compte" %}</h1>
-  <p>{% translate "Un identifiant et un mot de passe suffisent : aucun nom réel ni adresse e-mail." %}</p>
+  <p>{% translate "Un identifiant, une adresse e-mail et un mot de passe : aucun nom réel n'est demandé. L'adresse sert seulement à confirmer le compte et à retrouver le mot de passe." %}</p>
   <form method="post" class="formulaire" novalidate>{% csrf_token %}
     {% include "comptes/_formulaire.html" %}
     <button class="bouton bouton-principal" type="submit">{% translate "Créer mon compte" %}</button>

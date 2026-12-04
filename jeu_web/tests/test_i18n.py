@@ -146,14 +146,14 @@ def _sans_francais(html: str) -> list[str]:
 def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     pages = [client_en.get(reverse("carte")), client_en.get(reverse("connexion")), client_en.get(reverse("inscription"))]
     client_en.post(reverse("jouer", args=["N0"]))
-    m = Manche.objects.latest("pk")
+    m = Manche.objects.latest("debut")
     for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA"), ("courbe", "SH")):
         pages.append(client_en.post(reverse("indice", args=[m.pk]), {"famille": famille, "cible": cible}, HTTP_HX_REQUEST="true"))
     pages.append(client_en.get(reverse("manche", args=[m.pk])))
     client_en.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
     pages.append(client_en.get(reverse("resultat", args=[m.pk])))
     client_en.post(reverse("examen"))
-    ex = Manche.objects.latest("pk").examen
+    ex = Manche.objects.latest("debut").examen
     for _ in range(11):
         client_en.post(reverse("reponse", args=[ex.manches.get(fin__isnull=True).pk]), {"defaut": "F1", "action": "x"})
     pages.append(client_en.get(reverse("bilan", args=[ex.pk])))
@@ -166,7 +166,7 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
 def test_la_fiche_anglaise_vient_des_donnees_traduites(client_en):
     get_user_model()
     client_en.post(reverse("jouer", args=["N0"]))
-    m = Manche.objects.latest("pk")
+    m = Manche.objects.latest("debut")
     client_en.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
     html = client_en.get(reverse("resultat", args=[m.pk])).content.decode()
     fiche_en = json.loads((donnees.settings.JEU_DONNEES / "fiches_en.json").read_text(encoding="utf-8"))["fiches"]["NORMAL"]

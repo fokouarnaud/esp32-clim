@@ -3,6 +3,8 @@
 Une manche appartient à un compte ou, pour un visiteur, à l'identifiant aléatoire gardé dans sa session
 (« visiteur ») ; ses valeurs se recalculent depuis la graine, rien d'autre n'est stocké.
 """
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -19,6 +21,7 @@ class ResultatNiveau(models.Model):
 
 
 class Examen(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE)
     visiteur = models.CharField(max_length=32, blank=True, db_index=True)
     graine = models.BigIntegerField()
@@ -29,6 +32,7 @@ class Examen(models.Model):
 
 
 class Manche(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE)
     visiteur = models.CharField(max_length=32, blank=True, db_index=True)
     niveau_code = models.CharField(max_length=4)

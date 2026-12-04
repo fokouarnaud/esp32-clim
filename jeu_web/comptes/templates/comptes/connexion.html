@@ -9,6 +9,6 @@
     <button class="bouton bouton-principal" type="submit">{% translate "Se connecter" %}</button>
   </form>
   <p>{% translate "Pas encore de compte ?" %} <a href="{% url 'inscription' %}">{% translate "Créer un compte" %}</a></p>
-  <p class="champ-aide">{% translate "Mot de passe oublié : demandez à votre formateur de le réinitialiser (aucune adresse e-mail n'est demandée)." %}</p>
+  <p><a href="{% url 'mot_de_passe' %}">{% translate "Mot de passe oublié ?" %}</a></p>
 </section>
 {% endblock %}

@@ -11,7 +11,7 @@ C'est la seule version qui évolue ; `../jeu/` (page statique GitHub Pages) est 
 |---|---|
 | `enquetes/logique/` | Logique pure portée de `jeu/src/logique` (graine mulberry32 identique : même graine, même manche) |
 | `enquetes/` | Modèles SQLite (`Manche`, `IndiceOuvert`, `Examen`, `ResultatNiveau`), vues, gabarits htmx, `static/` (htmx 2.0.11 local, `jeu.js`) |
-| `comptes/` | Utilisateur (identifiant + mot de passe, aucune donnée personnelle), inscription, connexion à verrouillage |
+| `comptes/` | Utilisateur (clé UUID, identifiant, e-mail vérifié par lien, mot de passe), mot de passe oublié par e-mail, inscription, connexion à verrouillage |
 | `locale/en/` | Traduction anglaise (msgid français) ; `.po` et `.mo` versionnés |
 | `outils/exporter_figure.mjs` | Exporte la figure `anatomy` et la feuille du kit depuis `../jeu/` (`--verifier` : à jour ?) |
 | `tests/` | `pytest` : logique, comptes, vues, i18n |
@@ -56,3 +56,9 @@ DJANGO_ALLOWED_HOSTS=fokouelectronic.pythonanywhere.com
 
 Mises à jour : `bash ~/esp32-clim/jeu_web/deploy.sh` (pull, pip, migrate, collectstatic,
 `check --deploy`, rechargement). Fichiers statiques : URL `/static/` → `~/esp32-clim/jeu_web/staticfiles`.
+
+## E-mail (vérification et mot de passe oublié)
+
+Comme electroschool : Gmail SMTP (seul autorisé sur le plan gratuit). Ajouter au `.env` du serveur
+`EMAIL_HOST_USER` et `EMAIL_HOST_PASSWORD` (mot de passe d'application Google), saisis par l'utilisateur
+lui-même, jamais dans git. Sans mot de passe, les e-mails partent dans le journal (console).

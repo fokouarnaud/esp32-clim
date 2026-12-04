@@ -96,6 +96,38 @@
     p.setAttribute("d", "M" + pts.join("L"));
   }
 
+  /** Liquide dans le serpentin : un segment par pas du profil de titre de vapeur, d'autant plus épais qu'il
+   *  reste de liquide (1 − x). NORMAL : 80 % de liquide à l'entrée, plus rien au front d'évaporation. */
+  function liquide(montrer) {
+    const base = svg.querySelector(".jeu-flux-serpentin");
+    if (!base) return;
+    let g = svg.querySelector(".jeu-liquide");
+    if (!g) { g = document.createElementNS(ns, "g"); g.setAttribute("class", "jeu-liquide"); base.before(g); }
+    g.replaceChildren();
+    const profil = donnees.titre || [];
+    if (!montrer || profil.length < 2) return;
+    const trace = document.createElementNS(ns, "path");
+    trace.setAttribute("d", base.dataset.complet || base.getAttribute("d"));
+    g.append(trace);
+    trace.setAttribute("visibility", "hidden");
+    const l = trace.getTotalLength();
+    const n = profil.length - 1;
+    for (let k = 0; k < n; k++) {
+      const part = 1 - (profil[k] + profil[k + 1]) / 2;  // fraction de liquide au milieu du segment
+      if (part <= 0.005) continue;
+      const pts = [];
+      for (let d = (k / n) * l; d <= ((k + 1) / n) * l + 0.01; d += 1.5) {
+        const q = trace.getPointAtLength(Math.min(d, l)); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
+      }
+      const seg = document.createElementNS(ns, "path");
+      seg.setAttribute("class", "jeu-liquide-seg");
+      seg.setAttribute("d", "M" + pts.join("L"));
+      seg.style.strokeWidth = (0.4 + 5.6 * part).toFixed(2);
+      g.append(seg);
+    }
+    trace.remove();
+  }
+
   function maj() {
     svg.querySelectorAll("[data-organe]").forEach((g) => {
       const code = g.dataset.organe;
@@ -122,7 +154,9 @@
         couper(ebullition, 0, etat.front_evaporation);
         if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
         couper(surchauffe, etat.front_evaporation, 1);
+        liquide(true);
       } else {
+        liquide(false);
         ebullition.dataset.phase = "masque";
         couper(ebullition, 0, 1);
         surchauffe.setAttribute("d", "");
@@ -271,7 +305,9 @@
       const s = document.createElementNS(ns, "svg");
       s.setAttribute("viewBox", "0 0 36 8"); s.setAttribute("class", "legende-trait"); s.setAttribute("aria-hidden", "true");
       const p = document.createElementNS(ns, "path");
-      p.setAttribute("class", "jeu-flux"); p.setAttribute("data-phase", phase); p.setAttribute("d", "M2 4H34");
+      p.setAttribute("class", phase === "liquide-evap" ? "jeu-liquide-seg" : "jeu-flux");
+      p.setAttribute("data-phase", phase);
+      p.setAttribute("d", phase === "liquide-evap" ? "M2 4L34 4" : "M2 4H34");
       s.append(p);
       li.append(s, document.createTextNode(texte));
       liste.append(li);

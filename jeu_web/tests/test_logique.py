@@ -269,3 +269,37 @@ def test_etats_physiques_f1_f6():
     assert etat_figure("F5")["ventilateurs"]["VEV"] == "arret"
     assert etat_figure("F10")["sondes_debranchees"] == ["P_BP"]
     assert sorted(etat_figure("NORMAL")["teintes"]) == sorted(o["code"] for o in ORGANES)
+
+
+# ------------------------------------------------------------------ évaporateur : titre de vapeur le long du serpentin
+from enquetes.logique.etat_figure import titre_vapeur  # noqa: E402
+
+
+def test_normal_entre_a_80_pourcent_liquide_et_sort_en_vapeur_seche_au_front():
+    e = etat_figure("NORMAL")
+    assert e["titre_entree"] == pytest.approx(0.20)
+    assert titre_vapeur(e, 0) == pytest.approx(0.20)
+    assert titre_vapeur(e, e["front_evaporation"]) == pytest.approx(1.0)
+    assert titre_vapeur(e, 1.0) == 1.0  # au-delà du front : vapeur surchauffée
+
+
+def test_le_liquide_s_evapore_progressivement():
+    for cas in CODES_CAS:
+        e = etat_figure(cas)
+        xs = [titre_vapeur(e, k / 20) for k in range(21)]
+        assert all(b >= a for a, b in zip(xs, xs[1:])), cas
+        assert 0 < xs[0] < 1, cas
+
+
+def test_le_titre_d_entree_varie_avec_le_defaut():
+    x = {c: etat_figure(c)["titre_entree"] for c in CODES_CAS}
+    assert x["F1"] > x["NORMAL"]  # SC ↓ : beaucoup de vapeur de détente, peu de liquide
+    assert x["F6"] > x["NORMAL"]  # détente amorcée dans la restriction
+    assert x["F2"] < x["NORMAL"]  # SC ↑ : liquide bien sous-refroidi
+    assert len({round(v, 2) for v in x.values()}) >= 5
+
+
+def test_evaporateur_noye_en_surcharge_du_liquide_sort_encore():
+    e = etat_figure("F2")
+    assert e["front_evaporation"] == 1 and titre_vapeur(e, 1.0) < 1.0
+    assert titre_vapeur(etat_figure("NORMAL"), 1.0) == 1.0

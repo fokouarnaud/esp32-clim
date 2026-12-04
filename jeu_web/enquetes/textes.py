@@ -42,6 +42,7 @@ TEINTE_COURT = {"chaud": gettext_lazy("chaud"), "tiede": gettext_lazy("tiède"),
 FAMILLES = {"mesure": gettext_lazy("Mesures"), "toucher": gettext_lazy("Toucher"), "visuel": gettext_lazy("Regarder"), "courbe": gettext_lazy("Courbes")}
 PHASES = {"vapeur-chaude": gettext_lazy("Vapeur chaude (refoulement)"), "liquide": gettext_lazy("Liquide (condenseur, filtre)"),
           "detente": gettext_lazy("Détente (capillaire)"), "evaporation": gettext_lazy("Ébullition (évaporateur)"),
+          "liquide-evap": gettext_lazy("Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a de liquide)"),
           "vapeur-froide": gettext_lazy("Vapeur froide (aspiration)")}
 VOIES_MANIFOLD = {"P_BP": "BP", "P_HP": "HP"}
 
@@ -123,6 +124,18 @@ def actions_affichees(code: str) -> list[str]:
 
 
 # ------------------------------------------------------------------ indices terrain (onglet Regarder)
+def _titre_eva(e: dict) -> str:
+    """Mélange à l'entrée de l'évaporateur et point où le dernier liquide s'évapore (profil de titre de vapeur)."""
+    entree = round(e["titre_entree"] * 100)
+    texte = _("À l'entrée : environ %(liquide)s %% de liquide et %(vapeur)s %% de vapeur.") % {
+        "liquide": 100 - entree, "vapeur": entree}
+    if e["front_evaporation"] >= 1 and e.get("titre_sortie", 1.0) < 1:
+        return texte + " " + _("Du liquide ressort encore à la sortie (%(liquide)s %%).") % {
+            "liquide": round((1 - e["titre_sortie"]) * 100)}
+    return texte + " " + _("Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, vapeur surchauffée.") % {
+        "front": round(e["front_evaporation"] * 100)}
+
+
 def observation(code: str, e: dict) -> str:
     """Ce que l'on voit en regardant un organe, d'après l'état de la figure (montré et dit restent identiques)."""
     constats = []
@@ -131,6 +144,7 @@ def observation(code: str, e: dict) -> str:
         constats.append({"entree": _("Givre sur les premières passes seulement, le reste du serpentin est sec."),
                          "total": _("Ailettes prises en glace sur toute la hauteur.")}.get(
             givre, _("Voile de givre léger et régulier sur les ailettes.")))
+        constats.append(_titre_eva(e))
     elif givre == "total":
         constats.append(_("Le filtre est couvert de givre.") if code == "FDS" else _("Givre épais sur toute la ligne."))
     if code in e["huile"]:

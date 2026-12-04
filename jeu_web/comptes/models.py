@@ -1,10 +1,15 @@
-"""Comptes des élèves : identifiant et mot de passe seulement (aucune donnée personnelle exigée, NJ7)."""
+"""Comptes des élèves : identifiant, adresse e-mail vérifiée (G18) et mot de passe ; aucun nom réel exigé."""
+import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 
 class Utilisateur(AbstractUser):
-    """Modèle personnalisé dès le départ (bonne pratique Django), extensible sans migration de rupture."""
+    """Élève ou formateur. Clé UUID (jamais un compteur devinable) ; adresse e-mail obligatoire, unique et vérifiée."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField("adresse e-mail", unique=True)
+    email_verifie = models.BooleanField(default=False)
 
 
 class EchecConnexion(models.Model):

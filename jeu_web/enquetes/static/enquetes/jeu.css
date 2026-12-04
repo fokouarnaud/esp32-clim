@@ -240,8 +240,8 @@ svg[data-encrasse="CDS"] .jeu-encrasse { opacity: 1; }
 .jeu-givre-tube { fill: none; stroke: var(--t-glace); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .55; }
 .jeu-serpentin-givre { fill: none; stroke: var(--t-glace); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0; transition: stroke-opacity .5s; }
 .jeu-front { fill: none; stroke: var(--t-froid); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .5s; }
-svg[data-front-visible] .jeu-front { opacity: 1; }
-svg[data-front-visible] .jeu-serpentin-givre { stroke-opacity: .5; }
+svg[data-front-visible] .jeu-front { opacity: 0; } /* remplacé par le profil de liquide (.jeu-liquide-seg) */
+svg[data-front-visible] .jeu-serpentin-givre { stroke-opacity: .25; }
 /* Flux : forme ET couleur changent avec l'état du fluide (jamais la couleur seule) ;
    --pas = longueur du motif, pour un défilement sans saut. */
 .jeu-flux { fill: none; stroke-width: 1.1; stroke-linecap: round; pointer-events: none; opacity: .9; --pas: 9px; }
@@ -250,6 +250,9 @@ svg[data-front-visible] .jeu-serpentin-givre { stroke-opacity: .5; }
 .jeu-flux[data-phase="detente"] { stroke: var(--t-froid); stroke-dasharray: 3 2.5; stroke-width: 0.9; --pas: 5.5px; }
 .jeu-flux[data-phase="evaporation"] { stroke: var(--t-froid); stroke-dasharray: 4 2 0.1 2; --pas: 8.1px; }
 .jeu-flux[data-phase="masque"] { stroke: var(--anatomy-mid); stroke-dasharray: 0.1 5; --pas: 5.1px; }
+/* liquide restant dans le serpentin : épaisseur = part de liquide (profil de titre de vapeur) */
+.jeu-liquide-seg { fill: none; stroke: var(--t-froid); stroke-opacity: .95; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.legende-trait .jeu-liquide-seg { stroke-width: 4.8; }
 .jeu-flux[data-phase="vapeur-froide"] { stroke: var(--t-glace); stroke-dasharray: 0.1 6; stroke-width: 1.8; --pas: 6.1px; }
 @media (prefers-reduced-motion: no-preference) {
   .jeu-flux { animation: flux 1.2s linear infinite; }

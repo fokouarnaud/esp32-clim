@@ -13,7 +13,7 @@ from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
 from .logique.notation import ACTION_AUCUNE
 from .logique.progression import niveau_debloque
-from .logique.etat_figure import etat_figure
+from .logique.etat_figure import etat_figure, profil_titre
 
 GROUPES = (("bases", "bases"), ("defaut", "defaut"), ("paire", "paire"), ("examen", "examen"))
 
@@ -25,7 +25,8 @@ def figure_svg() -> str:
 
 
 def _figure(etat: dict, revele: dict | None = None, interactif: bool = False) -> dict:
-    return {"svg": mark_safe(figure_svg()), "donnees": {"etat": etat, "revele": revele, "interactif": interactif}}
+    return {"svg": mark_safe(figure_svg()), "donnees": {"etat": etat, "titre": profil_titre(etat), "revele": revele,
+                                                        "interactif": interactif}}
 
 
 def etoiles(n: int) -> dict:

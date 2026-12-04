@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="compte-page" aria-labelledby="titre-compte">
+  <h1 id="titre-compte">{% translate "Nouveau mot de passe" %}</h1>
+  {% if validlink %}<form method="post" class="formulaire">{% csrf_token %}
+    {% include "comptes/_formulaire.html" %}
+    <button class="bouton bouton-principal" type="submit">{% translate "Enregistrer" %}</button>
+  </form>{% else %}<p>{% translate "Ce lien est invalide ou a déjà servi." %}</p>{% endif %}
+</section>
+{% endblock %}

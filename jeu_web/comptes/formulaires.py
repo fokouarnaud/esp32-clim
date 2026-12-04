@@ -1,4 +1,4 @@
-"""Formulaires des comptes : inscription minimale (identifiant + mot de passe) et connexion à verrouillage."""
+"""Formulaires des comptes : inscription (identifiant, e-mail vérifié, mot de passe) et connexion à verrouillage."""
 import hashlib
 import hmac
 from datetime import timedelta
@@ -19,7 +19,19 @@ class Inscription(UserCreationForm):
 
     class Meta:
         model = Utilisateur
-        fields = ("username",)
+        fields = ("username", "email")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].required = True
+        self.fields["email"].label = _("Adresse e-mail")
+        self.fields["email"].help_text = _("Un lien de confirmation vous y sera envoyé.")
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip()
+        if Utilisateur.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(_("Un compte utilise déjà cette adresse e-mail."))
+        return email.lower()
 
     @property
     def est_robot(self) -> bool:

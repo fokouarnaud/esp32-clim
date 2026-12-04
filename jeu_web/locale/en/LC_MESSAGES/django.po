@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:59+0100\n"
+"POT-Creation-Date: 2026-12-04 23:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,13 +20,24 @@ msgstr ""
 msgid "Site web"
 msgstr "Website"
 
+msgid "Adresse e-mail"
+msgstr "Email address"
+
+msgid "Un lien de confirmation vous y sera envoyé."
+msgstr "A confirmation link will be sent there."
+
+msgid "Un compte utilise déjà cette adresse e-mail."
+msgstr "An account already uses this email address."
+
 msgid "Trop de tentatives de connexion. Réessayez dans quelques minutes."
 msgstr "Too many sign-in attempts. Try again in a few minutes."
 
 msgid "Connexion"
 msgstr "Sign in"
 
-msgid "Retrouvez vos étoiles sur n'importe quel appareil. Les étoiles gagnées sans compte sur ce navigateur s'ajoutent à votre compte."
+msgid ""
+"Retrouvez vos étoiles sur n'importe quel appareil. Les étoiles gagnées sans compte sur ce navigateur s'ajoutent à "
+"votre compte."
 msgstr "Find your stars on any device. Stars earned without an account in this browser are added to your account."
 
 msgid "Se connecter"
@@ -38,11 +49,35 @@ msgstr "No account yet?"
 msgid "Créer un compte"
 msgstr "Create an account"
 
-msgid "Mot de passe oublié : demandez à votre formateur de le réinitialiser (aucune adresse e-mail n'est demandée)."
-msgstr "Forgot your password? Ask your trainer to reset it (no e-mail address is collected)."
+msgid "Mot de passe oublié ?"
+msgstr "Forgot your password?"
 
-msgid "Un identifiant et un mot de passe suffisent : aucun nom réel ni adresse e-mail."
-msgstr "A username and a password are enough: no real name, no e-mail address."
+#, python-format
+msgid "Bonjour %(nom)s,"
+msgstr "Hello %(nom)s,"
+
+msgid "Pour choisir un nouveau mot de passe, ouvrez ce lien :"
+msgstr "To choose a new password, open this link:"
+
+msgid "Si vous n'avez rien demandé, ignorez ce message."
+msgstr "If you did not ask for anything, ignore this message."
+
+# | msgid "Enquêtes au capillaire"
+msgid "Nouveau mot de passe : Enquêtes au capillaire"
+msgstr "New password: Capillary investigations"
+
+msgid "Pour activer votre compte des Enquêtes au capillaire, ouvrez ce lien :"
+msgstr "To activate your Capillary investigations account, open this link:"
+
+msgid "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message."
+msgstr "If you did not sign up, ignore this message."
+
+msgid ""
+"Un identifiant, une adresse e-mail et un mot de passe : aucun nom réel n'est demandé. L'adresse sert seulement à "
+"confirmer le compte et à retrouver le mot de passe."
+msgstr ""
+"A username, an email address and a password: no real name is asked for. The address is only used to confirm the "
+"account and to recover the password."
 
 msgid "Créer mon compte"
 msgstr "Create my account"
@@ -50,8 +85,51 @@ msgstr "Create my account"
 msgid "Déjà un compte ?"
 msgstr "Already have an account?"
 
+msgid "Vérifiez votre boîte mail"
+msgstr "Check your inbox"
+
+msgid ""
+"Un lien de confirmation vient de vous être envoyé. Ouvrez-le dans ce navigateur pour activer votre compte : vos "
+"étoiles déjà gagnées y seront ajoutées."
+msgstr ""
+"A confirmation link has just been sent to you. Open it in this browser to activate your account: the stars you have "
+"already earned will be added to it."
+
+msgid "Rien reçu ? Regardez dans les courriers indésirables."
+msgstr "Nothing received? Look in your spam folder."
+
+msgid "Mot de passe oublié"
+msgstr "Forgotten password"
+
+msgid "Indiquez l'adresse e-mail de votre compte : un lien pour choisir un nouveau mot de passe vous sera envoyé."
+msgstr "Enter your account's email address: a link to choose a new password will be sent to you."
+
+msgid "Envoyer le lien"
+msgstr "Send the link"
+
+msgid "Si un compte utilise cette adresse, un lien vient de lui être envoyé."
+msgstr "If an account uses this address, a link has just been sent to it."
+
+msgid "Mot de passe changé"
+msgstr "Password changed"
+
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Ce lien est invalide ou a déjà servi."
+msgstr "This link is invalid or has already been used."
+
+msgid "Confirmez votre inscription aux Enquêtes au capillaire"
+msgstr "Confirm your Capillary investigations sign-up"
+
 msgid "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure."
 msgstr "Too many sign-ups from this connection. Try again in an hour."
+
+msgid "Ce lien de confirmation est invalide ou a déjà servi."
+msgstr "This confirmation link is invalid or has already been used."
 
 msgid "Français"
 msgstr "French"
@@ -292,7 +370,9 @@ msgstr "Back to the map"
 msgid "Trouvez la panne avant qu'elle coûte le stock."
 msgstr "Find the fault before it costs the stock."
 
-msgid "Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le défaut et l'action."
+msgid ""
+"Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le "
+"défaut et l'action."
 msgstr "Every level is an R404A capillary-tube cabinet. Open clues, they cost points, then name the fault and the action."
 
 #, python-format
@@ -518,6 +598,9 @@ msgstr "Expansion (capillary)"
 msgid "Ébullition (évaporateur)"
 msgstr "Boiling (evaporator)"
 
+msgid "Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a de liquide)"
+msgstr "Liquid left in the evaporator (the thicker the line, the more liquid)"
+
 msgid "Vapeur froide (aspiration)"
 msgstr "Cold vapour (suction)"
 
@@ -537,6 +620,18 @@ msgstr "Exam"
 
 msgid "Le cycle sain : Tsat, SH, SC"
 msgstr "The healthy cycle: Tsat, SH, SC"
+
+#, python-format
+msgid "À l'entrée : environ %(liquide)s %% de liquide et %(vapeur)s %% de vapeur."
+msgstr "At the inlet: about %(liquide)s %% liquid and %(vapeur)s %% vapour."
+
+#, python-format
+msgid "Du liquide ressort encore à la sortie (%(liquide)s %%)."
+msgstr "Liquid still leaves at the outlet (%(liquide)s %%)."
+
+#, python-format
+msgid "Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, vapeur surchauffée."
+msgstr "The last liquid boils off at %(front)s %% of the coil; after that, superheated vapour."
 
 msgid "Givre sur les premières passes seulement, le reste du serpentin est sec."
 msgstr "Frost on the first passes only, the rest of the coil is dry."
@@ -580,8 +675,12 @@ msgstr "The LP transducer connector is hanging loose, unplugged."
 msgid "Rien d'anormal à l'œil."
 msgstr "Nothing abnormal to the eye."
 
-msgid "Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire."
-msgstr "An investigation game to learn how to recognise faults F1 to F10 of a low-temperature cabinet freezer with a capillary tube."
+msgid ""
+"Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube "
+"capillaire."
+msgstr ""
+"An investigation game to learn how to recognise faults F1 to F10 of a low-temperature cabinet freezer with a "
+"capillary tube."
 
 msgid "Enquêtes au capillaire : dépannage F1 à F10"
 msgstr "Capillary investigations: troubleshooting F1 to F10"
@@ -617,24 +716,48 @@ msgstr "How to play"
 msgid "<strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 étoiles. Commencez par N0, l'armoire saine."
 msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 stars. Start with N0, the healthy cabinet."
 
-msgid "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures 5, toucher 8, regarder 8, courbes 12. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
-msgstr "<strong>Investigate.</strong> Every clue costs points: readings 5, touch 8, look 8, trends 12. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
+msgid ""
+"<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures 5, toucher 8, regarder 8, courbes 12. Une flèche "
+"↑ ↓ = compare la mesure à l'armoire saine."
+msgstr ""
+"<strong>Investigate.</strong> Every clue costs points: readings 5, touch 8, look 8, trends 12. An arrow ↑ ↓ = "
+"compares the reading with the healthy cabinet."
 
-msgid "<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée."
-msgstr "<strong>Tap the drawing.</strong> A tapped component gives its temperature (Touch tab) or what you can see (Look tab). With a keyboard: Tab then Enter."
+msgid ""
+"<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet "
+"Regarder). Au clavier : Tab puis Entrée."
+msgstr ""
+"<strong>Tap the drawing.</strong> A tapped component gives its temperature (Touch tab) or what you can see (Look "
+"tab). With a keyboard: Tab then Enter."
 
 msgid "<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme."
 msgstr "<strong>Zoom into the evaporator</strong> to see how far the liquid boils and where the frost forms."
 
-msgid "<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure)."
-msgstr "<strong>Follow the refrigerant.</strong> The dots move in the direction of flow; their pattern changes with the state of the refrigerant (key under the drawing)."
+msgid ""
+"<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec "
+"l'état du fluide (légende sous la figure)."
+msgstr ""
+"<strong>Follow the refrigerant.</strong> The dots move in the direction of flow; their pattern changes with the state"
+" of the refrigerant (key under the drawing)."
 
-msgid "<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier."
+msgid ""
+"<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours "
+"en premier."
 msgstr "<strong>Conclude.</strong> Pick the fault, then the action. A silent probe (invalid channel) is always checked first."
 
-msgid "<strong>Gardez vos étoiles.</strong> Sans compte, elles restent dans ce navigateur. Avec un compte, elles vous suivent sur tous vos appareils."
-msgstr "<strong>Keep your stars.</strong> Without an account they stay in this browser. With an account they follow you on all your devices."
+msgid ""
+"<strong>Gardez vos étoiles.</strong> Sans compte, elles restent dans ce navigateur. Avec un compte, elles vous "
+"suivent sur tous vos appareils."
+msgstr ""
+"<strong>Keep your stars.</strong> Without an account they stay in this browser. With an account they follow you on "
+"all your devices."
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid "Mot de passe oublié : demandez à votre formateur de le réinitialiser (aucune adresse e-mail n'est demandée)."
+#~ msgstr "Forgot your password? Ask your trainer to reset it (no e-mail address is collected)."
+
+#~ msgid "Un identifiant et un mot de passe suffisent : aucun nom réel ni adresse e-mail."
+#~ msgstr "A username and a password are enough: no real name, no e-mail address."
 

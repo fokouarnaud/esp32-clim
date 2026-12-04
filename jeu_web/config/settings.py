@@ -82,6 +82,18 @@ CONNEXION_VERROU = timedelta(minutes=15)
 INSCRIPTIONS_MAX_PAR_HEURE = int(os.environ.get("INSCRIPTIONS_MAX_PAR_HEURE", "10"))
 INSCRIPTION_ENTETE_IP = os.environ.get("INSCRIPTION_ENTETE_IP", "REMOTE_ADDR")
 
+# E-mail sortant (comme electroschool) : Gmail SMTP, seul autorisé sur le plan gratuit de PythonAnywhere ;
+# mot de passe d'application dans le .env du serveur, jamais dans git. Sans mot de passe : console.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_BACKEND = ("django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST_PASSWORD
+                 else "django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = f"Enquêtes au capillaire <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "webmaster@localhost"
+PASSWORD_RESET_TIMEOUT = 3600 * 24
+
 LANGUAGE_CODE = "fr"
 LANGUAGES = [("fr", _("Français")), ("en", _("English"))]
 LOCALE_PATHS = [BASE_DIR / "locale"]

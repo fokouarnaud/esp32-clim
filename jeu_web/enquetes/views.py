@@ -22,11 +22,11 @@ from .textes import COURBES
 CIBLES = {"mesure": GRANDEURS, "courbe": COURBES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
 
 
-def _manche(request, pk: int) -> Manche:
+def _manche(request, pk) -> Manche:
     return get_object_or_404(Manche.objects.select_related("examen"), pk=pk, **services.proprietaire(request))
 
 
-def _examen(request, pk: int) -> Examen:
+def _examen(request, pk) -> Examen:
     return get_object_or_404(Examen, pk=pk, **services.proprietaire(request))
 
 
@@ -49,7 +49,7 @@ def jouer(request, code: str):
 
 
 @require_GET
-def manche(request, pk: int):
+def manche(request, pk):
     m = _manche(request, pk)
     if m.fin is not None:
         return redirect("resultat", m.pk)
@@ -58,7 +58,7 @@ def manche(request, pk: int):
 
 
 @require_POST
-def indice(request, pk: int):
+def indice(request, pk):
     m = _manche(request, pk)
     famille, cible = request.POST.get("famille", ""), request.POST.get("cible", "")
     if famille not in FAMILLES_INDICE or cible not in CIBLES[famille]:
@@ -81,7 +81,7 @@ def indice(request, pk: int):
 
 
 @require_POST
-def reponse(request, pk: int):
+def reponse(request, pk):
     m = _manche(request, pk)
     if m.fin is not None:
         return redirect("resultat", m.pk)
@@ -111,7 +111,7 @@ def reponse(request, pk: int):
 
 
 @require_GET
-def resultat(request, pk: int):
+def resultat(request, pk):
     m = _manche(request, pk)
     if m.fin is None:
         return redirect("manche", m.pk)
@@ -130,7 +130,7 @@ def demarrer_examen(request):
 
 
 @require_GET
-def bilan(request, pk: int):
+def bilan(request, pk):
     ex = _examen(request, pk)
     if ex.fin is None:
         en_cours = ex.manches.filter(fin__isnull=True).first()
@@ -139,7 +139,7 @@ def bilan(request, pk: int):
 
 
 @require_GET
-def csv(request, pk: int):
+def csv(request, pk):
     ex = _examen(request, pk)
     profil = request.user.get_username() if request.user.is_authenticated else "anonyme"
     texte = exporter_csv(services.manches_passees(ex), ex.debut.date().isoformat(), profil)

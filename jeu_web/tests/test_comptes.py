@@ -1,7 +1,10 @@
 """Comptes : inscription, connexion, verrouillage, progression du visiteur rattachée au compte (G17)."""
 import gc
+import re
+import uuid
 
 import pytest
+from django.core import mail
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
@@ -11,20 +14,61 @@ pytestmark = pytest.mark.django_db
 MDP = "givre-capillaire-2026"
 
 
-def inscrire(client, identifiant="aline", mdp=MDP, **extra):
-    return client.post(reverse("inscription"), {"username": identifiant, "password1": mdp, "password2": mdp, **extra})
+def inscrire(client, identifiant="aline", mdp=MDP, email=None, **extra):
+    email = f"{identifiant}@exemple.cm" if email is None else email
+    return client.post(reverse("inscription"), {"username": identifiant, "email": email, "password1": mdp, "password2": mdp, **extra})
 
 
-def test_la_page_d_inscription_s_affiche(client):
+def lien_de_verification() -> str:
+    return re.search(r"https?://\S+/compte/verifier/\S+/", mail.outbox[-1].body).group(0)
+
+
+def test_la_page_d_inscription_demande_l_adresse_e_mail(client):
     r = client.get(reverse("inscription"))
-    assert r.status_code == 200 and b'name="username"' in r.content and b'name="password1"' in r.content
+    assert r.status_code == 200 and b'name="username"' in r.content and b'name="email"' in r.content
 
 
-def test_inscription_cree_le_compte_et_connecte(client):
+def test_l_adresse_e_mail_est_obligatoire(client):
+    r = inscrire(client, email="")
+    assert r.status_code == 200 and not get_user_model().objects.exists()
+
+
+def test_une_adresse_deja_utilisee_est_refusee(client):
+    inscrire(client, "aline", email="Aline@Exemple.cm")
+    r = inscrire(client, "aline2", email="aline@exemple.cm")
+    assert r.status_code == 200 and get_user_model().objects.count() == 1
+
+
+def test_inscription_compte_inactif_et_e_mail_de_verification(client):
     r = inscrire(client)
+    assert r.status_code == 302 and r["Location"] == reverse("inscription_envoyee")
+    u = get_user_model().objects.get(username="aline")
+    assert not u.is_active and isinstance(u.pk, uuid.UUID)
+    assert len(mail.outbox) == 1 and mail.outbox[0].to == ["aline@exemple.cm"]
+    assert not client.get(reverse("carte")).context["user"].is_authenticated
+
+
+def test_le_lien_active_le_compte_et_connecte_une_seule_fois(client):
+    inscrire(client)
+    lien = lien_de_verification()
+    r = client.get(lien)
     assert r.status_code == 302 and r["Location"] == reverse("carte")
-    assert get_user_model().objects.filter(username="aline").exists()
+    assert get_user_model().objects.get(username="aline").is_active
     assert client.get(reverse("carte")).context["user"].is_authenticated
+    client.post(reverse("deconnexion"))
+    assert client.get(lien).status_code == 400
+
+
+def test_un_compte_non_verifie_ne_peut_pas_se_connecter(client):
+    inscrire(client)
+    r = client.post(reverse("connexion"), {"username": "aline", "password": MDP})
+    assert r.status_code == 200 and not r.context["user"].is_authenticated
+
+
+def test_mot_de_passe_oublie_envoie_un_lien_par_e_mail(client):
+    get_user_model().objects.create_user("bob", email="bob@exemple.cm", password=MDP)
+    r = client.post(reverse("mot_de_passe"), {"email": "bob@exemple.cm"})
+    assert r.status_code == 302 and len(mail.outbox) == 1 and "/compte/mot-de-passe/" in mail.outbox[0].body
 
 
 def test_inscription_refuse_un_mot_de_passe_faible(client):
@@ -39,8 +83,8 @@ def test_le_piege_a_robots_ne_cree_rien(client):
 
 def test_inscriptions_limitees_par_adresse(client, settings):
     settings.INSCRIPTIONS_MAX_PAR_HEURE = 2
-    inscrire(client, "a1"); client.post(reverse("deconnexion"))
-    inscrire(client, "a2"); client.post(reverse("deconnexion"))
+    inscrire(client, "a1")
+    inscrire(client, "a2")
     r = inscrire(client, "a3")
     assert r.status_code == 429 and not get_user_model().objects.filter(username="a3").exists()
 
@@ -70,6 +114,7 @@ def test_la_progression_du_visiteur_rejoint_le_compte_a_l_inscription(client):
     session["progression"] = {"N0": {"meilleures_etoiles": 3, "tentatives": 1, "derniere_date": "2026-12-04"}}
     session.save()
     inscrire(client)
+    client.get(lien_de_verification())
     r = ResultatNiveau.objects.get(utilisateur__username="aline", niveau_code="N0")
     assert r.meilleures_etoiles == 3 and r.tentatives == 1
     assert "progression" not in client.session

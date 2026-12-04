@@ -16,7 +16,7 @@ HTMX = {"HTTP_HX_REQUEST": "true"}
 def jouer(client, code="N0"):
     r = client.post(reverse("jouer", args=[code]))
     assert r.status_code == 302, r.status_code
-    return Manche.objects.latest("pk")
+    return Manche.objects.latest("debut")
 
 
 # ------------------------------------------------------------------ carte
@@ -63,6 +63,14 @@ def test_jouer_cree_une_manche_et_affiche_l_enquete(client):
     html = r.content.decode()
     assert r.status_code == 200 and "100 / 100" in html and 'data-organe="EVA"' in html
     assert f"graine {m.graine}" in html
+
+
+def test_les_adresses_des_manches_et_examens_portent_un_uuid(client):
+    import uuid
+    m = jouer(client)
+    assert isinstance(m.pk, uuid.UUID) and str(m.pk) in reverse("manche", args=[m.pk])
+    client.post(reverse("examen"))
+    assert isinstance(Manche.objects.latest("debut").examen.pk, uuid.UUID)
 
 
 def test_une_manche_n_est_visible_que_par_son_joueur(client):
@@ -135,7 +143,7 @@ def test_effacer_la_progression(client):
 def test_examen_complet_bilan_et_csv(client):
     r = client.post(reverse("examen"))
     assert r.status_code == 302
-    premiere = Manche.objects.latest("pk")
+    premiere = Manche.objects.latest("debut")
     examen = premiere.examen
     for _ in range(11):
         m = examen.manches.filter(fin__isnull=True).get()
@@ -153,3 +161,12 @@ def test_examen_complet_bilan_et_csv(client):
 def test_post_sans_jeton_csrf_refuse():
     c = Client(enforce_csrf_checks=True)
     assert c.post(reverse("jouer", args=["N0"])).status_code == 403
+
+
+def test_la_figure_recoit_le_profil_de_titre_de_vapeur_du_serpentin(client):
+    import json
+    import re as _re
+    html = client.get(reverse("carte")).content.decode()
+    donnees = json.loads(_re.search(r'<script id="etat-figure" type="application/json">(.*?)</script>', html, _re.S).group(1))
+    profil = donnees["titre"]
+    assert profil[0] == 0.2 and profil[-1] == 1.0 and len(profil) == 21
