@@ -43,5 +43,5 @@ fait foi. Toute proposition qui sort du périmètre doit être signalée, pas im
   toute modification de `matrice.cpp`, `modele.cpp` ou `depannage.cpp`. La matrice firmware fait foi :
   on ne la modifie pas pour le jeu. Figures avec le skill `anatomy`. Les indices terrain restent
   « à valider par l'encadreur » tant qu'il ne les a pas relus. Le jeu ne passe jamais devant les US **M** de `v1.0.0`.
-  Publication : GitHub Pages par `.github/workflows/jeu-pages.yml` (push sur `develop` touchant `jeu/`).
+  Publication : GitHub Pages par `.github/workflows/jeu-pages.yml` (push sur `main` touchant `jeu/`, après fusion de `develop`).
 - Git : travailler sur `develop` ; ne committer / taguer que sur demande explicite.

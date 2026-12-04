@@ -141,7 +141,7 @@ SMS reçu ≤ 2 min après confirmation.
 - **Jeu de dépannage (US‑H3)** : page **statique**, sans serveur, sans base de données ni compte.
   **Publication (décidée le 04/12/2026, révise G9)** : le même fichier est aussi publié sur GitHub Pages
   (`https://fokouarnaud.github.io/esp32-clim/`) par le workflow `.github/workflows/jeu-pages.yml`
-  (construction depuis `develop`, aucun fichier construit versionné) ; il reste jouable hors‑ligne
+  (construction depuis `main`, aucun fichier construit versionné) ; il reste jouable hors‑ligne
   une fois enregistré sur le téléphone.
   Sources TypeScript sans framework dans `jeu/`, construites par esbuild en **un seul fichier**
   `jeu/dist/index.html` (JSON, SVG, CSS et JS intégrés ; `jeu/dist/` ignoré par git). Il s'ouvre par

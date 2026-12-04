@@ -4,7 +4,7 @@ name: jeu-pages
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
     paths: ["jeu/**", ".github/workflows/jeu-pages.yml"]
   workflow_dispatch:
 
