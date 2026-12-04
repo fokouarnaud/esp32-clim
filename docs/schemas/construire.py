@@ -11,7 +11,7 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 BUILD = ICI / "_build"
-FIGURES = ["circuit_frigorifique", "schema_puissance", "schema_commande"]
+FIGURES = ["circuit_frigorifique", "schema_puissance", "schema_commande", "schema_raccordement"]
 
 ENVELOPPE = r"""\documentclass[border=8pt]{standalone}
 \usepackage[T1]{fontenc}

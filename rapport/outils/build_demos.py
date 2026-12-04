@@ -33,12 +33,12 @@ TEXTE, BLANC = RGBColor(0x22, 0x2B, 0x33), RGBColor(0xFF, 0xFF, 0xFF)
 DEMOS = [
     ("01_tests_unitaires", "Tests unitaires du firmware", "Tests",
      "pio test -e native : le cœur ddf_core (grandeurs, diagnostic, sûreté, alertes, journal) testé sur PC.",
-     "326 tests sur 326 réussis", 4),
+     "386 tests sur 386 réussis", 4),
     ("02_campagne_simulation", "Campagne de simulation", "Tests",
      "Le vrai contrôleur rejoue 11 scénarios × 20 graines et 7 jours sains par graine, référence apprise sur 24 h.",
      "200/200 défauts bien classés, 0 fausse alarme sur 140 jours", 4),
     ("03_velxio_NORMAL", "velxio.dev — fonctionnement sain", "Velxio",
-     "ESP32 émulé : apprentissage, inhibition 5 min, puis surveillance jusqu'à t = 5400 s.",
+     "Banc complet, firmware de l'armoire : inhibition 5 min, puis surveillance jusqu'à t = 5400 s.",
      "etat=AUCUN, aucune alarme, relais au repos", 4),
     ("04_velxio_F1", "velxio.dev — F1 manque de fluide", "Velxio",
      "Défaut injecté à t = 3600 s : la surchauffe monte, l'enceinte se réchauffe.",
@@ -72,12 +72,21 @@ DEMOS = [
      "CONFIRME F10 à t = 3890 s (+290 s), aucun faux F1–F9", 9),
     ("14_tests_surete", "Cas de test de sûreté", "Sûreté",
      "test_surete et test_controleur en détail : coupure HP, surintensité, sous-tension, anti-court-cycle, "
-     "verrouillage, bypass ; relais jamais commandé par F1–F8 et F10.",
-     "12/12 et 18/18 cas réussis", 3),
+     "verrouillage, bypass ; relais jamais commandé par F1–F8 et F10 ; capteur de tension débranché : "
+     "F10, jamais de coupure U_MIN.",
+     "12/12, 18/18 et 17/17 cas réussis", 3),
     ("15_banc_capteurs_coupure_hp", "velxio.dev — banc de capteurs, coupure HP", "Sûreté",
-     "Banc à composants achetables (5 DS18B20, DHT22, potentiomètres HP/BP, OLED) ; on tourne le "
-     "potentiomètre HP au-delà de 26 bar.",
-     "HP ≈ 30 bar : voyant RELAIS allumé (sûreté HP_MAX), diagnostic inchangé", 6),
+     "Banc complet en direct (le firmware de l'armoire lit les capteurs du banc) ; on tourne le "
+     "potentiomètre qui remplace le transmetteur HP au-delà de 26 bar.",
+     "18,1 bar sain ; relais=COUPE dès HP = 26,3 bar (sûreté HP_MAX), diagnostic toujours etat=AUCUN", 6),
+    ("16_tableau_smartphone", "Tableau de bord sur smartphone", "Interface web",
+     "Page servie par l'ESP32 (ici par le banc PC avec le vrai contrôleur), ouverte dans Chrome (thème clair) sur un "
+     "Infinix X6525D (Android 14) ; défaut F3 rejoué, mise à jour en direct par WebSocket.",
+     "« En direct » ; normal, puis Défaut suspecté F3, puis Défaut confirmé F3 avec la fiche « Que faire ? »", 3),
+    ("17_alertes_sms", "Alertes sans internet : SMS, appel, SMS ETAT", "Alertes",
+     "Vrai contrôleur, vraie gestion des notifications et vrai pilote AT ; seul le SIM800L est simulé. "
+     "Un contact envoie « ETAT », un numéro inconnu est ignoré, puis F3 est confirmé.",
+     "SMS d'alerte au cycle de confirmation (t = 3940 s), appel et escalade après 600 s, « OK » acquitte", 3),
 ]
 
 

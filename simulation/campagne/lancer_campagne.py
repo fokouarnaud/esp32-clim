@@ -170,8 +170,8 @@ def figure_series(a: dict) -> None:
     for ax, (n, titre) in zip(axes.flat, choix):
         s = serie(n)
         t = [int(r["t_s"]) / 60 for r in s]
-        for col, lab, c in (("SH", "surchauffe SH (K)", BLEU), ("SC", "sous-refroid. SC (K)", ORANGE),
-                            ("APP_CD", "approche cond. (K)", ROUGE), ("T_AMB", "T enceinte (°C)", GRIS)):
+        for col, lab, c in (("SH", "surchauffe SH (°C)", BLEU), ("SC", "sous-refroid. SC (°C)", ORANGE),
+                            ("APP_CD", "approche cond. (°C)", ROUGE), ("T_AMB", "T enceinte (°C)", GRIS)):
             ax.plot(t, [flottant(r[col]) for r in s], lw=1.1, color=c, label=lab)
         conf = next((int(r["t_s"]) for r in s if r["defaut_actif"] not in ("", "-", "AUCUN")), None)
         ax.axvline(60, color="black", ls=":", lw=1)

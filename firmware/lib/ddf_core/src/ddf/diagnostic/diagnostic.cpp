@@ -9,7 +9,7 @@ namespace {
 const CodeVoie kVoiesDiagnostic[] = {
     CodeVoie::T_REF, CodeVoie::T_LIQ, CodeVoie::T_EVI, CodeVoie::T_ASP,
     CodeVoie::T_AMB, CodeVoie::T_ACO, CodeVoie::P_HP,  CodeVoie::P_BP,
-    CodeVoie::I_CMP, CodeVoie::I_VEV, CodeVoie::U_SEC,
+    CodeVoie::I_CMP, CodeVoie::I_VEV, CodeVoie::U_SEC, CodeVoie::PORTE, CodeVoie::DEGIV,
 };
 
 bool entreeActive(const Mesure& m) { return m.estValide() && m.valeur >= 0.5f; }

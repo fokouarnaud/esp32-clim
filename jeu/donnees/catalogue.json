@@ -1,0 +1,279 @@
+{
+ "version": 1,
+ "source": [
+  "firmware/lib/ddf_core/src/ddf/diagnostic/matrice.cpp",
+  "firmware/lib/ddf_core/src/ddf/modele/modele.cpp",
+  "firmware/lib/ddf_core/src/ddf/diagnostic/diagnostic.h",
+  "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h"
+ ],
+ "grandeurs": [
+  "BP",
+  "HP",
+  "SH",
+  "SC",
+  "APP_CD",
+  "DT_REF",
+  "I_CMP",
+  "I_VEV",
+  "T_AMB",
+  "U_SEC"
+ ],
+ "moteur": {
+  "k_sigma": 3.0,
+  "seuil_score": 0.85,
+  "courant_nominal_a": 3.0,
+  "planchers": {
+   "BP": 1.0,
+   "HP": 1.0,
+   "SH": 1.0,
+   "SC": 1.0,
+   "APP_CD": 1.0,
+   "DT_REF": 2.0,
+   "I_CMP": 0.05,
+   "I_VEV": 0.05,
+   "T_AMB": 1.0,
+   "U_SEC": 5.0
+  }
+ },
+ "defauts": [
+  {
+   "code": "F1",
+   "libelle": "Manque de fluide / fuite",
+   "gravite": "alerte",
+   "causes": "Fuite sur raccord, brasure, vanne Schrader ou echangeur ; charge initiale insuffisante.",
+   "consequences": "Froid insuffisant, remontee de temperature des produits, surchauffe et usure du compresseur, perte de marchandise.",
+   "actions_depannage": [
+    "Rechercher la fuite (detecteur",
+    "Eau savonneuse)",
+    "Reparer",
+    "Tirer au vide",
+    "Recharger en R404A a la masse"
+   ],
+   "symptomes": {
+    "BP": "B",
+    "HP": "B",
+    "SH": "H",
+    "SC": "B",
+    "APP_CD": "B",
+    "DT_REF": "H",
+    "I_CMP": "B",
+    "I_VEV": "N",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F2",
+   "libelle": "Surcharge de fluide",
+   "gravite": "alerte",
+   "causes": "Charge excessive lors d'un appoint.",
+   "consequences": "HP elevee, surconsommation, risque de coups de liquide au compresseur.",
+   "actions_depannage": [
+    "Recuperer l'excedent de fluide et ajuster la charge a la masse constructeur"
+   ],
+   "symptomes": {
+    "BP": "H",
+    "HP": "H",
+    "SH": "B",
+    "SC": "H",
+    "APP_CD": "H",
+    "DT_REF": "B",
+    "I_CMP": "H",
+    "I_VEV": "N",
+    "T_AMB": "X",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F3",
+   "libelle": "Mauvaise condensation",
+   "gravite": "alerte",
+   "causes": "Condenseur encrasse (manque d'entretien), ventilateur condenseur HS, air chaud recycle, local trop chaud.",
+   "consequences": "HP et temperature de refoulement elevees, surconsommation, declenchement pressostat HP, usure compresseur.",
+   "actions_depannage": [
+    "Nettoyer le condenseur",
+    "Verifier le ventilateur condenseur",
+    "Degager la circulation d'air"
+   ],
+   "symptomes": {
+    "BP": "H",
+    "HP": "H",
+    "SH": "X",
+    "SC": "X",
+    "APP_CD": "H",
+    "DT_REF": "H",
+    "I_CMP": "H",
+    "I_VEV": "N",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F4",
+   "libelle": "Evaporateur givre ou encrasse",
+   "gravite": "alerte",
+   "causes": "Degivrage inefficace (resistance, minuterie), manque d'entretien, porte souvent ouverte.",
+   "consequences": "Echange thermique reduit, BP basse, temperature enceinte qui remonte, retour de liquide.",
+   "actions_depannage": [
+    "Lancer un degivrage manuel",
+    "Controler resistance et minuterie",
+    "Nettoyer l'evaporateur"
+   ],
+   "symptomes": {
+    "BP": "B",
+    "HP": "B",
+    "SH": "B",
+    "SC": "X",
+    "APP_CD": "X",
+    "DT_REF": "B",
+    "I_CMP": "B",
+    "I_VEV": "N",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F5",
+   "libelle": "Ventilateur evaporateur HS",
+   "gravite": "alerte",
+   "causes": "Moteur grille, condensateur, helice bloquee par la glace, alimentation coupee.",
+   "consequences": "Plus de brassage d'air, prise en glace de l'evaporateur, temperature enceinte qui remonte.",
+   "actions_depannage": [
+    "Controler alimentation et bobinage du moteur",
+    "Liberer l'helice",
+    "Remplacer le moteur"
+   ],
+   "symptomes": {
+    "BP": "B",
+    "HP": "B",
+    "SH": "B",
+    "SC": "X",
+    "APP_CD": "X",
+    "DT_REF": "B",
+    "I_CMP": "B",
+    "I_VEV": "B",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F6",
+   "libelle": "Capillaire obstrue (mauvaise detente)",
+   "gravite": "alerte",
+   "causes": "Humidite (bouchon de glace), impuretes, filtre deshydrateur sature.",
+   "consequences": "Evaporateur sous-alimente, BP tres basse, froid insuffisant, compresseur en surchauffe.",
+   "actions_depannage": [
+    "Remplacer le filtre deshydrateur",
+    "Souffler ou remplacer le capillaire",
+    "Tirer au vide",
+    "Recharger"
+   ],
+   "symptomes": {
+    "BP": "B",
+    "HP": "X",
+    "SH": "H",
+    "SC": "H",
+    "APP_CD": "X",
+    "DT_REF": "H",
+    "I_CMP": "B",
+    "I_VEV": "N",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F7",
+   "libelle": "Compresseur inefficace (mauvaise compression)",
+   "gravite": "alerte",
+   "causes": "Clapets uses ou casses, usure mecanique, manque d'huile.",
+   "consequences": "Debit insuffisant, BP haute et HP basse, froid insuffisant, consommation inutile.",
+   "actions_depannage": [
+    "Controler le taux de compression et le courant",
+    "Remplacer le compresseur si confirme"
+   ],
+   "symptomes": {
+    "BP": "H",
+    "HP": "B",
+    "SH": "X",
+    "SC": "B",
+    "APP_CD": "B",
+    "DT_REF": "H",
+    "I_CMP": "B",
+    "I_VEV": "N",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F8",
+   "libelle": "Isolation / porte / joint",
+   "gravite": "alerte",
+   "causes": "Porte ouverte ou mal fermee, joint de porte abime, panneau ou isolation degrade.",
+   "consequences": "Entree d'air chaud et humide, givrage rapide, fonctionnement continu, remontee de temperature.",
+   "actions_depannage": [
+    "Fermer la porte",
+    "Controler et remplacer le joint",
+    "Inspecter l'isolation"
+   ],
+   "symptomes": {
+    "BP": "H",
+    "HP": "X",
+    "SH": "H",
+    "SC": "X",
+    "APP_CD": "X",
+    "DT_REF": "X",
+    "I_CMP": "X",
+    "I_VEV": "N",
+    "T_AMB": "H",
+    "U_SEC": "N"
+   }
+  },
+  {
+   "code": "F9",
+   "libelle": "Sous-tension / coupure secteur",
+   "gravite": "critique",
+   "causes": "Reseau instable, chute de tension, coupure d'alimentation.",
+   "consequences": "Surintensite et echauffement du moteur, arret du froid, perte de marchandise si prolongee.",
+   "actions_depannage": [
+    "Verifier la tension",
+    "Installer un regulateur ou une protection de tension",
+    "Prevoir un secours"
+   ],
+   "symptomes": {
+    "BP": "X",
+    "HP": "X",
+    "SH": "X",
+    "SC": "X",
+    "APP_CD": "X",
+    "DT_REF": "X",
+    "I_CMP": "H",
+    "I_VEV": "X",
+    "T_AMB": "X",
+    "U_SEC": "B"
+   }
+  },
+  {
+   "code": "F10",
+   "libelle": "Defaut capteur",
+   "gravite": "alerte",
+   "causes": "Sonde debranchee ou coupee, convertisseur en defaut, mesure hors plage.",
+   "consequences": "Diagnostic non fiable sur les regles utilisant cette voie.",
+   "actions_depannage": [
+    "Controler le cablage et la sonde signalee",
+    "Remplacer si necessaire"
+   ],
+   "symptomes": {
+    "BP": "X",
+    "HP": "X",
+    "SH": "X",
+    "SC": "X",
+    "APP_CD": "X",
+    "DT_REF": "X",
+    "I_CMP": "X",
+    "I_VEV": "X",
+    "T_AMB": "X",
+    "U_SEC": "X"
+   }
+  }
+ ]
+}

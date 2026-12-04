@@ -48,7 +48,7 @@ enregistrées dans le journal CSV du firmware. Les signatures attendues au chapi
         réchauffe ;
   \item \textbf{F6, capillaire obstrué} : surchauffe et sous-refroidissement montent ensemble.
 \end{itemize}
-Dans les quatre cas, la température de l'enceinte remonte de plusieurs kelvins : un simple
+Dans les quatre cas, la température de l'enceinte remonte de plusieurs degrés : un simple
 thermomètre finirait par voir le problème, mais sans pouvoir en indiquer la cause.
 
 \figureimg{img/sim_series.png}{\textwidth}{Évolution des grandeurs pour quatre défauts simulés
@@ -77,6 +77,52 @@ par le diagnostic. Aucun des neuf autres défauts ne commande le relais (\SimCou
 coupure), conformément à la règle de conception : l'ESP32 ne coupe que sur haute pression,
 surintensité ou sous-tension sévère.
 
+\subsection{Interface web et alertes}
+\textbf{Tableau de bord sur smartphone.} La page servie par l'ESP32 a été ouverte dans Chrome sur un
+smartphone Android (Infinix X6525D, Android~14, thème clair), alimentée par le vrai contrôleur du firmware qui rejouait
+le défaut F3 sur PC. Elle se met à jour chaque seconde par WebSocket (indicateur \enquote{En direct}),
+sous la cible de 2\,s, et affiche successivement le fonctionnement normal, le défaut suspecté puis
+confirmé, avec la fiche de dépannage (figure~\ref{fig:smartphone}). On y lit les grandeurs du
+technicien : HP passe de 18,2 à 23,2\,bar et l'approche du condenseur de 12 à 22\,°C, alors que la
+surchauffe reste vers 8\,°C, signature de la mauvaise condensation. Une mesure invalide s'affiche
+\enquote{invalide}, jamais 0.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.31\textwidth]{../docs/preuves/US-E2/smartphone_1_normal.png}\hfill
+  \includegraphics[width=0.31\textwidth]{../docs/preuves/US-E2/smartphone_2_suspect.png}\hfill
+  \includegraphics[width=0.31\textwidth]{../docs/preuves/US-E2/smartphone_3_confirme.png}
+  \caption{Tableau de bord sur smartphone pendant le scénario F3 : fonctionnement normal, défaut
+  suspecté, défaut confirmé avec la fiche \enquote{Que faire ?}}\label{fig:smartphone}
+\end{figure}
+
+\textbf{Alertes sans internet.} La chaîne d'alerte complète (contrôleur, gestion des notifications,
+pilote AT du modem) a été exécutée sur PC face à un module SIM800L simulé, avec des numéros fictifs
+(tableau~\ref{tab:alertes}). Le SMS d'alerte part au cycle même de la confirmation ; sans
+acquittement, l'escalade fait sonner un contact puis prévient le suivant ; la réponse \enquote{OK}
+arrête tout. Un contact peut aussi interroger l'armoire par SMS \enquote{ETAT} ; un numéro inconnu
+est ignoré, pour qu'aucune mesure ne fuie.
+
+\begin{table}[H]\centering\small
+\caption{Déroulé des alertes simulées pendant le scénario F3 (délai d'appel réglé à 600\,s)}\label{tab:alertes}
+\begin{tabularx}{\textwidth}{l Y}
+\toprule
+\entete Instant & Événement \\
+\midrule
+3\,300\,s & le technicien envoie \enquote{ETAT} : réponse \texttt{ETAT NORMAL Tenc=-17.9C HP=18.1b BP=1.01b SH=8.1C \ldots} \\
+3\,360\,s & un numéro hors liste envoie \enquote{ETAT} : ignoré \\
+3\,940\,s & F3 confirmé : SMS \texttt{ALERTE F3 Mauvaise condensation. T=-12.8C. Nettoyer le condenseur\ldots} au premier contact \\
+4\,060\,s & l'exploitant envoie \enquote{Etat} : réponse \texttt{ETAT CONFIRME F3 \ldots HP=23.1b \ldots APP=22.1C} \\
+4\,540\,s & pas d'acquittement : appel au premier contact (25\,s), SMS au deuxième \\
+5\,140\,s & toujours rien : appel au deuxième contact, SMS au troisième \\
+5\,260\,s & l'exploitant répond \enquote{OK} : alerte acquittée, fin des appels et rappels \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La réception réelle des SMS par le réseau GSM (délai, couverture dans la pièce de l'armoire) reste à
+mesurer sur site avec une carte SIM : la simulation ne prouve que la logique d'alerte.
+
 % -----------------------------------------------------------------------------
 \section{Confrontation aux critères d'acceptation}
 
@@ -90,7 +136,8 @@ Bon classement des défauts & $\geq$ 80\,\% & \SimTauxBons\,\% (\SimBonsDefaut/\
 Délai de détection & $\leq$ 15\,min & \SimDelaiMin{} à \SimDelaiMax\,s ($\leq$ \SimRampeMax\,s avec rampe lente) & \textcolor{acompleter}{à mesurer} \\
 Fausses alarmes en fonctionnement sain & $\leq$ 1 par semaine & 0 sur \SimFaJours{} jours & \textcolor{acompleter}{7 jours à enregistrer} \\
 Coupure seulement sur défaut grave & HP, I, U uniquement & seul F9 (U\_MIN) & \textcolor{acompleter}{à vérifier} \\
-SMS après confirmation & $\leq$ 2\,min & dans le même cycle (test unitaire) & \textcolor{acompleter}{à mesurer} \\
+SMS après confirmation & $\leq$ 2\,min & émis au cycle de confirmation (tableau~\ref{tab:alertes}) & \textcolor{acompleter}{à mesurer} \\
+Tableau de bord temps réel & $\leq$ 2\,s & 1\,s par WebSocket, sur smartphone & \textcolor{acompleter}{à vérifier sur l'AP} \\
 \bottomrule
 \end{tabularx}
 \end{table}

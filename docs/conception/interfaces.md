@@ -1,6 +1,6 @@
 # Interfaces électriques CF-DDF — ESP32-DevKitC V4 (clone 38 broches, WROOM-32)
 
-Document de conception pour le schéma KiCad et le chapitre 3 du rapport.
+Document de conception pour le câblage de la carte et le chapitre 3 du rapport.
 Règle (AGENTS.md) : **uniquement des composants réels, référencés et achetables** ; disponibilité
 au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en boutique ».
 
@@ -19,8 +19,9 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | 21 / 22 | I2C SDA / SCL (DS3231 0x68, SSD1306 0x3C) | **une seule** paire de tirages 4,7 kΩ vers 3,3 V |
 | 16 / 17 | UART2 RX / TX ↔ SIM800L TXD / RXD | diviseur sur RXD du SIM800L (voir §3) |
 | 32 / 33 | ADC1 : pression HP / BP | après pont diviseur + filtre RC |
-| 34 / 35 | ADC1 : courant compresseur / ventilateur évaporateur | entrée seule ; point milieu 1,65 V |
+| 34 / 35 | ADC1 : courant compresseur / ventilateur évaporateur | entrée seule ; point milieu ≈ 1,3 V (15 kΩ / 10 kΩ, voir §2) |
 | 36 (VP) | ADC1 : tension secteur (ZMPT101B) | entrée seule |
+| 5 | Lecture du bypass S2 (2ᵉ pôle TBT, contact vers la masse) | tirage 10 kΩ vers 3,3 V + RC 10 kΩ/100 nF ; broche de démarrage maintenue haute (décision du 02/12/2026) |
 | à éviter | 0, 12, 15 (démarrage), 6–11 (flash), ADC2 (inutilisable avec le WiFi) | |
 
 ## 2. Capteurs : ce qu'ils fournissent et l'adaptation vers 3,3 V
@@ -32,9 +33,9 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | DHT11 | numérique 1 fil, 3,3–5 V | **tirage 4,7–10 kΩ** vers 3,3 V (vérifier s'il est déjà sur le module) | 10 kΩ |
 | SCT-013-030 (30 A/1 V) | tension alternative ±1,41 V crête | **point milieu ≈ 1,3 V** : 15 kΩ (vers 3,3 V) / 10 kΩ (vers masse) + 10 µF → signal centré dans la plage 150–2450 mV de l'ADC ; ±1,1 V utiles (≈ 23 A crête avec le -030, large pour un compresseur de ~3 A) | 15 kΩ, 10 kΩ, 10 µF, prise jack 3,5 mm |
 | SCT-013-005 (ventilateur) | idem, 5 A/1 V | idem | idem |
-| ZMPT101B | alternatif centré sur Vcc/2 | **alimenter le module en 3,3 V** ; régler le gain pour rester dans 0,15–2,45 V (plage de précision de l'ADC) | module ZMPT101B |
-| ILS de porte | contact sec | **tirage 10 kΩ** vers 3,3 V + anti-rebond 10 kΩ / 100 nF → **GPIO39 (VN)**, entrée seule sans tirage interne : le 10 kΩ externe est obligatoire ; fil coupé = lu « porte ouverte » | ILS + aimant, 10 kΩ, 100 nF |
-| PC817 dégivrage | côté 230 V | entrée : **2 × 47 kΩ 1 W en série + 1N4007 antiparallèle** ; sortie : collecteur → **GPIO14** avec **tirage 10 kΩ** (0 = dégivrage actif) | PC817, 2 × 47 kΩ 1 W, 1N4007, 10 kΩ |
+| ZMPT101B | alternatif centré sur Vcc/2 | **alimenter le module en 3,3 V** ; régler le gain pour rester dans 0,15–2,45 V (plage de précision de l'ADC). Contrôle logiciel (`tensionSecteur`) : moyenne hors 1100–3000 codes, écrêtage ou < 80 V → U_SEC invalide (F10), jamais de coupure `U_MIN` sur capteur débranché | module ZMPT101B |
+| ILS de porte | contact sec, lu **en tension** (3 niveaux) | câble 3 fils ; **côté ILS** : 10 kΩ vers 3,3 V et ILS + 10 kΩ vers GND ; **côté carte** : 100 kΩ vers GND + RC 10 kΩ / 100 nF → **GPIO39 (VN, ADC1_CH3)**. Fermée ≈ 1,57 V, ouverte ≈ 3,0 V, câble absent ou coupé ≈ 0 V → PORTE invalide (F10) ; seuils 0,5 V / 2,3 V (`ConfigCapteurs`) | ILS + aimant, 2 × 10 kΩ, 100 kΩ, 10 kΩ, 100 nF |
+| PC817 dégivrage | côté 230 V | entrée : **2 × 47 kΩ 1 W en série + 1N4007 antiparallèle** ; sortie : collecteur → **GPIO14** avec **tirage 10 kΩ placé à côté de l'opto** (0 = dégivrage actif). Opto retiré : GPIO14 en l'air suit le tirage interne imposé (lecture au tirage bas puis haut : niveaux différents) → DEGIV invalide (F10). Côté 230 V non raccordé : indétectable instantanément ; aucun dégivrage vu depuis 24 h → DEGIV invalide (F10 : contrôler l'opto **et** la minuterie) | PC817, 2 × 47 kΩ 1 W, 1N4007, 10 kΩ |
 
 ## 3. Actionneurs, communication, alimentation
 
@@ -60,17 +61,22 @@ au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en bo
 | SCT-013, ZMPT101B, DS3231, SSD1306, microSD, PC817, 2N2222, 1N4007, résistances, condensateurs | courants dans les boutiques Arduino | à vérifier en boutique (Mokolo, marché Central) |
 | HLK-10M05, boîtier IP65, buck 4 V | à vérifier | — |
 
-## 5. Équivalences en simulation (Velxio)
+## 5. Équivalences en simulation (velxio.dev, banc complet du 04/12/2026)
+
+Le tableau complet (composant velxio.dev, rôle, GPIO, pièce de l'armoire) est dans le `README.md`,
+section « Banc velxio.dev ». Écarts avec l'armoire :
 
 | Réel | Simulation |
 |---|---|
-| DS18B20 | composant DS18B20 de velxio.dev (vrai bus 1-Wire, gratuit en ligne ; absent de la version Docker) |
-| Transmetteur + pont diviseur | potentiomètre (tension après le pont, 0–3,3 V) |
-| DHT11 | DHT22 (seul modèle disponible ; même bibliothèque) |
-| ILS de porte, opto dégivrage | interrupteurs à glissière sur GPIO39 / GPIO14 |
-| NPN + relais | voyant sur GPIO2 (actif haut) |
-| Buzzer, voyant | LED sur GPIO25 / GPIO26 (actives haut) |
-| SCT-013, ZMPT101B | valeurs du modèle (pas d'équivalent dans Velxio) |
+| DS18B20 étanches | `pro-ds18b20` (vrai bus 1-Wire ; adresses ROM attribuées par le simulateur) |
+| Transmetteur HP 0–34,5 bar + pont 10 k / 12 k | potentiomètre (aucun capteur > 10 bar dans velxio.dev) |
+| Transmetteur BP 0–10 bar + pont | DFRobot SEN0257 (0,5–4,5 V) derrière le même pont 10 k / 12 k |
+| SCT-013 030 / 005 + point milieu 15 k / 10 k | 2 × DFRobot SEN0098 (50 A), adaptés par `ddf/hal/adc_banc_velxio.h` |
+| ZMPT101B | Seeed Grove AC Voltage Sensor, même adaptation |
+| ILS de porte + réseau 10 k / 10 k / 100 k | interrupteur à glissière + mêmes résistances sur GPIO39 (position 0 = porte fermée ≈ 1,6 V) |
+| Opto PC817 de dégivrage | PC817 + interrupteur à glissière (résistance E1) sur GPIO14 |
+| Module relais JQC-3FF-S-Z | Grove Relay sur GPIO2 |
+| DHT11, OLED SSD1306, DS3231, microSD, SIM800L, buzzer, voyant | mêmes composants, mêmes broches |
 
 ## 6. Valeurs vérifiées sur les fiches techniques (28/11/2026)
 
@@ -110,7 +116,26 @@ Les schémas de circulation du fluide, de puissance et de commande, ainsi que la
 sont dans `docs/schemas/` (TikZ/circuitikz, source unique `nomenclature.csv`), compilés par
 `python docs/schemas/construire.py`. Point ouvert : la lecture de l'état du bypass S2 (US-C2,
 « bypass journalisé ») demande un 2ᵉ pôle TBT et **une GPIO libre, encore à affecter** (aucune n'est
-réservée dans le brochage actuel ; à décider avant le schéma KiCad).
+réservée dans le brochage actuel ; à décider avant le schéma KiCad). **Levé le 02/12/2026 : GPIO5.**
+
+## 7 quater. Portail captif et étiquette QR (03/12/2026)
+
+Le point d'accès « CF-DDF » est un portail captif : `DNSServer` répond 192.168.4.1 à tous les noms
+et `ddf/web/portail.cpp` redirige les tests de connexion (Android `generate_204`, Apple
+`hotspot-detect.html`, Windows `connecttest.txt`, Firefox `success.txt`) vers le tableau de bord.
+Les accès par adresse IP (AP ou WiFi du site) et par `cf-ddf(.local)` ne sont jamais redirigés.
+Étiquette QR du coffret : `docs/etiquette/gen_etiquette.py` (mot de passe lu dans `secrets.h`).
+
+## 7 ter. Carte électronique (02/12/2026 ; schéma KiCad retiré le 04/12/2026)
+
+La carte est montée sur une **plaque d'essai perforée en
+bakélite 10 x 20 cm, très basse tension seule** (mise à jour du 03/12/2026, pas de circuit
+imprimé) : ESP32 enfiché, adaptations, borniers à vis pour toutes les arrivées, zones disposées
+comme le banc de capteurs velxio.dev (`docs/schemas/plaques/`). Le 230 V
+(Q1, F1–F3, RV1, HLK-10M05, KM1, module relais, module opto) reste dans le coffret de l'armoire.
+Le schéma KiCad et le générateur du plan de plaque sont retirés pour l'instant (historique git, commit
+7ad1d78) : à refaire après validation du câblage par l'encadreur, avec le réseau de l'ILS et le
+tirage de l'opto du 04/12/2026. Plan de plaque figé : `docs/schemas/plaques/cablage_plaque.md`.
 
 ## 8. Retrait du PCF8574 (29/11/2026)
 
@@ -118,4 +143,4 @@ Le PCF8574 avait été ajouté quand les 5 MAX31865 occupaient 5 broches de sél
 partagent un seul fil (GPIO13) : les GPIO libérées suffisent pour le buzzer (25), le voyant (26),
 l'ILS (39/VN) et l'opto (14). Un composant de moins à trouver au Cameroun (aucune source datée
 trouvée), un câblage plus simple et, en simulation, plus de composant personnalisé.
-GPIO39 est une entrée seule sans tirage interne : le tirage 10 kΩ de l'ILS est indispensable.
+GPIO39 est une entrée seule sans tirage interne : le 100 kΩ côté carte ramène un câble d'ILS absent à 0 V (invalide).

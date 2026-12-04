@@ -18,6 +18,7 @@ enum class ActionWeb : unsigned char {
   ETALONNER,
   ACQUITTER,
   GERER_CONTACTS,
+  REARMER,  // US-C1 CA3 : levée du verrouillage de sûreté
 };
 
 bool autoriser(Role role, ActionWeb action);

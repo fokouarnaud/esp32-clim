@@ -168,6 +168,22 @@ void test_voie_invalide_leve_f10_avant_la_matrice() {
   TEST_ASSERT_TRUE(s.voieEnDefaut == CodeVoie::P_BP);
 }
 
+// Porte et dégivrage pilotent F8 et les inhibitions : capteur absent -> F10 (US-B3), jamais
+// « porte fermée » ou « pas de dégivrage » supposés.
+void test_porte_ou_degivrage_invalide_leve_f10() {
+  const CodeVoie voies[] = {CodeVoie::PORTE, CodeVoie::DEGIV};
+  for (CodeVoie v : voies) {
+    MoteurDiagnostic m(params());
+    long t = demarrer(m);
+    Echantillon e = echantillon();
+    e.ts = t;
+    e.m(v) = mesureInvalide();
+    const SortieDiagnostic s = m.evaluer(e, vecteur(NORMAL), true);
+    assertEtat(EtatDiagnostic::SUSPECT, CodeDefaut::F10, s);
+    TEST_ASSERT_TRUE(s.voieEnDefaut == v);
+  }
+}
+
 void test_f10_confirme_meme_pendant_le_degivrage() {
   MoteurDiagnostic m(params());
   long t = demarrer(m);
@@ -234,6 +250,7 @@ int main() {
   RUN_TEST(test_defaut_confirme_conserve_pendant_une_inhibition);
   RUN_TEST(test_fonctionnement_sain_ne_donne_aucun_defaut);
   RUN_TEST(test_voie_invalide_leve_f10_avant_la_matrice);
+  RUN_TEST(test_porte_ou_degivrage_invalide_leve_f10);
   RUN_TEST(test_f10_confirme_meme_pendant_le_degivrage);
   RUN_TEST(test_humidite_invalide_ne_leve_pas_f10);
   RUN_TEST(test_reference_apprise_remplace_les_seuils_par_defaut);

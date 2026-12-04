@@ -1,5 +1,5 @@
 ﻿# Démonstration en console, filmée par OBS (rapport/outils/enregistrer_demos.py).
-# Usage : powershell -File demo_console.ps1 -Demo tests|campagne -Fin <fichier témoin>
+# Usage : powershell -File demo_console.ps1 -Demo tests|surete|campagne|alertes -Fin <fichier témoin>
 param([string]$Demo, [string]$Fin)
 
 $ErrorActionPreference = 'Continue'
@@ -48,7 +48,17 @@ elseif ($Demo -eq 'surete') {
   Commande 'pio test -e native -f test_controleur -v   # aucun defaut F1-F10 ne commande le relais'
   & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native -f test_controleur -v |
     Select-String -Pattern 'test_main.cpp:\d+:|test cases' | ForEach-Object { $_.Line -replace '^.*test_main.cpp:\d+: ', '  ' }
+  Commande 'pio test -e native -f test_source_capteurs -v   # capteur debranche (tension, pince, transmetteur) : invalide + F10, jamais de coupure'
+  & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native -f test_source_capteurs -v |
+    Select-String -Pattern 'tension|pince|transmetteur|test cases' | ForEach-Object { $_.Line -replace '^.*test_main.cpp:\d+: ', '  ' }
   Set-Location ..
+}
+elseif ($Demo -eq 'alertes') {
+  Titre 'Alertes sans internet : SMS, appel, SMS ETAT (SIM800L simule, vrai firmware)'
+  Write-Host '  Defaut F3 rejoue ; contacts factices ; un SMS ETAT recoit les mesures, un inconnu est ignore.'
+  Commande 'python simulation/alertes/lancer_banc_alertes.py 3 600'
+  python simulation/alertes/lancer_banc_alertes.py 3 600 | Where-Object { $_ -notmatch 'SIM800L : AT(E0|\+CMGF|\+CNMI)?$' } |
+    ForEach-Object { Write-Host $_; Start-Sleep -Milliseconds 350 }
 }
 elseif ($Demo -eq 'campagne') {
   Titre 'Campagne de simulation : 11 scenarios x 20 graines + 7 jours sains'
@@ -61,5 +71,5 @@ elseif ($Demo -eq 'campagne') {
 }
 Write-Host ''
 Write-Host '  Fin de la demonstration.' -ForegroundColor Green
-Start-Sleep -Seconds 6
-Set-Content -Path $Fin -Value 'ok'
+Set-Content -Path $Fin -Value 'ok'   # témoin écrit avant la pause : OBS s'arrête console encore ouverte
+Start-Sleep -Seconds 8

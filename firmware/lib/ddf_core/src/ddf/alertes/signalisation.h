@@ -21,7 +21,8 @@ class SignalisationLocale {
  public:
   EtatSignalisation evaluer(long t, const SortieDiagnostic& diag, const EtatSurete& surete);
 
-  // Bouton « silence » : coupe le buzzer 30 min ; un NOUVEAU défaut le réarme.
+  // Silence (acquittement web ou SMS « OK ») : coupe le buzzer 30 min ; un NOUVEAU défaut confirmé
+  // ou une NOUVELLE coupure de sûreté le réarme. Le voyant reste allumé tant que l'alarme dure.
   void couperBuzzer(long t);
 
  private:
@@ -29,6 +30,7 @@ class SignalisationLocale {
   long finSilence_ = 0;
   CodeDefaut defautSilencie_ = CodeDefaut::AUCUN;
   CodeDefaut dernier_ = CodeDefaut::AUCUN;
+  bool coupe_ = false;  // coupure de sûreté au cycle précédent (détection d'une nouvelle coupure)
 };
 
 constexpr std::size_t OLED_COLONNES = 21;  // SSD1306 128x64, police 6x8

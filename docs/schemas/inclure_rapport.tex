@@ -29,6 +29,25 @@
 \end{landscape}
 
 \subsection*{Nomenclature des composants}
-Les prix sont relevés en boutique ou en ligne avec source et date ; une case \og à relever\fg{}
-signifie qu'aucun prix vérifié n'est encore disponible.
+Les prix ont été relevés le 2 décembre 2026 sur les boutiques en ligne camerounaises, en
+privilégiant celles de Yaoundé (KOM\_Tech, KAMEU SHOPs) ; Composants Faciles (Douala) n'est retenu
+que pour les articles introuvables à Yaoundé. Chaque prix renvoie à une fiche produit capturée
+(annexe~B). Un prix marqué \textit{est.} est une estimation (lot ramené à l'unité, valeur voisine
+ou import) ; une case \og à relever\fg{} signifie qu'aucune offre n'a été trouvée en ligne.
 \input{\schemas nomenclature}
+
+Les achats chiffrés s'élèvent à \BudgetAchats{}~FCFA hors livraison, dont \BudgetEstime{}~FCFA
+d'estimations ; \BudgetARelever{} lignes restent à relever en boutique (tableau~\ref{tab:budget}).
+Le transmetteur de haute pression pèse à lui seul la moitié du budget : aucune offre 0--30~bar
+n'existe en ligne au Cameroun, et l'import (Ubuy, depuis les États-Unis) coûte environ
+73\,000~FCFA ; un fournisseur de matériel frigorifique de Yaoundé peut en proposer un à meilleur
+prix, à demander en boutique. Le seul transmetteur local (Composants Faciles, 0--12~bar) convient
+au régime normal de la BP (environ 1~bar) mais sature à l'arrêt, quand la BP remonte vers
+13~bar : un modèle 0--300~psi (20,7~bar) reste préférable. Le budget dépasse donc la cible de
+100\,000~FCFA (NF7) tant que ce transmetteur n'est pas trouvé localement.
+
+Par rapport au devis préliminaire de l'équipe (environ 70\,000~FCFA), trois choix diffèrent
+volontairement : le courant est mesuré par pinces SCT-013 (sans ouvrir le circuit 230~V) plutôt
+que par un ACS712 inséré en série ; les sondes DS18B20 sont des versions étanches à gaine inox,
+pas des boîtiers TO-92 ; et la nomenclature complète (alimentation, protections, GSM, affichage,
+journal) est chiffrée, ce que le devis ne faisait pas.

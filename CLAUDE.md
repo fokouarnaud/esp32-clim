@@ -36,4 +36,12 @@ fait foi. Toute proposition qui sort du périmètre doit être signalée, pas im
   composant personnalisé de simulation sans équivalent commercial.
 - Firmware : `pio run -e sim` / `pio run -e real` ; le moteur DDF ne dépend que de la HAL.
 - Site de cours ESP32 : identifiants demandés en session, **jamais** écrits dans un fichier.
+- Jeu de dépannage (US‑H3, **PRD‑8** et registre G1–G15 d'`AGENTS.md` ; citer `US-H3.x` dans les
+  commits, DoD PRD‑8.7) : `jeu/`, TypeScript sans framework +
+  esbuild → un seul `jeu/dist/index.html` hors‑ligne. **Ne jamais recopier** la matrice ni le
+  catalogue : regénérer `jeu/donnees/catalogue.json` avec `jeu/outils/extraire_catalogue.py` après
+  toute modification de `matrice.cpp`, `modele.cpp` ou `depannage.cpp`. La matrice firmware fait foi :
+  on ne la modifie pas pour le jeu. Figures avec le skill `anatomy`. Les indices terrain restent
+  « à valider par l'encadreur » tant qu'il ne les a pas relus. Le jeu ne passe jamais devant les US **M** de `v1.0.0`.
+  Publication : GitHub Pages par `.github/workflows/jeu-pages.yml` (push sur `main` touchant `jeu/`, après fusion de `develop`).
 - Git : travailler sur `develop` ; ne committer / taguer que sur demande explicite.

@@ -34,6 +34,10 @@ class EntreeAnalogique {
   virtual ~EntreeAnalogique() = default;
   virtual std::uint16_t lireBrut(int broche) = 0;  // 12 bits
   virtual float lireVolts(int broche) = 0;         // tension étalonnée (V)
+  // Tension lue avec le tirage interne vers la masse activé un instant (GPIO32/33 de l'ESP32) :
+  // une entrée reliée à un transmetteur bouge à peine, une entrée en l'air tombe à ~0 V.
+  // Par défaut (HAL sans ce tirage : simulation) : même valeur que lireVolts.
+  virtual float lireVoltsTireBas(int broche) { return lireVolts(broche); }
   // n échantillons bruts espacés de periodeUs (pour les valeurs efficaces 50 Hz).
   virtual void echantillonner(int broche, std::uint16_t* sortie, std::size_t n, unsigned periodeUs) = 0;
 };
@@ -51,6 +55,12 @@ class BrochesNumeriques {
  public:
   virtual ~BrochesNumeriques() = default;
   virtual bool lire(int broche) = 0;  // niveau logique lu
+  // Lecture avec le tirage interne imposé (haut ou bas) : une entrée en l'air suit ce tirage,
+  // une entrée reliée garde son niveau (test de présence de l'opto de dégivrage).
+  virtual bool lireAvecTirage(int broche, bool haut) {
+    (void)haut;
+    return lire(broche);
+  }
   virtual void ecrire(int broche, bool niveau) = 0;
 };
 

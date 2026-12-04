@@ -5,7 +5,7 @@ Sorties : rapport/img/diagramme_ph_r404a.png et rapport/figures/cycle_r404a_vale
 (macros LaTeX des grandeurs du cycle : le texte du rapport n'en recopie aucune à la main).
 
 Hypothèses (cycle type, à remplacer par les mesures du Ch5) : enceinte −18 °C,
-évaporation −28 °C, condensation 45 °C, surchauffe 10 K, sous-refroidissement 5 K,
+évaporation −28 °C, condensation 45 °C, surchauffe 10 °C, sous-refroidissement 5 °C,
 rendement isentropique du compresseur 0,65.
 """
 from pathlib import Path

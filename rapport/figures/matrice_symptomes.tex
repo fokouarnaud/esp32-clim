@@ -1,0 +1,58 @@
+% GÉNÉRÉ par rapport/outils/gen_matrice.py depuis le cœur ddf_core — ne pas éditer.
+\newcommand{\NbDefautsCoupure}{0}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Matrice symptômes -- défauts~: tendance attendue de chaque grandeur par rapport à la référence saine apprise ($\uparrow$ hausse, $\downarrow$ baisse, $=$ inchangée, \textcolor{gray}{$\cdot$} non discriminante)}\label{tab:matrice}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}>{\centering\arraybackslash}p{0.98cm}@{}}
+\toprule
+\textbf{Code} & \textbf{Défaut} & \makebox[0pt][l]{\rotatebox{60}{Tsat évap. (BP)}} & \makebox[0pt][l]{\rotatebox{60}{Tsat cond. (HP)}} & \makebox[0pt][l]{\rotatebox{60}{Surchauffe}} & \makebox[0pt][l]{\rotatebox{60}{Sous-refroid.}} & \makebox[0pt][l]{\rotatebox{60}{Approche cond.}} & \makebox[0pt][l]{\rotatebox{60}{$\Delta T$ refoul.}} & \makebox[0pt][l]{\rotatebox{60}{I comp. (norm.)}} & \makebox[0pt][l]{\rotatebox{60}{I ventil. évap.}} & \makebox[0pt][l]{\rotatebox{60}{T enceinte}} & \makebox[0pt][l]{\rotatebox{60}{U secteur}}\\
+\midrule
+\textbf{F1} & Manque de fluide / fuite & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & $=$ & $\uparrow$ & $=$\\
+\rowcolor{vertclair}\textbf{F2} & Surcharge de fluide & $\uparrow$ & $\uparrow$ & $\downarrow$ & $\uparrow$ & $\uparrow$ & $\downarrow$ & $\uparrow$ & $=$ & \textcolor{gray}{$\cdot$} & $=$\\
+\textbf{F3} & Mauvaise condensation & $\uparrow$ & $\uparrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\uparrow$ & $\uparrow$ & $\uparrow$ & $=$ & $\uparrow$ & $=$\\
+\rowcolor{vertclair}\textbf{F4} & Évaporateur givré ou encrassé & $\downarrow$ & $\downarrow$ & $\downarrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\downarrow$ & $\downarrow$ & $=$ & $\uparrow$ & $=$\\
+\textbf{F5} & Ventilateur évaporateur HS & $\downarrow$ & $\downarrow$ & $\downarrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\downarrow$ & $\downarrow$ & $\downarrow$ & $\uparrow$ & $=$\\
+\rowcolor{vertclair}\textbf{F6} & Capillaire obstrué (mauvaise détente) & $\downarrow$ & \textcolor{gray}{$\cdot$} & $\uparrow$ & $\uparrow$ & \textcolor{gray}{$\cdot$} & $\uparrow$ & $\downarrow$ & $=$ & $\uparrow$ & $=$\\
+\textbf{F7} & Compresseur inefficace (mauvaise compression) & $\uparrow$ & $\downarrow$ & \textcolor{gray}{$\cdot$} & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & $=$ & $\uparrow$ & $=$\\
+\rowcolor{vertclair}\textbf{F8} & Isolation / porte / joint & $\uparrow$ & \textcolor{gray}{$\cdot$} & $\uparrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $=$ & $\uparrow$ & $=$\\
+\textbf{F9} & Sous-tension / coupure secteur & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\uparrow$ & \textcolor{gray}{$\cdot$} & \textcolor{gray}{$\cdot$} & $\downarrow$\\
+\rowcolor{vertclair}\textbf{F10} & Défaut capteur & \multicolumn{10}{>{\raggedright\arraybackslash}p{9.6cm}}{\textit{règle dédiée~: toute voie invalide lève F10 et désactive les règles qui l'utilisent}}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.25}
+\caption{Fiche de dépannage des défauts (1/2)~: causes, conséquences et action (catalogue du firmware, affiché sur la page web et envoyé par SMS)}\label{tab:fiches}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule \textbf{Défaut} & \textbf{Causes} & \textbf{Conséquences} & \textbf{Action de dépannage}\\
+\midrule
+\textbf{F1} Manque de fluide / fuite\newline\textcolor{gray}{alerte} & Fuite sur raccord, brasure, vanne Schrader ou échangeur~; charge initiale insuffisante. & Froid insuffisant, remontée de température des produits, surchauffe et usure du compresseur, perte de marchandise. & Rechercher la fuite (détecteur, eau savonneuse), réparer, tirer au vide, recharger en R404A à la masse.\\
+\rowcolor{vertclair}\textbf{F2} Surcharge de fluide\newline\textcolor{gray}{alerte} & Charge excessive lors d'un appoint. & HP élevée, surconsommation, risque de coups de liquide au compresseur. & Récupérer l'excédent de fluide et ajuster la charge à la masse constructeur.\\
+\textbf{F3} Mauvaise condensation\newline\textcolor{gray}{alerte} & Condenseur encrassé (manque d'entretien), ventilateur condenseur HS, air chaud recyclé, local trop chaud. & HP et température de refoulement élevées, surconsommation, déclenchement pressostat HP, usure compresseur. & Nettoyer le condenseur, vérifier le ventilateur condenseur, dégager la circulation d'air.\\
+\rowcolor{vertclair}\textbf{F4} Évaporateur givré ou encrassé\newline\textcolor{gray}{alerte} & Dégivrage inefficace (résistance, minuterie), manque d'entretien, porte souvent ouverte. & Échange thermique réduit, BP basse, température enceinte qui remonte, retour de liquide. & Lancer un dégivrage manuel, contrôler résistance et minuterie, nettoyer l'évaporateur.\\
+\textbf{F5} Ventilateur évaporateur HS\newline\textcolor{gray}{alerte} & Moteur grillé, condensateur, hélice bloquée par la glace, alimentation coupée. & Plus de brassage d'air, prise en glace de l'évaporateur, température enceinte qui remonte. & Contrôler alimentation et bobinage du moteur, libérer l'hélice, remplacer le moteur.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.25}
+\caption{Fiche de dépannage des défauts (2/2)~: causes, conséquences et action (catalogue du firmware, affiché sur la page web et envoyé par SMS)}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule \textbf{Défaut} & \textbf{Causes} & \textbf{Conséquences} & \textbf{Action de dépannage}\\
+\midrule
+\textbf{F6} Capillaire obstrué (mauvaise détente)\newline\textcolor{gray}{alerte} & Humidité (bouchon de glace), impuretés, filtre déshydrateur saturé. & Évaporateur sous-alimenté, BP très basse, froid insuffisant, compresseur en surchauffe. & Remplacer le filtre déshydrateur, souffler ou remplacer le capillaire, tirer au vide, recharger.\\
+\rowcolor{vertclair}\textbf{F7} Compresseur inefficace (mauvaise compression)\newline\textcolor{gray}{alerte} & Clapets usés ou cassés, usure mécanique, manque d'huile. & Débit insuffisant, BP haute et HP basse, froid insuffisant, consommation inutile. & Contrôler le taux de compression et le courant, remplacer le compresseur si confirmé.\\
+\textbf{F8} Isolation / porte / joint\newline\textcolor{gray}{alerte} & Porte ouverte ou mal fermée, joint de porte abîmé, panneau ou isolation dégradée. & Entrée d'air chaud et humide, givrage rapide, fonctionnement continu, remontée de température. & Fermer la porte, contrôler et remplacer le joint, inspecter l'isolation.\\
+\rowcolor{vertclair}\textbf{F9} Sous-tension / coupure secteur\newline\textcolor{gray}{critique} & Réseau instable, chute de tension, coupure d'alimentation. & Surintensité et échauffement du moteur, arrêt du froid, perte de marchandise si prolongée. & Vérifier la tension, installer un régulateur ou une protection de tension, prévoir un secours.\\
+\textbf{F10} Défaut capteur\newline\textcolor{gray}{alerte} & Sonde débranchée ou coupée, convertisseur en défaut, mesure hors plage. & Diagnostic non fiable sur les règles utilisant cette voie. & Contrôler le câblage et la sonde signalée, remplacer si nécessaire.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.25}
+\caption{Fiche des trois coupures de sûreté~: seules conditions qui ouvrent le relais du compresseur (catalogue du firmware, affiché sur l'écran OLED et la page web)}\label{tab:fiche-surete}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule \textbf{Coupure} & \textbf{Déclenchement} & \textbf{Causes probables} & \textbf{Défauts à rechercher} & \textbf{Action}\\
+\midrule
+\textbf{HP\_MAX}\newline Haute pression excessive & HP au-dessus du seuil hp\_max\_bar (26,0 bar en R404A), confirmée & Condenseur encrassé~; ventilateur condenseur arrêté~; local trop chaud ou mal aéré~; surcharge en fluide ou incondensables & F3, F2 & Nettoyer le condenseur, vérifier son ventilateur et l'aération du local~; si la HP reste haute condenseur propre, contrôler la charge au manifold (F2)\\
+\rowcolor{vertclair}\textbf{I\_MAX}\newline Surintensité compresseur & Courant compresseur au-dessus du seuil i\_max (8 A par défaut), confirmé & Compresseur qui force (HP élevée)~; grippage mécanique~; condensateur ou relais de démarrage défectueux~; tension basse & F7, F3 & Contrôler condensateur et relais de démarrage, mesurer le courant au démarrage et en marche, vérifier la HP~; compresseur grippé~: remplacement par le frigoriste\\
+\textbf{U\_MIN}\newline Sous-tension secteur sévère & Tension secteur sous le seuil u\_min (180 V par défaut), confirmée & Réseau instable ou délestage~; coupure partielle en amont~; prise ou câble sous-dimensionné & F9 & Attendre le retour de la tension (réarmement automatique après l'anti-court-cycle de 5 min)~; si fréquent, installer un régulateur de tension et vérifier prise et câble\\
+\bottomrule
+\end{tabularx}
+\end{table}

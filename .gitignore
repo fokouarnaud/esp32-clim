@@ -99,6 +99,7 @@ firmware/include/secrets.h
 
 # Paquets Velxio generes (simulation/preparer_velxio.py)
 simulation/velxio/*.zip
+simulation/velxio/*.vlx
 .playwright-mcp/
 simulation/velxio/*.png
 firmware/include/sondes.h
@@ -111,7 +112,16 @@ rapport/*.pdf
 rapport/outils/_build/
 rapport/article/*.pdf
 simulation/campagne/_build/
+simulation/tableau_web/_build/
+simulation/alertes/_build/
 
 # Vidéos de démonstration (OBS) et présentation qui les embarque : volumineuses, régénérables
 rapport/videos/
 rapport/presentation_demonstrations.pptx
+
+docs/schemas/plaques/_build/
+# Étiquette du coffret avec le VRAI mot de passe WiFi (secrets.h) : jamais versionnée
+docs/etiquette/_build/
+
+# Jeu de dépannage (US-H3) : fichier unique construit, jamais versionné
+jeu/dist/

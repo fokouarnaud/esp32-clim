@@ -18,7 +18,7 @@ firmware/
 │   ├── surete/               coupure HP / I / U, anti-court-cycle, verrouillage, relais fail-safe, journal de sûreté
 │   ├── alertes/              SMS et appels (SIM800L), buzzer / voyant / OLED, signes de vie
 │   ├── journal/              CSV PRD-4, historique, export, tampon et surveillance microSD
-│   └── web/                  routes HTTP, authentification, audit, JSON d'état, réseau AP/STA
+│   └── web/                  page du smartphone, routes HTTP, authentification, audit, JSON d'état, réseau AP/STA
 ├── test/test_<module>/       tests Unity (pio test -e native), un dossier par module
 └── outils/verifier_ddf_identique.sh   preuve que ddf/ est identique entre sim et real
 ```
@@ -37,7 +37,7 @@ firmware/
 ## Commandes
 
 ```sh
-pio test -e native          # 326 tests (Windows : g++ de PlatformIO dans le PATH, voir ../docs/reproduire_demos.md)
+pio test -e native          # 353 tests (Windows : g++ de PlatformIO dans le PATH, voir ../docs/reproduire_demos.md)
 pio run -e real             # firmware de l'armoire
 pio run -e sim              # scénario pour Velxio (-DSCENARIO=n)
 sh outils/verifier_ddf_identique.sh

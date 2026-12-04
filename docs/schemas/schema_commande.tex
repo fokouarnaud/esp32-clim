@@ -8,7 +8,7 @@
   sig/.style={tbt, font=\scriptsize, align=left}]
 
   % ---------- Rails 230 V ----------
-  \draw[line width=1pt] (-0.4,11) node[left, align=right]{$L_{cde}$\\(après $F_1$)} -- (10.2,11);
+  \draw[line width=1pt] (-0.4,11) node[left, align=right]{$L_{cde}$\\(après $F_1$,\\sect. porte-fus. 2P)} -- (10.2,11);
   \draw[line width=1pt] (-0.4,0) node[left]{$N_{cde}$} -- (10.2,0);
 
   % ---------- Branche 1 : moteur de la minuterie de dégivrage ----------
@@ -46,25 +46,25 @@
 
   % ---------- Étage de commande de K1 (carte CF-DDF, 5 V) ----------
   \begin{scope}[color=tbt]
-    \draw[line width=1pt] (12.0,10.6) node[left]{+5\,V} -- (17.2,10.6);
-    \node[bobine, draw=tbt, text=tbt] (k1) at (15,8.8) {$K_1$};
-    \node[anchor=west, align=left, text=tbt] at (15.65,8.8) {JQC-3FF-S-Z 5\,V\\69\,$\Omega$, 71\,mA};
-    \draw (15,10.6) node[circ]{} -- (k1.north);
-    \draw (15,10.0) node[circ]{} -- (13.4,10.0) to[D, l_={$D_1$ 1N4007}, invert] (13.4,7.6) -- (15,7.6) node[circ]{};
-    \draw (k1.south) -- (15,7.1);
-    \node[npn, anchor=C] (q3) at (15,7.1) {};
-    \node[anchor=west, text=tbt] at ($(q3.E)+(0.15,0.35)$) {$Q_3$ 2N2222};
-    \draw (q3.E) -- ++(0,-0.4) node[ground]{};
-    \draw (q3.B) -- (13.6,6.35) node[circ]{} to[R, l_={$R_1$ 470\,$\Omega$}] (12.1,6.35) to[short, -o] (11.7,6.35)
+    % Module relais K1 (dans le coffret) : bobine 5 V + transistor + diode de roue libre intégrés
+    \node[bloctbt, minimum width=3.4cm, minimum height=2.6cm, align=center] (mod) at (15.4,8.4)
+         {\textbf{Module relais $K_1$}\\JQC-3FF-S-Z 5\,V\\(transistor et diode\\intégrés,\\déclenchement haut)};
+    \draw (mod.north) -- (15.4,10.6) node[above]{+5\,V (VCC)};
+    \draw (mod.south) -- (15.4,6.4) node[ground]{};
+    \node[anchor=north west, text=tbt, font=\scriptsize] at (15.5,6.9) {GND};
+    \draw (mod.west) -- (13.0,8.4) node[circ]{} -- (12.2,8.4) to[short, -o] (11.8,8.4)
           node[below, align=center]{GPIO2\\(actif haut)};
-    \draw (13.6,6.35) to[R, l={$R_2$ 10\,k$\Omega$}] (13.6,4.6) node[ground]{};
+    \node[above, text=tbt, font=\scriptsize] at (13.9,8.4) {IN};
+    \draw (13.0,8.4) to[R, l_={$R_2$ 10\,k$\Omega$}] (13.0,5.8) node[ground]{};
+    \node[anchor=north, text=tbt, font=\scriptsize, align=center] at (13.0,5.3) {$R_2$ sur la plaque D\\(bornier J4)};
+    \draw[dashed] (mod.north east) ++(0,-0.2) -- ++(0.9,0) node[right, align=left, font=\scriptsize]{contact NF\\(branche 2)};
   \end{scope}
   \node[bloctbt, text width=5.6cm, align=left, anchor=north west] at (11.6,3.9) {%
     \textbf{Fail-safe} : ESP32 hors tension, en reset ou planté $\Rightarrow$ GPIO2 en haute impédance,
-    $R_2$ bloque $Q_3$, $K_1$ au repos, contact NF fermé $\Rightarrow$ compresseur autorisé.\\[2pt]
+    $R_2$ maintient IN au niveau bas, $K_1$ au repos, contact NF fermé $\Rightarrow$ compresseur autorisé.\\[2pt]
     \textbf{Coupure} uniquement sur HP excessive, surintensité compresseur ou sous-tension sévère
     confirmées (US-C1) ; anti-court-cycle $\geq$ 5\,min, verrouillage après 3 coupures/h.\\[2pt]
-    \textbf{S2} : 2\textsuperscript{e} pôle TBT pour la lecture du bypass (US-C2) : GPIO à affecter (point ouvert).};
+    \textbf{S2} : 2\textsuperscript{e} pôle TBT pour la lecture du bypass (US-C2), sur GPIO5 (tirage 10\,k$\Omega$).};
 
   % ---------- Avertissement ----------
   \node[anchor=north west, acompleter, align=left] at (-0.4,-1.3)

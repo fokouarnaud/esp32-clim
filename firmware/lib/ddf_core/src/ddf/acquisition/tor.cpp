@@ -10,8 +10,10 @@ void EsTor::appliquerSorties(bool buzzer, bool voyant) {
 }
 
 EntreesTor EsTor::lireEntrees() {
-  // ILS vers GND avec tirage haut : 1 = porte ouverte ou fil coupé. Opto PC817 : 0 = passant.
-  return EntreesTor{broches_.lire(b_.porte), !broches_.lire(b_.degivrage)};
+  // Opto PC817 : 0 = passant. Lecture au tirage bas puis haut (on finit au tirage haut).
+  const bool bas = broches_.lireAvecTirage(b_.degivrage, false);
+  const bool haut = broches_.lireAvecTirage(b_.degivrage, true);
+  return EntreesTor{!haut, bas == haut};
 }
 
 }  // namespace ddf

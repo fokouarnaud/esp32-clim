@@ -30,6 +30,7 @@ struct BrochageReel {
   int adcICmp = 34;
   int adcIVev = 35;
   int adcUSec = 36;  // VP
+  int adcPorte = 39;  // VN : ILS de porte lu en tension (ADC1_CH3)
 };
 
 struct ConfigCapteurs {
@@ -40,6 +41,27 @@ struct ConfigCapteurs {
   float coefICmp = 0.0081f;  // A par code ADC (SCT-013-030, à étalonner)
   float coefIVev = 0.0016f;  // A par code ADC (SCT-013-005, à étalonner)
   float coefUSec = 0.41f;    // V par code ADC (ZMPT101B, à étalonner)
+  // ZMPT101B alimenté en 3,3 V : sortie centrée sur ~1,65 V (code ~2000 à 11 dB). Hors de
+  // 0,9-2,5 V de moyenne, le module est débranché ou non alimenté -> U_SEC invalide (F10).
+  FenetreAlternatif milieuUSec{1100, 3000};
+  // SCT-013 : sortie centrée sur le point milieu du pont 15 k / 10 k (~1,3 V, code ~1640 à 11 dB).
+  // Hors de 0,8-2,1 V de moyenne, pince ou pont absent -> I_CMP / I_VEV invalides (F10), jamais 0 A.
+  FenetreAlternatif milieuICmp{1000, 2600};
+  FenetreAlternatif milieuIVev{1000, 2600};
+  // Sous 80 V l'alimentation HLK-10M05 (entrée 100-240 V AC) ne tient plus l'ESP32 : une lecture
+  // plus basse ne peut venir que du capteur ; la sous-tension réelle (U_MIN 150-210 V) reste mesurée.
+  float uPlausibleMinV = 80.0f;
+  // Transmetteur de pression : avec le tirage interne (~45 kohm) vers la masse, une entrée reliée
+  // garde au moins ~0,24 V (0 bar : 0,5 V x 0,545, un peu abaissé) ; en dessous de ce seuil, entrée
+  // en l'air (transmetteur absent, carte nue) -> P_HP / P_BP invalides (F10).
+  float vEntreeEnLAirMax = 0.10f;
+  // ILS de porte (GPIO39) : 10 k vers 3,3 V et ILS + 10 k vers la masse CÔTÉ ILS (câble 3 fils),
+  // 100 k vers la masse côté carte. Fermée ~1,57 V ; ouverte ~3,0 V ; câble absent ou coupé ~0 V.
+  float vPorteAbsenteMax = 0.5f;   // en dessous : PORTE invalide (F10)
+  float vPorteOuverteMin = 2.3f;   // au-dessus : porte ouverte
+  // Dégivrage électrique : plusieurs par jour (minuterie). Aucun vu depuis 24 h : opto non raccordé
+  // côté 230 V, ou minuterie en panne -> DEGIV invalide (F10, à contrôler sur place).
+  long degivrageMaxAbsentS = 24L * 3600L;
   std::size_t nEchantillonsRms = 200;
   unsigned periodeEchantillonUs = 200;  // 200 x 200 µs = 40 ms = 2 périodes à 50 Hz
 };
@@ -57,7 +79,8 @@ class SourceCapteurs : public SourceMesures {
   Echantillon lire(long t) override;
 
  private:
-  Mesure efficace(int broche, float coefficient);
+  Mesure efficace(int broche, float coefficient, const FenetreAlternatif& milieu);
+  Mesure tension(int broche);
 
   Ds18b20Bus sondes_;
   AffectationSondes affectation_;
@@ -67,6 +90,8 @@ class SourceCapteurs : public SourceMesures {
   BrochageReel b_;
   ConfigCapteurs c_;
   Voie voies_[NB_VOIES];
+  bool premiereLecture_ = true;
+  long dernierDegivrage_ = 0;  // dernier dégivrage vu (ou 1re lecture)
 };
 
 }  // namespace ddf

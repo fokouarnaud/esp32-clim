@@ -54,6 +54,9 @@ class ControleurDdf {
   void definirReference(const ReferenceSaine& ref);
   void definirContacts(const std::vector<Contact>& contacts);
   void acquitter();  // US-D1 CA4
+  // US-C1 CA3 : réarmement manuel après verrouillage (3 coupures/h), sur place uniquement
+  // (console USB ou page web admin). La sûreté reste maître : HP encore excessive = toujours coupé.
+  void reamorcerSurete();
 
   ResultatCycle cycle(long t);
 
