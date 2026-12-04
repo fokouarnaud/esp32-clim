@@ -231,3 +231,17 @@ def test_les_pages_html_sont_revalidees_a_chaque_visite(client):
     for url in (reverse("carte"), reverse("connexion")):
         cc = client.get(url)["Cache-Control"]
         assert "no-cache" in cc and "private" in cc, (url, cc)
+
+
+def _donnees_figure(html):
+    import json
+    return json.loads(re.search(r'<script id="etat-figure" type="application/json">(.*?)</script>', html, re.S).group(1))
+
+
+def test_n0_montre_l_armoire_saine_en_entier_les_autres_niveaux_masquent(client):
+    """N0 apprend le cycle sain : évaporateur (liquide, givre) visible d'emblée. Ailleurs, le voir est un indice payant."""
+    m = jouer(client, "N0")
+    assert _donnees_figure(client.get(reverse("manche", args=[m.pk])).content.decode())["tout_visible"] is True
+    client.post(reverse("examen"))
+    ex = Manche.objects.latest("debut")
+    assert _donnees_figure(client.get(reverse("manche", args=[ex.pk])).content.decode())["tout_visible"] is False

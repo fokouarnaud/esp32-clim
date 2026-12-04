@@ -116,7 +116,7 @@
 
   /** Organes déjà touchés ou regardés : lus dans le panneau d'indices (boutons marqués « vu »). */
   const revele = () => {
-    if (!donnees.interactif) return null;
+    if (!donnees.interactif || donnees.tout_visible) return null;  // N0 : l'armoire saine se voit en entier
     const lire = (fam) => new Set([...document.querySelectorAll(`#contenu-${fam} [data-ouvert]`)].map((b) => b.dataset.cible));
     return { toucher: lire("toucher"), visuel: lire("visuel") };
   };

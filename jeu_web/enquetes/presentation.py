@@ -24,9 +24,10 @@ def figure_svg() -> str:
     return (Path(__file__).parent / "templates" / "enquetes" / "_figure.svg").read_text(encoding="utf-8")
 
 
-def _figure(etat: dict, revele: dict | None = None, interactif: bool = False) -> dict:
+def _figure(etat: dict, revele: dict | None = None, interactif: bool = False, tout_visible: bool = False) -> dict:
+    """tout_visible : figure entière d'emblée (N0, cycle sain) ; sinon, en manche, un organe se voit une fois regardé."""
     return {"svg": mark_safe(figure_svg()), "donnees": {"etat": etat, "titre": profil_titre(etat), "revele": revele,
-                                                        "interactif": interactif}}
+                                                        "interactif": interactif, "tout_visible": tout_visible}}
 
 
 def figure_reference() -> dict:
@@ -188,7 +189,7 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
         "remplie": f"{e.etat.points / regles['budget_points']:.3f}", "panneaux": panneaux, "onglet": onglet,
         "journal": _journal(e), "debut": int((examen.debut if examen else m.debut).timestamp() * 1000),
         "cas": [(c, textes.libelle_cas(c)) for c in CODES_CAS], "actions": actions,
-        "figure": _figure(e.figure, revele, interactif=True),
+        "figure": _figure(e.figure, revele, interactif=True, tout_visible=not examen and e.niveau.type == "bases"),
     }
 
 
