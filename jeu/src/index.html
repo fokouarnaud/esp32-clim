@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire.">
+<title>Enquêtes au capillaire : dépannage F1 à F10</title>
+<style>/*CSS*/</style>
+</head>
+<body class="iso">
+<a class="lien-evitement" href="#principal">Aller au contenu</a>
+<header class="entete">
+  <button class="marque" type="button" data-action="carte" aria-label="Retour à la carte des niveaux">
+    <span class="marque-logo" aria-hidden="true">F</span>
+    <span class="marque-nom">Enquêtes au capillaire</span>
+  </button>
+  <p class="entete-progres" data-progres aria-live="polite"></p>
+</header>
+<main id="principal" class="principal" tabindex="-1"></main>
+<p class="bandeau-validation" role="note">Contenu pédagogique en cours de validation par l'encadreur.</p>
+
+<!-- Vue 1 : carte des niveaux (US-H3.2) -->
+<template id="tpl-carte">
+  <section class="carte" aria-labelledby="titre-carte">
+    <div class="carte-tete">
+      <div class="carte-intro">
+        <h1 id="titre-carte">Trouvez la panne avant qu'elle coûte le stock.</h1>
+        <p>Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le défaut et l'action.</p>
+        <button class="bouton bouton-principal" type="button" data-suivant></button>
+      </div>
+      <figure class="scene carte-figure">
+        <div class="scene-figure" data-figure></div>
+        <figcaption class="scene-legende">L'armoire en fonctionnement normal : la référence de chaque enquête.</figcaption>
+      </figure>
+    </div>
+    <div class="carte-groupes" data-groupes></div>
+  </section>
+</template>
+
+<template id="tpl-groupe">
+  <section class="groupe">
+    <h2 class="groupe-titre" data-titre></h2>
+    <p class="groupe-aide" data-aide></p>
+    <ol class="tuiles" data-tuiles></ol>
+  </section>
+</template>
+
+<template id="tpl-tuile">
+  <li>
+    <button class="tuile" type="button" data-niveau>
+      <span class="tuile-code" data-code></span>
+      <span class="tuile-titre" data-titre></span>
+      <span class="tuile-etat" data-etat></span>
+    </button>
+  </li>
+</template>
+
+<!-- Vue 2 : enquête (US-H3.3, H3.4, H3.6) -->
+<template id="tpl-enquete">
+  <section class="enquete" aria-labelledby="titre-enquete">
+    <div class="enquete-barre">
+      <h1 id="titre-enquete" class="enquete-titre" data-titre></h1>
+      <div class="jauge" data-jauge role="meter" aria-label="Points restants" aria-valuemin="0">
+        <span class="jauge-texte" data-points></span>
+        <span class="jauge-piste" aria-hidden="true"><span class="jauge-remplie" data-remplie></span></span>
+      </div>
+      <span class="chrono" data-chrono aria-label="Temps écoulé"></span>
+    </div>
+    <div class="enquete-corps">
+      <figure class="scene">
+        <div class="scene-figure" data-figure></div>
+        <figcaption class="scene-legende" data-legende>Touchez un organe de la figure, ou choisissez-le dans la liste.</figcaption>
+      </figure>
+      <div class="panneau">
+        <div class="onglets" role="tablist" aria-label="Familles d'indices" data-onglets></div>
+        <div class="onglet-contenu" data-contenu role="tabpanel"></div>
+        <section class="journal" aria-labelledby="titre-journal">
+          <h2 id="titre-journal" class="journal-titre">Ce que vous avez relevé</h2>
+          <ol class="journal-liste" data-journal aria-live="polite"></ol>
+          <p class="journal-vide" data-journal-vide>Aucun indice pour l'instant. Commencez par une mesure ou un toucher.</p>
+        </section>
+        <form class="conclusion" data-conclusion>
+          <h2 class="conclusion-titre">Votre diagnostic</h2>
+          <label class="champ">
+            <span class="champ-label">Défaut</span>
+            <select data-defaut required></select>
+          </label>
+          <label class="champ">
+            <span class="champ-label">Action de dépannage</span>
+            <select data-choix-action required></select>
+            <span class="champ-aide">Choisissez la première chose à faire sur place.</span>
+          </label>
+          <button class="bouton bouton-principal" type="submit">Valider</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</template>
+
+<!-- Vue 3 : résultat et fiche en 5 blocs (US-H3.5) -->
+<template id="tpl-resultat">
+  <section class="resultat" aria-labelledby="titre-resultat">
+    <div class="resultat-tete">
+      <p class="etoiles" data-etoiles></p>
+      <h1 id="titre-resultat" data-titre></h1>
+      <p class="resultat-detail" data-detail></p>
+      <div class="resultat-actions" data-actions></div>
+    </div>
+    <div class="resultat-corps">
+      <figure class="scene scene-revelee">
+        <div class="scene-figure" data-figure></div>
+        <figcaption class="scene-legende">L'armoire telle qu'elle était, tous indices révélés.</figcaption>
+      </figure>
+      <article class="fiche" data-fiche>
+        <h2 class="fiche-titre" data-fiche-titre></h2>
+        <section class="fiche-bloc"><h3>Ce qui se passe</h3><p data-physique></p></section>
+        <section class="fiche-bloc"><h3>Les symptômes attendus</h3><div data-symptomes></div></section>
+        <section class="fiche-bloc"><h3>Comment trancher</h3><p data-trancher></p></section>
+        <section class="fiche-bloc"><h3>Le dépannage</h3><ol data-actions-fiche></ol></section>
+        <section class="fiche-bloc fiche-idee"><h3>Idée reçue</h3><p class="idee-affirmation" data-idee></p><p data-correction></p></section>
+      </article>
+    </div>
+  </section>
+</template>
+
+<!-- Vue 4 : bilan d'examen (US-H3.7) -->
+<template id="tpl-bilan">
+  <section class="bilan" aria-labelledby="titre-bilan">
+    <h1 id="titre-bilan">Bilan de l'examen</h1>
+    <dl class="bilan-chiffres">
+      <div><dt>Bons diagnostics</dt><dd data-bonnes></dd></div>
+      <div><dt>Score</dt><dd data-score></dd></div>
+      <div><dt>Durée</dt><dd data-duree></dd></div>
+    </dl>
+    <h2>Matrice de confusion</h2>
+    <p class="bilan-aide">Lignes : panne réelle. Colonnes : votre réponse. La diagonale compte les bons diagnostics.</p>
+    <div class="tableau-defile"><table class="confusion" data-confusion></table></div>
+    <div class="resultat-actions">
+      <button class="bouton bouton-principal" type="button" data-action="export">Exporter en CSV</button>
+      <button class="bouton" type="button" data-action="carte">Retour à la carte</button>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-figure"><!--FIGURE--></template>
+<script id="donnees-figure" type="application/json">/*FIGURE_META*/</script>
+<script type="module">/*JS*/</script>
+</body>
+</html>

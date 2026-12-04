@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "valide_encadreur": false,
+ "source": "Brief F1/F6 du 04/12/2026, catalogue et matrice du firmware (catalogue.json) ; à relire par l'encadreur (US-H3.9)",
+ "fiches": {
+  "NORMAL": {
+   "physique": "Le compresseur aspire la vapeur de l'évaporateur et la refoule chaude au condenseur. Le fluide s'y condense puis se sous-refroidit de quelques °C. Le capillaire fait chuter la pression : le liquide bout sur presque toute la longueur de l'évaporateur et ressort légèrement surchauffé.",
+   "trancher": { "confusable": "F8", "critere": "Une enceinte qui remonte un peu après une ouverture de porte n'est pas une panne. Si toutes les grandeurs restent dans leur bande (=), ne concluez rien." },
+   "idee_recue": { "affirmation": "Un évaporateur légèrement givré est toujours un défaut.", "correction": "Faux : un voile de givre est normal en froid négatif. C'est une prise en glace qui bloque les ailettes qui signale un défaut (F4, F5)." }
+  },
+  "F1": {
+   "physique": "Il manque du fluide. Le peu de liquide qui arrive au capillaire bout dès l'entrée de l'évaporateur (givre au début seulement) ; le reste du serpentin ne voit que de la vapeur sèche qui se réchauffe, d'où une surchauffe très élevée. Le compresseur a peu de masse à comprimer : HP basse, courant faible, condenseur et filtre tièdes.",
+   "trancher": { "confusable": "F6", "critere": "Touchez le filtre et la sortie du condenseur : tièdes partout en F1, filtre très froid ou givré en F6. Le sous-refroidissement tranche : SC bas en F1 (pas de réserve de liquide), SC élevé en F6. Cherchez les traces d'huile aux brasures." },
+   "idee_recue": { "affirmation": "Le filtre est tiède parce que le liquide est fortement sous-refroidi.", "correction": "Faux, c'est l'inverse : SC est très faible en F1. Le filtre est tiède parce que presque aucun fluide chaud n'y circule, et le peu qui passe est un mélange de liquide et de bulles." }
+  },
+  "F2": {
+   "physique": "Trop de fluide : le condenseur se remplit de liquide, la HP et le sous-refroidissement montent. L'évaporateur est noyé jusqu'à la sortie : la surchauffe chute et l'aspiration peut givrer jusqu'au compresseur (risque de coup de liquide).",
+   "trancher": { "confusable": "F3", "critere": "Les deux font monter la HP. En F2 la surchauffe baisse et SC monte ; en F3 c'est l'approche condenseur qui monte (l'air ne refroidit plus le condenseur) et le refoulement chauffe." },
+   "idee_recue": { "affirmation": "Une aspiration givrée prouve que le système produit beaucoup de froid.", "correction": "Faux : du givre jusqu'au compresseur signale du liquide qui revient à l'aspiration (surchauffe trop basse), dangereux pour le compresseur." }
+  },
+  "F3": {
+   "physique": "Le condenseur n'évacue plus assez de chaleur (encrassé, ventilateur arrêté, air chaud recyclé). La température de condensation monte au-dessus de l'air : approche condenseur, HP, courant et refoulement augmentent.",
+   "trancher": { "confusable": "F2", "critere": "Regardez le condenseur et son ventilateur. Une approche condenseur élevée pointe F3 ; un SC élevé avec une surchauffe basse pointe F2." },
+   "idee_recue": { "affirmation": "Si la HP monte, il faut retirer du fluide.", "correction": "Faux : d'abord nettoyer le condenseur et vérifier son ventilateur. Retirer du fluide sur un condenseur encrassé crée un manque de fluide." }
+  },
+  "F4": {
+   "physique": "La glace bouche les ailettes de l'évaporateur : l'air ne passe plus, l'échange chute. La BP et la surchauffe baissent, l'enceinte remonte en température. Le ventilateur, lui, tourne.",
+   "trancher": { "confusable": "F5", "critere": "Les symptômes sont presque les mêmes. Le courant du ventilateur évaporateur tranche : normal en F4, nul ou anormal en F5. Contrôlez aussi la résistance de dégivrage." },
+   "idee_recue": { "affirmation": "Un évaporateur pris en glace a trop de froid, il faut monter le thermostat.", "correction": "Faux : la glace isole l'évaporateur. Il faut un dégivrage et contrôler la résistance et la minuterie de dégivrage." }
+  },
+  "F5": {
+   "physique": "Le ventilateur évaporateur ne brasse plus l'air : l'évaporateur reçoit peu de chaleur, la BP et la surchauffe baissent et il prend en glace. L'enceinte remonte faute de circulation d'air.",
+   "trancher": { "confusable": "F4", "critere": "Écoutez et regardez le ventilateur, mesurez son courant (I_VEV) : il chute en F5 et reste normal en F4." },
+   "idee_recue": { "affirmation": "Si l'évaporateur est glacé, la panne vient forcément du dégivrage.", "correction": "Pas forcément : un ventilateur à l'arrêt produit la même prise en glace. Vérifiez I_VEV avant de toucher au dégivrage." }
+  },
+  "F6": {
+   "physique": "Des impuretés, de l'huile altérée ou un bouchon d'humidité freinent le passage au filtre ou au capillaire. Le compresseur continue de refouler, le liquide s'accumule au condenseur (SC élevé). La détente commence à l'obstacle : le filtre devient très froid ou givre. L'évaporateur est sous-alimenté : BP très basse, surchauffe élevée.",
+   "trancher": { "confusable": "F1", "critere": "Filtre très froid ou givré et SC élevé : bouchon. Filtre et condenseur tièdes, SC bas, traces d'huile : fuite." },
+   "idee_recue": { "affirmation": "BP basse et surchauffe élevée veulent toujours dire manque de fluide.", "correction": "Faux : un capillaire ou un filtre bouché donne aussi ces deux symptômes. Le sous-refroidissement et le toucher du filtre font la différence." }
+  },
+  "F7": {
+   "physique": "Le compresseur pompe mal (clapets usés, usure) : il ne crée plus l'écart de pression. La BP reste haute, la HP basse, le débit et le courant baissent, le froid ne se fait plus.",
+   "trancher": { "confusable": "F1", "critere": "Les deux ont une HP basse et un courant faible. En F7 la BP est haute (le compresseur n'aspire pas) ; en F1 la BP est basse." },
+   "idee_recue": { "affirmation": "Un compresseur qui tourne et chauffe fonctionne.", "correction": "Faux : il peut tourner sans comprimer. Le taux de compression (HP/BP) et le courant le révèlent." }
+  },
+  "F8": {
+   "physique": "Porte mal fermée, joint abîmé ou isolation dégradée : l'air chaud et humide entre. L'enceinte remonte, l'évaporateur reçoit plus de chaleur (BP et surchauffe montent) et givre vite.",
+   "trancher": { "confusable": "F4", "critere": "En F8 la BP monte avec la charge et la porte ou le joint montrent le défaut ; en F4 la BP baisse car l'évaporateur est bouché par la glace." },
+   "idee_recue": { "affirmation": "Le joint de porte n'a pas d'effet sur le compresseur.", "correction": "Faux : l'air qui entre fait tourner le compresseur en continu et accélère le givrage de l'évaporateur." }
+  },
+  "F9": {
+   "physique": "La tension secteur baisse : le moteur du compresseur force, son courant monte et il chauffe. Prolongée, la sous-tension arrête le froid et peut griller le moteur.",
+   "trancher": { "confusable": "F3", "critere": "Le courant monte dans les deux cas. Mesurez la tension au voltmètre : basse en F9, normale en F3 où c'est la HP qui monte." },
+   "idee_recue": { "affirmation": "Une baisse de tension fait consommer moins de courant.", "correction": "Faux pour un moteur chargé : à puissance demandée égale, le courant augmente quand la tension baisse." }
+  },
+  "F10": {
+   "physique": "Une sonde est débranchée, coupée ou hors plage : sa mesure est invalide. Les grandeurs calculées à partir d'elle (Tsat, surchauffe, SC) le sont aussi. La machine peut être saine.",
+   "trancher": { "confusable": "F1", "critere": "Avant tout diagnostic, vérifiez qu'aucune voie n'est invalide. Une mesure absente n'est pas une mesure basse : ne concluez pas F1 sur une sonde muette." },
+   "idee_recue": { "affirmation": "Une valeur absente vaut zéro, donc la pression est nulle.", "correction": "Faux : une voie invalide n'est jamais 0. Elle est marquée invalide et les règles qui l'utilisent sont désactivées." }
+  }
+ }
+}

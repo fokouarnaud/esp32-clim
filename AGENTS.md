@@ -50,6 +50,30 @@ Ordre de priorité = ordre de livraison.
    nomenclature et prix FCFA) → Ch4 Réalisation (firmware, simulation, déploiement, dépannage) →
    Ch5 Résultats & discussion → Ch6 Perspectives phases 2–3 → Conclusion.
 
+**P1-bis — Jeu web de dépannage « armoire à capillaire » (US‑H3, Should, ne bloque pas `v1.0.0`)**
+— ajouté le 04/12/2026 (grill G1–G15). Public : élèves APC Froid & climatisation.
+- **Apprendre par enquêtes** à reconnaître NORMAL + F1–F10. Progression en niveaux, mécanique
+  inspirée de TypingClub (carte de leçons, 1 à 3 étoiles, 2 étoiles pour débloquer le niveau
+  suivant) : N0 bases (cycle, Tsat, SH, SC) → N1–N10 un défaut par niveau → paires confusables
+  (F1/F6, F4/F5, F2/F3, F7/F1, F8/F4) → examen aléatoire chronométré avec NORMAL comme piège.
+- **Une manche** : le joueur ouvre des indices, chacun coûte des points : mesures (les 10 grandeurs de
+  la matrice, valeur + ↑/=/↓), toucher (chaud/tiède/froid par organe), observation (givre partiel ou
+  total, huile, ventilateur arrêté, condenseur encrassé, porte), courbes temporelles. Il choisit
+  ensuite le défaut **et** l'action de dépannage. Les étoiles dépendent du bon défaut, du nombre d'indices, de la bonne
+  action et du temps.
+- **Figure isométrique interactive** (skill `anatomy`) : un seul circuit complet de l'armoire à
+  capillaire (compresseur, condenseur + ventilateur, filtre déshydrateur, capillaire, évaporateur
+  1,5 m + ventilateur, aspiration, porte, résistance de dégivrage, manifold). Chaque défaut pilote son
+  état animé : flux liquide/vapeur, front d'évaporation, givre, teintes thermiques, huile, arrêt
+  des ventilateurs. Les organes sont cliquables et l'évaporateur a un zoom.
+- **F9 et F10** : F9 se lit sur U_SEC ↓ et I_CMP ↑ (multimètre). En F10, le joueur doit repérer la
+  voie `invalide` avant tout autre diagnostic (leçon US‑B3).
+- **Fiche en 5 blocs** après chaque réponse : 1) physique organe par organe ; 2) symptômes ↑/=/↓
+  de la matrice ; 3) comment trancher face au défaut confusable ; 4) actions de dépannage du catalogue ;
+  5) idée reçue corrigée (ex. « filtre tiède en F1 parce que SC élevé » → faux, SC ↓).
+- **Rapport** : section « Outil pédagogique » au Ch4, fiches des 10 défauts en annexe (prolonge
+  US‑H2), essai auprès d'élèves au Ch5.
+
 **P2 — Phase 2 : IA embarquée + cloud de support (release `v2.0.0`)**
 10. Dataset **hybride** : réel étiqueté (sain + F3/F5/F8/F9/F10), simulé calibré (F1/F2/F6/F7),
     public si compatible ; validation finale sur données réelles uniquement.
@@ -111,9 +135,29 @@ SMS reçu ≤ 2 min après confirmation.
   diagramme enthalpique Python (CoolProp + matplotlib) ; schéma électronique KiCad retiré le
   04/12/2026 (à reprendre après validation du câblage).
 - **Terminologie** : « DDF (FDD) », taxonomie Katipamula & Brambley ; rédaction en français, niveau APC.
-- **Dépôt** : `firmware/`, `simulation/`, `rapport/` (= `tex_export_src` renommé, artefacts de
+- **Dépôt** : `firmware/`, `simulation/`, `jeu/` (US‑H3), `rapport/` (= `tex_export_src` renommé, artefacts de
   compilation ignorés), `docs/schemas/`, `reference/` ; travail sur `develop`, fusion dans `main`
   par jalon, tags `v1.0.0` / `v2.0.0`, branche `release/v1` conservée.
+- **Jeu de dépannage (US‑H3)** : page **statique**, sans serveur, sans base de données ni compte.
+  **Publication (décidée le 04/12/2026, révise G9)** : le même fichier est aussi publié sur GitHub Pages
+  (`https://fokouarnaud.github.io/esp32-clim/`) par le workflow `.github/workflows/jeu-pages.yml`
+  (construction depuis `develop`, aucun fichier construit versionné) ; il reste jouable hors‑ligne
+  une fois enregistré sur le téléphone.
+  Sources TypeScript sans framework dans `jeu/`, construites par esbuild en **un seul fichier**
+  `jeu/dist/index.html` (JSON, SVG, CSS et JS intégrés ; `jeu/dist/` ignoré par git). Il s'ouvre par
+  double-clic, 100 % hors‑ligne, fait ≤ 2 Mo et charge en ≤ 3 s sur un smartphone Android d'entrée de gamme. La progression
+  est gardée en `localStorage`. Tests de la logique avec `node --test`.
+  - Données : `jeu/donnees/catalogue.json` est **généré** depuis le C++ (`matrice.cpp`, `modele.cpp`,
+    `depannage.cpp`) par `jeu/outils/extraire_catalogue.py` ; un contrôle `--verifier` échoue si le JSON
+    est périmé. **La matrice firmware fait foi** ; les écarts avec le brief sont listés pour l'encadreur.
+  - Valeurs des manches : séries `simulation/resultats/series/scenario_*.csv`, avec un instant tiré au
+    hasard (graine affichée), **sans bruit ajouté** (révisé le 04/12/2026 : un bruit proportionnel créait
+    de faux symptômes, p. ex. U_SEC ↑ sur NORMAL) ; le diagnostic attendu de chaque manche = celui du
+    moteur DDF. `k_sigma`, `seuil_score`, planchers et courant nominal sont extraits du firmware.
+  - Indices terrain (toucher, visuel) : `jeu/donnees/indices_terrain.json`, sourcés (`livre.pdf`,
+    littérature), marqués « à valider par l'encadreur » tant qu'il ne les a pas relus.
+  - Accessibilité : un état n'est jamais codé par la seule couleur (icône + texte) ; jouable au clavier ;
+    animations coupées si « réduire les animations » est activé. Interface en français.
 - **Sources** : photos et `livre.pdf` de `reference/chambre_froide/`, PDF/ZIP de `reference/`,
   cours ESP32 en ligne (consulté via Playwright, cité, jamais copié mot pour mot).
 
@@ -132,6 +176,12 @@ SMS reçu ≤ 2 min après confirmation.
 - Plateformes cloud payantes (AWS IoT, Azure IoT, GCP) et services managés propriétaires.
 - Stocker identifiants, mots de passe ou numéros de SIM dans le dépôt.
 - Reproduire tel quel du texte ou des figures du cours en ligne.
+- **Jeu de dépannage (US‑H3)** : reproduire le visuel, la marque ou les leçons de TypingClub (seule sa
+  mécanique de progression est reprise) ; serveur, base de données, comptes ou classement en ligne ;
+  service de la page par l'ESP32 ; hébergement en ligne autre que GitHub Pages (seul retenu le 04/12/2026) ; framework UI (React, Vue…) ;
+  copie manuelle de la matrice ou du catalogue (toujours générés depuis le C++) ; modification de la
+  matrice firmware pour coller au jeu ; niveaux « ↑↑ / ↓↓ » ; deuxième modèle R404A en JavaScript ;
+  détendeur thermostatique, froid positif ou climatisation dans le jeu ; IA dans le jeu.
 
 ---
 
@@ -269,6 +319,15 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
   nomenclature chiffrée en FCFA et les résultats chiffrés vs critères d'acceptation.
 - **US‑H2 (M)** — En tant que lecteur, je veux une matrice symptômes‑causes‑conséquences‑actions des
   10 défauts, afin de l'utiliser comme fiche de dépannage.
+- **US‑H3 (S)** — En tant qu'élève APC, je veux un jeu web d'enquêtes progressives sur une armoire à
+  capillaire, afin d'apprendre à identifier NORMAL et F1–F10 et l'action de dépannage associée.
+  - CA1 : 11 cas jouables ; `catalogue.json` identique au C++ (contrôle `--verifier`) ; réponse
+    attendue de chaque manche = diagnostic du moteur DDF sur la même série.
+  - CA2 : fichier unique hors‑ligne ≤ 2 Mo, ≤ 3 s sur smartphone, aucune requête réseau ; captures
+    Playwright dans `docs/preuves/US-H3/`.
+  - CA3 : accessibilité (pas de couleur seule, clavier, animations réduites).
+  - CA4 : indices terrain et fiches relus par l'encadreur ; essai avec des élèves cité au Ch5.
+  - Découpée en US‑H3.1 à US‑H3.10 : voir **PRD‑8**.
 
 #### EPIC I — IA embarquée et cloud de support [P2]
 
@@ -413,6 +472,163 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 3. 72 h de fonctionnement avec coupures internet simulées : 0 perte de données après rejeu, diagnostic local ininterrompu.
 4. Dataset et modèle versionnés (hash), expérience reproductible depuis le dépôt.
 
+### PRD‑8. Jeu web de dépannage « armoire à capillaire » (US‑H3) — ajouté le 04/12/2026
+
+Issu de GOALS §1 P1‑bis, §2 « Jeu de dépannage », §3 et du registre G1–G15. Priorité **S** : le jeu
+ne passe jamais devant une US **M** de `v1.0.0` et ne fait pas partie du DoD Release `v1.0.0`.
+
+#### PRD‑8.1 Problème et valeur
+
+Les élèves connaissent le cycle frigorifique en théorie, mais confondent des défauts aux symptômes
+voisins (F1 fuite / F6 capillaire bouché, F4 givre / F5 ventilateur HS…). Ils raisonnent sur un
+indice isolé (« le filtre est tiède donc SC élevé ») au lieu de croiser mesures et observations.
+Le jeu les entraîne à mener une **enquête** comme au manifold, à conclure sur le défaut **et** sur
+l'action, puis il explique la physique. Indicateur clé : **taux de bon diagnostic à l'examen** et
+gain entre un premier passage et un passage après entraînement.
+
+#### PRD‑8.2 Personas
+
+| Persona | Rôle | Besoin principal |
+|---------|------|------------------|
+| **Élève APC** (Froid & clim) | Joue, apprend | Progresser pas à pas, comprendre pourquoi sa réponse est juste ou fausse |
+| **Formateur / encadreur** | Valide le contenu, fait jouer la classe | Contenu physiquement juste, aligné sur le moteur DDF ; examen sans triche facile |
+| **Jury** | Évalue le rapport | Voir le lien jeu ↔ matrice ↔ moteur, et le résultat de l'essai élèves |
+
+#### PRD‑8.3 User Stories
+
+- **US‑H3.1 (M¹) Données générées depuis le firmware** — En tant que formateur, je veux que le jeu
+  utilise la matrice et le catalogue du firmware, afin qu'il n'enseigne jamais autre chose que le moteur DDF.
+  - CA1 : `jeu/outils/extraire_catalogue.py` produit `jeu/donnees/catalogue.json` depuis `matrice.cpp`,
+    `modele.cpp`, `depannage.cpp` ; `--verifier` sort en erreur si le JSON diffère du C++.
+  - CA2 : le même script produit `jeu/donnees/series.json` depuis `simulation/resultats/series/scenario_*.csv`
+    (fenêtres hors inhibition, codes de voies PRD‑4).
+  - CA3 : pour chaque série, `diagnostic_attendu` = résultat du moteur (`simulation/resultats/resultats.csv`).
+- **US‑H3.2 (M¹) Carte des niveaux et progression** — En tant qu'élève, je veux une carte de niveaux
+  qui se débloquent, afin de progresser des bases vers l'examen.
+  - CA1 : niveaux N0 (bases), N1–N10 (un défaut), P1–P5 (paires F1/F6, F4/F5, F2/F3, F7/F1, F8/F4), EX (examen).
+  - CA2 : un niveau se débloque quand le précédent a obtenu ≥ `etoiles_deblocage` étoiles (défaut 2).
+  - CA3 : progression gardée en `localStorage`, survit à la fermeture du navigateur ; bouton « Recommencer ».
+- **US‑H3.3 (M¹) Manche d'enquête à budget d'indices** — En tant qu'élève, je veux ouvrir des indices
+  qui coûtent des points, puis choisir le défaut et l'action, afin d'apprendre à chercher l'indice utile.
+  - CA1 : 4 familles d'indices : `mesure`, `toucher`, `visuel`, `courbe` ; coût par famille dans `regles_jeu.json`.
+  - CA2 : une mesure affiche valeur, unité et tendance ↑/=/↓ vs référence saine (même codage `k·σ` /
+    plancher que `coderSymptome`).
+  - CA3 : réponse = défaut (NORMAL, F1–F10) + action parmi celles du catalogue ; étoiles calculées
+    par `noterManche()` (bon défaut obligatoire pour ≥ 1 étoile ; indices, action et temps pour la suite).
+  - CA4 : valeurs tirées d'une graine affichée ; même graine = même manche (rejouable).
+- **US‑H3.4 (M¹) Figure isométrique animée** — En tant qu'élève, je veux voir le circuit réagir au
+  défaut, afin de relier les chiffres à ce qui se passe dans les tubes.
+  - CA1 : une figure `anatomy` : compresseur, condenseur + ventilateur, filtre déshydrateur, capillaire,
+    évaporateur + ventilateur, aspiration, porte, résistance de dégivrage, manifold.
+  - CA2 : `etatFigure(defaut)` règle le flux liquide/vapeur, le front d'évaporation, le givre, les
+    teintes thermiques, l'huile et les ventilateurs ; les 11 états sont distincts.
+  - CA3 : clic ou touche Entrée sur un organe = ouverture de l'indice `toucher`/`visuel` correspondant ;
+    zoom sur l'évaporateur.
+- **US‑H3.5 (M¹) Fiche d'explication en 5 blocs** — En tant qu'élève, je veux une explication après
+  chaque réponse, afin de comprendre mon erreur.
+  - CA : pour NORMAL et F1–F10 : physique, symptômes (lus dans `catalogue.json`), comment trancher
+    face au défaut confusable, actions (catalogue), idée reçue corrigée.
+- **US‑H3.6 (M¹) NORMAL, F9 et F10** — En tant que formateur, je veux que le jeu apprenne aussi à ne
+  rien conclure, à lire la tension et à se méfier d'une sonde morte.
+  - CA1 : NORMAL présent dans l'examen ; F9 lisible par U_SEC ↓ et I_CMP ↑.
+  - CA2 : en F10, une voie est `invalide` ; répondre F1–F9 sans l'avoir ouverte coûte toutes les étoiles (leçon US‑B3).
+- **US‑H3.7 (S) Examen chronométré** — En tant que formateur, je veux un examen aléatoire, afin de
+  mesurer le niveau d'un élève.
+  - CA : `nb_manches_examen` manches (défaut 11, chaque cas une fois, ordre tiré) ; score, temps et
+    matrice de confusion affichés et exportables en CSV (`;`, décimale `.`).
+- **US‑H3.8 (M¹) Fichier unique hors‑ligne** — En tant qu'élève sans data mobile, je veux ouvrir le
+  jeu sans internet, afin de jouer partout.
+  - CA : `jeu/dist/index.html` seul, ≤ 2 Mo, aucune requête réseau, ouverture ≤ 3 s sur Android
+    d'entrée de gamme, utilisable de 360 px de large au bureau.
+- **US‑H3.9 (M¹) Indices terrain sourcés** — En tant qu'encadreur, je veux relire chaque indice de
+  toucher et d'observation, afin qu'aucune erreur physique ne soit enseignée.
+  - CA : chaque `IndiceTerrain` a une `source` et un `valide_encadreur` ; le jeu affiche « contenu en
+    cours de validation » tant qu'un indice n'est pas validé ; écarts brief/matrice dans `jeu/ECARTS_BRIEF_MATRICE.md`.
+- **US‑H3.10 (S) Intégration au rapport** — En tant que jury, je veux voir l'outil et son effet, afin
+  de juger sa valeur pédagogique.
+  - CA : section au Ch4 avec capture de la figure ; annexe des 11 fiches générée depuis les JSON ;
+    essai élèves (score avant/après, N élèves) au Ch5, limites discutées.
+
+¹ « M » au sein de US‑H3 : obligatoire pour déclarer US‑H3 Done, sans effet sur `v1.0.0`.
+
+#### PRD‑8.4 Modélisation logique des données
+
+Stockage : fichiers JSON générés ou rédigés dans `jeu/donnees/` (intégrés au HTML à la construction),
+`localStorage` pour la progression. Aucune base de données. Les entités **Defaut**, **Symptome**,
+**Scenario** et les codes de **Voie** sont ceux du PRD‑4 (vocabulaire imposé, non redéfini ici).
+
+```
+Defaut 1──* Symptome            (catalogue.json, généré du C++)
+Scenario 1──* SerieJeu          (series.json, généré des CSV)
+Defaut 1──* IndiceTerrain *──1 Organe
+Defaut 1──1 FicheExplication
+Niveau 1──* Manche *──1 SerieJeu ; Manche 1──* IndiceOuvert ; Manche 1──1 ReponseJoueur
+Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
+```
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **Defaut** (PRD‑4) | `code` PK (F1…F10), libelle, causes[], consequences[], actions_depannage[], gravite | Généré ; jamais édité à la main dans `jeu/` |
+| **Symptome** (PRD‑4) | (`defaut_code`, grandeur) PK, tendance_attendue | Généré de `kMatrice` ; fait foi sur tout texte |
+| **Organe** | `code` PK (`CMP`, `CDS`, `VCD`, `FDS`, `CAP`, `EVA`, `VEV`, `ASP`, `PORTE`, `RES_DEG`, `MANIFOLD`), libelle, voies[] (codes PRD‑4 mesurés) | Liste figée ; un organe = une zone cliquable de la figure |
+| **SerieJeu** | `id` PK, `scenario_code` FK (NORMAL, F1…F10), pas_s, echantillons[{t, `T_REF`…`U_SEC`, qualite}], reference_saine{grandeur: moyenne, ecart_type}, diagnostic_attendu | Généré ; `diagnostic_attendu` = moteur DDF |
+| **IndiceTerrain** | (`defaut_code`, `organe_code`, famille) PK, famille (toucher/visuel), observation, explication, source, valide_encadreur (bool) | NORMAL a aussi ses indices ; non validé = bandeau visible |
+| **FicheExplication** | `defaut_code` PK (+ NORMAL), physique, trancher{confusable, critere}, idee_recue{affirmation, correction} | Symptômes et actions lus dans Defaut/Symptome, pas recopiés |
+| **EtatFigure** | `defaut_code` PK, front_evaporation (0–1), givre{organe: niveau}, teintes{organe: chaud/tiede/froid/glace}, huile[], ventilateurs{VCD, VEV: marche/arret} | Dérivé de Defaut ; 11 états distincts |
+| **Niveau** | `code` PK (N0, N1…N10, P1…P5, EX), titre, type (bases/defaut/paire/examen), cas_possibles[], prerequis FK, nb_manches | Ordre figé |
+| **ReglesJeu** | budget_points, cout_par_famille{}, bareme_etoiles, etoiles_deblocage (=2), nb_manches_examen (=11), temps_cible_s | `regles_jeu.json` ; aucune valeur magique dans le code ; `k_sigma` interdit ici (vient de `catalogue.moteur`, extrait du firmware) |
+| **ConstantesMoteur** | k_sigma, seuil_score, courant_nominal_a, planchers{grandeur} | Généré dans `catalogue.json` depuis `diagnostic.h`, `matrice.cpp`, `scenario.h` |
+| **Manche** | `graine` PK, `niveau_code` FK, `serie_id` FK, instant_t, debut, fin | Recalculable depuis la graine ; en RAM |
+| **IndiceOuvert** | (`graine`, ordre) PK, famille, cible (voie ou organe), cout | En RAM |
+| **ReponseJoueur** | `graine` PK/FK, defaut_choisi, action_choisie, duree_s, etoiles, points | Résultat de `noterManche()` |
+| **Profil** | `id` PK (local), pseudo (optionnel), cree_le | `localStorage` ; ni nom réel ni donnée personnelle exigés |
+| **ResultatNiveau** | (`profil_id`, `niveau_code`) PK, meilleures_etoiles, tentatives, derniere_date | Débloque le niveau suivant |
+| **ResultatExamen** | `id` PK, `profil_id` FK, date, score, duree_s, confusion[cas_reel][cas_choisi] | Export CSV : `date;profil;cas_reel;cas_choisi;action_ok;etoiles;duree_s` |
+
+#### PRD‑8.5 Exigences non fonctionnelles
+
+| Code | Exigence |
+|------|----------|
+| NJ1 | 100 % hors‑ligne, fichier unique ≤ 2 Mo, aucune requête réseau (vérifiée dans Playwright) |
+| NJ2 | Chargement ≤ 3 s et animation fluide sur smartphone Android d'entrée de gamme ; 360 px à 1920 px |
+| NJ3 | Accessibilité : état jamais codé par la couleur seule, contraste ≥ 4,5:1, jouable au clavier, `prefers-reduced-motion` respecté, cibles tactiles ≥ 44 px |
+| NJ4 | Déterminisme : même graine ⇒ même manche ; logique pure séparée de l'affichage |
+| NJ5 | Traçabilité : chaque contenu affiché vient d'un JSON identifié (généré ou sourcé) |
+| NJ6 | Français ; unités °C (écarts compris), bar relatif, A, V ; codes de voies PRD‑4 affichés |
+| NJ7 | Aucune donnée personnelle collectée ni transmise ; aucun identifiant dans le dépôt |
+
+#### PRD‑8.6 Jalons (après les US **M** de `v1.0.0` en cours, jamais à leur place)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JJ1 | Extraction + `regles_jeu.json` + logique testée | US‑H3.1 ; `node --test` vert |
+| JJ2 | Figure `anatomy` + 11 états | US‑H3.4 ; captures des 11 états |
+| JJ3 | Carte, manche, fiches, NORMAL/F9/F10, fichier unique | US‑H3.2, .3, .5, .6, .8 |
+| JJ4 | Indices relus par l'encadreur + examen + essai élèves + rapport | US‑H3.7, .9, .10 |
+
+#### PRD‑8.7 Definition of Done — jeu (critères stricts)
+
+**DoD — User Story US‑H3.x**
+1. Tous ses CA vérifiés, preuve archivée dans `docs/preuves/US-H3/` (capture, sortie de test, log).
+2. `python jeu/outils/extraire_catalogue.py --verifier` vert ; `node --test` vert ; construction
+   esbuild sans erreur ni avertissement ; logique (`tirage`, `coderSymptome`, `noterManche`, déblocage) couverte à 100 % des branches.
+3. Aucune valeur magique : coûts, barème et seuils dans `regles_jeu.json` ; constantes du moteur extraites du firmware.
+4. Aucune donnée de matrice ou de catalogue écrite à la main dans `jeu/` (vérifié par le test de fraîcheur).
+5. Firmware non modifié par le jeu : `pio test -e native` reste vert, diff `firmware/` vide.
+6. Aucun secret, identifiant ou numéro dans le diff ; documentation mise à jour (`AGENTS.md`, `jeu/README.md`).
+7. Revue par le binôme consignée dans le commit ou la PR.
+
+**DoD — US‑H3 (jeu complet)**
+1. US‑H3.1 à .6, .8 et .9 Done ; US‑H3.7 et .10 Done ou reportées explicitement.
+2. Test de cohérence : pour les 11 séries, la réponse attendue du jeu = diagnostic du moteur DDF (11/11).
+3. Les 11 états de la figure capturés et différents deux à deux (captures dans `docs/preuves/US-H3/`).
+4. Parcours Playwright complet (N0 → N1 → P1 → EX) en 360×740 et 1366×768, 0 requête réseau,
+   taille du fichier relevée ≤ 2 Mo, temps d'ouverture relevé.
+5. Contrôle accessibilité : navigation clavier complète, rendu en niveaux de gris compréhensible, mode animations réduites.
+6. 100 % des `IndiceTerrain` et `FicheExplication` marqués `valide_encadreur: true`, avec la date de relecture.
+7. Essai avec ≥ 5 élèves (examen avant / après entraînement), résultats et limites au Ch5 ;
+   à défaut, le dire explicitement : US‑H3 n'est pas Done.
+
 ---
 
 ## Registre des questions du grill (Q1–Q28)
@@ -447,6 +663,27 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 | Q26 | Plateforme cloud ? | MQTT + stack open‑source auto‑hébergée |
 | Q27 | Outils de schémas ? | TikZ/circuitikz + CoolProp + KiCad — **KiCad retiré le 04/12/2026** (à reprendre après validation du câblage) |
 | Q28 | Intégration physique ? | HLK‑10M05, buck SIM800L, IP65, Schrader, Armaflex, web sous login |
+
+## Registre du grill — jeu de dépannage (G1–G15, 04/12/2026)
+
+| # | Question | Décision |
+|---|----------|----------|
+| G1 | Rattachement au PRD (pas d'US) ? | Nouvelle **US‑H3 (S)**, EPIC H, liée à US‑H2 ; ne bloque pas `v1.0.0` |
+| G2 | Public et niveau ? | Élèves APC Froid & climatisation, des bases au diagnostic |
+| G3 | Source des données (règle de source unique) ? | `catalogue.json` généré depuis le C++ + contrôle de fraîcheur |
+| G4 | Indices offerts au joueur ? | Mesures (10 grandeurs, ↑/=/↓), toucher, observation visuelle, courbes |
+| G4b | Où vivent les indices terrain absents du C++ ? | `jeu/donnees/indices_terrain.json`, sourcés, à valider par l'encadreur, cités au rapport |
+| G5 | Découpage des niveaux ? | N0 bases → N1–N10 un défaut → paires confusables → examen aléatoire + NORMAL |
+| G6 | Déroulé d'une manche et notation ? | Enquête à budget d'indices, défaut + action, 1–3 étoiles, 2 pour débloquer |
+| G7 | Matérialisation par `anatomy` ? | Une figure isométrique du circuit complet, animée selon le défaut, organes cliquables, zoom évaporateur |
+| G8 | Origine des valeurs ? | Séries `scenario_*.csv` + instant tiré (graine affichée) — **bruit ajouté abandonné le 04/12/2026** (faux symptômes détectés par test) |
+| G9 | Emplacement et ouverture ? | `jeu/` → `jeu/dist/index.html` autonome hors‑ligne, progression `localStorage` — **révisé le 04/12/2026 : aussi publié sur GitHub Pages** (workflow, sur demande de l'utilisateur) |
+| G10 | Forme des explications ? | Fiche en 5 blocs par défaut, sur le modèle du brief F1/F6 |
+| G11 | Écart brief / matrice C++ ? | La matrice C++ fait foi ; gradations seulement dans les textes et les valeurs ; écarts listés |
+| G12 | F9 et F10 ? | Inclus, mécanique adaptée (U_SEC/I_CMP ; voie invalide à repérer d'abord) |
+| G13 | Pile technique ? | TypeScript sans framework + esbuild ; tests `node --test` |
+| G14 | Critères d'acceptation ? | Couverture/cohérence, usage réel, accessibilité, validation pédagogique (voir US‑H3) |
+| G15 | Place dans le rapport ? | Section au Ch4 + annexe des fiches + essai élèves au Ch5 |
 
 ## Points à vérifier sur site
 

@@ -122,3 +122,6 @@ rapport/presentation_demonstrations.pptx
 docs/schemas/plaques/_build/
 # Étiquette du coffret avec le VRAI mot de passe WiFi (secrets.h) : jamais versionnée
 docs/etiquette/_build/
+
+# Jeu de dépannage (US-H3) : fichier unique construit, jamais versionné
+jeu/dist/
