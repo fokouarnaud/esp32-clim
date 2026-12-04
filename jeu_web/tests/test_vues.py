@@ -223,3 +223,11 @@ def test_le_profil_de_liquide_n_est_pas_masque_par_un_halo_uniforme():
     from pathlib import Path
     css = (Path(__file__).resolve().parent.parent / "enquetes" / "static" / "enquetes" / "jeu.css").read_text(encoding="utf-8")
     assert re.search(r"svg\[data-front-visible\] \.jeu-serpentin-givre \{ stroke-opacity: 0; \}", css)
+
+
+@pytest.mark.django_db
+def test_les_pages_html_sont_revalidees_a_chaque_visite(client):
+    """Sans Cache-Control, le navigateur réaffichait une ancienne page pointant vers l'ancien jeu.js."""
+    for url in (reverse("carte"), reverse("connexion")):
+        cc = client.get(url)["Cache-Control"]
+        assert "no-cache" in cc and "private" in cc, (url, cc)
