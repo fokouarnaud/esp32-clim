@@ -3,6 +3,7 @@
 #include <cstdio>
 
 #include "ddf/journal/journal.h"
+#include "ddf/surete/fiche_surete.h"
 #include "ddf/surete/journal_surete.h"
 
 namespace ddf {
@@ -57,8 +58,11 @@ std::string etatJson(const Echantillon& e, const GrandeursDerivees& g, const Sor
        ",\"defaut\":" + (def != nullptr ? chaine(def->codeTexte) : std::string("null")) +
        ",\"libelle\":" + (def != nullptr ? chaine(def->libelle) : std::string("null")) +
        ",\"score\":" + score + "}";
+  const FicheSurete* fs = s.couperCompresseur ? ficheSurete(s.cause) : nullptr;
   j += std::string(",\"surete\":{\"coupe\":") + booleen(s.couperCompresseur) +
-       ",\"cause\":" + chaine(texteCauseSurete(s.cause)) + ",\"verrou\":" + booleen(s.verrouille) +
+       ",\"cause\":" + chaine(texteCauseSurete(s.cause)) +
+       ",\"causeLibelle\":" + (fs != nullptr ? chaine(fs->libelle) : std::string("null")) +
+       ",\"action\":" + (fs != nullptr ? chaine(fs->action) : std::string("null")) + ",\"verrou\":" + booleen(s.verrouille) +
        ",\"bypass\":" + booleen(s.bypass) + "}";
   j += std::string(",\"reference\":") + (referenceParDefaut ? "\"par_defaut\"" : "\"apprise\"") + "}";
   return j;

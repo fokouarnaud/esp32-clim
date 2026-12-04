@@ -45,3 +45,14 @@
 \bottomrule
 \end{tabularx}
 \end{table}
+\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.25}
+\caption{Fiche des trois coupures de sûreté~: seules conditions qui ouvrent le relais du compresseur (catalogue du firmware, affiché sur l'écran OLED et la page web)}\label{tab:fiche-surete}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule \textbf{Coupure} & \textbf{Déclenchement} & \textbf{Causes probables} & \textbf{Défauts à rechercher} & \textbf{Action}\\
+\midrule
+\textbf{HP\_MAX}\newline Haute pression excessive & HP au-dessus du seuil hp\_max\_bar (26,0 bar en R404A), confirmée & Condenseur encrassé~; ventilateur condenseur arrêté~; local trop chaud ou mal aéré~; surcharge en fluide ou incondensables & F3, F2 & Nettoyer le condenseur, vérifier son ventilateur et l'aération du local~; si la HP reste haute condenseur propre, contrôler la charge au manifold (F2)\\
+\rowcolor{vertclair}\textbf{I\_MAX}\newline Surintensité compresseur & Courant compresseur au-dessus du seuil i\_max (8 A par défaut), confirmé & Compresseur qui force (HP élevée)~; grippage mécanique~; condensateur ou relais de démarrage défectueux~; tension basse & F7, F3 & Contrôler condensateur et relais de démarrage, mesurer le courant au démarrage et en marche, vérifier la HP~; compresseur grippé~: remplacement par le frigoriste\\
+\textbf{U\_MIN}\newline Sous-tension secteur sévère & Tension secteur sous le seuil u\_min (180 V par défaut), confirmée & Réseau instable ou délestage~; coupure partielle en amont~; prise ou câble sous-dimensionné & F9 & Attendre le retour de la tension (réarmement automatique après l'anti-court-cycle de 5 min)~; si fréquent, installer un régulateur de tension et vérifier prise et câble\\
+\bottomrule
+\end{tabularx}
+\end{table}

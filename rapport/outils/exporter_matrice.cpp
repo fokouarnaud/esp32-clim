@@ -2,10 +2,12 @@
 // (source unique, US-H2) : une ligne par défaut, champs séparés par des tabulations.
 //   code  libelle  gravite  coupure  causes  consequences  action  t0 … t9
 // t_i = B (baisse), N (normal), H (hausse), X (indifférent) pour la grandeur i (ordre de Grandeur).
+// Puis une ligne SURETE par coupure de sûreté (fiche_surete.h).
 // Utilisé par gen_matrice.py ; ne contient aucune donnée propre.
 #include <cstdio>
 
 #include "ddf/diagnostic/matrice.h"
+#include "ddf/surete/fiche_surete.h"
 
 using namespace ddf;
 
@@ -24,6 +26,13 @@ int main() {
       std::printf("\t%c", t == Tendance::BAISSE ? 'B' : t == Tendance::HAUSSE ? 'H' : t == Tendance::NORMAL ? 'N' : 'X');
     }
     std::printf("\n");
+  }
+  // Fiche des 3 coupures de sûreté : SURETE  code  libelle  declenchement  causes  defauts  action
+  const CauseSurete causes[] = {CauseSurete::HP_MAX, CauseSurete::I_MAX, CauseSurete::U_MIN};
+  for (CauseSurete c : causes) {
+    const FicheSurete* f = ficheSurete(c);
+    std::printf("SURETE\t%s\t%s\t%s\t%s\t%s\t%s\n", f->code, f->libelle, f->declenchement, f->causes,
+                f->defautsLies, f->action);
   }
   return 0;
 }

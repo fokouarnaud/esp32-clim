@@ -84,6 +84,9 @@ void test_diagnostic_et_surete() {
   TEST_ASSERT_TRUE(contient(j, "\"libelle\":\"Mauvaise condensation\""));
   TEST_ASSERT_TRUE(contient(j, "\"coupe\":true"));
   TEST_ASSERT_TRUE(contient(j, "\"cause\":\"HP_MAX\""));
+  // Fiche de sûreté : libellé et action affichés par la page web.
+  TEST_ASSERT_TRUE(contient(j, "\"causeLibelle\":\"Haute pression excessive\""));
+  TEST_ASSERT_TRUE(contient(j, "\"action\":\"Nettoyer le condenseur"));
   TEST_ASSERT_TRUE(contient(j, "\"bypass\":false"));
 }
 

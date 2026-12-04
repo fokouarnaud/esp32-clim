@@ -33,7 +33,7 @@ TEXTE, BLANC = RGBColor(0x22, 0x2B, 0x33), RGBColor(0xFF, 0xFF, 0xFF)
 DEMOS = [
     ("01_tests_unitaires", "Tests unitaires du firmware", "Tests",
      "pio test -e native : le cœur ddf_core (grandeurs, diagnostic, sûreté, alertes, journal) testé sur PC.",
-     "379 tests sur 379 réussis", 4),
+     "386 tests sur 386 réussis", 4),
     ("02_campagne_simulation", "Campagne de simulation", "Tests",
      "Le vrai contrôleur rejoue 11 scénarios × 20 graines et 7 jours sains par graine, référence apprise sur 24 h.",
      "200/200 défauts bien classés, 0 fausse alarme sur 140 jours", 4),

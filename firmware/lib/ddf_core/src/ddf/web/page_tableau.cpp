@@ -75,7 +75,7 @@ function maj(j){dernier=Date.now();const t=Object.assign({},j.voies,j.derivees);
  G.forEach(g=>g.forEach(d=>{put("v-"+d[0],t[d[0]],d);if(d[4]){const s=t[d[4]];$("s-"+d[0]).textContent=d[5]+" "+(s===null||s===undefined?"invalide":txt(s,1)+" °C")}}));
  const e=E[j.diag.etat]||[j.diag.etat,""];$("bloc").className="etat "+e[1];$("titre").textContent=e[0];
  $("defaut").textContent=j.diag.defaut?j.diag.defaut+" · "+j.diag.libelle+" (score "+Math.round(j.diag.score*100)+" %)":"";
- const s=j.surete;$("surete").textContent=(s.coupe?"Compresseur coupé par sécurité ("+s.cause+")":"Compresseur autorisé")+(s.verrou?", verrouillé":"")+(s.bypass?", bypass actif":"");
+ const s=j.surete;$("surete").textContent=(s.coupe?"Compresseur coupé par sécurité : "+(s.causeLibelle||s.cause)+(s.action?". À faire : "+s.action:""):"Compresseur autorisé")+(s.verrou?" Verrouillé (3 coupures/h) : réarmer sur place.":"")+(s.bypass?", bypass actif":"");
  $("surete").className=s.coupe?"coupe":"";
  $("ref").textContent=j.reference==="apprise"?"Référence saine apprise sur site":"Seuils par défaut (référence non apprise)";
  const h=Date.parse(j.ts)/1000;$("pied").textContent=(h<946684800?"Horloge non réglée (t = "+h+" s)":"Mesure du "+j.ts.replace("T"," à ").replace("Z"," UTC"))+". Lecture libre ; réglages sous connexion administrateur.";

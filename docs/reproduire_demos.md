@@ -41,7 +41,7 @@ cd firmware
 pio test -e native
 ```
 
-**Attendu** : `379 test cases: 379 succeeded`. Les tests couvrent les grandeurs dérivées, la
+**Attendu** : `386 test cases: 386 succeeded`. Les tests couvrent les grandeurs dérivées, la
 matrice de diagnostic, la persistance, les inhibitions, la sûreté, les alertes et le journal CSV.
 
 ## 2. Démo 2 — campagne de simulation native

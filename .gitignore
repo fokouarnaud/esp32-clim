@@ -119,14 +119,6 @@ simulation/alertes/_build/
 rapport/videos/
 rapport/presentation_demonstrations.pptx
 
-# KiCad (docs/schemas/kicad) : intermédiaires régénérables par construire_tout.sh ;
-# production/ (PDF, rendu, liste de câblage) reste versionné car inclus dans le rapport
-docs/schemas/kicad/_build/
-docs/schemas/kicad/*.kicad_prl
-docs/schemas/kicad/*-backups/
-docs/schemas/kicad/fp-info-cache
-docs/schemas/kicad/erc.json
-docs/schemas/kicad/cf-ddf.net
 docs/schemas/plaques/_build/
 # Étiquette du coffret avec le VRAI mot de passe WiFi (secrets.h) : jamais versionnée
 docs/etiquette/_build/

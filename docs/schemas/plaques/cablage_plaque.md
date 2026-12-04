@@ -1,6 +1,10 @@
 # Câblage CF-DDF sur la plaque d'essai en bakélite 10 x 20 cm
 
-GÉNÉRÉ par `construire_plaques.py` depuis la netlist KiCad — ne pas éditer.
+Plan figé le 04/12/2026 : le schéma KiCad et son générateur (`construire_plaques.py`) sont retirés
+pour l'instant (récupérables dans l'historique git, commit 7ad1d78). **À reporter à la prochaine
+révision** : ILS de porte lu en tension (10 k vers 3,3 V et ILS + 10 k vers GND côté ILS, 100 k
+vers GND côté carte au lieu du tirage 10 k) et tirage 10 k de l'opto placé côté opto
+(`docs/conception/interfaces.md`).
 
 Plaque pastillée 78 x 39 trous (pas 2,54 mm). Trous comptés depuis le coin haut gauche,
 vue côté composants (C = colonne 0–77, L = ligne 0–38). L'ESP32-DevKitC s'enfiche dans J1 (C33)

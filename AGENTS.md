@@ -86,7 +86,7 @@ SMS reçu ≤ 2 min après confirmation.
   (10 k / ILS + 10 k côté ILS, 100 k côté carte : câble absent = invalide), opto PC817 de dégivrage GPIO14 (tirage 10 kΩ
   côté opto ; opto retiré ou aucun dégivrage en 24 h = invalide) ; DHT11 sur GPIO4 ; lecture du bypass S2 sur GPIO5
   (tirage 10 kΩ). Carte ESP32 sur une plaque d'essai perforée en bakélite 10 x 20 cm (zones disposées comme le banc velxio.dev, pas de circuit imprimé), très basse tension seule, montée dans le coffret
-  (KiCad : `docs/schemas/kicad/`).
+  (schéma KiCad retiré le 04/12/2026, à refaire après validation du câblage par l'encadreur).
 - **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/12 k + RC sur les
   transmetteurs 0,5–4,5 V (4,5 V → 2,45 V) ; point milieu ≈ 1,3 V (15 k/10 k) pour les SCT-013 ; tirages 4,7 kΩ I2C (une paire),
   10 kΩ sur les CS SPI, le DHT11 et l'opto ; réseau 10 k / 10 k / 100 k de l'ILS ; 100 nF de découplage par module ; diviseur sur
@@ -108,7 +108,8 @@ SMS reçu ≤ 2 min après confirmation.
 - **Contexte camerounais** : réseau électrique instable, data mobile coûteuse, prix en **FCFA**
   relevés en ligne, datés et sourcés + colonne « prix constaté » ; non vérifié = « estimation ».
 - **Schémas en code versionné** : TikZ/circuitikz (frigo, puissance, commande, blocs),
-  diagramme enthalpique Python (CoolProp + matplotlib), schéma électronique KiCad.
+  diagramme enthalpique Python (CoolProp + matplotlib) ; schéma électronique KiCad retiré le
+  04/12/2026 (à reprendre après validation du câblage).
 - **Terminologie** : « DDF (FDD) », taxonomie Katipamula & Brambley ; rédaction en français, niveau APC.
 - **Dépôt** : `firmware/`, `simulation/`, `rapport/` (= `tex_export_src` renommé, artefacts de
   compilation ignorés), `docs/schemas/`, `reference/` ; travail sur `develop`, fusion dans `main`
@@ -395,7 +396,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 **DoD — Rapport v1**
 1. Compilation LaTeX sans erreur ni référence indéfinie (`latexmk` propre), aucune trace « Plomberie sanitaire ».
 2. Couverture conforme : CFP La Vocation, spécialité, 2026‑2027, encadreur, deux étudiants.
-3. Tous les schémas listés en GOALS présents, générés depuis le dépôt (TikZ / CoolProp / KiCad).
+3. Tous les schémas listés en GOALS présents, générés depuis le dépôt (TikZ / CoolProp ; KiCad à reprendre).
 4. Nomenclature FCFA avec source et date pour chaque prix ; estimations marquées.
 5. Chaque affirmation de l'état de l'art citée (biblatex) ; cours en ligne cité, pas recopié.
 6. Résultats confrontés aux critères d'acceptation, limites explicitement discutées.
@@ -444,7 +445,7 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 | Q24 | Où tourne l'IA ? | Phase 2 embarquée ; phase 3 dans le cloud ; réutiliser l'existant |
 | Q25 | Modèles pré‑entraînés ? | Phase 2 petits modèles ; phase 3 modèles de fondation + LLM |
 | Q26 | Plateforme cloud ? | MQTT + stack open‑source auto‑hébergée |
-| Q27 | Outils de schémas ? | TikZ/circuitikz + CoolProp + KiCad |
+| Q27 | Outils de schémas ? | TikZ/circuitikz + CoolProp + KiCad — **KiCad retiré le 04/12/2026** (à reprendre après validation du câblage) |
 | Q28 | Intégration physique ? | HLK‑10M05, buck SIM800L, IP65, Schrader, Armaflex, web sous login |
 
 ## Points à vérifier sur site

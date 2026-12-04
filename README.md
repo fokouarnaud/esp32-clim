@@ -23,7 +23,7 @@ surintensité ou sous-tension sévère.
 
 ```sh
 git clone https://github.com/fokouarnaud/esp32-clim.git && cd esp32-clim
-cd firmware && pio test -e native && pio run -e velxio && cd ..   # 379 tests unitaires
+cd firmware && pio test -e native && pio run -e velxio && cd ..   # 386 tests unitaires
 python simulation/preparer_velxio.py tout            # simulation/velxio/cf-ddf-capteurs.vlx + scénarios 0..10
 python simulation/campagne/lancer_campagne.py        # 200/200 défauts bien classés, 0 fausse alarme
 ```

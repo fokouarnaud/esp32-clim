@@ -113,8 +113,36 @@ void test_oled_mesure_invalide_et_coupure_affichees() {
   TEST_ASSERT_TRUE(o.lignes[2].find("COUPURE") != std::string::npos);
 }
 
+// Coupure sans défaut confirmé : l'écran dit ce qui a coupé et quoi faire (fiche de sûreté),
+// jamais « Aucun defaut » qui laisserait croire que tout va bien.
+void test_oled_coupure_parlante_avec_conseil() {
+  const TexteOled o = formaterOled({-18.0f, Qualite::OK}, {27.0f, Qualite::OK}, {1.0f, Qualite::OK},
+                                   diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN), SURETE_COUPE);
+  TEST_ASSERT_EQUAL_STRING("COUPURE HP HAUTE", o.lignes[2].c_str());
+  TEST_ASSERT_EQUAL_STRING("Nettoyer condenseur", o.lignes[3].c_str());
+}
+
+void test_oled_coupure_verrouillee_indique_le_rearmement() {
+  const EtatSurete verrou{true, CauseSurete::I_MAX, true, false};
+  const TexteOled o = formaterOled({-18.0f, Qualite::OK}, {18.0f, Qualite::OK}, {1.0f, Qualite::OK},
+                                   diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN), verrou);
+  TEST_ASSERT_EQUAL_STRING("COUPURE SURINTENSITE", o.lignes[2].c_str());
+  TEST_ASSERT_EQUAL_STRING("VERROU: taper REARMER", o.lignes[3].c_str());
+}
+
+// Défaut confirmé pendant la coupure : le code du défaut reste affiché (diagnostic de la cause).
+void test_oled_coupure_avec_defaut_confirme_garde_le_defaut() {
+  const TexteOled o = formaterOled({-18.0f, Qualite::OK}, {27.0f, Qualite::OK}, {1.0f, Qualite::OK},
+                                   diag(EtatDiagnostic::CONFIRME, CodeDefaut::F3), SURETE_COUPE);
+  TEST_ASSERT_EQUAL_STRING("COUPURE HP HAUTE", o.lignes[2].c_str());
+  TEST_ASSERT_TRUE(o.lignes[3].find("F3") == 0);
+}
+
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_oled_coupure_parlante_avec_conseil);
+  RUN_TEST(test_oled_coupure_verrouillee_indique_le_rearmement);
+  RUN_TEST(test_oled_coupure_avec_defaut_confirme_garde_le_defaut);
   RUN_TEST(test_aucun_defaut_tout_eteint);
   RUN_TEST(test_suspect_voyant_clignotant_sans_buzzer);
   RUN_TEST(test_confirme_voyant_fixe_et_buzzer);

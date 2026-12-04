@@ -17,7 +17,7 @@ vissés sur les vannes Schrader existantes, mesurent la HP et la BP (figure~\ref
 \input{../docs/schemas/inclure_rapport}
 
 \section{Carte électronique de surveillance}
-Le schéma électronique est réalisé avec KiCad (figure~\ref{fig:schema-kicad}). La carte ne porte que
+La carte ne porte que
 la très basse tension : l'ESP32 enfiché sur deux supports, les adaptations des signaux (ponts
 diviseurs des transmetteurs de pression, points milieux des pinces SCT-013, filtres RC et tirages)
 et des borniers à vis pour toutes les arrivées. Le disjoncteur, le sectionneur porte-fusibles, les
@@ -25,7 +25,6 @@ contacteurs, l'alimentation HLK-10M05 et ses protections, le module relais de co
 opto du dégivrage restent dans le coffret de l'armoire : la carte reçoit seulement le 5\,V et les
 signaux des capteurs. Le buzzer et le voyant sont montés sur la porte du coffret.
 
-Le contrôle électrique du schéma (ERC) ne relève aucune erreur (\nolinkurl{docs/schemas/kicad/}).
 Aucun circuit imprimé n'est fabriqué : le montage est réalisé sur une \textbf{plaque d'essai
 perforée en bakélite (marron) de 10 $\times$ 20\,cm}, pastillée au pas de 2,54\,mm (39 $\times$ 78
 trous), qui remplace les fils volants de la plaque d'essai sans soudure. Ce format n'est proposé par
@@ -47,20 +46,13 @@ pour que la démonstration en simulation et le prototype se lisent de la même f
   \item en bas à droite, les sorties relais, buzzer et voyant (les trois voyants de la simulation).
 \end{itemize}
 Les fonctions sans équivalent dans la simulation (pinces SCT-013 et ZMPT101B, arrivée 5\,V,
-module GSM SIM800L) occupent les zones restantes, marquées \enquote{hors simulation}. Le dessin est
-généré depuis le schéma KiCad (\texttt{python} \nolinkurl{docs/schemas/plaques/construire_plaques.py}) :
-chaque composant est placé broche~1 sur un trou de sa zone, sans chevauchement, et la liste des
-fils est donnée dans \nolinkurl{docs/schemas/plaques/cablage_plaque.md}. La plaque est fixée par
+module GSM SIM800L) occupent les zones restantes, marquées \enquote{hors simulation}. Chaque composant est
+placé broche~1 sur un trou de sa zone, sans chevauchement, et la liste des fils est donnée dans
+\nolinkurl{docs/schemas/plaques/cablage_plaque.md}. Le schéma électronique détaillé de la carte sera
+établi après validation du câblage par l'encadreur ; d'ici là, la carte est décrite par ce plan, par
+le schéma de raccordement et par le tableau des interfaces. La plaque est fixée par
 quatre entretoises dans la partie libre du coffret, du côté opposé aux contacteurs ; le schéma de
 raccordement (figure~\ref{fig:raccordement}) montre ses liaisons avec le coffret et les capteurs.
-
-\begin{landscape}
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth]{../docs/schemas/kicad/production/schema_cf-ddf.pdf}
-  \caption{Schéma électronique de la carte de surveillance CF-DDF (KiCad)}\label{fig:schema-kicad}
-\end{figure}
-\end{landscape}
 
 \begin{landscape}
 \begin{figure}[p]
@@ -101,3 +93,12 @@ alimenté), s'il est écrêté, ou s'il indique moins de 80~V alors que l'ESP32,
 secteur, fonctionne, la voie U\_SEC est déclarée invalide et lève F10 au lieu d'une fausse coupure
 pour sous-tension. Ce contrôle a été ajouté après l'essai du 3 décembre 2026 sur un ESP32 réel non
 câblé, où l'entrée de tension laissée en l'air avait provoqué la coupure \texttt{U\_MIN}.
+
+Une coupure n'est pas un diagnostic : elle protège la machine, puis il faut en trouver la cause.
+Chaque coupure a donc sa fiche (tableau~\ref{tab:fiche-surete}), tirée du même code que les fiches
+des défauts. L'écran OLED affiche \enquote{COUPURE HP HAUTE}, \enquote{COUPURE SURINTENSITE} ou
+\enquote{COUPURE SOUS-TENSION} et, sur la ligne suivante, le geste à faire (par exemple
+\enquote{Nettoyer condenseur}) ou, après trois coupures en une heure, \enquote{VERROU: taper
+REARMER} ; la page web affiche le libellé et l'action complète. La matrice des défauts F1 à F10
+n'est pas modifiée : la fiche renvoie seulement aux défauts à rechercher ensuite (F3 ou F2 après une
+HP excessive, F7 ou F3 après une surintensité, F9 après une sous-tension).

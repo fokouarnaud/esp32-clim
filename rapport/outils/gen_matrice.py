@@ -51,6 +51,10 @@ ACCENTS = {
     "sature": "saturé", "signalee": "signalée", "sous-alimente": "sous-alimenté",
     "Surintensite": "Surintensité", "temperature": "température", "tres": "très", "uses": "usés",
     "Verifier": "Vérifier", "verifier": "vérifier",
+    "aeration": "aération", "aere": "aéré", "apres": "après", "arrete": "arrêté", "cable": "câble",
+    "confirmee": "confirmée", "defectueux": "défectueux", "delestage": "délestage",
+    "demarrage": "démarrage", "frequent": "fréquent", "grippe": "grippé", "rearmement": "réarmement",
+    "severe": "sévère", "sous-dimensionne": "sous-dimensionné",
 }
 def accentuer(texte: str) -> str:
     def mot(m: re.Match) -> str:
@@ -78,7 +82,8 @@ def exporter() -> list[list[str]]:
                     str(ICI / "exporter_matrice.cpp"), *sources, "-o", str(exe)], check=True, env=env)
     lignes = subprocess.run([str(exe)], check=True, env=env, capture_output=True,
                             text=True, encoding="ascii").stdout.splitlines()
-    entete, *defauts = [l.split("\t") for l in lignes]
+    entete, *defauts = [l.split("\t") for l in lignes if not l.startswith("SURETE\t")]
+    FICHES_SURETE[:] = [l.split("\t")[1:] for l in lignes if l.startswith("SURETE\t")]
     if entete != ["NB_GRANDEURS", str(len(GRANDEURS))]:
         sys.exit(f"Le firmware a {entete[1]} grandeurs, le générateur en connaît {len(GRANDEURS)}")
     return defauts
@@ -130,16 +135,39 @@ def tableaux_fiches(defauts: list[list[str]]) -> list[str]:
     return l
 
 
+# Fiche des 3 coupures de sûreté (ddf/surete/fiche_surete.cpp), remplie par exporter().
+FICHES_SURETE: list[list[str]] = []
+
+
+def tableau_surete(fiches: list[list[str]]) -> list[str]:
+    l = [r"\begin{table}[H]\centering\scriptsize\renewcommand{\arraystretch}{1.25}",
+         r"\caption{Fiche des trois coupures de sûreté~: seules conditions qui ouvrent le relais du "
+         r"compresseur (catalogue du firmware, affiché sur l'écran OLED et la page web)}\label{tab:fiche-surete}",
+         r"\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}"
+         r">{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X"
+         r">{\centering\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}X@{}}",
+         r"\toprule \textbf{Coupure} & \textbf{Déclenchement} & \textbf{Causes probables} & "
+         r"\textbf{Défauts à rechercher} & \textbf{Action}\\",
+         r"\midrule"]
+    for i, (code, libelle, declenchement, causes, defauts, action) in enumerate(fiches):
+        couleur = r"\rowcolor{vertclair}" if i % 2 else ""
+        l.append(couleur + rf"\textbf{{{tex(code)}}}\newline {tex(libelle)} & {tex(declenchement)} & "
+                 f"{tex(causes)} & {tex(defauts)} & {tex(action)}" + r"\\")
+    l += [r"\bottomrule", r"\end{tabularx}", r"\end{table}"]
+    return l
+
+
 def main() -> None:
     defauts = exporter()
     if "--mots" in sys.argv:
         texte = " ".join(accentuer(c) for d in defauts for c in d[1:7])
+        texte += " " + " ".join(accentuer(c) for f in FICHES_SURETE for c in f[1:])
         print(" ".join(sorted(set(re.findall(r"[^\W\d_][\w'-]*", texte)), key=str.lower)))
         return
     coupures = [d[0] for d in defauts if d[3] == "1"]
     out = ["% GÉNÉRÉ par rapport/outils/gen_matrice.py depuis le cœur ddf_core — ne pas éditer.",
            rf"\newcommand{{\NbDefautsCoupure}}{{{len(coupures)}}}"]
-    out += tableau_matrice(defauts) + tableaux_fiches(defauts)
+    out += tableau_matrice(defauts) + tableaux_fiches(defauts) + tableau_surete(FICHES_SURETE)
     SORTIE.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"OK  {SORTIE.relative_to(RACINE)} ({len(defauts)} défauts, {len(GRANDEURS)} grandeurs, "
           f"{len(coupures)} défaut(s) autorisant la coupure)")

@@ -1,6 +1,6 @@
 # Interfaces électriques CF-DDF — ESP32-DevKitC V4 (clone 38 broches, WROOM-32)
 
-Document de conception pour le schéma KiCad et le chapitre 3 du rapport.
+Document de conception pour le câblage de la carte et le chapitre 3 du rapport.
 Règle (AGENTS.md) : **uniquement des composants réels, référencés et achetables** ; disponibilité
 au Cameroun vérifiée avec source et date, sinon marquée « à vérifier en boutique ».
 
@@ -126,14 +126,16 @@ et `ddf/web/portail.cpp` redirige les tests de connexion (Android `generate_204`
 Les accès par adresse IP (AP ou WiFi du site) et par `cf-ddf(.local)` ne sont jamais redirigés.
 Étiquette QR du coffret : `docs/etiquette/gen_etiquette.py` (mot de passe lu dans `secrets.h`).
 
-## 7 ter. Carte électronique KiCad (02/12/2026)
+## 7 ter. Carte électronique (02/12/2026 ; schéma KiCad retiré le 04/12/2026)
 
-La carte (`docs/schemas/kicad/`, schéma seul) est montée sur une **plaque d'essai perforée en
+La carte est montée sur une **plaque d'essai perforée en
 bakélite 10 x 20 cm, très basse tension seule** (mise à jour du 03/12/2026, pas de circuit
 imprimé) : ESP32 enfiché, adaptations, borniers à vis pour toutes les arrivées, zones disposées
 comme le banc de capteurs velxio.dev (`docs/schemas/plaques/`). Le 230 V
 (Q1, F1–F3, RV1, HLK-10M05, KM1, module relais, module opto) reste dans le coffret de l'armoire.
-Vérification des schémas, audit de la carte et consignes de montage : `docs/schemas/kicad/verification.md`.
+Le schéma KiCad et le générateur du plan de plaque sont retirés pour l'instant (historique git, commit
+7ad1d78) : à refaire après validation du câblage par l'encadreur, avec le réseau de l'ILS et le
+tirage de l'opto du 04/12/2026. Plan de plaque figé : `docs/schemas/plaques/cablage_plaque.md`.
 
 ## 8. Retrait du PCF8574 (29/11/2026)
 

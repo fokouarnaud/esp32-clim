@@ -50,7 +50,7 @@ python simulation/preparer_velxio.py <n>         # même banc, scénario rejoué
   défaut injecté à 3600 s) ; seul F9 passe `relais=COUPE` (U_MIN).
 - Banc capteurs : après l'inhibition (300 s) `etat=AUCUN`, T_REF 87,1 / T_LIQ 37,7 / T_EVI -28,8 /
   T_ASP -22,1 / T_AMB -18,2 °C, HP ≈ 18,1 bar, BP ≈ 1,0 bar. Potentiomètre HP au-delà de 26 bar →
-  `relais=COUPE` (HP_MAX), OLED `COUPURE HP`, buzzer et voyant ; le ramener → `relais=OK`,
+  `relais=COUPE` (HP_MAX), OLED `COUPURE HP HAUTE` + `Nettoyer condenseur` (fiche de sûreté), buzzer et voyant ; le ramener → `relais=OK`,
   buzzer muet (le buzzer de velxio.dev est passif : le firmware `CF_DDF_VELXIO` le pilote par
   `tone()`/`noTone()`, un simple niveau bas ne l'arrête pas). 3 coupures en 1 h (fréquent en temps
   accéléré) → `relais=COUPE_VERROUILLE` : taper `REARMER` dans le champ « Send » du moniteur série
