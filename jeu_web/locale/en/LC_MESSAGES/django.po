@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 00:01+0100\n"
+"POT-Creation-Date: 2026-12-05 00:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,75 +17,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
+#: comptes/formulaires.py:18
 msgid "Site web"
 msgstr "Website"
 
+#: comptes/formulaires.py:26 comptes/formulaires.py:72
 msgid "Identifiant"
 msgstr "Username"
 
+#: comptes/formulaires.py:27
 msgid "Lettres, chiffres et @ . + - _ ; c'est ce que voit votre formateur."
 msgstr "Letters, digits and @ . + - _ ; this is what your trainer sees."
 
+#: comptes/formulaires.py:29 comptes/formulaires.py:96
 msgid "Adresse e-mail"
 msgstr "Email address"
 
+#: comptes/formulaires.py:30
 msgid "Un lien de confirmation vous y sera envoyé."
 msgstr "A confirmation link will be sent there."
 
+#: comptes/formulaires.py:33 comptes/formulaires.py:104
 msgid "8 caractères minimum, pas seulement des chiffres."
 msgstr "At least 8 characters, not only digits."
 
 # | msgid "Nouveau mot de passe"
+#: comptes/formulaires.py:34 comptes/formulaires.py:105
 msgid "Confirmer le mot de passe"
 msgstr "Confirm password"
 
+#: comptes/formulaires.py:40
 msgid "Un compte utilise déjà cette adresse e-mail."
 msgstr "An account already uses this email address."
 
+#: comptes/formulaires.py:78
 msgid "Trop de tentatives de connexion. Réessayez dans quelques minutes."
 msgstr "Too many sign-in attempts. Try again in a few minutes."
 
+#: comptes/formulaires.py:103 comptes/templates/comptes/mdp_nouveau.html:4
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+#: comptes/templates/comptes/_formulaire.html:6
 msgid "Mot de passe oublié ?"
 msgstr "Forgot your password?"
 
+#: comptes/templates/comptes/connexion.html:6
+#: comptes/templates/comptes/inscription.html:6
 msgid "Vos étoiles et vos examens restent attachés à votre compte, sur tous vos appareils."
 msgstr "Your stars and exams stay with your account, on all your devices."
 
+#: comptes/templates/comptes/connexion.html:9 templates/base.html:35
 msgid "Connexion"
 msgstr "Sign in"
 
 # | msgid ""
 # | "Retrouvez vos étoiles sur n'importe quel appareil. Les étoiles gagnées "
 # | "sans compte sur ce navigateur s'ajoutent à votre compte."
+#: comptes/templates/comptes/connexion.html:10
 msgid "Les étoiles gagnées sans compte dans ce navigateur s'ajoutent à votre compte."
 msgstr "Stars earned without an account in this browser are added to your account."
 
+#: comptes/templates/comptes/connexion.html:14
+#: comptes/templates/comptes/inscription.html:15
+#: comptes/templates/comptes/mdp_fait.html:5
 msgid "Se connecter"
 msgstr "Sign in"
 
+#: comptes/templates/comptes/connexion.html:16
 msgid "Pas encore de compte ?"
 msgstr "No account yet?"
 
+#: comptes/templates/comptes/connexion.html:16
+#: comptes/templates/comptes/inscription.html:9
 msgid "Créer un compte"
 msgstr "Create an account"
 
+#: comptes/templates/comptes/email/mot_de_passe.txt:1
+#: comptes/templates/comptes/email/verification.txt:1
 #, python-format
 msgid "Bonjour %(nom)s,"
 msgstr "Hello %(nom)s,"
 
+#: comptes/templates/comptes/email/mot_de_passe.txt:3
 msgid "Pour choisir un nouveau mot de passe, ouvrez ce lien :"
 msgstr "To choose a new password, open this link:"
 
+#: comptes/templates/comptes/email/mot_de_passe.txt:6
 msgid "Si vous n'avez rien demandé, ignorez ce message."
 msgstr "If you did not ask for anything, ignore this message."
 
 # | msgid "Enquêtes au capillaire"
+#: comptes/templates/comptes/email/mot_de_passe_sujet.txt:1
 msgid "Nouveau mot de passe : Enquêtes au capillaire"
 msgstr "New password: Capillary investigations"
 
+#: comptes/templates/comptes/email/verification.txt:3
 msgid "Pour activer votre compte des Enquêtes au capillaire, ouvrez ce lien :"
 msgstr "To activate your Capillary investigations account, open this link:"
 
+#: comptes/templates/comptes/email/verification.txt:6
 msgid "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message."
 msgstr "If you did not sign up, ignore this message."
 
@@ -93,659 +124,859 @@ msgstr "If you did not sign up, ignore this message."
 # | "Un identifiant, une adresse e-mail et un mot de passe : aucun nom réel "
 # | "n'est demandé. L'adresse sert seulement à confirmer le compte et à "
 # | "retrouver le mot de passe."
+#: comptes/templates/comptes/inscription.html:10
 msgid "Aucun nom réel n'est demandé. L'adresse e-mail sert seulement à confirmer le compte et à retrouver le mot de passe."
 msgstr "No real name is asked for. The email address is only used to confirm the account and to recover the password."
 
+#: comptes/templates/comptes/inscription.html:13
 msgid "Créer mon compte"
 msgstr "Create my account"
 
+#: comptes/templates/comptes/inscription.html:15
 msgid "Déjà un compte ?"
 msgstr "Already have an account?"
 
+#: comptes/templates/comptes/inscription_envoyee.html:4
+#: comptes/templates/comptes/mdp_envoye.html:4
 msgid "Vérifiez votre boîte mail"
 msgstr "Check your inbox"
 
-msgid ""
-"Un lien de confirmation vient de vous être envoyé. Ouvrez-le dans ce navigateur pour activer votre compte : vos "
-"étoiles déjà gagnées y seront ajoutées."
-msgstr ""
-"A confirmation link has just been sent to you. Open it in this browser to activate your account: the stars you have "
-"already earned will be added to it."
+#: comptes/templates/comptes/inscription_envoyee.html:5
+msgid "Un lien de confirmation vient de vous être envoyé. Ouvrez-le dans ce navigateur pour activer votre compte : vos étoiles déjà gagnées y seront ajoutées."
+msgstr "A confirmation link has just been sent to you. Open it in this browser to activate your account: the stars you have already earned will be added to it."
 
+#: comptes/templates/comptes/inscription_envoyee.html:6
+#: comptes/templates/comptes/mdp_envoye.html:6
 msgid "Rien reçu ? Regardez dans les courriers indésirables."
 msgstr "Nothing received? Look in your spam folder."
 
+#: comptes/templates/comptes/mdp_demande.html:4
 msgid "Mot de passe oublié"
 msgstr "Forgotten password"
 
+#: comptes/templates/comptes/mdp_demande.html:5
 msgid "Indiquez l'adresse e-mail de votre compte : un lien pour choisir un nouveau mot de passe vous sera envoyé."
 msgstr "Enter your account's email address: a link to choose a new password will be sent to you."
 
+#: comptes/templates/comptes/mdp_demande.html:8
 msgid "Envoyer le lien"
 msgstr "Send the link"
 
+# | msgid "Retour à la carte"
+#: comptes/templates/comptes/mdp_demande.html:10
+#: comptes/templates/comptes/mdp_envoye.html:7
+msgid "Retour à la connexion"
+msgstr "Back to sign in"
+
+#: comptes/templates/comptes/mdp_envoye.html:5
 msgid "Si un compte utilise cette adresse, un lien vient de lui être envoyé."
 msgstr "If an account uses this address, a link has just been sent to it."
 
+#: comptes/templates/comptes/mdp_fait.html:4
 msgid "Mot de passe changé"
 msgstr "Password changed"
 
-msgid "Nouveau mot de passe"
-msgstr "New password"
-
+#: comptes/templates/comptes/mdp_nouveau.html:7
 msgid "Enregistrer"
 msgstr "Save"
 
+#: comptes/templates/comptes/mdp_nouveau.html:8
 msgid "Ce lien est invalide ou a déjà servi."
 msgstr "This link is invalid or has already been used."
 
+#: comptes/templates/comptes/mdp_nouveau.html:9
+msgid "Demander un nouveau lien"
+msgstr "Request a new link"
+
+#: comptes/verification.py:25
 msgid "Confirmez votre inscription aux Enquêtes au capillaire"
 msgstr "Confirm your Capillary investigations sign-up"
 
+#: comptes/views.py:28
 msgid "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure."
 msgstr "Too many sign-ups from this connection. Try again in an hour."
 
+#: comptes/views.py:49
 msgid "Ce lien de confirmation est invalide ou a déjà servi."
 msgstr "This confirmation link is invalid or has already been used."
 
+#: config/settings.py:98
 msgid "Français"
 msgstr "French"
 
+#: config/settings.py:98
 msgid "English"
 msgstr "English"
 
+#: enquetes/contexte.py:12
 msgid "Afficher"
 msgstr "Show"
 
+#: enquetes/contexte.py:12
 msgid "Masquer"
 msgstr "Hide"
 
+#: enquetes/contexte.py:12
 msgid "Envoi en cours…"
 msgstr "Sending…"
 
+#: enquetes/contexte.py:13
 msgid "Zoom évaporateur"
 msgstr "Zoom into evaporator"
 
+#: enquetes/contexte.py:13
 msgid "Vue d'ensemble"
 msgstr "Full view"
 
+#: enquetes/contexte.py:14
 msgid "Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter"
 msgstr "Cabinet components: Tab to move from one to the next, Enter to inspect"
 
+#: enquetes/contexte.py:15
 #, python-format
 msgid "%(organe)s : Entrée pour l'inspecter"
 msgstr "%(organe)s: press Enter to inspect"
 
+#: enquetes/contexte.py:16
 msgid "Légende : flux et toucher"
 msgstr "Key: flow and touch"
 
+#: enquetes/contexte.py:16
 msgid "Légende de la figure"
 msgstr "Key to the drawing"
 
+#: enquetes/contexte.py:17
 #, python-format
 msgid "Au toucher : %(teinte)s"
 msgstr "To the touch: %(teinte)s"
 
+#: enquetes/presentation.py:39
 #, python-format
 msgid "%(n)s étoile sur 3"
 msgid_plural "%(n)s étoiles sur 3"
 msgstr[0] "%(n)s star out of 3"
 msgstr[1] "%(n)s stars out of 3"
 
+#: enquetes/presentation.py:55
 msgid "Les bases"
 msgstr "The basics"
 
+#: enquetes/presentation.py:55
 msgid "Un cycle sain : lire Tsat, la surchauffe et le sous-refroidissement."
 msgstr "A healthy cycle: read Tsat, superheat and subcooling."
 
+#: enquetes/presentation.py:56
 msgid "Un défaut par niveau"
 msgstr "One fault per level"
 
+#: enquetes/presentation.py:56
 msgid "Dix pannes, une à la fois. Gagnez 2 étoiles pour ouvrir la suivante."
 msgstr "Ten faults, one at a time. Earn 2 stars to open the next one."
 
+#: enquetes/presentation.py:57
 msgid "Les paires qui se ressemblent"
 msgstr "Look-alike pairs"
 
+#: enquetes/presentation.py:57
 msgid "Deux pannes aux symptômes voisins : trouvez l'indice qui tranche."
 msgstr "Two faults with similar symptoms: find the clue that settles it."
 
+#: enquetes/presentation.py:58
 msgid "L'examen"
 msgstr "The exam"
 
+#: enquetes/presentation.py:58
 #, python-format
 msgid "%(n)s manches tirées au hasard, NORMAL compris. Chronométré."
 msgstr "%(n)s rounds drawn at random, NORMAL included. Timed."
 
+#: enquetes/presentation.py:70
 #, python-format
 msgid "Verrouillé, %(n)s ★ en %(niveau)s"
 msgstr "Locked, %(n)s ★ in %(niveau)s"
 
+#: enquetes/presentation.py:81
 #, python-format
 msgid "%(libelle)s : %(valeur)s %(unite)s (%(tendance)s)"
 msgstr "%(libelle)s: %(valeur)s %(unite)s (%(tendance)s)"
 
+#: enquetes/presentation.py:85
 #, python-format
 msgid "Courbe de %(libelle)s ajoutée au relevé."
 msgstr "%(libelle)s trend added to your notes."
 
+#: enquetes/presentation.py:89
 #, python-format
 msgid "Toucher %(organe)s : %(teinte)s"
 msgstr "Touch %(organe)s: %(teinte)s"
 
+#: enquetes/presentation.py:90
 #, python-format
 msgid "Regarder %(organe)s : %(obs)s"
 msgstr "Look at %(organe)s: %(obs)s"
 
+#: enquetes/presentation.py:96
 msgid "Plus assez de points pour cet indice."
 msgstr "Not enough points left for this clue."
 
+#: enquetes/presentation.py:98
 #, python-format
 msgid "Déjà relevé. %(resume)s"
 msgstr "Already noted. %(resume)s"
 
+#: enquetes/presentation.py:99
 #, python-format
 msgid "−%(cout)s pts. %(resume)s"
 msgstr "−%(cout)s pts. %(resume)s"
 
+#: enquetes/presentation.py:129
 #, python-format
 msgid "Évolution de %(libelle)s, bande colorée = plage normale"
 msgstr "%(libelle)s over time, shaded band = normal range"
 
+#: enquetes/presentation.py:130
 msgid "Aucune valeur : voie invalide"
 msgstr "No value: invalid channel"
 
+#: enquetes/presentation.py:145
 #, python-format
 msgid "%(voie)s au manifold : %(valeur)s%(unite)s (%(code)s)"
 msgstr "%(voie)s on the gauges: %(valeur)s%(unite)s (%(code)s)"
 
+#: enquetes/presentation.py:150
 #, python-format
 msgid "Courbe : %(libelle)s"
 msgstr "Trend: %(libelle)s"
 
+#: enquetes/presentation.py:154
 #, python-format
 msgid "Toucher : %(organe)s"
 msgstr "Touch: %(organe)s"
 
+#: enquetes/presentation.py:157
 #, python-format
 msgid "Regarder : %(organe)s"
 msgstr "Look: %(organe)s"
 
+#: enquetes/presentation.py:179
 #, python-format
 msgid "Examen : manche %(i)s sur %(n)s"
 msgstr "Exam: round %(i)s of %(n)s"
 
+#: enquetes/presentation.py:181 enquetes/textes.py:121
 msgid "Aucune intervention : fonctionnement normal"
 msgstr "No work needed: normal operation"
 
+#: enquetes/presentation.py:205
 #, python-format
 msgid "Fiche : %(cas)s"
 msgstr "Fault sheet: %(cas)s"
 
+#: enquetes/presentation.py:207
 #, python-format
 msgid "Face à %(cas)s : %(critere)s"
 msgstr "Against %(cas)s: %(critere)s"
 
+#: enquetes/presentation.py:208
 #, python-format
 msgid "« %(affirmation)s »"
 msgstr "“%(affirmation)s”"
 
+#: enquetes/presentation.py:219
 msgid "Bonne action de dépannage."
 msgstr "Right repair action."
 
+#: enquetes/presentation.py:220
 msgid "Le défaut est juste mais l'action ne règle pas la panne."
 msgstr "Right fault, but that action does not fix it."
 
+#: enquetes/presentation.py:222
 msgid "Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."
 msgstr "A channel was invalid and you did not check it: always find the silent probe first."
 
+#: enquetes/presentation.py:223
 #, python-format
 msgid "Il vous reste %(pct)s %% des points."
 msgstr "You kept %(pct)s %% of your points."
 
+#: enquetes/presentation.py:224
 #, python-format
 msgid "Bien vu : %(cas)s"
 msgstr "Well spotted: %(cas)s"
 
+#: enquetes/presentation.py:226
 #, python-format
 msgid "Vous avez répondu %(cas)s."
 msgstr "You answered %(cas)s."
 
+#: enquetes/presentation.py:227
 #, python-format
 msgid "C'était %(cas)s"
 msgstr "It was %(cas)s"
 
+#: enquetes/presentation.py:241
 #, python-format
 msgid "%(min)s min %(s)s"
 msgstr "%(min)s min %(s)s"
 
+#: enquetes/presentation.py:243
 #, python-format
 msgid "Examen noté %(n)s étoile sur 3 (%(etoiles)s)"
 msgid_plural "Examen noté %(n)s étoiles sur 3 (%(etoiles)s)"
 msgstr[0] "Exam scored %(n)s star out of 3 (%(etoiles)s)"
 msgstr[1] "Exam scored %(n)s stars out of 3 (%(etoiles)s)"
 
+#: enquetes/templates/enquetes/_fiche.html:3
 msgid "Ce qui se passe"
 msgstr "What is happening"
 
+#: enquetes/templates/enquetes/_fiche.html:4
 msgid "Les symptômes attendus"
 msgstr "Expected symptoms"
 
+#: enquetes/templates/enquetes/_fiche.html:6
 msgid "Grandeur"
 msgstr "Quantity"
 
+#: enquetes/templates/enquetes/_fiche.html:10
 msgid "Comment trancher"
 msgstr "How to tell them apart"
 
+#: enquetes/templates/enquetes/_fiche.html:11
 msgid "Le dépannage"
 msgstr "The repair"
 
+#: enquetes/templates/enquetes/_fiche.html:12
 msgid "Idée reçue"
 msgstr "Common misconception"
 
+#: enquetes/templates/enquetes/_jauge.html:1
 msgid "Points restants"
 msgstr "Points left"
 
+#: enquetes/templates/enquetes/_jauge.html:2
 #, python-format
 msgid "%(points)s / %(budget)s points"
 msgstr "%(points)s / %(budget)s points"
 
+#: enquetes/templates/enquetes/_panneau.html:2
 msgid "Familles d'indices"
 msgstr "Clue types"
 
+#: enquetes/templates/enquetes/_panneau.html:4
 #, python-format
 msgid "%(cout)s pts"
 msgstr "%(cout)s pts"
 
+#: enquetes/templates/enquetes/_panneau.html:12
 msgid "vu"
 msgstr "seen"
 
+#: enquetes/templates/enquetes/_panneau.html:18
 msgid "Ce que vous avez relevé"
 msgstr "What you have noted"
 
+#: enquetes/templates/enquetes/_panneau.html:44
 msgid "Aucun indice pour l'instant. Commencez par une mesure ou un toucher."
 msgstr "No clue yet. Start with a reading or a touch."
 
+#: enquetes/templates/enquetes/bilan.html:4
 msgid "Bilan de l'examen"
 msgstr "Exam report"
 
+#: enquetes/templates/enquetes/bilan.html:6
 msgid "Bons diagnostics"
 msgstr "Correct diagnoses"
 
+#: enquetes/templates/enquetes/bilan.html:7
 msgid "Score"
 msgstr "Score"
 
+#: enquetes/templates/enquetes/bilan.html:8
 msgid "Durée"
 msgstr "Time"
 
+#: enquetes/templates/enquetes/bilan.html:10
 msgid "Matrice de confusion"
 msgstr "Confusion matrix"
 
+#: enquetes/templates/enquetes/bilan.html:11
 msgid "Lignes : panne réelle. Colonnes : votre réponse. La diagonale compte les bons diagnostics."
 msgstr "Rows: actual fault. Columns: your answer. The diagonal counts correct diagnoses."
 
+#: enquetes/templates/enquetes/bilan.html:14
 msgid "Réel \\ Réponse"
 msgstr "Actual \\ Answer"
 
+#: enquetes/templates/enquetes/bilan.html:18
 msgid "Exporter en CSV"
 msgstr "Export as CSV"
 
+#: enquetes/templates/enquetes/bilan.html:19
+#: enquetes/templates/enquetes/resultat.html:12
 msgid "Retour à la carte"
 msgstr "Back to the map"
 
+#: enquetes/templates/enquetes/carte.html:7
 msgid "Trouvez la panne avant qu'elle coûte le stock."
 msgstr "Find the fault before it costs the stock."
 
-msgid ""
-"Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le "
-"défaut et l'action."
+#: enquetes/templates/enquetes/carte.html:8
+msgid "Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le défaut et l'action."
 msgstr "Every level is an R404A capillary-tube cabinet. Open clues, they cost points, then name the fault and the action."
 
+#: enquetes/templates/enquetes/carte.html:10
 #, python-format
 msgid "Continuer : %(code)s"
 msgstr "Continue: %(code)s"
 
+#: enquetes/templates/enquetes/carte.html:10
 #, python-format
 msgid "Commencer : %(code)s"
 msgstr "Start: %(code)s"
 
+#: enquetes/templates/enquetes/carte.html:13
 msgid "Vos étoiles restent dans ce navigateur."
 msgstr "Your stars stay in this browser."
 
+#: enquetes/templates/enquetes/carte.html:14
 msgid "Créez un compte"
 msgstr "Create an account"
 
+#: enquetes/templates/enquetes/carte.html:14
 msgid "pour les retrouver sur tous vos appareils."
 msgstr "to find them on all your devices."
 
+#: enquetes/templates/enquetes/carte.html:19
 msgid "L'armoire en fonctionnement normal : la référence de chaque enquête."
 msgstr "The cabinet running normally: the baseline for every investigation."
 
+#: enquetes/templates/enquetes/carte.html:30
 msgid "Continuer ici"
 msgstr "Continue here"
 
+#: enquetes/templates/enquetes/carte.html:30
 msgid "Commencer ici"
 msgstr "Start here"
 
+#: enquetes/templates/enquetes/carte.html:32
 msgid "niveau conseillé"
 msgstr "suggested level"
 
+#: enquetes/templates/enquetes/carte.html:35
 msgid "À jouer"
 msgstr "To play"
 
+#: enquetes/templates/enquetes/carte.html:44
 msgid "Effacer toutes les étoiles gagnées ?"
 msgstr "Erase all the stars earned?"
 
+#: enquetes/templates/enquetes/carte.html:45
 msgid "Recommencer la progression"
 msgstr "Reset progress"
 
+#: enquetes/templates/enquetes/enquete.html:7
 msgid "Temps écoulé"
 msgstr "Time elapsed"
 
+#: enquetes/templates/enquetes/enquete.html:8
 #, python-format
 msgid "graine %(graine)s"
 msgstr "seed %(graine)s"
 
+#: enquetes/templates/enquetes/enquete.html:13
 msgid "Touchez un organe de la figure, ou choisissez-le dans la liste."
 msgstr "Tap a component on the drawing, or pick it from the list."
 
+#: enquetes/templates/enquetes/enquete.html:18
 msgid "Votre diagnostic"
 msgstr "Your diagnosis"
 
+#: enquetes/templates/enquetes/enquete.html:20
 msgid "Défaut"
 msgstr "Fault"
 
+#: enquetes/templates/enquetes/enquete.html:22
+#: enquetes/templates/enquetes/enquete.html:29
 msgid "Choisir…"
 msgstr "Choose…"
 
+#: enquetes/templates/enquetes/enquete.html:27
 msgid "Action de dépannage"
 msgstr "Repair action"
 
+#: enquetes/templates/enquetes/enquete.html:32
 msgid "Choisissez la première chose à faire sur place."
 msgstr "Pick the first thing to do on site."
 
+#: enquetes/templates/enquetes/enquete.html:34
 msgid "Valider"
 msgstr "Submit"
 
+#: enquetes/templates/enquetes/resultat.html:10
 msgid "Nouvelle manche"
 msgstr "New round"
 
+#: enquetes/templates/enquetes/resultat.html:18
 msgid "L'armoire telle qu'elle était, tous indices révélés."
 msgstr "The cabinet as it was, every clue revealed."
 
+#: enquetes/textes.py:21
 msgid "Compresseur"
 msgstr "Compressor"
 
+#: enquetes/textes.py:21
 msgid "Condenseur"
 msgstr "Condenser"
 
+#: enquetes/textes.py:21
 msgid "Ventilateur condenseur"
 msgstr "Condenser fan"
 
+#: enquetes/textes.py:22
 msgid "Filtre déshydrateur"
 msgstr "Filter drier"
 
+#: enquetes/textes.py:22
 msgid "Tube capillaire"
 msgstr "Capillary tube"
 
+#: enquetes/textes.py:22
 msgid "Évaporateur"
 msgstr "Evaporator"
 
+#: enquetes/textes.py:23
 msgid "Ventilateur évaporateur"
 msgstr "Evaporator fan"
 
+#: enquetes/textes.py:23
 msgid "Ligne d'aspiration"
 msgstr "Suction line"
 
+#: enquetes/textes.py:23
 msgid "Porte et joint"
 msgstr "Door and gasket"
 
+#: enquetes/textes.py:24
 msgid "Résistance de dégivrage"
 msgstr "Defrost heater"
 
+#: enquetes/textes.py:24
 msgid "Manifold HP/BP"
 msgstr "HP/LP gauge manifold"
 
+#: enquetes/textes.py:27
 msgid "Tsat évaporation"
 msgstr "Evaporating Tsat"
 
+#: enquetes/textes.py:27
 msgid "Tsat condensation"
 msgstr "Condensing Tsat"
 
+#: enquetes/textes.py:27
 msgid "Surchauffe"
 msgstr "Superheat"
 
+#: enquetes/textes.py:28
 msgid "Sous-refroidissement"
 msgstr "Subcooling"
 
+#: enquetes/textes.py:28
 msgid "Approche condenseur"
 msgstr "Condenser approach"
 
+#: enquetes/textes.py:28
 msgid "Écart refoulement"
 msgstr "Discharge temperature rise"
 
+#: enquetes/textes.py:29
 msgid "Courant compresseur"
 msgstr "Compressor current"
 
+#: enquetes/textes.py:29
 msgid "Courant ventilateur évap."
 msgstr "Evap. fan current"
 
+#: enquetes/textes.py:30
 msgid "Température enceinte"
 msgstr "Cabinet temperature"
 
+#: enquetes/textes.py:30
 msgid "Tension secteur"
 msgstr "Mains voltage"
 
+#: enquetes/textes.py:32
 msgid "↑ au-dessus de la normale"
 msgstr "↑ above normal"
 
+#: enquetes/textes.py:32
 msgid "↓ en dessous de la normale"
 msgstr "↓ below normal"
 
+#: enquetes/textes.py:33
 msgid "= normal"
 msgstr "= normal"
 
+#: enquetes/textes.py:33 enquetes/textes.py:74
 msgid "invalide"
 msgstr "invalid"
 
+#: enquetes/textes.py:34
 msgctxt "tendance"
 msgid "haut"
 msgstr "high"
 
+#: enquetes/textes.py:34
 msgctxt "tendance"
 msgid "bas"
 msgstr "low"
 
+#: enquetes/textes.py:35
 msgctxt "tendance"
 msgid "normal"
 msgstr "normal"
 
+#: enquetes/textes.py:35
 msgctxt "tendance"
 msgid "invalide"
 msgstr "invalid"
 
+#: enquetes/textes.py:37
 msgid "↑ haut"
 msgstr "↑ high"
 
+#: enquetes/textes.py:37
 msgid "↓ bas"
 msgstr "↓ low"
 
+#: enquetes/textes.py:37
 msgid "= norm."
 msgstr "= norm."
 
+#: enquetes/textes.py:37
 msgid "· indiff."
 msgstr "· any"
 
+#: enquetes/textes.py:38
 msgid "Chaud : on ne garde pas la main dessus."
 msgstr "Hot: you cannot keep your hand on it."
 
+#: enquetes/textes.py:39
 msgid "Tiède, à peu près à la température du local."
 msgstr "Lukewarm, about room temperature."
 
+#: enquetes/textes.py:40
 msgid "Froid au toucher."
 msgstr "Cold to the touch."
 
+#: enquetes/textes.py:40
 msgid "Très froid, collant, couvert de givre."
 msgstr "Very cold, sticky, covered in frost."
 
+#: enquetes/textes.py:41
 msgid "chaud"
 msgstr "hot"
 
+#: enquetes/textes.py:41
 msgid "tiède"
 msgstr "lukewarm"
 
+#: enquetes/textes.py:41
 msgid "froid"
 msgstr "cold"
 
+#: enquetes/textes.py:41
 msgid "glacé, givré"
 msgstr "icy, frosted"
 
+#: enquetes/textes.py:42
 msgid "Mesures"
 msgstr "Readings"
 
+#: enquetes/textes.py:42
 msgid "Toucher"
 msgstr "Touch"
 
+#: enquetes/textes.py:42
 msgid "Regarder"
 msgstr "Look"
 
+#: enquetes/textes.py:42
 msgid "Courbes"
 msgstr "Trends"
 
+#: enquetes/textes.py:43
 msgid "Vapeur chaude (refoulement)"
 msgstr "Hot vapour (discharge)"
 
+#: enquetes/textes.py:43
 msgid "Liquide (condenseur, filtre)"
 msgstr "Liquid (condenser, drier)"
 
+#: enquetes/textes.py:44
 msgid "Détente (capillaire)"
 msgstr "Expansion (capillary)"
 
+#: enquetes/textes.py:44
 msgid "Ébullition (évaporateur)"
 msgstr "Boiling (evaporator)"
 
+#: enquetes/textes.py:45
 msgid "Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a de liquide)"
 msgstr "Liquid left in the evaporator (the thicker the line, the more liquid)"
 
+#: enquetes/textes.py:46
 msgid "Vapeur froide (aspiration)"
 msgstr "Cold vapour (suction)"
 
+#: enquetes/textes.py:101
 msgid "Fonctionnement normal"
 msgstr "Normal operation"
 
+#: enquetes/textes.py:103
 #, python-format
 msgid "%(code)s : %(libelle)s"
 msgstr "%(code)s: %(libelle)s"
 
+#: enquetes/textes.py:110
 #, python-format
 msgid "%(a)s ou %(b)s ?"
 msgstr "%(a)s or %(b)s?"
 
+#: enquetes/textes.py:111
 msgid "Examen"
 msgstr "Exam"
 
+#: enquetes/textes.py:111
 msgid "Le cycle sain : Tsat, SH, SC"
 msgstr "The healthy cycle: Tsat, SH, SC"
 
+#: enquetes/textes.py:130
 #, python-format
 msgid "À l'entrée : environ %(liquide)s %% de liquide et %(vapeur)s %% de vapeur."
 msgstr "At the inlet: about %(liquide)s %% liquid and %(vapeur)s %% vapour."
 
+#: enquetes/textes.py:133
 #, python-format
 msgid "Du liquide ressort encore à la sortie (%(liquide)s %%)."
 msgstr "Liquid still leaves at the outlet (%(liquide)s %%)."
 
+#: enquetes/textes.py:135
 #, python-format
 msgid "Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, vapeur surchauffée."
 msgstr "The last liquid boils off at %(front)s %% of the coil; after that, superheated vapour."
 
+#: enquetes/textes.py:145
 #, python-format
 msgid "Serpentin givré sur les %(front)s premiers %% seulement (là où le liquide bout) ; le reste est sec."
 msgstr "Coil frosted on the first %(front)s %% only (where the liquid boils); the rest is dry."
 
+#: enquetes/textes.py:148
 msgid "Ailettes prises en glace sur toute la hauteur."
 msgstr "Fins iced up over the whole height."
 
+#: enquetes/textes.py:149
 msgid "Voile de givre léger et régulier sur les ailettes."
 msgstr "Light, even film of frost on the fins."
 
+#: enquetes/textes.py:152
 msgid "Le filtre est couvert de givre."
 msgstr "The drier is covered in frost."
 
+#: enquetes/textes.py:152
 msgid "Givre épais sur toute la ligne."
 msgstr "Thick frost along the whole line."
 
+#: enquetes/textes.py:154
 msgid "Traces d'huile grasses aux brasures."
 msgstr "Greasy oil marks at the brazed joints."
 
+#: enquetes/textes.py:156
 msgid "L'hélice est immobile."
 msgstr "The fan blade is not turning."
 
+#: enquetes/textes.py:156
 msgid "L'hélice tourne normalement."
 msgstr "The fan blade turns normally."
 
+#: enquetes/textes.py:158
 msgid "Ailettes bouchées par la poussière et les peluches."
 msgstr "Fins clogged with dust and lint."
 
+#: enquetes/textes.py:160
 msgid "La porte n'est pas plaquée : le joint laisse passer l'air."
 msgstr "The door does not seal: air leaks past the gasket."
 
+#: enquetes/textes.py:161
 msgid "Porte fermée, joint plaqué."
 msgstr "Door closed, gasket sealing."
 
+#: enquetes/textes.py:163
 msgid "Le compresseur grogne et peine à démarrer, l'éclairage du local baisse."
 msgstr "The compressor hums and struggles to start, the room lights dim."
 
+#: enquetes/textes.py:165
 msgid "Le connecteur du transmetteur BP pend, débranché."
 msgstr "The LP transducer connector is hanging loose, unplugged."
 
+#: enquetes/textes.py:166
 msgid "Rien d'anormal à l'œil."
 msgstr "Nothing abnormal to the eye."
 
-msgid ""
-"Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube "
-"capillaire."
-msgstr ""
-"An investigation game to learn how to recognise faults F1 to F10 of a low-temperature cabinet freezer with a "
-"capillary tube."
+#: templates/base.html:7
+msgid "Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire."
+msgstr "An investigation game to learn how to recognise faults F1 to F10 of a low-temperature cabinet freezer with a capillary tube."
 
+#: templates/base.html:8
 msgid "Enquêtes au capillaire : dépannage F1 à F10"
 msgstr "Capillary investigations: troubleshooting F1 to F10"
 
+#: templates/base.html:16
 msgid "Aller au contenu"
 msgstr "Skip to content"
 
+#: templates/base.html:18
 msgid "Retour à la carte des niveaux"
 msgstr "Back to the level map"
 
+#: templates/base.html:20
 msgid "Enquêtes au capillaire"
 msgstr "Capillary investigations"
 
+#: templates/base.html:23
 #, python-format
 msgid "%(gagnees)s / %(total)s étoiles"
 msgstr "%(gagnees)s / %(total)s stars"
 
+#: templates/base.html:24
 msgid "Langue du jeu"
 msgstr "Game language"
 
+#: templates/base.html:32
 msgid "Déconnexion"
 msgstr "Sign out"
 
+#: templates/base.html:37
 msgid "Aide"
 msgstr "Help"
 
+#: templates/base.html:41
 msgid "Contenu pédagogique en cours de validation par l'encadreur."
 msgstr "Teaching content under review by the supervisor."
 
+#: templates/base.html:45
 msgid "Comment jouer"
 msgstr "How to play"
 
+#: templates/base.html:46
 msgid "Fermer l'aide"
 msgstr "Close help"
 
+#: templates/base.html:46
 msgid "Fermer"
 msgstr "Close"
 
+#: templates/base.html:49
 msgid "<strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 étoiles. Commencez par N0, l'armoire saine."
 msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 stars. Start with N0, the healthy cabinet."
 
@@ -753,52 +984,31 @@ msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 star
 # | "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures 5, "
 # | "toucher 8, regarder 8, courbes 12. Une flèche ↑ ↓ = compare la mesure à "
 # | "l'armoire saine."
+#: templates/base.html:50
 #, python-format
-msgid ""
-"<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures %(mesure)s, toucher %(toucher)s, regarder "
-"%(visuel)s, courbes %(courbe)s. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
-msgstr ""
-"<strong>Investigate.</strong> Every clue costs points: readings %(mesure)s, touch %(toucher)s, look %(visuel)s, "
-"trends %(courbe)s. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
+msgid "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures %(mesure)s, toucher %(toucher)s, regarder %(visuel)s, courbes %(courbe)s. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
+msgstr "<strong>Investigate.</strong> Every clue costs points: readings %(mesure)s, touch %(toucher)s, look %(visuel)s, trends %(courbe)s. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
 
-msgid ""
-"<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet "
-"Regarder). Au clavier : Tab puis Entrée."
-msgstr ""
-"<strong>Tap the drawing.</strong> A tapped component gives its temperature (Touch tab) or what you can see (Look "
-"tab). With a keyboard: Tab then Enter."
+#: templates/base.html:51
+msgid "<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée."
+msgstr "<strong>Tap the drawing.</strong> A tapped component gives its temperature (Touch tab) or what you can see (Look tab). With a keyboard: Tab then Enter."
 
+#: templates/base.html:52
 msgid "<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme."
 msgstr "<strong>Zoom into the evaporator</strong> to see how far the liquid boils and where the frost forms."
 
-msgid ""
-"<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec "
-"l'état du fluide (légende sous la figure)."
-msgstr ""
-"<strong>Follow the refrigerant.</strong> The dots move in the direction of flow; their pattern changes with the state"
-" of the refrigerant (key under the drawing)."
+#: templates/base.html:53
+msgid "<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure)."
+msgstr "<strong>Follow the refrigerant.</strong> The dots move in the direction of flow; their pattern changes with the state of the refrigerant (key under the drawing)."
 
-msgid ""
-"<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours "
-"en premier."
+#: templates/base.html:54
+msgid "<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier."
 msgstr "<strong>Conclude.</strong> Pick the fault, then the action. A silent probe (invalid channel) is always checked first."
 
-msgid ""
-"<strong>Gardez vos étoiles.</strong> Sans compte, elles restent dans ce navigateur. Avec un compte, elles vous "
-"suivent sur tous vos appareils."
-msgstr ""
-"<strong>Keep your stars.</strong> Without an account they stay in this browser. With an account they follow you on "
-"all your devices."
+#: templates/base.html:55
+msgid "<strong>Gardez vos étoiles.</strong> Sans compte, elles restent dans ce navigateur. Avec un compte, elles vous suivent sur tous vos appareils."
+msgstr "<strong>Keep your stars.</strong> Without an account they stay in this browser. With an account they follow you on all your devices."
 
+#: templates/base.html:57
 msgid "C'est parti"
 msgstr "Let's go"
-
-#~ msgid "Givre sur les premières passes seulement, le reste du serpentin est sec."
-#~ msgstr "Frost on the first passes only, the rest of the coil is dry."
-
-#~ msgid "Mot de passe oublié : demandez à votre formateur de le réinitialiser (aucune adresse e-mail n'est demandée)."
-#~ msgstr "Forgot your password? Ask your trainer to reset it (no e-mail address is collected)."
-
-#~ msgid "Un identifiant et un mot de passe suffisent : aucun nom réel ni adresse e-mail."
-#~ msgstr "A username and a password are enough: no real name, no e-mail address."
-

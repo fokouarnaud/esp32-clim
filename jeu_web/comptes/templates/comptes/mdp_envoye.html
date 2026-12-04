@@ -3,5 +3,7 @@
 <section class="compte-page" aria-labelledby="titre-compte">
   <h1 id="titre-compte">{% translate "Vérifiez votre boîte mail" %}</h1>
   <p>{% translate "Si un compte utilise cette adresse, un lien vient de lui être envoyé." %}</p>
+  <p class="champ-aide">{% translate "Rien reçu ? Regardez dans les courriers indésirables." %}</p>
+  <p class="compte-pied"><a href="{% url 'connexion' %}">{% translate "Retour à la connexion" %}</a></p>
 </section>
 {% endblock %}

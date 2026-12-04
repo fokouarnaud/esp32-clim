@@ -167,3 +167,39 @@ def test_les_pages_de_compte_montrent_la_figure_de_l_armoire(client):
     for nom in ("connexion", "inscription"):
         html = client.get(reverse(nom)).content.decode()
         assert 'class="compte-visuel"' in html and 'id="etat-figure"' in html
+
+
+def test_mot_de_passe_oublie_parcours_complet_par_e_mail(client):
+    get_user_model().objects.create_user("bob", email="bob@exemple.cm", password=MDP)
+    client.post(reverse("mot_de_passe"), {"email": "BOB@exemple.cm"})
+    assert mail.outbox[-1].to == ["bob@exemple.cm"]
+    lien = re.search(r"https?://\S+/compte/mot-de-passe/\S+/\S+/", mail.outbox[-1].body).group(0)
+    r = client.get(lien, follow=True)  # Django redirige vers l'adresse « set-password » (jeton retiré de l'URL)
+    assert r.context["validlink"]
+    nouveau = "nouveau-givre-2026"
+    r = client.post(r.redirect_chain[-1][0], {"new_password1": nouveau, "new_password2": nouveau})
+    assert r.status_code == 302 and r["Location"] == reverse("mot_de_passe_fait")
+    assert client.login(username="bob", password=nouveau) and not client.login(username="bob", password=MDP)
+    client.logout()
+    assert not client.get(lien, follow=True).context["validlink"]  # le lien ne sert qu'une fois
+
+
+def test_mot_de_passe_oublie_ne_revele_pas_si_l_adresse_existe(client):
+    r = client.post(reverse("mot_de_passe"), {"email": "inconnu@exemple.cm"})
+    assert r.status_code == 302 and r["Location"] == reverse("mot_de_passe_envoye") and len(mail.outbox) == 0
+
+
+def test_pages_mot_de_passe_oublie_coherentes_avec_l_inscription(client):
+    html = client.get(reverse("mot_de_passe")).content.decode()
+    assert "Adresse e-mail" in html and "Courriel" not in html and 'autocomplete="email"' in html
+    assert reverse("connexion") in html.split('<main', 1)[1]  # retour à la connexion, pas d'impasse
+    envoye = client.post(reverse("mot_de_passe"), {"email": "x@exemple.cm"}, follow=True).content.decode()
+    assert "indésirables" in envoye and reverse("connexion") in envoye.split('<main', 1)[1]
+
+
+def test_nouveau_mot_de_passe_aide_courte(client):
+    get_user_model().objects.create_user("bob", email="bob@exemple.cm", password=MDP)
+    client.post(reverse("mot_de_passe"), {"email": "bob@exemple.cm"})
+    lien = re.search(r"https?://\S+/compte/mot-de-passe/\S+/\S+/", mail.outbox[-1].body).group(0)
+    html = client.get(lien, follow=True).content.decode()
+    assert "<ul>" not in html and "8 caractères minimum" in html and 'class="mdp' not in html.split("<main", 1)[0]

@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from django import forms
 from django.conf import settings
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -86,3 +86,21 @@ class ConnexionLimitee(AuthenticationForm):
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
         EchecConnexion.objects.filter(identifiant=_cle(self.cleaned_data.get("username"))).delete()
+
+
+class DemandeMotDePasse(PasswordResetForm):
+    """Mot de passe oublié : mêmes libellés que l'inscription ; Django n'indique jamais si l'adresse existe."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = _("Adresse e-mail")
+        self.fields["email"].widget.attrs.update(autocomplete="email", inputmode="email")
+
+
+class NouveauMotDePasse(SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = _("Nouveau mot de passe")
+        self.fields["new_password1"].help_text = _("8 caractères minimum, pas seulement des chiffres.")
+        self.fields["new_password2"].label = _("Confirmer le mot de passe")
+        self.fields["new_password2"].help_text = ""
