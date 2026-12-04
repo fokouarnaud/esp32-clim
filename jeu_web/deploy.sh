@@ -9,7 +9,6 @@ PY="$VENV/bin/python"
 git pull --ff-only
 "$VENV/bin/pip" install --quiet -r requirements.txt
 "$PY" manage.py migrate --noinput
-"$PY" manage.py compilemessages -l en --ignore=.venv >/dev/null 2>&1 || echo "compilemessages indisponible : le .mo versionné est utilisé"
 "$PY" manage.py collectstatic --noinput --verbosity 0
 "$PY" manage.py check --deploy --fail-level ERROR
 touch "/var/www/${PA_DOMAIN:-fokouelectronic_pythonanywhere_com}_wsgi.py"

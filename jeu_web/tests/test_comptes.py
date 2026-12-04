@@ -1,4 +1,6 @@
 """Comptes : inscription, connexion, verrouillage, progression du visiteur rattachée au compte (G17)."""
+import gc
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -62,6 +64,7 @@ def test_verrouillage_apres_trop_d_echecs(client, settings):
 
 
 def test_la_progression_du_visiteur_rejoint_le_compte_a_l_inscription(client):
+    gc.collect()  # un récepteur de signal tenu par référence faible disparaîtrait ici (bug vu en production)
     client.get(reverse("carte"))
     session = client.session
     session["progression"] = {"N0": {"meilleures_etoiles": 3, "tentatives": 1, "derniere_date": "2026-12-04"}}
@@ -82,3 +85,13 @@ def test_la_connexion_fusionne_en_gardant_le_meilleur(client):
     client.post(reverse("connexion"), {"username": "bob", "password": MDP})
     r = ResultatNiveau.objects.get(utilisateur=u, niveau_code="N0")
     assert (r.meilleures_etoiles, r.tentatives, str(r.derniere_date)) == (3, 3, "2026-12-04")
+
+
+def test_le_recepteur_de_connexion_est_tenu_par_reference_forte():
+    """En production (Python 3.12) le récepteur, fonction locale tenue par référence faible, avait disparu."""
+    import weakref
+
+    from django.contrib.auth.signals import user_logged_in
+
+    entrees = [r for (cle, *_), r, *_ in user_logged_in.receivers if cle == "comptes.rattacher_progression"]
+    assert len(entrees) == 1 and not isinstance(entrees[0], weakref.ReferenceType)

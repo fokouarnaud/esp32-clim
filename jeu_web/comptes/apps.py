@@ -9,10 +9,7 @@ class ComptesConfig(AppConfig):
     def ready(self):
         from django.contrib.auth.signals import user_logged_in
 
-        from enquetes.services import rattacher_au_compte
+        from .signaux import rattacher
 
-        def rattacher(sender, request, user, **kwargs):
-            if request is not None and hasattr(request, "session"):
-                rattacher_au_compte(request, user)
-
-        user_logged_in.connect(rattacher, dispatch_uid="comptes.rattacher_progression")
+        # weak=False : un récepteur tenu par référence faible peut être libéré (constaté en Python 3.12)
+        user_logged_in.connect(rattacher, weak=False, dispatch_uid="comptes.rattacher_progression")

@@ -54,5 +54,5 @@ DJANGO_DEBUG=0
 DJANGO_ALLOWED_HOSTS=fokouelectronic.pythonanywhere.com
 ```
 
-Mises à jour : `bash ~/esp32-clim/jeu_web/deploy.sh` (pull, pip, migrate, compilemessages, collectstatic,
+Mises à jour : `bash ~/esp32-clim/jeu_web/deploy.sh` (pull, pip, migrate, collectstatic,
 `check --deploy`, rechargement). Fichiers statiques : URL `/static/` → `~/esp32-clim/jeu_web/staticfiles`.
