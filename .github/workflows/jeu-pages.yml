@@ -47,3 +47,22 @@ jobs:
     steps:
       - id: deploiement
         uses: actions/deploy-pages@v4
+
+  # Preuve de publication : la page en ligne est chargée depuis un runner GitHub et son titre contrôlé.
+  verifier:
+    needs: deployer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Charger la page publiée
+        run: |
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          for essai in 1 2 3 4 5 6; do
+            code=$(curl -sS -o page.html -w "%{http_code}" "$URL" || true)
+            if [ "$code" = "200" ] && grep -q "Trouvez la panne avant" page.html; then break; fi
+            echo "essai $essai : HTTP $code, nouvel essai dans 20 s"; sleep 20
+          done
+          echo "HTTP $code ; $(wc -c < page.html) octets"
+          grep -o "<title>[^<]*</title>" page.html
+          grep -c "Trouvez la panne avant" page.html
+          if grep -qE '(src|href)="https?:' page.html; then echo "ressource externe trouvée"; exit 1; fi
+          test "$code" = "200"
