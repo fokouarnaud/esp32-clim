@@ -1,5 +1,9 @@
 # Jeu de dépannage « armoire à capillaire » (US-H3, PRD-8 d'`AGENTS.md`)
 
+> **Sauvegarde figée (04/12/2026, G17).** Cette version statique (GitHub Pages) n'évolue plus. Le jeu continue dans
+> [`../jeu_web/`](../jeu_web/README.md) (Django + SQLite + htmx, comptes, en ligne sur PythonAnywhere).
+> `donnees/` et `outils/extraire_catalogue.py` restent la source des données des deux versions.
+
 Jeu web statique pour apprendre à reconnaître NORMAL et F1–F10. Cette version contient la
 **logique** (testée) ; la figure `anatomy`, l'interface et la construction du fichier unique restent à faire.
 

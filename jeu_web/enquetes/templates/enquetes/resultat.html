@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="resultat" aria-labelledby="titre-resultat">
+  <div class="resultat-tete">
+    <p class="etoiles" aria-label="{{ etoiles.aria }}"><span>{{ etoiles.pleines }}</span><span class="vide">{{ etoiles.vides }}</span></p>
+    <h1 id="titre-resultat">{{ titre }}</h1>
+    <p class="resultat-detail">{{ detail }}</p>
+    <div class="resultat-actions">
+      <form method="post" action="{% url 'jouer' manche.niveau_code %}">{% csrf_token %}
+        <button class="bouton bouton-principal" type="submit">{% translate "Nouvelle manche" %}</button>
+      </form>
+      <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
+    </div>
+  </div>
+  <div class="resultat-corps">
+    <figure class="scene scene-revelee">
+      {% include "enquetes/_figure.html" %}
+      <figcaption class="scene-legende">{% translate "L'armoire telle qu'elle était, tous indices révélés." %}</figcaption>
+    </figure>
+    {% include "enquetes/_fiche.html" %}
+  </div>
+</section>
+{% endblock %}

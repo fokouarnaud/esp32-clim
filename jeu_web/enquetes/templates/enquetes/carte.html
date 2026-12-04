@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="carte" aria-labelledby="titre-carte">
+  {% include "enquetes/_decor.html" %}
+  <div class="carte-tete">
+    <div class="carte-intro">
+      <h1 id="titre-carte">{% translate "Trouvez la panne avant qu'elle coûte le stock." %}</h1>
+      <p>{% translate "Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le défaut et l'action." %}</p>
+      <form method="post" action="{% url 'jouer' suivant %}">{% csrf_token %}
+        <button class="bouton bouton-principal" type="submit">{% if deja_commence %}{% blocktranslate with code=suivant %}Continuer : {{ code }}{% endblocktranslate %}{% else %}{% blocktranslate with code=suivant %}Commencer : {{ code }}{% endblocktranslate %}{% endif %}</button>
+      </form>
+      {% if not user.is_authenticated %}
+      <p class="carte-compte">{% translate "Vos étoiles restent dans ce navigateur." %}
+        <a href="{% url 'inscription' %}">{% translate "Créez un compte" %}</a> {% translate "pour les retrouver sur tous vos appareils." %}</p>
+      {% endif %}
+    </div>
+    <figure class="scene carte-figure">
+      {% include "enquetes/_figure.html" %}
+      <figcaption class="scene-legende">{% translate "L'armoire en fonctionnement normal : la référence de chaque enquête." %}</figcaption>
+    </figure>
+  </div>
+  <div class="carte-groupes">
+    {% for g in groupes %}
+    <section class="groupe">
+      <h2 class="groupe-titre">{{ g.titre }}</h2>
+      <p class="groupe-aide">{{ g.aide }}</p>
+      <ol class="tuiles">
+        {% for t in g.tuiles %}
+        <li{% if t.suivant %} class="tuile-suivante"{% endif %}>
+          {% if t.suivant %}<span class="bulle" aria-hidden="true">{% if deja_commence %}{% translate "Continuer ici" %}{% else %}{% translate "Commencer ici" %}{% endif %}</span>{% endif %}
+          <form method="post" action="{% url 'jouer' t.code %}">{% csrf_token %}
+            <button class="tuile" type="submit" data-niveau="{{ t.code }}"{% if not t.ouvert %} disabled{% endif %}{% if t.reussi %} data-reussi{% endif %}{% if t.suivant %} aria-description="{% translate "niveau conseillé" %}"{% endif %}>
+              <span class="tuile-code" translate="no">{{ t.code }}</span>
+              <span class="tuile-titre">{{ t.titre }}</span>
+              <span class="tuile-etat">{% if not t.ouvert %}{{ t.verrou }}{% elif t.etoiles %}<span class="etoiles-mini" aria-label="{{ t.etoiles.aria }}"><span>{{ t.etoiles.pleines }}</span><span class="vide">{{ t.etoiles.vides }}</span></span>{% else %}{% translate "À jouer" %}{% endif %}</span>
+            </button>
+          </form>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+    <div class="resultat-actions">
+      <form method="post" action="{% url 'effacer' %}" data-confirmer="{% translate "Effacer toutes les étoiles gagnées ?" %}">{% csrf_token %}
+        <button class="bouton" type="submit">{% translate "Recommencer la progression" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

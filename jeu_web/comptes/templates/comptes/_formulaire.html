@@ -1,0 +1,9 @@
+{% load i18n %}{% if form.non_field_errors %}<div class="erreurs" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for champ in form.visible_fields %}
+<label class="champ{% if champ.name == 'site_web' %} champ-piege{% endif %}"{% if champ.name == 'site_web' %} aria-hidden="true"{% endif %}>
+  <span class="champ-label">{{ champ.label }}</span>
+  {{ champ }}
+  {% if champ.help_text and champ.name != 'site_web' %}<span class="champ-aide">{{ champ.help_text|safe }}</span>{% endif %}
+  {% for e in champ.errors %}<span class="champ-erreur" role="alert">{{ e }}</span>{% endfor %}
+</label>
+{% endfor %}

@@ -1,0 +1,47 @@
+{% load i18n %}<div class="panneau-indices" id="panneau-indices">
+  <div class="onglets" role="tablist" aria-label="{% translate "Familles d'indices" %}">
+    {% for p in panneaux %}
+    <a class="onglet" role="tab" id="onglet-{{ p.famille }}" href="?onglet={{ p.famille }}" data-onglet="{{ p.famille }}" aria-controls="contenu-{{ p.famille }}" aria-selected="{% if p.actif %}true{% else %}false{% endif %}">{{ p.libelle }}<span class="onglet-cout">{% blocktranslate with cout=p.cout %}{{ cout }} pts{% endblocktranslate %}</span></a>
+    {% endfor %}
+  </div>
+  {% for p in panneaux %}
+  <div class="onglet-contenu" role="tabpanel" id="contenu-{{ p.famille }}" aria-labelledby="onglet-{{ p.famille }}"{% if not p.actif %} hidden{% endif %}>
+    {% for c in p.choix %}
+    <form method="post" action="{% url 'indice' manche.pk %}" hx-post="{% url 'indice' manche.pk %}" hx-target="#panneau-indices" hx-swap="outerHTML">{% csrf_token %}
+      <input type="hidden" name="famille" value="{{ p.famille }}"><input type="hidden" name="cible" value="{{ c.cible }}"><input type="hidden" name="onglet" value="{{ p.famille }}">
+      <button class="choix" type="submit" data-cible="{{ c.cible }}"{% if c.deja %} data-ouvert{% elif c.desactive %} disabled{% endif %}><span>{{ c.libelle }}</span><span class="choix-cout">{% if c.deja %}{% translate "vu" %}{% else %}−{{ p.cout }}{% endif %}</span></button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <section class="journal" aria-labelledby="titre-journal">
+    <h2 id="titre-journal" class="journal-titre">{% translate "Ce que vous avez relevé" %}</h2>
+    {% if journal %}
+    <ol class="journal-liste">
+      {% for j in journal %}
+      <li{% if forloop.first and nouveau %} class="nouveau"{% endif %}>
+        {% if j.famille == "mesure" %}
+          <span class="journal-quoi">{{ j.quoi }}<span class="tendance" data-t="{{ j.tendance }}" title="{{ j.tendance_long }}">{{ j.fleche }} {{ j.tendance_court }}</span></span>
+          <span class="journal-valeur">{{ j.valeur }}</span>
+          {% if j.note %}<span class="journal-note">{{ j.note }}</span>{% endif %}
+        {% elif j.famille == "courbe" %}
+          <span class="journal-quoi">{{ j.quoi }}</span><span class="journal-valeur" translate="no">10 min</span>
+          <svg class="courbe" viewBox="0 0 {{ j.courbe.largeur }} {{ j.courbe.hauteur }}" preserveAspectRatio="none" role="img" aria-label="{{ j.courbe.aria }}">
+            <rect class="bande" x="0" width="{{ j.courbe.largeur }}" y="{{ j.courbe.bande_y }}" height="{{ j.courbe.bande_h }}"/>
+            <path class="trace" d="{{ j.courbe.d }}"/>
+            {% if j.courbe.point_y %}<circle class="instant" cx="{{ j.courbe.largeur|add:-3 }}" cy="{{ j.courbe.point_y }}" r="3"/>{% endif %}
+          </svg>
+        {% elif j.famille == "toucher" %}
+          <span class="journal-quoi">{{ j.quoi }}</span>
+          <span class="journal-note"><span class="pastille" data-teinte="{{ j.teinte }}" aria-hidden="true"></span>{{ j.note }}</span>
+        {% else %}
+          <span class="journal-quoi">{{ j.quoi }}</span><span class="journal-note">{{ j.note }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="journal-vide">{% translate "Aucun indice pour l'instant. Commencez par une mesure ou un toucher." %}</p>
+    {% endif %}
+  </section>
+</div>

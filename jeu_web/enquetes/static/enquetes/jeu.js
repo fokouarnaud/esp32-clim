@@ -1,0 +1,288 @@
+// Partie vivante des pages du jeu : figure animée et cliquable, onglets, chrono, aide, parallaxe.
+// Le serveur calcule tout (manche, indices, notation) ; ce script ne fait qu'afficher. Sans JavaScript,
+// le jeu reste jouable par les formulaires (onglets en liens, indices en POST classiques).
+"use strict";
+(() => {
+  const T = JSON.parse(document.getElementById("textes-js")?.textContent || "{}");
+  const fmt = (modele, params) => modele.replace(/%\((\w+)\)s/g, (tout, nom) => (nom in params ? params[nom] : tout));
+  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ns = "http://www.w3.org/2000/svg";
+
+  // ---------------------------------------------------------------- thème (suit le téléphone)
+  const theme = matchMedia("(prefers-color-scheme: light)");
+  const appliquerTheme = () => { document.body.dataset.theme = theme.matches ? "light" : "dark"; };
+  theme.addEventListener("change", appliquerTheme);
+  appliquerTheme();
+
+  // ---------------------------------------------------------------- aide (ouverte à la première visite)
+  const aide = document.getElementById("aide");
+  const CLE_AIDE = "cf-ddf-jeu/aide-vue";
+  document.querySelector("[data-ouvrir-aide]")?.addEventListener("click", () => aide.showModal());
+  aide?.addEventListener("close", () => { try { localStorage.setItem(CLE_AIDE, "1"); } catch { /* navigation privée */ } });
+  try { if (aide && !localStorage.getItem(CLE_AIDE)) aide.showModal(); } catch { /* navigation privée */ }
+
+  // ---------------------------------------------------------------- confirmations
+  document.addEventListener("submit", (ev) => {
+    const msg = ev.target.dataset?.confirmer;
+    if (msg && !confirm(msg)) ev.preventDefault();
+  });
+
+  // ---------------------------------------------------------------- chrono
+  const chrono = document.querySelector("[data-chrono]");
+  if (chrono) {
+    const debut = Number(chrono.dataset.debut);
+    const tic = () => {
+      const s = Math.max(0, Math.round((Date.now() - debut) / 1000));
+      chrono.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    tic();
+    setInterval(tic, 1000);
+  }
+
+  // ---------------------------------------------------------------- onglets (sans rechargement)
+  const ongletActif = () => document.querySelector('.onglet[aria-selected="true"]')?.dataset.onglet || "mesure";
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest?.(".onglet[data-onglet]");
+    if (!a) return;
+    ev.preventDefault();
+    const fam = a.dataset.onglet;
+    document.querySelectorAll(".onglet[data-onglet]").forEach((o) => o.setAttribute("aria-selected", String(o === a)));
+    document.querySelectorAll(".onglet-contenu").forEach((p) => { p.hidden = p.id !== `contenu-${fam}`; });
+    history.replaceState(null, "", `?onglet=${fam}`);
+  });
+
+  // ---------------------------------------------------------------- parallaxe du décor de la carte
+  const plans = [...document.querySelectorAll(".decor-plan")];
+  if (plans.length) {
+    let id = 0;
+    const poser = () => {
+      id = 0;
+      const y = reduit() ? 0 : scrollY;
+      const marge = (plans[0].getBoundingClientRect().height || 0) * (0.47 / 1.47);
+      for (const p of plans) p.style.transform = `translate3d(0, ${(-Math.min(y * Number(p.dataset.vitesse), marge)).toFixed(1)}px, 0)`;
+    };
+    addEventListener("scroll", () => { if (!id) id = requestAnimationFrame(poser); }, { passive: true });
+    poser();
+  }
+
+  // ---------------------------------------------------------------- figure
+  const conteneur = document.querySelector("[data-figure]");
+  const donnees = JSON.parse(document.getElementById("etat-figure")?.textContent || "null");
+  if (!conteneur || !donnees) return;
+  const svg = conteneur.querySelector("svg");
+  const etat = donnees.etat;
+  const scene = conteneur.closest("figure");
+  const urlIndice = scene?.dataset.urlIndice;
+
+  /** Organes déjà touchés ou regardés : lus dans le panneau d'indices (boutons marqués « vu »). */
+  const revele = () => {
+    if (!donnees.interactif) return null;
+    const lire = (fam) => new Set([...document.querySelectorAll(`#contenu-${fam} [data-ouvert]`)].map((b) => b.dataset.cible));
+    return { toucher: lire("toucher"), visuel: lire("visuel") };
+  };
+  let vus = revele();
+  const voit = (code) => !vus || vus.visuel.has(code);
+  const touche = (code) => !vus || vus.toucher.has(code);
+
+  /** Remplace le tracé d'un chemin par sa portion [de, a] (fractions de la longueur du tracé complet). */
+  function couper(p, de, a) {
+    if (!p.dataset.complet) p.dataset.complet = p.getAttribute("d") || "";
+    p.setAttribute("d", p.dataset.complet);
+    const l = p.getTotalLength();
+    if (!l || a <= de) { p.setAttribute("d", ""); return; }
+    const pts = [];
+    for (let d = de * l; d < a * l; d += 1.5) { const q = p.getPointAtLength(d); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`); }
+    const q = p.getPointAtLength(a * l); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
+    p.setAttribute("d", "M" + pts.join("L"));
+  }
+
+  function maj() {
+    svg.querySelectorAll("[data-organe]").forEach((g) => {
+      const code = g.dataset.organe;
+      if (touche(code)) g.dataset.teinte = etat.teintes[code]; else delete g.dataset.teinte;
+    });
+    svg.querySelectorAll("[data-organe-givre]").forEach((g) => {
+      const code = g.dataset.organeGivre;
+      g.dataset.niveau = voit(code) ? etat.givre[code] || "aucun" : "aucun";
+    });
+    svg.querySelectorAll("[data-organe-huile]").forEach((g) => {
+      g.toggleAttribute("data-visible", voit(g.dataset.organeHuile) && etat.huile.includes(g.dataset.organeHuile));
+    });
+    if (voit("CDS") && etat.encrasse) svg.dataset.encrasse = etat.encrasse; else delete svg.dataset.encrasse;
+    if (voit("ASP") && etat.sondes_debranchees.length) svg.dataset.sondeDebranchee = etat.sondes_debranchees[0]; else delete svg.dataset.sondeDebranchee;
+    svg.toggleAttribute("data-front-visible", voit("EVA"));
+    svg.querySelectorAll(".jeu-front, .jeu-serpentin-givre").forEach((p) => { p.removeAttribute("pathLength"); couper(p, 0, etat.front_evaporation); });
+    // serpentin : ébullition jusqu'au front, vapeur surchauffée ensuite ; neutre tant que l'évaporateur
+    // n'a pas été regardé (sinon la figure donnerait la réponse)
+    const ebullition = svg.querySelector(".jeu-flux-serpentin");
+    const surchauffe = svg.querySelector(".jeu-flux-surchauffe");
+    if (ebullition && surchauffe) {
+      if (voit("EVA")) {
+        ebullition.dataset.phase = "evaporation";
+        couper(ebullition, 0, etat.front_evaporation);
+        if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
+        couper(surchauffe, etat.front_evaporation, 1);
+      } else {
+        ebullition.dataset.phase = "masque";
+        couper(ebullition, 0, 1);
+        surchauffe.setAttribute("d", "");
+      }
+    }
+    svg.dataset.alimentation = voit("CMP") ? etat.alimentation : "normale";
+    const porte = svg.querySelector("[data-porte]");
+    if (porte) porte.style.transform = voit("PORTE") && etat.porte_ouverte ? "translate(10px, 6px)" : "";
+  }
+
+  // hélices : défilement des vues précalculées, arrêtées si le ventilateur est HS
+  const ventilos = [...svg.querySelectorAll("[data-ventilateur]")].map((el) => ({ el, vue: 0 }));
+  let visible = true, dernier = 0;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(svg);
+  const tourner = (temps) => {
+    requestAnimationFrame(tourner);
+    if (!visible || reduit() || temps - dernier < 45) return;
+    dernier = temps;
+    for (const v of ventilos) {
+      const code = v.el.dataset.ventilateur;
+      if (voit(code) && etat.ventilateurs[code] === "arret") continue;
+      const vues = v.el.children;
+      vues[v.vue].setAttribute("hidden", "");
+      v.vue = (v.vue + 1) % vues.length;
+      vues[v.vue].removeAttribute("hidden");
+    }
+  };
+  requestAnimationFrame(tourner);
+
+  const legende = scene?.querySelector(".scene-legende");
+  const annoncer = (txt) => { const l = document.getElementById("annonce"); if (l) l.textContent = txt; };
+
+  /** Ouvre l'indice « toucher » (ou « regarder » si cet onglet est actif) d'un organe, via htmx. */
+  function inspecter(code) {
+    if (!urlIndice || !window.htmx) return;
+    const famille = ongletActif() === "visuel" ? "visuel" : "toucher";
+    const jeton = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
+    htmx.ajax("POST", urlIndice, { target: "#panneau-indices", swap: "outerHTML", values: { famille, cible: code, onglet: famille },
+      headers: { "X-CSRFToken": jeton } });
+  }
+
+  if (donnees.interactif) {
+    // au doigt : un toucher à côté d'une pièce fine (capillaire, filtre) cherche l'organe le plus proche (14 px)
+    const organeA = (x, y) => document.elementsFromPoint(x, y).map((e) => e.closest?.("[data-organe]")?.dataset.organe).find(Boolean);
+    svg.addEventListener("click", (ev) => {
+      let code = ev.target.closest("[data-organe]")?.dataset.organe;
+      for (let k = 0; !code && k < 16; k++) {
+        const a = (k % 8) * (Math.PI / 4), r = k < 8 ? 7 : 14;
+        code = organeA(ev.clientX + r * Math.cos(a), ev.clientY + r * Math.sin(a));
+      }
+      if (code && code !== "MANIFOLD") inspecter(code);
+    });
+    svg.addEventListener("pointerover", (ev) => {
+      const code = ev.target.closest("[data-organe]")?.dataset.organe;
+      svg.querySelectorAll("[data-organe]").forEach((g) => g.toggleAttribute("data-survol", g.dataset.organe === code));
+      if (code && T.organe) annoncer(T.organe[code]);
+    });
+    // après chaque indice ouvert : la figure révèle ce qui a été touché ou regardé
+    document.body.addEventListener("htmx:afterSettle", () => { vus = revele(); maj(); });
+  }
+
+  // Une fois la figure affichée : recadrage, cibles clavier par organe, zoom évaporateur, légende.
+  requestAnimationFrame(() => {
+    maj();
+    svg.removeAttribute("role");
+    svg.setAttribute("aria-hidden", "true");
+    let vueComplete = svg.getAttribute("viewBox");
+    const tout = svg.getBBox();
+    if (tout.width && tout.height) {
+      vueComplete = [tout.x - 6, tout.y - 6, tout.width + 12, tout.height + 12].map((v) => v.toFixed(1)).join(" ");
+      svg.setAttribute("viewBox", vueComplete);
+    }
+    const enveloppe = (code) => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      svg.querySelectorAll(`[data-organe="${code}"]`).forEach((g) => {
+        const b = g.getBBox();
+        if (!b.width && !b.height) return;
+        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+      });
+      return Number.isFinite(x0) ? { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } : null;
+    };
+    if (donnees.interactif) {
+      svg.removeAttribute("aria-hidden");
+      svg.setAttribute("role", "group");
+      svg.setAttribute("aria-label", T.organes || "");
+      const calque = document.createElementNS(ns, "g");
+      calque.setAttribute("class", "jeu-cibles");
+      for (const code of Object.keys(T.organe || {})) {
+        if (code === "MANIFOLD") continue;
+        const b = enveloppe(code);
+        if (!b) continue;
+        const r = document.createElementNS(ns, "rect");
+        for (const [k, v] of Object.entries({ x: b.x - 3, y: b.y - 3, width: b.width + 6, height: b.height + 6, rx: 6, tabindex: 0, role: "button" })) r.setAttribute(k, String(v));
+        r.setAttribute("aria-label", T.organe[code]);
+        r.dataset.cible = code;
+        r.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); inspecter(code); } });
+        r.addEventListener("focus", () => annoncer(fmt(T.inspecter, { organe: T.organe[code] })));
+        calque.append(r);
+      }
+      svg.append(calque);
+    }
+    const eva = enveloppe("EVA");
+    if (eva && legende) {
+      const bouton = document.createElement("button");
+      bouton.className = "bouton bouton-zoom";
+      bouton.type = "button";
+      bouton.setAttribute("aria-pressed", "false");
+      bouton.textContent = T.zoom;
+      const [fx, fy, fw, fh] = vueComplete.split(" ").map(Number);
+      const cible = [eva.x - 40, eva.y - 30, eva.width + 80, (eva.width + 80) * (fh / fw)];
+      let zoomId = 0;
+      bouton.addEventListener("click", () => {
+        const zoome = bouton.getAttribute("aria-pressed") !== "true";
+        bouton.setAttribute("aria-pressed", String(zoome));
+        bouton.textContent = zoome ? T.ensemble : T.zoom;
+        const de = svg.getAttribute("viewBox").split(" ").map(Number);
+        const vers = zoome ? cible : [fx, fy, fw, fh];
+        cancelAnimationFrame(zoomId);
+        const t0 = performance.now(), duree = reduit() ? 0 : 450;
+        const pas = (temps) => {
+          const k = duree ? Math.min(1, (temps - t0) / duree) : 1;
+          const e = 1 - Math.pow(1 - k, 3);
+          svg.setAttribute("viewBox", de.map((v, i) => (v + (vers[i] - v) * e).toFixed(1)).join(" "));
+          if (k < 1) zoomId = requestAnimationFrame(pas);
+        };
+        zoomId = requestAnimationFrame(pas);
+      });
+      legende.after(bouton);
+    }
+    if (scene) scene.append(legendeFlux());
+  });
+
+  /** Légende : forme du flux par état du fluide, teintes au toucher. */
+  function legendeFlux() {
+    const boite = document.createElement("details");
+    boite.className = "legende-boite";
+    boite.open = matchMedia("(min-width: 960px)").matches;
+    const resume = document.createElement("summary");
+    resume.textContent = T.legende_titre;
+    const liste = document.createElement("ul");
+    liste.className = "legende-figure";
+    liste.setAttribute("aria-label", T.legende_aria);
+    boite.append(resume, liste);
+    for (const [phase, texte] of Object.entries(T.phase || {})) {
+      const li = document.createElement("li");
+      const s = document.createElementNS(ns, "svg");
+      s.setAttribute("viewBox", "0 0 36 8"); s.setAttribute("class", "legende-trait"); s.setAttribute("aria-hidden", "true");
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("class", "jeu-flux"); p.setAttribute("data-phase", phase); p.setAttribute("d", "M2 4H34");
+      s.append(p);
+      li.append(s, document.createTextNode(texte));
+      liste.append(li);
+    }
+    for (const [teinte, texte] of Object.entries(T.teinte || {})) {
+      const li = document.createElement("li");
+      const pastille = document.createElement("span");
+      pastille.className = "pastille"; pastille.dataset.teinte = teinte; pastille.setAttribute("aria-hidden", "true");
+      li.append(pastille, document.createTextNode(fmt(T.legende_toucher, { teinte: texte })));
+      liste.append(li);
+    }
+    return boite;
+  }
+})();

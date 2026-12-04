@@ -1,0 +1,58 @@
+# Jeu de dépannage CF-DDF — version Python (US-H3, G17)
+
+Enquêtes au capillaire F1 à F10, en ligne : <https://fokouelectronic.pythonanywhere.com/>.
+Django 5.2 + SQLite, pages rendues par le serveur, **htmx** pour ouvrir les indices sans recharger,
+interface **FR/EN** (i18n Django), **comptes** élèves et **progression sauvegardée**.
+C'est la seule version qui évolue ; `../jeu/` (page statique GitHub Pages) est une sauvegarde figée.
+
+## Arborescence
+
+| Dossier | Rôle |
+|---|---|
+| `enquetes/logique/` | Logique pure portée de `jeu/src/logique` (graine mulberry32 identique : même graine, même manche) |
+| `enquetes/` | Modèles SQLite (`Manche`, `IndiceOuvert`, `Examen`, `ResultatNiveau`), vues, gabarits htmx, `static/` (htmx 2.0.11 local, `jeu.js`) |
+| `comptes/` | Utilisateur (identifiant + mot de passe, aucune donnée personnelle), inscription, connexion à verrouillage |
+| `locale/en/` | Traduction anglaise (msgid français) ; `.po` et `.mo` versionnés |
+| `outils/exporter_figure.mjs` | Exporte la figure `anatomy` et la feuille du kit depuis `../jeu/` (`--verifier` : à jour ?) |
+| `tests/` | `pytest` : logique, comptes, vues, i18n |
+
+Les données (catalogue, matrice, séries, fiches) sont **lues** dans `../jeu/donnees/`, générées depuis le
+firmware par `../jeu/outils/extraire_catalogue.py` : jamais recopiées.
+
+## Développer
+
+```bash
+python -m venv .venv && .venv/Scripts/pip install -r requirements-dev.txt
+.venv/Scripts/python manage.py migrate
+.venv/Scripts/python -m pytest              # 89 tests
+.venv/Scripts/python manage.py runserver
+```
+
+Textes : marquer avec `{% translate %}` / `gettext`, puis `manage.py makemessages -l en --ignore=.venv
+--ignore=tests --no-location`, traduire `locale/en/LC_MESSAGES/django.po`, `manage.py compilemessages -l en
+--ignore=.venv`. `tests/test_i18n.py` échoue si un texte n'est pas traduit, si le `.mo` est périmé ou si une
+page anglaise contient une phrase française.
+
+## Progression et comptes
+
+- Sans compte, les étoiles vivent dans la session du navigateur (cookie signé, 6 mois).
+- À l'inscription ou à la connexion, elles sont **fusionnées** dans le compte (meilleur score par niveau,
+  tentatives cumulées) et les manches jouées sont rattachées au compte.
+- Connexion : verrouillage d'un identifiant 15 min après 5 échecs. Inscription : champ piège à robots,
+  10 inscriptions par heure et par adresse (empreinte HMAC, jamais l'adresse en clair).
+- Mot de passe oublié : pas d'e-mail collecté ; le formateur le réinitialise dans `/admin/`.
+- L'examen (`POST /examen/`) est ouvert sans prérequis : le formateur peut l'utiliser comme examen
+  « avant entraînement » (PRD-8.7). La tuile EX de la carte suit, elle, le déblocage normal.
+
+## Déployer (PythonAnywhere)
+
+Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :
+
+```
+DJANGO_SECRET_KEY=<générée sur le serveur>
+DJANGO_DEBUG=0
+DJANGO_ALLOWED_HOSTS=fokouelectronic.pythonanywhere.com
+```
+
+Mises à jour : `bash ~/esp32-clim/jeu_web/deploy.sh` (pull, pip, migrate, compilemessages, collectstatic,
+`check --deploy`, rechargement). Fichiers statiques : URL `/static/` → `~/esp32-clim/jeu_web/staticfiles`.

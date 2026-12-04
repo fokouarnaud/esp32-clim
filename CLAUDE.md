@@ -36,9 +36,13 @@ fait foi. Toute proposition qui sort du périmètre doit être signalée, pas im
   composant personnalisé de simulation sans équivalent commercial.
 - Firmware : `pio run -e sim` / `pio run -e real` ; le moteur DDF ne dépend que de la HAL.
 - Site de cours ESP32 : identifiants demandés en session, **jamais** écrits dans un fichier.
-- Jeu de dépannage (US‑H3, **PRD‑8** et registre G1–G15 d'`AGENTS.md` ; citer `US-H3.x` dans les
-  commits, DoD PRD‑8.7) : `jeu/`, TypeScript sans framework +
-  esbuild → un seul `jeu/dist/index.html` hors‑ligne. **Ne jamais recopier** la matrice ni le
+- Jeu de dépannage (US‑H3, **PRD‑8** et registre G1–G17 d'`AGENTS.md` ; citer `US-H3.x` dans les
+  commits, DoD PRD‑8.7) : **on n'évolue plus que `jeu_web/`** (Django + SQLite + htmx, `pytest` en TDD,
+  i18n `locale/en/` : `makemessages` puis `compilemessages`, tests `tests/test_i18n.py`), déployé sur
+  PythonAnywhere (`fokouelectronic`) avec `jeu_web/deploy.sh` via Playwright MCP ; l'utilisateur se connecte
+  lui‑même, la `SECRET_KEY` est générée sur le serveur (`.env`), jamais dans le dépôt. `jeu/` (TypeScript +
+  esbuild → `jeu/dist/index.html`, GitHub Pages) est une **sauvegarde figée** ; ses `donnees/` et `outils/`
+  restent la source des données des deux versions. **Ne jamais recopier** la matrice ni le
   catalogue : regénérer `jeu/donnees/catalogue.json` avec `jeu/outils/extraire_catalogue.py` après
   toute modification de `matrice.cpp`, `modele.cpp` ou `depannage.cpp`. La matrice firmware fait foi :
   on ne la modifie pas pour le jeu. Figures avec le skill `anatomy`. Les indices terrain restent

@@ -1,0 +1,155 @@
+"""Parcours du joueur côté serveur : carte, manche, indices (htmx), réponse, résultat, examen, CSV."""
+import re
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.test import Client
+from django.urls import reverse
+
+from enquetes.logique.notation import ACTION_AUCUNE
+from enquetes.models import Manche, ResultatNiveau
+
+pytestmark = pytest.mark.django_db
+HTMX = {"HTTP_HX_REQUEST": "true"}
+
+
+def jouer(client, code="N0"):
+    r = client.post(reverse("jouer", args=[code]))
+    assert r.status_code == 302, r.status_code
+    return Manche.objects.latest("pk")
+
+
+# ------------------------------------------------------------------ carte
+def test_carte_affiche_les_17_niveaux_en_francais_par_defaut(client):
+    r = client.get(reverse("carte"))
+    html = r.content.decode()
+    assert r.status_code == 200 and '<html lang="fr"' in html
+    assert len(re.findall(r'data-niveau="', html)) == 17
+    assert "Trouvez la panne" in html
+
+
+def test_seul_n0_est_ouvert_au_depart(client):
+    html = client.get(reverse("carte")).content.decode()
+    assert re.search(r'data-niveau="N0"[^>]*>', html) and not re.search(r'data-niveau="N0"[^>]*disabled', html)
+    assert re.search(r'data-niveau="N1"[^>]*disabled', html)
+
+
+def test_la_langue_anglaise_se_choisit_et_se_garde(client):
+    r = client.post(reverse("set_language"), {"language": "en", "next": reverse("carte")})
+    assert r.status_code == 302
+    html = client.get(reverse("carte")).content.decode()
+    assert '<html lang="en"' in html and "Find the fault" in html and "Trouvez la panne" not in html
+
+
+def test_le_navigateur_anglais_recoit_l_anglais(client):
+    html = client.get(reverse("carte"), HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9").content.decode()
+    assert '<html lang="en"' in html
+
+
+def test_aucune_ressource_externe(client):
+    html = client.get(reverse("carte")).content.decode()
+    assert not re.search(r'\b(src|href)="https?://', html)
+
+
+# ------------------------------------------------------------------ manche
+def test_jouer_un_niveau_verrouille_est_refuse(client):
+    assert client.post(reverse("jouer", args=["N1"])).status_code == 403
+    assert client.post(reverse("jouer", args=["ZZ"])).status_code == 404
+
+
+def test_jouer_cree_une_manche_et_affiche_l_enquete(client):
+    m = jouer(client)
+    r = client.get(reverse("manche", args=[m.pk]))
+    html = r.content.decode()
+    assert r.status_code == 200 and "100 / 100" in html and 'data-organe="EVA"' in html
+    assert f"graine {m.graine}" in html
+
+
+def test_une_manche_n_est_visible_que_par_son_joueur(client):
+    m = jouer(client)
+    autre = Client()
+    assert autre.get(reverse("manche", args=[m.pk])).status_code == 404
+    assert autre.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}).status_code == 404
+
+
+def test_ouvrir_un_indice_debite_et_renvoie_un_fragment_htmx(client):
+    m = jouer(client)
+    r = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}, **HTMX)
+    html = r.content.decode()
+    assert r.status_code == 200 and "<html" not in html
+    assert "95 / 100" in html and 'hx-swap-oob="true"' in html and "Sous-refroidissement" in html
+    r2 = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}, **HTMX)
+    assert "95 / 100" in r2.content.decode() and m.indices.count() == 1
+
+
+def test_un_indice_invalide_est_refuse(client):
+    m = jouer(client)
+    assert client.post(reverse("indice", args=[m.pk]), {"famille": "magie", "cible": "SC"}).status_code == 400
+    assert client.post(reverse("indice", args=[m.pk]), {"famille": "toucher", "cible": "XYZ"}).status_code == 400
+
+
+def test_sans_htmx_ouvrir_un_indice_revient_a_la_page(client):
+    m = jouer(client)
+    r = client.post(reverse("indice", args=[m.pk]), {"famille": "toucher", "cible": "FDS"})
+    assert r.status_code == 302 and r["Location"].startswith(reverse("manche", args=[m.pk]))
+
+
+def test_repondre_note_enregistre_et_montre_la_fiche(client):
+    m = jouer(client)
+    client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"})
+    r = client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
+    assert r.status_code == 302 and r["Location"] == reverse("resultat", args=[m.pk])
+    m.refresh_from_db()
+    assert m.etoiles == 3 and m.defaut_choisi == "NORMAL" and m.fin is not None
+    html = client.get(reverse("resultat", args=[m.pk])).content.decode()
+    assert "Bien vu" in html and "Comment trancher" in html
+    assert client.session["progression"]["N0"]["meilleures_etoiles"] == 3
+    # une manche close ne se rejoue pas
+    client.post(reverse("reponse", args=[m.pk]), {"defaut": "F1", "action": "x"})
+    m.refresh_from_db()
+    assert m.defaut_choisi == "NORMAL"
+
+
+def test_reponse_incomplete_refusee(client):
+    m = jouer(client)
+    assert client.post(reverse("reponse", args=[m.pk]), {"defaut": "F99", "action": ""}).status_code == 400
+
+
+def test_joueur_connecte_progression_en_base(client):
+    u = get_user_model().objects.create_user("bob", password="givre-capillaire-2026")
+    client.force_login(u)
+    m = jouer(client)
+    client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
+    assert ResultatNiveau.objects.get(utilisateur=u, niveau_code="N0").meilleures_etoiles == 3
+    assert client.post(reverse("jouer", args=["N1"])).status_code == 302
+
+
+def test_effacer_la_progression(client):
+    m = jouer(client)
+    client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
+    client.post(reverse("effacer"))
+    assert client.session.get("progression", {}) == {}
+
+
+# ------------------------------------------------------------------ examen
+def test_examen_complet_bilan_et_csv(client):
+    r = client.post(reverse("examen"))
+    assert r.status_code == 302
+    premiere = Manche.objects.latest("pk")
+    examen = premiere.examen
+    for _ in range(11):
+        m = examen.manches.filter(fin__isnull=True).get()
+        r = client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
+    assert r["Location"] == reverse("bilan", args=[examen.pk])
+    html = client.get(reverse("bilan", args=[examen.pk])).content.decode()
+    assert "Matrice de confusion" in html and "1 / 11" in html
+    csv = client.get(reverse("csv", args=[examen.pk]))
+    lignes = csv.content.decode().strip().split("\n")
+    assert csv["Content-Type"].startswith("text/csv") and len(lignes) == 12
+    assert lignes[0] == "date;profil;cas_reel;cas_choisi;action_ok;etoiles;duree_s"
+
+
+# ------------------------------------------------------------------ sécurité
+def test_post_sans_jeton_csrf_refuse():
+    c = Client(enforce_csrf_checks=True)
+    assert c.post(reverse("jouer", args=["N0"])).status_code == 403

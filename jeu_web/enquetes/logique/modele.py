@@ -1,0 +1,108 @@
+"""Modèle de données du jeu (PRD-8.4). Defaut, Symptome, Scenario et codes de voies : vocabulaire PRD-4."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+CODES_CAS = ("NORMAL", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10")
+# Même ordre que l'enum Grandeur de firmware/.../diagnostic/reference.h.
+GRANDEURS = ("BP", "HP", "SH", "SC", "APP_CD", "DT_REF", "I_CMP", "I_VEV", "T_AMB", "U_SEC")
+# Voies PRD-4 dont dépend chaque grandeur (thermo.cpp) : une voie invalide rend la grandeur invalide.
+VOIES_DE_GRANDEUR = {
+    "BP": ("P_BP",), "HP": ("P_HP",), "SH": ("T_ASP", "P_BP"), "SC": ("P_HP", "T_LIQ"),
+    "APP_CD": ("P_HP", "T_ACO"), "DT_REF": ("T_REF", "P_HP"), "I_CMP": ("I_CMP",), "I_VEV": ("I_VEV",),
+    "T_AMB": ("T_AMB",), "U_SEC": ("U_SEC",),
+}
+TENDANCES = ("B", "N", "H", "X")
+FAMILLES_INDICE = ("mesure", "toucher", "visuel", "courbe")
+FAMILLES_TERRAIN = ("toucher", "visuel")
+ORGANES = (
+    {"code": "CMP", "voies": ("T_REF", "I_CMP", "U_SEC")},
+    {"code": "CDS", "voies": ("P_HP",)},
+    {"code": "VCD", "voies": ("T_ACO",)},
+    {"code": "FDS", "voies": ("T_LIQ",)},
+    {"code": "CAP", "voies": ()},
+    {"code": "EVA", "voies": ("T_EVI",)},
+    {"code": "VEV", "voies": ("I_VEV",)},
+    {"code": "ASP", "voies": ("T_ASP", "P_BP")},
+    {"code": "PORTE", "voies": ("PORTE", "T_AMB")},
+    {"code": "RES_DEG", "voies": ("DEGIV",)},
+    {"code": "MANIFOLD", "voies": ("P_HP", "P_BP")},
+)
+CODES_ORGANES = tuple(o["code"] for o in ORGANES)
+# Organes inspectables au toucher et du regard (le manifold se lit par les mesures).
+ORGANES_TERRAIN = tuple(c for c in CODES_ORGANES if c != "MANIFOLD")
+PAIRES = (("F1", "F6"), ("F4", "F5"), ("F2", "F3"), ("F7", "F1"), ("F8", "F4"))
+
+
+@dataclass(frozen=True)
+class Niveau:
+    code: str
+    type: str  # bases, defaut, paire, examen
+    cas_possibles: tuple[str, ...]
+    prerequis: str | None
+
+
+def _construire() -> tuple[Niveau, ...]:
+    brut = [("N0", "bases", ("NORMAL",))]
+    brut += [(f"N{k}", "defaut", (f"F{k}",)) for k in range(1, 11)]
+    brut += [(f"P{i}", "paire", p) for i, p in enumerate(PAIRES, start=1)]
+    brut.append(("EX", "examen", CODES_CAS))
+    return tuple(Niveau(c, t, cas, None if i == 0 else brut[i - 1][0]) for i, (c, t, cas) in enumerate(brut))
+
+
+NIVEAUX = _construire()
+_PAR_CODE = {n.code: n for n in NIVEAUX}
+
+
+def niveau(code: str) -> Niveau | None:
+    return _PAR_CODE.get(code)
+
+
+def _positif(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0
+
+
+def valider_regles(r: dict) -> list[str]:
+    e = [f"cout_par_famille.{f} doit être un nombre ≥ 0" for f in FAMILLES_INDICE if not _positif(r.get("cout_par_famille", {}).get(f))]
+    if not r.get("budget_points", 0) > 0:
+        e.append("budget_points doit être > 0")
+    b = r.get("bareme_etoiles", {})
+    s2, s3 = b.get("seuil_2"), b.get("seuil_3")
+    if not (_positif(s2) and _positif(s3) and s2 <= s3 <= 100):
+        e.append("bareme_etoiles : 0 ≤ seuil_2 ≤ seuil_3 ≤ 100")
+    if r.get("etoiles_deblocage") not in (1, 2, 3):
+        e.append("etoiles_deblocage doit être un entier de 1 à 3")
+    if "k_sigma" in r:
+        e.append("k_sigma interdit ici : il vient de catalogue.moteur (firmware)")
+    if not (isinstance(r.get("nb_manches_examen"), int) and r["nb_manches_examen"] >= 1):
+        e.append("nb_manches_examen doit être un entier ≥ 1")
+    if not r.get("temps_cible_s", 0) > 0:
+        e.append("temps_cible_s doit être > 0")
+    return e
+
+
+def valider_catalogue(c: dict) -> list[str]:
+    e: list[str] = []
+    m = c.get("moteur", {})
+    if not m.get("k_sigma", 0) > 0:
+        e.append("moteur.k_sigma doit être > 0")
+    if not 0 < m.get("seuil_score", 0) <= 1:
+        e.append("moteur.seuil_score doit être dans ]0 ; 1]")
+    if not m.get("courant_nominal_a", 0) > 0:
+        e.append("moteur.courant_nominal_a doit être > 0")
+    e += [f"moteur : plancher {g} manquant ou non positif" for g in GRANDEURS if not m.get("planchers", {}).get(g, 0) > 0]
+    par_code = {d["code"]: d for d in c.get("defauts", [])}
+    for code in CODES_CAS[1:]:
+        d = par_code.get(code)
+        if d is None:
+            e.append(f"défaut {code} absent du catalogue")
+            continue
+        for g in GRANDEURS:
+            t = d["symptomes"].get(g)
+            if t is None:
+                e.append(f"{code} : symptôme {g} manquant")
+            elif t not in TENDANCES:
+                e.append(f"{code} : tendance {g} invalide ({t})")
+        if not d.get("actions_depannage"):
+            e.append(f"{code} : aucune action de dépannage")
+    return e

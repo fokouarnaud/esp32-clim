@@ -1,0 +1,103 @@
+"""Réglages Django du jeu de dépannage CF-DDF (US-H3, G17). Secrets : environnement ou .env du serveur."""
+import os
+from datetime import timedelta
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.translation import gettext_lazy as _
+
+from .env import charger_env
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+charger_env(BASE_DIR / ".env")  # fichier du serveur, ignoré par git
+
+CLE_DEV = "dev-non-securisee-ne-jamais-utiliser-en-production"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or CLE_DEV
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+if not DEBUG and (SECRET_KEY == CLE_DEV or len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5):
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY doit être définie (au moins 50 caractères variés) en production.")
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if h]
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if "." in h and h != "127.0.0.1"]
+
+# Données du jeu : jeu/donnees du dépôt (générées depuis le firmware), sauf réglage contraire.
+JEU_DONNEES = Path(os.environ.get("JEU_DONNEES", BASE_DIR.parent / "jeu" / "donnees"))
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "comptes",
+    "enquetes",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+TEMPLATES = [{
+    "BACKEND": "django.template.backends.django.DjangoTemplates",
+    "DIRS": [BASE_DIR / "templates"],
+    "APP_DIRS": True,
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request",
+        "django.contrib.auth.context_processors.auth",
+        "django.contrib.messages.context_processors.messages",
+        "django.template.context_processors.i18n",
+        "enquetes.contexte.jeu",
+    ]},
+}]
+WSGI_APPLICATION = "config.wsgi.application"
+
+DATABASES = {"default": {
+    "ENGINE": "django.db.backends.sqlite3",
+    "NAME": Path(os.environ.get("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3")),
+}}
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AUTH_USER_MODEL = "comptes.Utilisateur"
+LOGIN_URL = "connexion"
+LOGIN_REDIRECT_URL = "carte"
+LOGOUT_REDIRECT_URL = "carte"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+# Force brute : verrouillage d'un identifiant après CONNEXION_ECHECS_MAX échecs pendant CONNEXION_VERROU.
+CONNEXION_ECHECS_MAX = 5
+CONNEXION_VERROU = timedelta(minutes=15)
+# Inscriptions par adresse IP (empreinte HMAC, jamais en clair) et par heure.
+INSCRIPTIONS_MAX_PAR_HEURE = int(os.environ.get("INSCRIPTIONS_MAX_PAR_HEURE", "10"))
+INSCRIPTION_ENTETE_IP = os.environ.get("INSCRIPTION_ENTETE_IP", "REMOTE_ADDR")
+
+LANGUAGE_CODE = "fr"
+LANGUAGES = [("fr", _("Français")), ("en", _("English"))]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+TIME_ZONE = "Africa/Douala"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 180  # la progression d'un visiteur tient six mois
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
