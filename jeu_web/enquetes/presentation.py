@@ -29,6 +29,11 @@ def _figure(etat: dict, revele: dict | None = None, interactif: bool = False) ->
                                                         "interactif": interactif}}
 
 
+def figure_reference() -> dict:
+    """Armoire saine, figure non interactive (carte des niveaux, pages de compte)."""
+    return _figure(etat_figure("NORMAL"))
+
+
 def etoiles(n: int) -> dict:
     return {"pleines": "★" * n, "vides": "☆" * (3 - n),
             "aria": ngettext("%(n)s étoile sur 3", "%(n)s étoiles sur 3", n) % {"n": n}}
@@ -66,7 +71,7 @@ def carte(request) -> dict:
             })
         groupes.append({"titre": titres[cle][0], "aide": titres[cle][1], "tuiles": tuiles})
     return {"groupes": groupes, "suivant": suivant.code, "deja_commence": "N0" in p,
-            "figure": _figure(etat_figure("NORMAL"))}
+            "figure": figure_reference()}
 
 
 # ------------------------------------------------------------------ enquête

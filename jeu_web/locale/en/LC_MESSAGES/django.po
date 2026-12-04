@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 23:21+0100\n"
+"POT-Creation-Date: 2026-12-04 23:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,11 +20,24 @@ msgstr ""
 msgid "Site web"
 msgstr "Website"
 
+msgid "Identifiant"
+msgstr "Username"
+
+msgid "Lettres, chiffres et @ . + - _ ; c'est ce que voit votre formateur."
+msgstr "Letters, digits and @ . + - _ ; this is what your trainer sees."
+
 msgid "Adresse e-mail"
 msgstr "Email address"
 
 msgid "Un lien de confirmation vous y sera envoyé."
 msgstr "A confirmation link will be sent there."
+
+msgid "8 caractères minimum, pas seulement des chiffres."
+msgstr "At least 8 characters, not only digits."
+
+# | msgid "Nouveau mot de passe"
+msgid "Confirmer le mot de passe"
+msgstr "Confirm password"
 
 msgid "Un compte utilise déjà cette adresse e-mail."
 msgstr "An account already uses this email address."
@@ -32,13 +45,20 @@ msgstr "An account already uses this email address."
 msgid "Trop de tentatives de connexion. Réessayez dans quelques minutes."
 msgstr "Too many sign-in attempts. Try again in a few minutes."
 
+msgid "Mot de passe oublié ?"
+msgstr "Forgot your password?"
+
+msgid "Vos étoiles et vos examens restent attachés à votre compte, sur tous vos appareils."
+msgstr "Your stars and exams stay with your account, on all your devices."
+
 msgid "Connexion"
 msgstr "Sign in"
 
-msgid ""
-"Retrouvez vos étoiles sur n'importe quel appareil. Les étoiles gagnées sans compte sur ce navigateur s'ajoutent à "
-"votre compte."
-msgstr "Find your stars on any device. Stars earned without an account in this browser are added to your account."
+# | msgid ""
+# | "Retrouvez vos étoiles sur n'importe quel appareil. Les étoiles gagnées "
+# | "sans compte sur ce navigateur s'ajoutent à votre compte."
+msgid "Les étoiles gagnées sans compte dans ce navigateur s'ajoutent à votre compte."
+msgstr "Stars earned without an account in this browser are added to your account."
 
 msgid "Se connecter"
 msgstr "Sign in"
@@ -48,9 +68,6 @@ msgstr "No account yet?"
 
 msgid "Créer un compte"
 msgstr "Create an account"
-
-msgid "Mot de passe oublié ?"
-msgstr "Forgot your password?"
 
 #, python-format
 msgid "Bonjour %(nom)s,"
@@ -72,12 +89,12 @@ msgstr "To activate your Capillary investigations account, open this link:"
 msgid "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message."
 msgstr "If you did not sign up, ignore this message."
 
-msgid ""
-"Un identifiant, une adresse e-mail et un mot de passe : aucun nom réel n'est demandé. L'adresse sert seulement à "
-"confirmer le compte et à retrouver le mot de passe."
-msgstr ""
-"A username, an email address and a password: no real name is asked for. The address is only used to confirm the "
-"account and to recover the password."
+# | msgid ""
+# | "Un identifiant, une adresse e-mail et un mot de passe : aucun nom réel "
+# | "n'est demandé. L'adresse sert seulement à confirmer le compte et à "
+# | "retrouver le mot de passe."
+msgid "Aucun nom réel n'est demandé. L'adresse e-mail sert seulement à confirmer le compte et à retrouver le mot de passe."
+msgstr "No real name is asked for. The email address is only used to confirm the account and to recover the password."
 
 msgid "Créer mon compte"
 msgstr "Create my account"
@@ -136,6 +153,15 @@ msgstr "French"
 
 msgid "English"
 msgstr "English"
+
+msgid "Afficher"
+msgstr "Show"
+
+msgid "Masquer"
+msgstr "Hide"
+
+msgid "Envoi en cours…"
+msgstr "Sending…"
 
 msgid "Zoom évaporateur"
 msgstr "Zoom into evaporator"

@@ -8,6 +8,7 @@ def jeu(request):
     return {
         "progres": presentation.progres(request),
         "textes_js": {
+            "mdp_afficher": _("Afficher"), "mdp_masquer": _("Masquer"), "envoi": _("Envoi en cours…"),
             "zoom": _("Zoom évaporateur"), "ensemble": _("Vue d'ensemble"),
             "organes": _("Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter"),
             "inspecter": _("%(organe)s : Entrée pour l'inspecter"),

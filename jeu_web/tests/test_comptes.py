@@ -140,3 +140,30 @@ def test_le_recepteur_de_connexion_est_tenu_par_reference_forte():
 
     entrees = [r for (cle, *_), r, *_ in user_logged_in.receivers if cle == "comptes.rattacher_progression"]
     assert len(entrees) == 1 and not isinstance(entrees[0], weakref.ReferenceType)
+
+
+# ------------------------------------------------------------------ ergonomie des formulaires de compte
+def test_inscription_aides_courtes_et_champs_typés(client):
+    html = client.get(reverse("inscription")).content.decode()
+    assert 'type="email"' in html and 'autocomplete="email"' in html
+    assert "<ul>" not in html  # plus la liste des 4 règles Django
+    assert "Identifiant" in html and 'autocomplete="new-password"' in html
+
+
+def test_un_champ_en_erreur_est_relie_a_son_message(client):
+    html = inscrire(client, email="pas-une-adresse").content.decode()
+    assert 'aria-invalid="true"' in html
+    assert re.search(r'id="id_email_erreur"', html) and "id_email_erreur" in re.search(r'<input[^>]*name="email"[^>]*>', html).group(0)
+
+
+def test_la_page_de_connexion_ne_repete_pas_le_bouton_connexion_de_l_en_tete(client):
+    html = client.get(reverse("connexion")).content.decode()
+    assert 'class="bouton" href="/compte/connexion/"' not in html
+    champ_mdp = re.search(r'<div class="champ"[^>]*data-champ="password".*?</div>', html, re.S).group(0)
+    assert reverse("mot_de_passe") in champ_mdp  # lien « oublié ? » à côté du mot de passe
+
+
+def test_les_pages_de_compte_montrent_la_figure_de_l_armoire(client):
+    for nom in ("connexion", "inscription"):
+        html = client.get(reverse(nom)).content.decode()
+        assert 'class="compte-visuel"' in html and 'id="etat-figure"' in html

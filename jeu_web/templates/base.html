@@ -31,7 +31,7 @@
       <span class="compte-nom" translate="no">{{ user.get_username }}</span>
       <button class="bouton" type="submit">{% translate "Déconnexion" %}</button>
     </form>
-    {% else %}
+    {% elif request.resolver_match.url_name != "connexion" and request.resolver_match.url_name != "inscription" %}
     <a class="bouton" href="{% url 'connexion' %}">{% translate "Connexion" %}</a>
     {% endif %}
     <button class="bouton bouton-aide" type="button" data-ouvrir-aide aria-haspopup="dialog">{% translate "Aide" %}</button>

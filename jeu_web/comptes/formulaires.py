@@ -23,9 +23,16 @@ class Inscription(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["username"].label = _("Identifiant")
+        self.fields["username"].help_text = _("Lettres, chiffres et @ . + - _ ; c'est ce que voit votre formateur.")
         self.fields["email"].required = True
         self.fields["email"].label = _("Adresse e-mail")
         self.fields["email"].help_text = _("Un lien de confirmation vous y sera envoyé.")
+        self.fields["email"].widget.attrs.update(autocomplete="email", inputmode="email")
+        # une phrase courte au lieu de la liste des quatre règles de Django (les règles restent appliquées)
+        self.fields["password1"].help_text = _("8 caractères minimum, pas seulement des chiffres.")
+        self.fields["password2"].label = _("Confirmer le mot de passe")
+        self.fields["password2"].help_text = ""
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip()
@@ -59,6 +66,10 @@ class ConnexionLimitee(AuthenticationForm):
 
     L'adresse IP n'est pas utilisée : derrière le proxy de PythonAnywhere, elle est commune à tous.
     """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = _("Identifiant")
 
     def clean(self):
         cle = _cle(self.cleaned_data.get("username"))

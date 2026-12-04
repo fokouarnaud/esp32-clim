@@ -12,6 +12,12 @@ from .models import InscriptionRecente, Utilisateur
 from .verification import envoyer_verification, jeton_verification
 
 
+def visuel(**extra) -> dict:
+    """Contexte des pages de compte : la figure de l'armoire saine (statique, identique pour tous)."""
+    from enquetes.presentation import figure_reference
+    return {"figure": figure_reference(), **extra}
+
+
 def inscription(request):
     form = Inscription(request.POST or None)
     if request.method == "POST":
@@ -27,7 +33,7 @@ def inscription(request):
             utilisateur.save()
             envoyer_verification(request, utilisateur)
             return redirect("inscription_envoyee")
-    return render(request, "comptes/inscription.html", {"form": form})
+    return render(request, "comptes/inscription.html", visuel(form=form))
 
 
 def inscription_envoyee(request):

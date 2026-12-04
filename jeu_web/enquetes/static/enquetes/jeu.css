@@ -345,14 +345,48 @@ form.langues, form.compte { margin: 0; }
 .carte-compte { font-size: 0.92rem; color: var(--sourdine); }
 .carte-compte a, .compte-page a { color: var(--accent); }
 .compte-page { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
-.formulaire { display: grid; gap: 14px; padding: 20px; background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); border-radius: var(--rayon); }
-.formulaire input[type="text"], .formulaire input[type="password"] {
-  min-height: 44px; padding: 8px 12px; font: inherit; color: var(--anatomy-strong);
-  background: var(--anatomy-page); border: 1px solid var(--anatomy-lo); border-radius: var(--rayon-ctrl);
+.compte-page h1 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); letter-spacing: -0.02em; line-height: 1.1; }
+.compte-intro { margin: 0; color: var(--sourdine); max-width: 42ch; }
+.compte-pied { margin: 0; color: var(--sourdine); }
+/* pages connexion / inscription : figure de l'armoire à gauche, formulaire à droite (colonne unique < 900 px) */
+.compte-duo { max-width: 1080px; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.compte-colonne { display: grid; gap: 16px; width: 100%; max-width: 440px; justify-self: center; }
+.compte-visuel { display: none; margin: 0; }
+.compte-visuel .legende-boite { display: none; } /* la légende sert au jeu, pas à la connexion */
+.formulaire, .compte-colonne { box-sizing: border-box; min-width: 0; }
+.compte-visuel figcaption { margin-top: 8px; color: var(--sourdine); font-size: 0.9rem; max-width: 46ch; }
+@media (min-width: 900px) {
+  .compte-duo { grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); gap: 48px; padding-block: 16px; }
+  .compte-visuel { display: block; }
+  .compte-colonne { justify-self: stretch; }
 }
-.formulaire input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.formulaire .champ-aide ul { margin: 4px 0 0; padding-left: 18px; }
+.formulaire { display: grid; gap: 18px; padding: 22px; background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); border-radius: var(--rayon); }
+.champ { display: grid; gap: 6px; }
+.champ-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.champ-lien { font-size: 0.85rem; }
+.formulaire input:not([type="hidden"]):not([type="checkbox"]) {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; color: var(--anatomy-strong);
+  background: var(--anatomy-page); border: 1px solid var(--anatomy-lo); border-radius: var(--rayon-ctrl);
+  transition: border-color .15s;
+}
+.formulaire input:hover { border-color: var(--anatomy-mid); }
+.formulaire input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.formulaire input:not([type="hidden"])[aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.champ-aide { margin: 0; font-size: 0.82rem; color: var(--sourdine); }
 .champ-piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.champ-erreur, .erreurs { color: var(--anatomy-strong); font-size: 0.85rem; border-left: 3px solid var(--accent); padding-left: 8px; }
+/* erreur : couleur + pictogramme « ! » + texte (jamais la couleur seule) */
+.champ-erreur, .erreurs { margin: 0; display: flex; gap: 8px; align-items: baseline; color: var(--danger); font-size: 0.86rem; font-weight: 600; }
+.champ-erreur::before, .erreurs::before { content: "!"; flex: none; display: inline-grid; place-content: center; width: 1.2em; height: 1.2em;
+  border-radius: 50%; background: var(--danger); color: var(--anatomy-page); font-size: 0.8em; font-weight: 800; }
+.erreurs { padding: 10px 12px; border: 1px solid var(--danger); border-radius: var(--rayon-ctrl); }
 .erreurs p { margin: 0; }
+/* mot de passe : bouton Afficher dans le champ */
+.mdp { position: relative; }
+.mdp input { padding-right: 96px !important; }
+.mdp-voir { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 40px; padding: 0 12px;
+  font: 600 0.82rem inherit; color: var(--accent); background: none; border: 0; border-radius: var(--rayon-ctrl); cursor: pointer; }
+.mdp-voir:focus-visible { outline: 2px solid var(--accent); }
+.bouton-large { width: 100%; min-height: 48px; }
+.bouton-large:active { transform: translateY(1px); }
+.bouton[aria-busy="true"] { opacity: .7; cursor: progress; }
 @media (max-width: 600px) { .compte-nom { display: none; } }

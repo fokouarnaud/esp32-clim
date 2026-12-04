@@ -65,6 +65,39 @@
     poser();
   }
 
+  // ---------------------------------------------------------------- formulaires de compte
+  // mot de passe : bouton Afficher / Masquer (texte, pas seulement une icône)
+  document.querySelectorAll('.formulaire input[type="password"]').forEach((champ) => {
+    const boite = document.createElement("div");
+    boite.className = "mdp";
+    champ.before(boite); boite.append(champ);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mdp-voir";
+    b.setAttribute("aria-controls", champ.id); b.setAttribute("aria-pressed", "false");
+    b.textContent = T.mdp_afficher;
+    b.addEventListener("click", () => {
+      const voir = champ.type === "password";
+      champ.type = voir ? "text" : "password";
+      b.setAttribute("aria-pressed", String(voir));
+      b.textContent = voir ? T.mdp_masquer : T.mdp_afficher;
+      champ.focus();
+    });
+    boite.append(b);
+  });
+  // envoi : un seul clic, état visible
+  document.querySelectorAll("form.formulaire").forEach((f) => f.addEventListener("submit", () => {
+    const b = f.querySelector("[data-envoi]");
+    if (!b) return;
+    b.dataset.texte = b.textContent;
+    b.setAttribute("aria-busy", "true"); b.disabled = true; b.textContent = T.envoi;
+  }));
+  // après un envoi refusé : le curseur va au premier champ à corriger
+  document.querySelector('.formulaire [aria-invalid="true"]')?.focus();
+  // retour arrière (cache du navigateur) : le bouton redevient utilisable
+  addEventListener("pageshow", () => document.querySelectorAll("[data-envoi][aria-busy]").forEach((b) => {
+    b.removeAttribute("aria-busy"); b.disabled = false; b.textContent = b.dataset.texte || b.textContent;
+  }));
+
   // ---------------------------------------------------------------- figure
   const conteneur = document.querySelector("[data-figure]");
   const donnees = JSON.parse(document.getElementById("etat-figure")?.textContent || "null");
