@@ -26,7 +26,7 @@ def _f1(e):  # fuite : liquide évaporé en quelques cm, condenseur et filtre ti
     e["front_evaporation"] = 0.15
     e["titre_entree"] = 0.45  # SC ↓ : liquide à peine saturé, beaucoup de vapeur de détente
     e["givre"]["EVA"] = "entree"
-    e["teintes"].update(CMP="tiede", CDS="tiede", FDS="tiede", CAP="tiede", ASP="tiede")
+    e["teintes"].update(CMP="tiede", CDS="tiede", FDS="tiede", CAP="tiede", ASP="tiede", EVA="froid")  # givré à l'entrée seulement
     e["huile"] = ["CDS", "FDS"]
 
 
@@ -63,7 +63,7 @@ def _f6(e):  # bouchon : détente au filtre (givré), liquide accumulé au conde
     e["titre_entree"] = 0.40  # détente amorcée dans la restriction : mélange déjà très vaporisé
     e["givre"]["FDS"] = "total"
     e["givre"]["EVA"] = "entree"
-    e["teintes"].update(CDS="chaud", FDS="glace", CAP="glace", ASP="tiede")
+    e["teintes"].update(CDS="chaud", FDS="glace", CAP="glace", ASP="tiede", EVA="froid")  # givré à l'entrée seulement
 
 
 def _f7(e):  # compresseur inefficace

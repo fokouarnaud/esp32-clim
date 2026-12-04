@@ -141,9 +141,12 @@ def observation(code: str, e: dict) -> str:
     constats = []
     givre = e["givre"].get(code)
     if code == "EVA":
-        constats.append({"entree": _("Givre sur les premières passes seulement, le reste du serpentin est sec."),
-                         "total": _("Ailettes prises en glace sur toute la hauteur.")}.get(
-            givre, _("Voile de givre léger et régulier sur les ailettes.")))
+        if givre == "entree":  # givre là où le liquide bout, jusqu'au front d'évaporation
+            constats.append(_("Serpentin givré sur les %(front)s premiers %% seulement (là où le liquide bout) ; le reste est sec.")
+                            % {"front": round(e["front_evaporation"] * 100)})
+        else:
+            constats.append({"total": _("Ailettes prises en glace sur toute la hauteur.")}.get(
+                givre, _("Voile de givre léger et régulier sur les ailettes.")))
         constats.append(_titre_eva(e))
     elif givre == "total":
         constats.append(_("Le filtre est couvert de givre.") if code == "FDS" else _("Givre épais sur toute la ligne."))

@@ -303,3 +303,11 @@ def test_evaporateur_noye_en_surcharge_du_liquide_sort_encore():
     e = etat_figure("F2")
     assert e["front_evaporation"] == 1 and titre_vapeur(e, 1.0) < 1.0
     assert titre_vapeur(etat_figure("NORMAL"), 1.0) == 1.0
+
+
+def test_givre_partiel_l_evaporateur_n_est_pas_glace_partout_au_toucher():
+    """F1/F6 : givre sur les premiers % seulement ; au toucher l'évaporateur ne peut pas être « couvert de givre »."""
+    for cas in CODES_CAS:
+        e = etat_figure(cas)
+        if e["givre"]["EVA"] == "entree":
+            assert e["teintes"]["EVA"] != "glace", cas

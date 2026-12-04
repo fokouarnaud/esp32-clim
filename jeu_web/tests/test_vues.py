@@ -197,3 +197,21 @@ def test_l_aide_prend_les_couts_des_indices_dans_les_regles(client, settings):
 def test_l_aide_s_ouvre_sur_son_titre(client):
     aide = _aide(client.get(reverse("carte")).content.decode())
     assert 'id="titre-aide" tabindex="-1"' in aide
+
+
+# ------------------------------------------------------------------ évaporateur : ce que dit « Regarder » pour chaque cas
+@pytest.mark.parametrize("cas, attendus", [
+    ("NORMAL", ["80 % de liquide", "95 % du serpentin", "givre léger"]),
+    ("F1", ["55 % de liquide", "15 % du serpentin", "givré sur les 15 premiers %", "sec"]),
+    ("F6", ["60 % de liquide", "15 % du serpentin", "givré sur les 15 premiers %"]),
+    ("F2", ["88 % de liquide", "ressort encore", "10 %"]),
+    ("F4", ["glace sur toute la hauteur", "3 %"]),
+    ("F5", ["glace sur toute la hauteur", "5 %"]),
+    ("F7", ["75 % de liquide", "60 % du serpentin"]),
+])
+def test_regarder_l_evaporateur_donne_liquide_vapeur_et_zone_givree(cas, attendus):
+    from enquetes.logique.etat_figure import etat_figure
+    from enquetes.textes import observation
+    texte = observation("EVA", etat_figure(cas)).lower()
+    for a in attendus:
+        assert a.lower() in texte, (cas, a, texte)

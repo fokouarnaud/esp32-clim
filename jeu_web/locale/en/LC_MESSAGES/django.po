@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 23:56+0100\n"
+"POT-Creation-Date: 2026-12-05 00:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -659,8 +659,9 @@ msgstr "Liquid still leaves at the outlet (%(liquide)s %%)."
 msgid "Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, vapeur surchauffée."
 msgstr "The last liquid boils off at %(front)s %% of the coil; after that, superheated vapour."
 
-msgid "Givre sur les premières passes seulement, le reste du serpentin est sec."
-msgstr "Frost on the first passes only, the rest of the coil is dry."
+#, python-format
+msgid "Serpentin givré sur les %(front)s premiers %% seulement (là où le liquide bout) ; le reste est sec."
+msgstr "Coil frosted on the first %(front)s %% only (where the liquid boils); the rest is dry."
 
 msgid "Ailettes prises en glace sur toute la hauteur."
 msgstr "Fins iced up over the whole height."
@@ -791,6 +792,9 @@ msgstr ""
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid "Givre sur les premières passes seulement, le reste du serpentin est sec."
+#~ msgstr "Frost on the first passes only, the rest of the coil is dry."
 
 #~ msgid "Mot de passe oublié : demandez à votre formateur de le réinitialiser (aucune adresse e-mail n'est demandée)."
 #~ msgstr "Forgot your password? Ask your trainer to reset it (no e-mail address is collected)."
