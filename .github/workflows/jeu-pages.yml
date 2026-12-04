@@ -62,7 +62,9 @@ jobs:
             echo "essai $essai : HTTP $code, nouvel essai dans 20 s"; sleep 20
           done
           echo "HTTP $code ; $(wc -c < page.html) octets"
-          grep -o "<title>[^<]*</title>" page.html
+          grep -o "<title[^>]*>[^<]*</title>" page.html
           grep -c "Trouvez la panne avant" page.html
+          # version bilingue : le dictionnaire anglais est intégré à la page
+          grep -c "Find the fault before" page.html
           if grep -qE '(src|href)="https?:' page.html; then echo "ressource externe trouvée"; exit 1; fi
           test "$code" = "200"
