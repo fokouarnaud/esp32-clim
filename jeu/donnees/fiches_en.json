@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "valide_encadreur": false,
+ "source": "Traduction anglaise de fiches.json (même structure, même défaut confusable) ; à relire par l'encadreur (US-H3.9)",
+ "fiches": {
+  "NORMAL": {
+   "physique": "The compressor draws vapour from the evaporator and discharges it hot to the condenser. There it condenses and is subcooled by a few °C. The capillary drops the pressure: the liquid boils over almost the whole length of the evaporator and leaves slightly superheated.",
+   "trancher": { "confusable": "F8", "critere": "A cabinet that warms up a little after the door has been opened is not a fault. If every quantity stays within its band (=), do not conclude anything." },
+   "idee_recue": { "affirmation": "A lightly frosted evaporator is always a fault.", "correction": "Wrong: a film of frost is normal at low temperature. Ice that blocks the fins is what points to a fault (F4, F5)." }
+  },
+  "F1": {
+   "physique": "There is not enough refrigerant. The little liquid that reaches the capillary boils off right at the evaporator inlet (frost at the start only); the rest of the coil only sees dry vapour that keeps warming up, hence a very high superheat. The compressor has little mass to compress: low HP, low current, condenser and drier lukewarm.",
+   "trancher": { "confusable": "F6", "critere": "Feel the drier and the condenser outlet: lukewarm everywhere in F1, drier very cold or frosted in F6. Subcooling settles it: low SC in F1 (no liquid reserve), high SC in F6. Look for oil marks at the brazed joints." },
+   "idee_recue": { "affirmation": "The drier is lukewarm because the liquid is heavily subcooled.", "correction": "Wrong, it is the opposite: SC is very low in F1. The drier is lukewarm because almost no hot refrigerant flows through it, and what does pass is a mix of liquid and bubbles." }
+  },
+  "F2": {
+   "physique": "Too much refrigerant: the condenser fills up with liquid, HP and subcooling rise. The evaporator is flooded right to its outlet: superheat drops and the suction line can frost all the way to the compressor (risk of liquid slugging).",
+   "trancher": { "confusable": "F3", "critere": "Both raise the HP. In F2 superheat drops and SC rises; in F3 the condenser approach rises (the air no longer cools the condenser) and the discharge runs hot." },
+   "idee_recue": { "affirmation": "A frosted suction line proves the system is producing plenty of cold.", "correction": "Wrong: frost all the way to the compressor means liquid is coming back on the suction side (superheat too low), which is dangerous for the compressor." }
+  },
+  "F3": {
+   "physique": "The condenser no longer rejects enough heat (dirty, fan stopped, hot air recirculating). The condensing temperature climbs above the air: condenser approach, HP, current and discharge temperature all rise.",
+   "trancher": { "confusable": "F2", "critere": "Look at the condenser and its fan. A high condenser approach points to F3; a high SC with a low superheat points to F2." },
+   "idee_recue": { "affirmation": "If the HP rises, some refrigerant must be removed.", "correction": "Wrong: first clean the condenser and check its fan. Removing refrigerant from a system with a dirty condenser creates a shortage." }
+  },
+  "F4": {
+   "physique": "Ice blocks the evaporator fins: air can no longer pass, heat transfer collapses. LP and superheat drop, the cabinet temperature rises. The fan, however, keeps turning.",
+   "trancher": { "confusable": "F5", "critere": "The symptoms are almost the same. The evaporator fan current settles it: normal in F4, zero or abnormal in F5. Also check the defrost heater." },
+   "idee_recue": { "affirmation": "An iced-up evaporator has too much cold, so the thermostat should be turned up.", "correction": "Wrong: ice insulates the evaporator. It needs a defrost, and the defrost heater and timer must be checked." }
+  },
+  "F5": {
+   "physique": "The evaporator fan no longer moves the air: the evaporator picks up little heat, LP and superheat drop and it ices up. The cabinet warms up for lack of air circulation.",
+   "trancher": { "confusable": "F4", "critere": "Listen to and look at the fan, measure its current (I_VEV): it drops in F5 and stays normal in F4." },
+   "idee_recue": { "affirmation": "If the evaporator is iced up, the fault must be in the defrost.", "correction": "Not necessarily: a stopped fan gives the same icing. Check I_VEV before touching the defrost." }
+  },
+  "F6": {
+   "physique": "Dirt, degraded oil or a moisture plug hold back the flow at the drier or in the capillary. The compressor keeps pumping, liquid builds up in the condenser (high SC). Expansion starts at the restriction: the drier becomes very cold or frosts over. The evaporator is starved: very low LP, high superheat.",
+   "trancher": { "confusable": "F1", "critere": "Drier very cold or frosted and high SC: a restriction. Drier and condenser lukewarm, low SC, oil marks: a leak." },
+   "idee_recue": { "affirmation": "Low LP and high superheat always mean a refrigerant shortage.", "correction": "Wrong: a blocked capillary or drier gives these two symptoms as well. Subcooling and the feel of the drier tell them apart." }
+  },
+  "F7": {
+   "physique": "The compressor pumps poorly (worn valves, wear): it can no longer create the pressure difference. LP stays high, HP low, flow and current drop, no cold is produced.",
+   "trancher": { "confusable": "F1", "critere": "Both have a low HP and a low current. In F7 the LP is high (the compressor does not draw); in F1 the LP is low." },
+   "idee_recue": { "affirmation": "A compressor that runs and gets hot is working.", "correction": "Wrong: it can run without compressing. The compression ratio (HP/LP) and the current reveal it." }
+  },
+  "F8": {
+   "physique": "Door not closed properly, damaged gasket or degraded insulation: warm, humid air gets in. The cabinet warms up, the evaporator picks up more heat (LP and superheat rise) and frosts quickly.",
+   "trancher": { "confusable": "F4", "critere": "In F8 the LP rises with the load and the door or gasket shows the fault; in F4 the LP drops because the evaporator is blocked by ice." },
+   "idee_recue": { "affirmation": "The door gasket has no effect on the compressor.", "correction": "Wrong: the incoming air keeps the compressor running non-stop and speeds up evaporator frosting." }
+  },
+  "F9": {
+   "physique": "The mains voltage drops: the compressor motor labours, its current rises and it heats up. If it lasts, undervoltage stops the cooling and can burn out the motor.",
+   "trancher": { "confusable": "F3", "critere": "The current rises in both cases. Measure the voltage with a voltmeter: low in F9, normal in F3 where it is the HP that rises." },
+   "idee_recue": { "affirmation": "A voltage drop makes the motor draw less current.", "correction": "Wrong for a loaded motor: for the same power demand, the current increases when the voltage drops." }
+  },
+  "F10": {
+   "physique": "A probe is unplugged, cut or out of range: its reading is invalid. The quantities computed from it (Tsat, superheat, SC) are invalid too. The machine itself may be healthy.",
+   "trancher": { "confusable": "F1", "critere": "Before any diagnosis, check that no channel is invalid. A missing reading is not a low reading: do not conclude F1 from a silent probe." },
+   "idee_recue": { "affirmation": "A missing value counts as zero, so the pressure is zero.", "correction": "Wrong: an invalid channel is never 0. It is flagged invalid and the rules that use it are switched off." }
+  }
+ }
+}
