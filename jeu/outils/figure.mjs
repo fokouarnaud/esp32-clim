@@ -204,7 +204,7 @@ function enceinte() {
   const centre = SERPENTIN.map((p) => at(p));
   const dCentre = "M" + centre.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
   for (const piece of tubePieces(SERPENTIN, 1.3, P, { maxLength: 400 })) {
-    put("EVA", [EVA.x + EVA.w / 2, face + 3, 78], tubeSvg(piece, { tone: "hi" }), 1);
+    put("EVA", [EVA.x + EVA.w / 2, face + 3, 78], tubeSvg(piece, { tone: "hi" }) + flux(piece, "evaporation").replace('class="jeu-flux"', 'class="jeu-flux jeu-flux-serpentin"') + '<path class="jeu-flux jeu-flux-surchauffe" data-phase="vapeur-froide" d=""/>', 1);
   }
   put("EVA", [EVA.x + EVA.w / 2, face + 4, 78],
     `<path class="jeu-serpentin-givre" pathLength="1" d="${dCentre}"/><path class="jeu-front" pathLength="1" d="${dCentre}"/>`, 1.2);
@@ -233,11 +233,13 @@ function enceinte() {
 
 // ------------------------------------------------------------------------------ tuyauteries
 /** Pointillés de circulation le long de l'axe d'un morceau de tube (animés par la feuille de style). */
-const flux = (piece) => `<path class="jeu-flux" d="M${piece.points.map((p) => at(p).map((v) => v.toFixed(1)).join(" ")).join("L")}"/>`;
+// phase : vapeur-chaude (refoulement), liquide (condenseur → filtre), detente (capillaire),
+// evaporation (serpentin), vapeur-froide (aspiration). Le tracé suit le sens de circulation.
+const flux = (piece, phase) => `<path class="jeu-flux" data-phase="${phase}" d="M${piece.points.map((p) => at(p).map((v) => v.toFixed(1)).join(" ")).join("L")}"/>`;
 function route(organe, points, r, opts = {}) {
   const pts = G.fillet(points, opts.rayon ?? 7, 7, { P, tube: r });
   for (const piece of tubePieces(pts, r, P, { maxLength: opts.maxLength ?? 16, rings: opts.rings })) {
-    put(organe, piece.mid, tubeSvg(piece, { tone: opts.tone ?? "hi" }) + (opts.teinte ? `<path class="jeu-teinte jeu-teinte-tube" d="${piece.body}"/>` : "") + flux(piece), opts.bias ?? 0);
+    put(organe, piece.mid, tubeSvg(piece, { tone: opts.tone ?? "hi" }) + (opts.teinte ? `<path class="jeu-teinte jeu-teinte-tube" d="${piece.body}"/>` : "") + flux(piece, opts.phase), opts.bias ?? 0);
   }
   return pts;
 }
@@ -259,13 +261,13 @@ const SORTIE = SERPENTIN[SERPENTIN.length - 1];
 const ASPIRATION = [[SORTIE[0], SORTIE[1], SORTIE[2]], [EVA.x - 8, SORTIE[1], SORTIE[2]], [EVA.x - 8, cy, SORTIE[2]], [cx + 30, cy, SORTIE[2]], [cx + 30, cy, 30], [cx + CMP.r, cy, 30]];
 
 function tuyauteries() {
-  route("CMP", REFOUL, 1.8, { rayon: 8, teinte: true });
-  route("CDS", LIQUIDE, 1.5, { rayon: 5, teinte: true, gaps: [] });
+  route("CMP", REFOUL, 1.8, { rayon: 8, teinte: true, phase: "vapeur-chaude" });
+  route("CDS", LIQUIDE, 1.5, { rayon: 5, teinte: true, phase: "liquide" });
   const cap = G.fillet(CAPILLAIRE.slice(-4), 4, 7);
   const capTout = [...CAPILLAIRE.slice(0, -4), ...cap];
-  for (const piece of tubePieces(capTout, 0.6, P, { maxLength: 10 })) put("CAP", piece.mid, tubeSvg(piece, { tone: "hi" }) + `<path class="jeu-teinte jeu-teinte-tube" d="${piece.body}"/>` + flux(piece));
+  for (const piece of tubePieces(capTout, 0.6, P, { maxLength: 10 })) put("CAP", piece.mid, tubeSvg(piece, { tone: "hi" }) + `<path class="jeu-teinte jeu-teinte-tube" d="${piece.body}"/>` + flux(piece, "detente"));
   // ligne d'aspiration isolée (Armaflex) : texture annelée continue
-  route("ASP", ASPIRATION, 3, { rayon: 9, teinte: true, tone: "mid", rings: { pitch: 2.6, fade: [0.1, 0.55], tone: "lo" } });
+  route("ASP", ASPIRATION, 3, { rayon: 9, teinte: true, tone: "mid", rings: { pitch: 2.6, fade: [0.1, 0.55], tone: "lo" }, phase: "vapeur-froide" });
   const givreAsp = G.fillet(ASPIRATION, 9, 7).map((p) => at(p));
   put("ASP", [cx + 30, cy, 60], `<path class="jeu-givre jeu-givre-tube" data-organe-givre="ASP" d="M${givreAsp.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}"/>`, 0.4);
   return { capTout };

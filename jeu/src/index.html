@@ -15,14 +15,61 @@
     <span class="marque-logo" aria-hidden="true">F</span>
     <span class="marque-nom">Enquêtes au capillaire</span>
   </button>
-  <p class="entete-progres" data-progres aria-live="polite"></p>
+  <div class="entete-droite">
+    <p class="entete-progres" data-progres aria-live="polite"></p>
+    <button class="bouton bouton-aide" type="button" data-ouvrir-aide aria-haspopup="dialog">Aide</button>
+  </div>
 </header>
 <main id="principal" class="principal" tabindex="-1"></main>
 <p class="bandeau-validation" role="note">Contenu pédagogique en cours de validation par l'encadreur.</p>
 
+<!-- Aide « comment jouer » : ouverte au premier lancement, puis par le bouton Aide -->
+<dialog class="aide" id="aide" aria-labelledby="titre-aide">
+  <h2 id="titre-aide">Comment jouer</h2>
+  <ol class="aide-etapes">
+    <li><strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 étoiles. Commencez par N0, l'armoire saine.</li>
+    <li><strong>Enquêtez.</strong> Chaque indice coûte des points : mesures 5, toucher 8, regarder 8, courbes 12. Une flèche ↑ ↓ = compare la mesure à l'armoire saine.</li>
+    <li><strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée.</li>
+    <li><strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme.</li>
+    <li><strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure).</li>
+    <li><strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier.</li>
+  </ol>
+  <form method="dialog"><button class="bouton bouton-principal" type="submit">C'est parti</button></form>
+</dialog>
+
 <!-- Vue 1 : carte des niveaux (US-H3.2) -->
 <template id="tpl-carte">
   <section class="carte" aria-labelledby="titre-carte">
+    <!-- Décor original (chaîne du froid) en trois plans ; parallaxe au défilement, coupée si animations réduites -->
+    <div class="decor" aria-hidden="true">
+      <svg class="decor-plan" data-vitesse="0.06" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice">
+        <circle cx="1180" cy="90" r="38" class="decor-astre"/>
+        <path d="M0 300 C160 230 300 250 420 280 S700 200 860 240 1160 190 1440 250 V620 H0Z"/>
+      </svg>
+      <svg class="decor-plan" data-vitesse="0.14" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice">
+        <g class="decor-milieu">
+          <path d="M120 420 V270 h360 V420Z"/>
+          <path d="M100 274 L300 214 L500 274Z"/>
+          <rect x="170" y="186" width="70" height="34" rx="4"/>
+          <rect x="260" y="186" width="70" height="34" rx="4"/>
+          <path d="M900 404 V292 h212 V404Z M1118 404 V330 h52 l34 32 V404Z"/>
+          <path d="M1240 420 V250 h18 V420Z M1220 250 h58 v-16 h-58Z"/>
+        </g>
+        <g class="decor-trou">
+          <circle cx="205" cy="203" r="11"/><circle cx="295" cy="203" r="11"/>
+          <rect x="270" y="330" width="60" height="90"/>
+          <circle cx="950" cy="406" r="15"/><circle cx="1070" cy="406" r="15"/><circle cx="1170" cy="406" r="15"/><rect x="1128" y="338" width="26" height="18" rx="3"/>
+        </g>
+      </svg>
+      <svg class="decor-plan" data-vitesse="0.26" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice">
+        <path d="M0 380 C200 340 340 372 520 362 S880 330 1040 356 1300 336 1440 350 V620 H0Z"/>
+        <g class="decor-cristal" stroke-linecap="round">
+          <path d="M620 250 v40 M603 260 l34 20 M603 280 l34 -20"/>
+          <path d="M1330 190 v28 M1318 197 l24 14 M1318 211 l24 -14"/>
+          <path d="M70 200 v24 M60 206 l20 12 M60 218 l20 -12"/>
+        </g>
+      </svg>
+    </div>
     <div class="carte-tete">
       <div class="carte-intro">
         <h1 id="titre-carte">Trouvez la panne avant qu'elle coûte le stock.</h1>
