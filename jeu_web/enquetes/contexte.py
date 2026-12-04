@@ -1,12 +1,13 @@
 """Processeur de contexte : progression de l'en-tête et textes du script de la figure (dans la langue active)."""
 from django.utils.translation import gettext as _
 
-from . import presentation, textes
+from . import donnees, presentation, textes
 
 
 def jeu(request):
     return {
         "progres": presentation.progres(request),
+        "couts": donnees.regles()["cout_par_famille"],  # aide : coûts des indices lus dans regles_jeu.json
         "textes_js": {
             "mdp_afficher": _("Afficher"), "mdp_masquer": _("Masquer"), "envoi": _("Envoi en cours…"),
             "zoom": _("Zoom évaporateur"), "ensemble": _("Vue d'ensemble"),

@@ -170,3 +170,30 @@ def test_la_figure_recoit_le_profil_de_titre_de_vapeur_du_serpentin(client):
     donnees = json.loads(_re.search(r'<script id="etat-figure" type="application/json">(.*?)</script>', html, _re.S).group(1))
     profil = donnees["titre"]
     assert profil[0] == 0.2 and profil[-1] == 1.0 and len(profil) == 21
+
+
+# ------------------------------------------------------------------ fenêtre d'aide
+def _aide(html: str) -> str:
+    import re as _re
+    return _re.search(r'<dialog class="aide".*?</dialog>', html, _re.S).group(0)
+
+
+def test_l_aide_a_un_bouton_fermer_en_haut(client):
+    aide = _aide(client.get(reverse("carte")).content.decode())
+    assert 'class="aide-fermer"' in aide and aide.index("aide-fermer") < aide.index("aide-etapes")
+
+
+def test_l_aide_prend_les_couts_des_indices_dans_les_regles(client, settings):
+    from enquetes import donnees
+    couts = donnees.regles()["cout_par_famille"]
+    regles = {**donnees.regles(), "cout_par_famille": {**couts, "courbe": 17}}
+    donnees.regles.cache_clear() if hasattr(donnees.regles, "cache_clear") else None
+    import unittest.mock as mock
+    with mock.patch.object(donnees, "regles", return_value=regles):
+        aide = _aide(client.get(reverse("carte")).content.decode())
+    assert "courbes 17" in aide
+
+
+def test_l_aide_s_ouvre_sur_son_titre(client):
+    aide = _aide(client.get(reverse("carte")).content.decode())
+    assert 'id="titre-aide" tabindex="-1"' in aide

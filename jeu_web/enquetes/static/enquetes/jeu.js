@@ -17,9 +17,16 @@
   // ---------------------------------------------------------------- aide (ouverte à la première visite)
   const aide = document.getElementById("aide");
   const CLE_AIDE = "cf-ddf-jeu/aide-vue";
-  document.querySelector("[data-ouvrir-aide]")?.addEventListener("click", () => aide.showModal());
+  // ouverture sur le titre (et non sur le bouton du bas, qui faisait défiler la fenêtre jusqu'en bas sur téléphone)
+  const ouvrirAide = () => { aide.showModal(); aide.scrollTop = 0; aide.querySelector("#titre-aide")?.focus(); };
+  document.querySelector("[data-ouvrir-aide]")?.addEventListener("click", ouvrirAide);
   aide?.addEventListener("close", () => { try { localStorage.setItem(CLE_AIDE, "1"); } catch { /* navigation privée */ } });
-  try { if (aide && !localStorage.getItem(CLE_AIDE)) aide.showModal(); } catch { /* navigation privée */ }
+  // un clic sur le fond assombri (hors du cadre) ferme l'aide
+  aide?.addEventListener("click", (e) => {
+    const r = aide.getBoundingClientRect();
+    if (e.target === aide && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) aide.close();
+  });
+  try { if (aide && !localStorage.getItem(CLE_AIDE)) ouvrirAide(); } catch { /* navigation privée */ }
 
   // ---------------------------------------------------------------- confirmations
   document.addEventListener("submit", (ev) => {

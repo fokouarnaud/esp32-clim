@@ -41,17 +41,20 @@
 <p class="bandeau-validation" role="note">{% translate "Contenu pédagogique en cours de validation par l'encadreur." %}</p>
 
 <dialog class="aide" id="aide" aria-labelledby="titre-aide">
-  <h2 id="titre-aide">{% translate "Comment jouer" %}</h2>
+  <div class="aide-tete">
+    <h2 id="titre-aide" tabindex="-1">{% translate "Comment jouer" %}</h2>
+    <form method="dialog"><button class="aide-fermer" type="submit" aria-label="{% translate "Fermer l'aide" %}">{% translate "Fermer" %}</button></form>
+  </div>
   <ol class="aide-etapes">
     <li>{% translate "<strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 étoiles. Commencez par N0, l'armoire saine." %}</li>
-    <li>{% translate "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures 5, toucher 8, regarder 8, courbes 12. Une flèche ↑ ↓ = compare la mesure à l'armoire saine." %}</li>
+    <li>{% blocktranslate with mesure=couts.mesure toucher=couts.toucher visuel=couts.visuel courbe=couts.courbe %}<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures {{ mesure }}, toucher {{ toucher }}, regarder {{ visuel }}, courbes {{ courbe }}. Une flèche ↑ ↓ = compare la mesure à l'armoire saine.{% endblocktranslate %}</li>
     <li>{% translate "<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée." %}</li>
     <li>{% translate "<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme." %}</li>
     <li>{% translate "<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure)." %}</li>
     <li>{% translate "<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier." %}</li>
     <li>{% translate "<strong>Gardez vos étoiles.</strong> Sans compte, elles restent dans ce navigateur. Avec un compte, elles vous suivent sur tous vos appareils." %}</li>
   </ol>
-  <form method="dialog"><button class="bouton bouton-principal" type="submit">{% translate "C'est parti" %}</button></form>
+  <form method="dialog" class="aide-pied"><button class="bouton bouton-principal" type="submit">{% translate "C'est parti" %}</button></form>
 </dialog>
 {{ textes_js|json_script:"textes-js" }}
 </body>
