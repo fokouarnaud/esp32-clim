@@ -215,3 +215,11 @@ def test_regarder_l_evaporateur_donne_liquide_vapeur_et_zone_givree(cas, attendu
     texte = observation("EVA", etat_figure(cas)).lower()
     for a in attendus:
         assert a.lower() in texte, (cas, a, texte)
+
+
+def test_le_profil_de_liquide_n_est_pas_masque_par_un_halo_uniforme():
+    """Évaporateur regardé : seul le liquide (épaisseur = part de liquide) se lit sur le serpentin ;
+    un halo d'épaisseur constante jusqu'au front masquait le dégradé (téléphone, thème sombre)."""
+    from pathlib import Path
+    css = (Path(__file__).resolve().parent.parent / "enquetes" / "static" / "enquetes" / "jeu.css").read_text(encoding="utf-8")
+    assert re.search(r"svg\[data-front-visible\] \.jeu-serpentin-givre \{ stroke-opacity: 0; \}", css)

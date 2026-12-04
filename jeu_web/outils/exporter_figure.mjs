@@ -16,7 +16,8 @@ const verifier = process.argv.includes("--verifier");
 let perimes = 0;
 for (const [chemin, contenu] of Object.entries(sorties)) {
   if (verifier) {
-    if (!existsSync(chemin) || readFileSync(chemin, "utf8") !== contenu) { console.error(`périmé : ${chemin}`); perimes++; }
+    const lf = (t) => t.replace(/\r\n/g, "\n").trimEnd(); // copie de travail en CRLF sous Windows
+    if (!existsSync(chemin) || lf(readFileSync(chemin, "utf8")) !== lf(contenu)) { console.error(`périmé : ${chemin}`); perimes++; }
   } else writeFileSync(chemin, contenu);
 }
 if (perimes) process.exit(1);

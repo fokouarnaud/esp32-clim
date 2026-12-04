@@ -162,7 +162,7 @@
       const seg = document.createElementNS(ns, "path");
       seg.setAttribute("class", "jeu-liquide-seg");
       seg.setAttribute("d", "M" + pts.join("L"));
-      seg.style.strokeWidth = (0.4 + 5.6 * part).toFixed(2);
+      seg.style.strokeWidth = (0.3 + 6.2 * part).toFixed(2);  // 80 % de liquide : 5,3 ; front : 0,3
       g.append(seg);
     }
     trace.remove();
