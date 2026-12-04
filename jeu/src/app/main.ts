@@ -1,10 +1,13 @@
 // Page du jeu (US-H3.2 à H3.8) : quatre vues tirées des <template> de index.html.
 // Toute la logique (tirage, codage, notation, progression, examen) vient de ../logique, testée
 // avec node --test ; ce fichier ne fait que l'affichage et les événements.
+// Bilingue FR/EN : tout texte affiché passe par t() (src/i18n), vérifié par test/page_i18n.test.ts.
 import catalogueBrut from "../../donnees/catalogue.json";
+import catalogueEnBrut from "../../donnees/catalogue_en.json";
 import seriesBrutes from "../../donnees/series.json";
 import reglesBrutes from "../../donnees/regles_jeu.json";
 import fichesBrutes from "../../donnees/fiches.json";
+import fichesEnBrutes from "../../donnees/fiches_en.json";
 import {
   CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES,
   type Catalogue, type CodeCas, type FamilleIndice, type Grandeur, type Niveau, type ReglesJeu,
@@ -16,18 +19,21 @@ import { ACTION_AUCUNE, noterManche, ouvrirIndice, type EtatEnquete, type Indice
 import { charger, enregistrerResultat, progressionVide, niveauDebloque, sauvegarder, type Progression, type Stockage } from "../logique/progression.ts";
 import { bilanExamen, exporterCsv, ordreExamen, type ManchePassee } from "../logique/examen.ts";
 import { etatFigure, type EtatFigure } from "../logique/etat_figure.ts";
-import { FLECHE, INFO_GRANDEUR, LIBELLE_TEINTE, LIBELLE_TENDANCE, formater, observation } from "./textes.ts";
+import { FLECHE, INFO_GRANDEUR, formater as formaterBrut, observation } from "./textes.ts";
+import { CLE_LANGUE, LANGUES, choisirLangue, creerTraducteur, pluriel, type Langue, type Traduire } from "../i18n/langue.ts";
+import { texteDefaut, type Fiche, type TexteDefaut, type TraductionDefaut } from "../i18n/contenu.ts";
+import { FR } from "../i18n/fr.ts";
+import { EN } from "../i18n/en.ts";
 
 // ------------------------------------------------------------------ données
 const catalogue = catalogueBrut as unknown as Catalogue;
+const catalogueEn = (catalogueEnBrut as unknown as { defauts: Record<string, TraductionDefaut> }).defauts;
 const regles = reglesBrutes as unknown as ReglesJeu;
 const { series, reference_saine } = decoderSeries(seriesBrutes as never);
-const fiches = (fichesBrutes as { fiches: Record<string, Fiche> }).fiches;
-interface Fiche { physique: string; trancher: { confusable: string; critere: string }; idee_recue: { affirmation: string; correction: string } }
-
-const libelleCas = (c: CodeCas): string =>
-  c === "NORMAL" ? "Fonctionnement normal" : `${c} : ${catalogue.defauts.find((d) => d.code === c)?.libelle ?? c}`;
-const LIBELLE_FAMILLE: Record<FamilleIndice, string> = { mesure: "Mesures", toucher: "Toucher", visuel: "Regarder", courbe: "Courbes" };
+const FICHES: Record<Langue, Record<string, Fiche>> = {
+  fr: (fichesBrutes as { fiches: Record<string, Fiche> }).fiches,
+  en: (fichesEnBrutes as { fiches: Record<string, Fiche> }).fiches,
+};
 const COURBES: Grandeur[] = ["BP", "HP", "SH", "SC", "T_AMB", "I_CMP"];
 const ORGANES_TERRAIN = ORGANES.filter((o) => o.code !== "MANIFOLD");
 
@@ -39,10 +45,43 @@ const stockage: Stockage = {
 const aujourdhui = (): string => new Date().toISOString().slice(0, 10);
 let progression: Progression = charger(stockage, aujourdhui());
 
+// ------------------------------------------------------------------ langue
+let langue: Langue = choisirLangue({ url: location.search, stockee: stockage.getItem(CLE_LANGUE), navigateur: navigator.languages ?? [] });
+let t: Traduire = creerTraducteur(langue === "en" ? EN : FR, FR);
+const formater = (x: number | null, decimales: number): string => formaterBrut(x, decimales, t, langue);
+const defautTexte = (code: string): TexteDefaut | undefined => {
+  const fr = catalogue.defauts.find((d) => d.code === code);
+  return fr && texteDefaut(fr, catalogueEn[code], langue);
+};
+const libelleCas = (c: CodeCas): string =>
+  c === "NORMAL" ? t("cas.NORMAL") : t("cas.defaut", { code: c, libelle: defautTexte(c)?.libelle ?? c });
+const titreNiveau = (n: Niveau): string =>
+  n.type === "defaut" ? libelleCas(n.cas_possibles[0])
+  : n.type === "paire" ? t("niveau.paire", { a: n.cas_possibles[0], b: n.cas_possibles[1] })
+  : t(n.type === "examen" ? "niveau.EX" : "niveau.N0");
+const libelleOrgane = (code: string): string => t(`organe.${code}`);
+const libelleGrandeur = (g: Grandeur): string => t(`grandeur.${g}`);
+
+/** Remplit les textes marqués data-i18n, data-i18n-html et data-i18n-attr (« attribut:clé;… »). */
+function traduireDom(racine: ParentNode): void {
+  racine.querySelectorAll<HTMLElement>("[data-i18n]").forEach((e) => { e.textContent = t(e.dataset.i18n!); });
+  racine.querySelectorAll<HTMLElement>("[data-i18n-html]").forEach((e) => { e.innerHTML = t(e.dataset.i18nHtml!); });
+  racine.querySelectorAll<HTMLElement>("[data-i18n-attr]").forEach((e) => {
+    for (const paire of e.dataset.i18nAttr!.split(";")) {
+      const [attr, cle] = paire.split(":");
+      if (attr && cle) e.setAttribute(attr, t(cle));
+    }
+  });
+}
+
 // ------------------------------------------------------------------ utilitaires DOM
 const principal = document.getElementById("principal") as HTMLElement;
 const $ = <T extends Element = HTMLElement>(racine: ParentNode, sel: string): T => racine.querySelector(sel) as T;
-const cloner = (id: string): DocumentFragment => (document.getElementById(id) as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+const cloner = (id: string): DocumentFragment => {
+  const f = (document.getElementById(id) as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+  traduireDom(f);
+  return f;
+};
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, texte = ""): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -51,6 +90,8 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 };
 const animationsReduites = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let arreterVue: () => void = () => {};
+/** Redessine la vue courante (changement de langue) sans perdre l'état de la partie. */
+let rendreVue: () => void = () => {};
 function afficher(fragment: DocumentFragment): void {
   arreterVue();
   arreterVue = () => {};
@@ -60,14 +101,15 @@ function afficher(fragment: DocumentFragment): void {
   majProgres();
 }
 const etoilesTexte = (n: number, total = 3): string => "★".repeat(n) + "☆".repeat(total - n);
+const ariaEtoiles = (n: number): string => t("etoiles.aria", { n, s: pluriel(n, langue) });
 function etoilesHtml(cible: HTMLElement, n: number): void {
   cible.replaceChildren(el("span", {}, "★".repeat(n)), el("span", { class: "vide" }, "☆".repeat(3 - n)));
-  cible.setAttribute("aria-label", `${n} étoile${n > 1 ? "s" : ""} sur 3`);
+  cible.setAttribute("aria-label", ariaEtoiles(n));
 }
 function majProgres(): void {
   const total = NIVEAUX.length * 3;
   const gagnees = NIVEAUX.reduce((s, n) => s + (progression.resultats[n.code]?.meilleures_etoiles ?? 0), 0);
-  $(document, "[data-progres]").textContent = `${gagnees} / ${total} étoiles`;
+  $(document, "[data-progres]").textContent = t("progres", { gagnees, total });
 }
 
 // ------------------------------------------------------------------ figure
@@ -141,10 +183,10 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
   let rafId = 0, dernier = 0, visible = true;
   const obs = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
   obs.observe(svg);
-  const tourner = (t: number): void => {
+  const tourner = (temps: number): void => {
     rafId = requestAnimationFrame(tourner);
-    if (!visible || animationsReduites() || t - dernier < 45) return;
-    dernier = t;
+    if (!visible || animationsReduites() || temps - dernier < 45) return;
+    dernier = temps;
     for (const v of ventilos) {
       const code = (v.el as SVGGElement).dataset.ventilateur as "VCD" | "VEV";
       if (voit(code) && etat.ventilateurs[code] === "arret") continue;
@@ -174,7 +216,7 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
       const code = (ev.target as Element).closest<SVGGElement>("[data-organe]")?.dataset.organe;
       svg.querySelectorAll<SVGGElement>("[data-organe]").forEach((g) => g.toggleAttribute("data-survol", g.dataset.organe === code));
       const legende = conteneur.parentElement?.querySelector("[data-legende]");
-      if (legende && code) legende.textContent = ORGANES.find((o) => o.code === code)?.libelle ?? "";
+      if (legende && code) legende.textContent = libelleOrgane(code);
     });
   }
   // Après insertion dans la page : cibles clavier (une par organe, sur l'enveloppe de ses pièces)
@@ -202,7 +244,7 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
     if (surOrgane) {
       svg.removeAttribute("aria-hidden");
       svg.setAttribute("role", "group");
-      svg.setAttribute("aria-label", "Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter");
+      svg.setAttribute("aria-label", t("figure.organes"));
       const calque = document.createElementNS(ns, "g");
       calque.setAttribute("class", "jeu-cibles");
       for (const o of ORGANES_TERRAIN) {
@@ -214,14 +256,14 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
         r.setAttribute("rx", "6");
         r.setAttribute("tabindex", "0");
         r.setAttribute("role", "button");
-        r.setAttribute("aria-label", o.libelle);
+        r.setAttribute("aria-label", libelleOrgane(o.code));
         r.dataset.cible = o.code;
         r.addEventListener("keydown", (ev) => {
           if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); surOrgane(o.code); }
         });
         r.addEventListener("focus", () => {
           const legende = conteneur.parentElement?.querySelector("[data-legende]");
-          if (legende) legende.textContent = `${o.libelle} : Entrée pour l'inspecter`;
+          if (legende) legende.textContent = t("figure.inspecter", { organe: libelleOrgane(o.code) });
         });
         calque.append(r);
       }
@@ -230,19 +272,19 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
     const eva = enveloppe("EVA");
     const legende = conteneur.parentElement?.querySelector(".scene-legende");
     if (eva && legende) {
-      const bouton = el("button", { class: "bouton bouton-zoom", type: "button", "aria-pressed": "false" }, "Zoom évaporateur");
+      const bouton = el("button", { class: "bouton bouton-zoom", type: "button", "aria-pressed": "false" }, t("figure.zoom"));
       const [fx, fy, fw, fh] = vueComplete.split(" ").map(Number);
       const cible = [eva.x - 40, eva.y - 30, eva.width + 80, (eva.width + 80) * (fh / fw)];
       bouton.addEventListener("click", () => {
         const zoome = bouton.getAttribute("aria-pressed") !== "true";
         bouton.setAttribute("aria-pressed", String(zoome));
-        bouton.textContent = zoome ? "Vue d'ensemble" : "Zoom évaporateur";
+        bouton.textContent = t(zoome ? "figure.ensemble" : "figure.zoom");
         const de = svg.getAttribute("viewBox")!.split(" ").map(Number);
         const vers = zoome ? cible : [fx, fy, fw, fh];
         cancelAnimationFrame(zoomId);
         const t0 = performance.now(), duree = animationsReduites() ? 0 : 450;
-        const pas = (t: number): void => {
-          const k = duree ? Math.min(1, (t - t0) / duree) : 1;
+        const pas = (temps: number): void => {
+          const k = duree ? Math.min(1, (temps - t0) / duree) : 1;
           const e = 1 - Math.pow(1 - k, 3);
           svg.setAttribute("viewBox", de.map((v, i) => (v + (vers[i] - v) * e).toFixed(1)).join(" "));
           if (k < 1) zoomId = requestAnimationFrame(pas);
@@ -258,11 +300,11 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
 }
 
 // ------------------------------------------------------------------ vue 1 : carte
-const GROUPES: { titre: string; aide: string; type: Niveau["type"][] }[] = [
-  { titre: "Les bases", aide: "Un cycle sain : lire Tsat, la surchauffe et le sous-refroidissement.", type: ["bases"] },
-  { titre: "Un défaut par niveau", aide: "Dix pannes, une à la fois. Gagnez 2 étoiles pour ouvrir la suivante.", type: ["defaut"] },
-  { titre: "Les paires qui se ressemblent", aide: "Deux pannes aux symptômes voisins : trouvez l'indice qui tranche.", type: ["paire"] },
-  { titre: "L'examen", aide: `${regles.nb_manches_examen} manches tirées au hasard, NORMAL compris. Chronométré.`, type: ["examen"] },
+const GROUPES: { cle: string; type: Niveau["type"][] }[] = [
+  { cle: "bases", type: ["bases"] },
+  { cle: "defaut", type: ["defaut"] },
+  { cle: "paire", type: ["paire"] },
+  { cle: "examen", type: ["examen"] },
 ];
 
 function vueCarte(): void {
@@ -270,48 +312,49 @@ function vueCarte(): void {
   const groupes = $(f, "[data-groupes]");
   for (const g of GROUPES) {
     const bloc = cloner("tpl-groupe");
-    $(bloc, "[data-titre]").textContent = g.titre;
-    $(bloc, "[data-aide]").textContent = g.aide;
+    $(bloc, "[data-titre]").textContent = t(`groupe.${g.cle}.titre`);
+    $(bloc, "[data-aide]").textContent = t(`groupe.${g.cle}.aide`, { n: regles.nb_manches_examen });
     const liste = $(bloc, "[data-tuiles]");
     for (const n of NIVEAUX.filter((x) => g.type.includes(x.type))) {
-      const t = cloner("tpl-tuile");
-      const b = $<HTMLButtonElement>(t, "[data-niveau]");
+      const tuile = cloner("tpl-tuile");
+      const b = $<HTMLButtonElement>(tuile, "[data-niveau]");
       const ouvert = niveauDebloque(progression, n.code, regles.etoiles_deblocage);
       const res = progression.resultats[n.code];
       b.dataset.niveau = n.code;
-      $(t, "[data-code]").textContent = n.code;
-      $(t, "[data-titre]").textContent = n.type === "defaut" ? libelleCas(n.cas_possibles[0]) : n.titre;
-      const etat = $(t, "[data-etat]");
+      $(tuile, "[data-code]").textContent = n.code;
+      $(tuile, "[data-titre]").textContent = titreNiveau(n);
+      const etat = $(tuile, "[data-etat]");
       if (!ouvert) {
         b.disabled = true;
-        etat.textContent = `Verrouillé, ${regles.etoiles_deblocage} ★ en ${n.prerequis}`;
+        etat.textContent = t("tuile.verrouille", { n: regles.etoiles_deblocage, niveau: n.prerequis ?? "" });
       } else if (res) {
         b.toggleAttribute("data-reussi", res.meilleures_etoiles >= regles.etoiles_deblocage);
-        const e = el("span", { class: "etoiles-mini", "aria-label": `${res.meilleures_etoiles} étoiles sur 3` });
+        const e = el("span", { class: "etoiles-mini", "aria-label": ariaEtoiles(res.meilleures_etoiles) });
         e.append(el("span", {}, "★".repeat(res.meilleures_etoiles)), el("span", { class: "vide" }, "☆".repeat(3 - res.meilleures_etoiles)));
         etat.replaceChildren(e);
-      } else etat.textContent = "À jouer";
+      } else etat.textContent = t("tuile.a_jouer");
       b.addEventListener("click", () => (n.type === "examen" ? demarrerExamen() : vueEnquete(n, nouvelleGraine())));
-      liste.append(t);
+      liste.append(tuile);
     }
     groupes.append(bloc);
   }
   // premier niveau ouvert et pas encore réussi : bouton « Continuer »
   const suivant = NIVEAUX.find((n) => niveauDebloque(progression, n.code, regles.etoiles_deblocage)
     && (progression.resultats[n.code]?.meilleures_etoiles ?? 0) < regles.etoiles_deblocage) ?? NIVEAUX[NIVEAUX.length - 1];
+  const dejaCommence = Boolean(progression.resultats.N0);
   const bSuivant = $<HTMLButtonElement>(f, "[data-suivant]");
-  bSuivant.textContent = `${progression.resultats.N0 ? "Continuer" : "Commencer"} : ${suivant.code}`;
+  bSuivant.textContent = t(dejaCommence ? "carte.continuer" : "carte.commencer", { code: suivant.code });
   bSuivant.addEventListener("click", () => (suivant.type === "examen" ? demarrerExamen() : vueEnquete(suivant, nouvelleGraine())));
   const figCarte = monterFigure($(f, "[data-figure]"), etatFigure("NORMAL"), null);
   const tuileSuivante = $(f, `[data-niveau="${suivant.code}"]`);
   if (tuileSuivante) {
     tuileSuivante.parentElement!.classList.add("tuile-suivante");
-    tuileSuivante.parentElement!.prepend(el("span", { class: "bulle", "aria-hidden": "true" }, progression.resultats.N0 ? "Continuer ici" : "Commencer ici"));
-    tuileSuivante.setAttribute("aria-description", "niveau conseillé");
+    tuileSuivante.parentElement!.prepend(el("span", { class: "bulle", "aria-hidden": "true" }, t(dejaCommence ? "bulle.continuer" : "bulle.commencer")));
+    tuileSuivante.setAttribute("aria-description", t("tuile.conseille"));
   }
-  const reset = el("button", { class: "bouton", type: "button" }, "Recommencer la progression");
+  const reset = el("button", { class: "bouton", type: "button" }, t("carte.recommencer"));
   reset.addEventListener("click", () => {
-    if (!confirm("Effacer toutes les étoiles gagnées sur cet appareil ?")) return;
+    if (!confirm(t("carte.confirmer_effacer"))) return;
     progression = progressionVide(aujourdhui());
     sauvegarder(stockage, progression);
     vueCarte();
@@ -322,6 +365,7 @@ function vueCarte(): void {
   afficher(f);
   const stopParallaxe = parallaxe();
   arreterVue = () => { figCarte.stop(); stopParallaxe(); };
+  rendreVue = vueCarte;
 }
 
 /** Décor de la carte : chaque plan défile à sa vitesse (data-vitesse) ; rien si animations réduites. */
@@ -346,27 +390,22 @@ function legendeFlux(): HTMLDetailsElement {
   const ns = "http://www.w3.org/2000/svg";
   const boite = el("details", { class: "legende-boite" });
   boite.open = matchMedia("(min-width: 960px)").matches;
-  boite.append(el("summary", {}, "Légende : flux et toucher"));
-  const liste = el("ul", { class: "legende-figure", "aria-label": "Légende de la figure" });
+  boite.append(el("summary", {}, t("legende.titre")));
+  const liste = el("ul", { class: "legende-figure", "aria-label": t("legende.aria") });
   boite.append(liste);
-  const PHASES: [string, string][] = [
-    ["vapeur-chaude", "Vapeur chaude (refoulement)"], ["liquide", "Liquide (condenseur, filtre)"],
-    ["detente", "Détente (capillaire)"], ["evaporation", "Ébullition (évaporateur)"], ["vapeur-froide", "Vapeur froide (aspiration)"],
-  ];
-  for (const [phase, texte] of PHASES) {
+  for (const phase of ["vapeur-chaude", "liquide", "detente", "evaporation", "vapeur-froide"]) {
     const li = el("li");
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 36 8"); svg.setAttribute("class", "legende-trait"); svg.setAttribute("aria-hidden", "true");
     const p = document.createElementNS(ns, "path");
     p.setAttribute("class", "jeu-flux"); p.setAttribute("data-phase", phase); p.setAttribute("d", "M2 4H34");
     svg.append(p);
-    li.append(svg, document.createTextNode(texte));
+    li.append(svg, document.createTextNode(t(`phase.${phase}`)));
     liste.append(li);
   }
-  const TOUCHER = { chaud: "chaud", tiede: "tiède", froid: "froid", glace: "glacé, givré" } as const;
-  for (const t of ["chaud", "tiede", "froid", "glace"] as const) {
+  for (const teinte of ["chaud", "tiede", "froid", "glace"] as const) {
     const li = el("li");
-    li.append(el("span", { class: "pastille", "data-teinte": t, "aria-hidden": "true" }), document.createTextNode(`Au toucher : ${TOUCHER[t]}`));
+    li.append(el("span", { class: "pastille", "data-teinte": teinte, "aria-hidden": "true" }), document.createTextNode(t("legende.toucher", { teinte: t(`teinte_court.${teinte}`) })));
     liste.append(li);
   }
   return boite;
@@ -376,29 +415,31 @@ const nouvelleGraine = (): number => (Math.random() * 0xffffffff) >>> 0;
 
 // ------------------------------------------------------------------ vue 2 : enquête
 interface Examen { ordre: CodeCas[]; i: number; passees: ManchePassee[]; graine: number; debut: number }
+/** État d'une enquête en cours, repris tel quel quand la langue change. */
+interface Reprise { enquete: EtatEnquete; revele: { toucher: Set<string>; visuel: Set<string> }; debut: number; onglet: FamilleIndice; defaut: string; action: string }
 
-function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
+function vueEnquete(niveau: Niveau, graine: number, examen?: Examen, reprise?: Reprise): void {
   const manche: MancheTiree = examen
     ? tirerManche({ ...niveau, cas_possibles: [examen.ordre[examen.i]] }, series, regles, graine)
     : tirerManche(niveau, series, regles, graine);
   const tendances = coderSymptomes(manche.grandeurs, reference_saine, catalogue.moteur);
   const etatFig = etatFigure(manche.scenario_code);
-  let enquete: EtatEnquete = { diagnostic_attendu: manche.diagnostic_attendu, invalides: manche.invalides, indices: [], points: regles.budget_points };
-  const revele = { toucher: new Set<string>(), visuel: new Set<string>() };
-  const debut = performance.now();
-  let onglet: FamilleIndice = "mesure";
+  let enquete: EtatEnquete = reprise?.enquete ?? { diagnostic_attendu: manche.diagnostic_attendu, invalides: manche.invalides, indices: [], points: regles.budget_points };
+  const revele = reprise?.revele ?? { toucher: new Set<string>(), visuel: new Set<string>() };
+  const debut = reprise?.debut ?? performance.now();
+  let onglet: FamilleIndice = reprise?.onglet ?? "mesure";
 
   const f = cloner("tpl-enquete");
   $(f, "[data-titre]").textContent = examen
-    ? `Examen : manche ${examen.i + 1} sur ${examen.ordre.length}`
-    : `${niveau.code} · ${niveau.type === "defaut" ? libelleCas(niveau.cas_possibles[0]) : niveau.titre}`;
+    ? t("enquete.titre_examen", { i: examen.i + 1, n: examen.ordre.length })
+    : `${niveau.code} · ${titreNiveau(niveau)}`;
   const jauge = $(f, "[data-jauge]");
   jauge.setAttribute("aria-valuemax", String(regles.budget_points));
   const figure = monterFigure($(f, "[data-figure]"), etatFig, revele, (code) => {
     const fam: FamilleIndice = onglet === "visuel" ? "visuel" : "toucher";
     ouvrir({ famille: fam, cible: code });
   });
-  const graineTxt = el("span", { class: "chrono" }, `graine ${graine}`);
+  const graineTxt = el("span", { class: "chrono" }, t("enquete.graine", { graine }));
   $(f, ".enquete-barre").append(graineTxt);
 
   const onglets = $(f, "[data-onglets]");
@@ -407,7 +448,7 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
   const journalVide = $(f, "[data-journal-vide]");
 
   function majJauge(): void {
-    $(jauge, "[data-points]").textContent = `${enquete.points} / ${regles.budget_points} points`;
+    $(jauge, "[data-points]").textContent = t("enquete.points", { points: enquete.points, budget: regles.budget_points });
     ($(jauge, "[data-remplie]") as HTMLElement).style.transform = `scaleX(${enquete.points / regles.budget_points})`;
     jauge.setAttribute("aria-valuenow", String(enquete.points));
   }
@@ -416,61 +457,62 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
   function ouvrir(i: Indice): void {
     const deja = ouvert(i);
     const r = ouvrirIndice(enquete, i, regles);
-    if (!r.ok) { annoncer("Plus assez de points pour cet indice."); return; }
+    if (!r.ok) { annoncer(t("enquete.plus_de_points")); return; }
     enquete = r.etat;
     if (i.famille === "toucher") revele.toucher.add(i.cible);
     if (i.famille === "visuel") revele.visuel.add(i.cible);
     figure.maj();
-    if (!deja) ajouterJournal(i);
+    if (!deja) ajouterJournal(i, true);
     // sur téléphone le relevé est sous la figure : on répète l'essentiel juste sous le dessin
-    annoncer((deja ? "Déjà relevé. " : `−${regles.cout_par_famille[i.famille]} pts. `) + resume(i));
+    annoncer(deja ? t("enquete.deja", { resume: resume(i) }) : t("enquete.cout", { cout: regles.cout_par_famille[i.famille], resume: resume(i) }));
     majJauge();
     dessinerOnglet();
   }
   /** Phrase courte qui résume un indice ouvert (légende sous la figure). */
   function resume(i: Indice): string {
     if (i.famille === "mesure") {
-      const g = i.cible as Grandeur, t = tendances[g];
-      return `${INFO_GRANDEUR[g].libelle} : ${formater(manche.grandeurs[g], INFO_GRANDEUR[g].decimales)} ${manche.grandeurs[g] === null ? "" : INFO_GRANDEUR[g].unite} (${LIBELLE_TENDANCE[t]})`;
+      const g = i.cible as Grandeur, v = manche.grandeurs[g];
+      return t("resume.mesure", { libelle: libelleGrandeur(g), valeur: formater(v, INFO_GRANDEUR[g].decimales), unite: v === null ? "" : INFO_GRANDEUR[g].unite, tendance: t(`tendance.${tendances[g]}`) });
     }
-    if (i.famille === "courbe") return `Courbe de ${INFO_GRANDEUR[i.cible as Grandeur].libelle} ajoutée au relevé.`;
-    const o = ORGANES.find((x) => x.code === i.cible)!;
+    if (i.famille === "courbe") return t("resume.courbe", { libelle: libelleGrandeur(i.cible as Grandeur) });
+    const organe = libelleOrgane(i.cible);
+    const nom = langue === "fr" ? organe.toLowerCase() : organe.charAt(0).toLowerCase() + organe.slice(1);
     return i.famille === "toucher"
-      ? `Toucher ${o.libelle.toLowerCase()} : ${LIBELLE_TEINTE[etatFig.teintes[o.code]]}`
-      : `Regarder ${o.libelle.toLowerCase()} : ${observation(o.code, etatFig)}`;
+      ? t("resume.toucher", { organe: nom, teinte: t(`teinte.${etatFig.teintes[i.cible]}`) })
+      : t("resume.regarder", { organe: nom, obs: observation(i.cible, etatFig, t) });
   }
   function annoncer(msg: string): void { $(principal, "[data-legende]").textContent = msg; }
 
-  function ajouterJournal(i: Indice): void {
+  function ajouterJournal(i: Indice, nouveau: boolean): void {
     journalVide.hidden = true;
     const li = el("li");
     if (i.famille === "mesure") {
-      const g = i.cible as Grandeur, info = INFO_GRANDEUR[g], t = tendances[g];
-      const quoi = el("span", { class: "journal-quoi" }, info.libelle);
-      const val = el("span", { class: "journal-valeur" }, `${formater(manche.grandeurs[g] === null ? null : g === "I_CMP" ? (manche.voies.I_CMP ?? null) : manche.grandeurs[g], info.decimales)} ${manche.grandeurs[g] === null ? "" : info.unite}`);
-      const tend = el("span", { class: "tendance", "data-t": t, title: LIBELLE_TENDANCE[t] }, `${FLECHE[t]} ${t === "X" ? "invalide" : t === "N" ? "normal" : t === "H" ? "haut" : "bas"}`);
-      quoi.append(tend);
+      const g = i.cible as Grandeur, info = INFO_GRANDEUR[g], tend = tendances[g];
+      const quoi = el("span", { class: "journal-quoi" }, libelleGrandeur(g));
+      const valeur = manche.grandeurs[g] === null ? null : g === "I_CMP" ? (manche.voies.I_CMP ?? null) : manche.grandeurs[g];
+      const val = el("span", { class: "journal-valeur" }, `${formater(valeur, info.decimales)} ${manche.grandeurs[g] === null ? "" : info.unite}`);
+      const badge = el("span", { class: "tendance", "data-t": tend, title: t(`tendance.${tend}`) }, `${FLECHE[tend]} ${t(`tendance_court.${tend}`)}`);
+      quoi.append(badge);
       li.append(quoi, val);
       if (info.voie && g !== "I_CMP") {
         const v = manche.voies[info.voie.code];
-        li.append(el("span", { class: "journal-note" }, `${info.voie.libelle} au manifold : ${formater(v ?? null, 2)}${v === null ? "" : " " + info.voie.unite} (${info.voie.code})`));
+        li.append(el("span", { class: "journal-note" }, t("journal.manifold", { voie: t(`voie.${info.voie.code}`), valeur: formater(v ?? null, 2), unite: v === null ? "" : " " + info.voie.unite, code: info.voie.code })));
       }
     } else if (i.famille === "courbe") {
       const g = i.cible as Grandeur;
-      li.append(el("span", { class: "journal-quoi" }, `Courbe : ${INFO_GRANDEUR[g].libelle}`), el("span", { class: "journal-valeur" }, "10 min"));
+      li.append(el("span", { class: "journal-quoi" }, t("journal.courbe", { libelle: libelleGrandeur(g) })), el("span", { class: "journal-valeur" }, "10 min"));
       li.append(courbe(g));
     } else {
-      const o = ORGANES.find((x) => x.code === i.cible)!;
-      const quoi = el("span", { class: "journal-quoi" }, `${i.famille === "toucher" ? "Toucher" : "Regarder"} : ${o.libelle}`);
-      li.append(quoi);
+      const organe = libelleOrgane(i.cible);
+      li.append(el("span", { class: "journal-quoi" }, t(i.famille === "toucher" ? "journal.toucher" : "journal.regarder", { organe })));
       if (i.famille === "toucher") {
-        const teinte = etatFig.teintes[o.code];
+        const teinte = etatFig.teintes[i.cible];
         const p = el("span", { class: "journal-note" });
-        p.append(el("span", { class: "pastille", "data-teinte": teinte, "aria-hidden": "true" }), document.createTextNode(LIBELLE_TEINTE[teinte]));
+        p.append(el("span", { class: "pastille", "data-teinte": teinte, "aria-hidden": "true" }), document.createTextNode(t(`teinte.${teinte}`)));
         li.append(p);
-      } else li.append(el("span", { class: "journal-note" }, observation(o.code, etatFig)));
+      } else li.append(el("span", { class: "journal-note" }, observation(i.cible, etatFig, t)));
     }
-    li.classList.add("nouveau");
+    if (nouveau) li.classList.add("nouveau");
     journal.prepend(li);
   }
 
@@ -491,7 +533,7 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("class", "courbe");
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", finies.length ? `Évolution de ${INFO_GRANDEUR[g].libelle}, bande colorée = plage normale` : "Aucune valeur : voie invalide");
+    svg.setAttribute("aria-label", finies.length ? t("courbe.aria", { libelle: libelleGrandeur(g) }) : t("courbe.aucune"));
     const r = document.createElementNS(ns, "rect");
     r.setAttribute("class", "bande"); r.setAttribute("x", "0"); r.setAttribute("width", String(W));
     r.setAttribute("y", String(y(ref.moyenne + bande))); r.setAttribute("height", String(y(ref.moyenne - bande) - y(ref.moyenne + bande)));
@@ -517,7 +559,7 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
     onglets.replaceChildren();
     for (const fam of FAMILLES_INDICE) {
       const b = el("button", { class: "onglet", type: "button", role: "tab", "aria-selected": String(fam === onglet), id: `onglet-${fam}` });
-      b.append(document.createTextNode(LIBELLE_FAMILLE[fam]), el("span", { class: "onglet-cout" }, `${regles.cout_par_famille[fam]} pts`));
+      b.append(document.createTextNode(t(`famille.${fam}`)), el("span", { class: "onglet-cout" }, `${regles.cout_par_famille[fam]} pts`));
       b.addEventListener("click", () => { onglet = fam; dessinerOnglets(); dessinerOnglet(); });
       onglets.append(b);
     }
@@ -526,14 +568,14 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
   function dessinerOnglet(): void {
     contenu.replaceChildren();
     const cibles: { cible: string; libelle: string }[] =
-      onglet === "mesure" ? GRANDEURS.map((g) => ({ cible: g, libelle: INFO_GRANDEUR[g].libelle }))
-      : onglet === "courbe" ? COURBES.map((g) => ({ cible: g, libelle: INFO_GRANDEUR[g].libelle }))
-      : ORGANES_TERRAIN.map((o) => ({ cible: o.code, libelle: o.libelle }));
+      onglet === "mesure" ? GRANDEURS.map((g) => ({ cible: g, libelle: libelleGrandeur(g) }))
+      : onglet === "courbe" ? COURBES.map((g) => ({ cible: g, libelle: libelleGrandeur(g) }))
+      : ORGANES_TERRAIN.map((o) => ({ cible: o.code, libelle: libelleOrgane(o.code) }));
     for (const c of cibles) {
       const i: Indice = { famille: onglet, cible: c.cible };
       const deja = ouvert(i);
       const b = el("button", { class: "choix", type: "button" });
-      b.append(el("span", {}, c.libelle), el("span", { class: "choix-cout" }, deja ? "vu" : `−${regles.cout_par_famille[onglet]}`));
+      b.append(el("span", {}, c.libelle), el("span", { class: "choix-cout" }, deja ? t("onglet.vu") : `−${regles.cout_par_famille[onglet]}`));
       if (deja) b.setAttribute("data-ouvert", "");
       else if (regles.cout_par_famille[onglet] > enquete.points) b.disabled = true;
       b.addEventListener("click", () => ouvrir(i));
@@ -541,16 +583,18 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
     }
   }
 
-  // formulaire de conclusion : défaut puis action (US-H3.3 CA3)
+  // formulaire de conclusion : défaut puis action (US-H3.3 CA3) ; la valeur d'une action reste le
+  // texte du firmware (comparé par noterManche), seul le libellé affiché est traduit
   const selDefaut = $<HTMLSelectElement>(f, "[data-defaut]");
   const selAction = $<HTMLSelectElement>(f, "[data-choix-action]");
-  selDefaut.append(el("option", { value: "" }, "Choisir…"));
+  selDefaut.append(el("option", { value: "" }, t("conclusion.choisir")));
   for (const c of CODES_CAS) selDefaut.append(el("option", { value: c }, libelleCas(c)));
-  selAction.append(el("option", { value: "" }, "Choisir…"), el("option", { value: ACTION_AUCUNE }, ACTION_AUCUNE));
+  selAction.append(el("option", { value: "" }, t("conclusion.choisir")), el("option", { value: ACTION_AUCUNE }, t("action.aucune")));
   for (const d of catalogue.defauts) {
-    const o = el("option", { value: d.actions_depannage[0] }, `${d.actions_depannage.slice(0, 3).join(", ")}…`);
-    selAction.append(o);
+    const affichees = defautTexte(d.code)!.actions_depannage;
+    selAction.append(el("option", { value: d.actions_depannage[0] }, `${affichees.slice(0, 3).join(", ")}…`));
   }
+  if (reprise) { selDefaut.value = reprise.defaut; selAction.value = reprise.action; }
   $<HTMLFormElement>(f, "[data-conclusion]").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const duree_s = Math.round((performance.now() - debut) / 1000);
@@ -567,17 +611,20 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
     vueResultat(niveau, manche, note, selDefaut.value as CodeCas);
   });
 
+  for (const i of enquete.indices) ajouterJournal(i, false);
   majJauge();
   dessinerOnglets();
   dessinerOnglet();
   const chrono = $(f, "[data-chrono]");
-  const tic = setInterval(() => {
+  const ecoule = (): void => {
     const s = Math.round((performance.now() - (examen ? examen.debut : debut)) / 1000);
     chrono.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  }, 1000);
-  chrono.textContent = "0:00";
+  };
+  const tic = setInterval(ecoule, 1000);
+  ecoule();
   afficher(f);
   arreterVue = () => { clearInterval(tic); figure.stop(); };
+  rendreVue = () => vueEnquete(niveau, graine, examen, { enquete, revele, debut, onglet, defaut: selDefaut.value, action: selAction.value });
 }
 
 // ------------------------------------------------------------------ vue 3 : résultat + fiche
@@ -585,54 +632,55 @@ function vueResultat(niveau: Niveau, manche: MancheTiree, note: Note, choisi: Co
   const f = cloner("tpl-resultat");
   const cas = manche.diagnostic_attendu;
   etoilesHtml($(f, "[data-etoiles]"), note.etoiles);
-  $(f, "[data-titre]").textContent = note.defaut_ok ? `Bien vu : ${libelleCas(cas)}` : `C'était ${libelleCas(cas)}`;
+  $(f, "[data-titre]").textContent = t(note.defaut_ok ? "resultat.bien_vu" : "resultat.c_etait", { cas: libelleCas(cas) });
   const raisons: string[] = [];
-  if (!note.defaut_ok) raisons.push(`Vous avez répondu ${libelleCas(choisi)}.`);
+  if (!note.defaut_ok) raisons.push(t("resultat.repondu", { cas: libelleCas(choisi) }));
   else {
-    raisons.push(note.action_ok ? "Bonne action de dépannage." : "Le défaut est juste mais l'action ne règle pas la panne.");
-    if (!note.voie_invalide_vue) raisons.push("Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord.");
-    raisons.push(`Il vous reste ${note.pourcentage} % des points.`);
+    raisons.push(t(note.action_ok ? "resultat.bonne_action" : "resultat.mauvaise_action"));
+    if (!note.voie_invalide_vue) raisons.push(t("resultat.voie_invalide"));
+    raisons.push(t("resultat.reste", { pct: note.pourcentage }));
   }
   $(f, "[data-detail]").textContent = raisons.join(" ");
   const actions = $(f, "[data-actions]");
-  const rejouer = el("button", { class: "bouton bouton-principal", type: "button" }, "Nouvelle manche");
+  const rejouer = el("button", { class: "bouton bouton-principal", type: "button" }, t("resultat.nouvelle"));
   rejouer.addEventListener("click", () => vueEnquete(niveau, nouvelleGraine()));
-  const carte = el("button", { class: "bouton", type: "button" }, "Retour à la carte");
+  const carte = el("button", { class: "bouton", type: "button" }, t("resultat.retour"));
   carte.addEventListener("click", vueCarte);
   actions.append(rejouer, carte);
   const fig = monterFigure($(f, "[data-figure]"), etatFigure(manche.scenario_code), null);
   remplirFiche(f, cas);
   afficher(f);
   arreterVue = fig.stop;
+  rendreVue = () => vueResultat(niveau, manche, note, choisi);
 }
 
 function remplirFiche(f: ParentNode, cas: CodeCas): void {
-  const fiche = fiches[cas];
-  $(f, "[data-fiche-titre]").textContent = `Fiche : ${libelleCas(cas)}`;
+  const fiche = FICHES[langue][cas] ?? FICHES.fr[cas];
+  const confusable = fiche.trancher.confusable as CodeCas;
+  $(f, "[data-fiche-titre]").textContent = t("fiche.titre", { cas: libelleCas(cas) });
   $(f, "[data-physique]").textContent = fiche.physique;
-  $(f, "[data-trancher]").textContent = `Face à ${libelleCas(fiche.trancher.confusable as CodeCas)} : ${fiche.trancher.critere}`;
-  $(f, "[data-idee]").textContent = `« ${fiche.idee_recue.affirmation} »`;
+  $(f, "[data-trancher]").textContent = t("fiche.face_a", { cas: libelleCas(confusable), critere: fiche.trancher.critere });
+  $(f, "[data-idee]").textContent = t("fiche.idee", { affirmation: fiche.idee_recue.affirmation });
   $(f, "[data-correction]").textContent = fiche.idee_recue.correction;
   // symptômes lus dans la matrice du firmware (catalogue.json), jamais recopiés
   const defaut = catalogue.defauts.find((d) => d.code === cas);
-  const conf = catalogue.defauts.find((d) => d.code === fiche.trancher.confusable);
+  const conf = catalogue.defauts.find((d) => d.code === confusable);
   const tableau = el("table", { class: "symptomes" });
   const tete = el("tr");
-  tete.append(el("th", { scope: "col" }, "Grandeur"), el("th", { scope: "col" }, cas), el("th", { scope: "col" }, fiche.trancher.confusable));
+  tete.append(el("th", { scope: "col" }, t("fiche.grandeur")), el("th", { scope: "col" }, cas), el("th", { scope: "col" }, confusable));
   const thead = el("thead"); thead.append(tete);
   const tbody = el("tbody");
   for (const g of GRANDEURS) {
     const a = defaut ? defaut.symptomes[g] : "N", b = conf ? conf.symptomes[g] : "N";
     const tr = el("tr", { "data-accord": a === b ? "oui" : "non" });
-    tr.append(el("td", {}, INFO_GRANDEUR[g].libelle), el("td", {}, symbole(a)), el("td", {}, symbole(b) + (a === b ? "" : " ≠")));
+    tr.append(el("td", {}, libelleGrandeur(g)), el("td", {}, t(`symbole.${a}`)), el("td", {}, t(`symbole.${b}`) + (a === b ? "" : " ≠")));
     tbody.append(tr);
   }
   tableau.append(thead, tbody);
   $(f, "[data-symptomes]").replaceChildren(tableau);
   const ol = $(f, "[data-actions-fiche]");
-  for (const a of cas === "NORMAL" ? [ACTION_AUCUNE] : defaut?.actions_depannage ?? []) ol.append(el("li", {}, a));
+  for (const a of cas === "NORMAL" ? [t("action.aucune")] : defautTexte(cas)?.actions_depannage ?? []) ol.append(el("li", {}, a));
 }
-const symbole = (t: string): string => (t === "X" ? "· indiff." : `${FLECHE[t]} ${t === "H" ? "haut" : t === "B" ? "bas" : "norm."}`);
 
 // ------------------------------------------------------------------ vue 4 : examen
 function demarrerExamen(): void {
@@ -646,16 +694,21 @@ function terminerExamen(niveau: Niveau, examen: Examen): void {
   const etoiles = (bilan.score_pct >= regles.bareme_etoiles.seuil_3 ? 3 : bilan.score_pct >= regles.bareme_etoiles.seuil_2 ? 2 : bilan.bonnes > 0 ? 1 : 0) as 0 | 1 | 2 | 3;
   progression = enregistrerResultat(progression, niveau.code, etoiles, aujourdhui());
   sauvegarder(stockage, progression);
+  vueBilan(examen, etoiles);
+}
+
+function vueBilan(examen: Examen, etoiles: 0 | 1 | 2 | 3): void {
+  const bilan = bilanExamen(examen.passees);
   const f = cloner("tpl-bilan");
   $(f, "[data-bonnes]").textContent = `${bilan.bonnes} / ${bilan.total}`;
   $(f, "[data-score]").textContent = `${bilan.score_pct} %`;
-  $(f, "[data-duree]").textContent = `${Math.floor(bilan.duree_s / 60)} min ${String(bilan.duree_s % 60).padStart(2, "0")}`;
-  const t = $(f, "[data-confusion]");
-  const cap = el("caption", { class: "bilan-aide" }, `Examen noté ${etoiles} étoile${etoiles > 1 ? "s" : ""} sur 3 (${etoilesTexte(etoiles)})`);
+  $(f, "[data-duree]").textContent = t("bilan.duree_val", { min: Math.floor(bilan.duree_s / 60), s: String(bilan.duree_s % 60).padStart(2, "0") });
+  const tab = $(f, "[data-confusion]");
+  const cap = el("caption", { class: "bilan-aide" }, t("bilan.note", { n: etoiles, s: pluriel(etoiles, langue), etoiles: etoilesTexte(etoiles) }));
   const tete = el("tr");
-  tete.append(el("th", { scope: "col" }, "Réel \\ Réponse"));
+  tete.append(el("th", { scope: "col" }, t("bilan.entete")));
   for (const c of CODES_CAS) tete.append(el("th", { scope: "col" }, c));
-  t.append(cap, tete);
+  tab.append(cap, tete);
   for (const r of CODES_CAS) {
     const tr = el("tr");
     tr.append(el("th", { scope: "row" }, r));
@@ -666,7 +719,7 @@ function terminerExamen(niveau: Niveau, examen: Examen): void {
       if (n && r !== c) td.setAttribute("data-erreur", "");
       tr.append(td);
     }
-    t.append(tr);
+    tab.append(tr);
   }
   $(f, "[data-action=export]").addEventListener("click", () => {
     const csv = exporterCsv(examen.passees, aujourdhui(), progression.profil.pseudo || "anonyme");
@@ -676,6 +729,7 @@ function terminerExamen(niveau: Niveau, examen: Examen): void {
   });
   $(f, "[data-action=carte]").addEventListener("click", vueCarte);
   afficher(f);
+  rendreVue = () => vueBilan(examen, etoiles);
 }
 
 // ------------------------------------------------------------------ démarrage
@@ -684,10 +738,35 @@ const CLE_AIDE = "cf-ddf-jeu/aide-vue";
 document.querySelector("[data-ouvrir-aide]")?.addEventListener("click", () => aide.showModal());
 aide.addEventListener("close", () => stockage.setItem(CLE_AIDE, "1"));
 document.querySelector(".marque")?.addEventListener("click", vueCarte);
+
+/** Applique la langue à toute la page (en-tête, aide, pied, titre) puis redessine la vue courante. */
+function appliquerLangue(l: Langue, redessiner: boolean): void {
+  langue = l;
+  t = creerTraducteur(l === "en" ? EN : FR, FR);
+  document.documentElement.lang = l;
+  traduireDom(document);
+  document.querySelectorAll<HTMLButtonElement>("[data-langue]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.langue === l)));
+  if (!redessiner) return;
+  const y = scrollY;
+  rendreVue();
+  scrollTo({ top: y });
+}
+document.querySelectorAll<HTMLButtonElement>("[data-langue]").forEach((b) => b.addEventListener("click", () => {
+  const l = b.dataset.langue as Langue;
+  if (!(LANGUES as readonly string[]).includes(l) || l === langue) return;
+  stockage.setItem(CLE_LANGUE, l);
+  // l'adresse garde la langue : un lien partagé s'ouvre dans la même langue
+  const url = new URL(location.href);
+  url.searchParams.set("lang", l);
+  history.replaceState(null, "", url);
+  appliquerLangue(l, true);
+}));
+
 // thème du kit : suit le réglage du téléphone
 const theme = matchMedia("(prefers-color-scheme: light)");
 const appliquerTheme = (): void => { document.body.dataset.theme = theme.matches ? "light" : "dark"; };
 theme.addEventListener("change", appliquerTheme);
 appliquerTheme();
+appliquerLangue(langue, false);
 vueCarte();
 if (!stockage.getItem(CLE_AIDE)) aide.showModal();

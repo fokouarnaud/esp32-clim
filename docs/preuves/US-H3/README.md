@@ -1,7 +1,7 @@
 # Preuves US-H3 (jeu de dépannage), 04/12/2026
 
 Captures Playwright de `jeu/dist/index.html` (servi en local sur 127.0.0.1, une seule requête réseau :
-la page elle-même). Taille du fichier construit : 625 Kio (budget 2 Mo).
+la page elle-même). Taille du fichier construit : 655 Kio (budget 2 Mo).
 
 | Fichier | Contenu | CA |
 |---------|---------|----|
@@ -29,3 +29,14 @@ Test joueur du 04/12/2026 (Playwright) : aide ouverte au premier lancement puis 
 les 5 phases ; flux du serpentin neutre tant que l'évaporateur n'est pas regardé ; parallaxe nulle et
 flux arrêté avec `prefers-reduced-motion: reduce`. Le décor reprend l'idée d'edclub (illustration en
 parallaxe derrière la carte) sans son visuel (AGENTS.md §3).
+
+Bilinguisme FR/EN (04/12/2026), cycle rouge puis vert : 27 nouveaux tests écrits d'abord, 21 en échec
+(dont 19 sur assertion une fois les modules vides posés), puis 124/124 verts.
+| Fichier | Ce qu'il prouve |
+|---|---|
+| `i18n_carte_en_1366.png` | Carte en anglais, sélecteur FR/EN (état par fond et graisse), titre et adresse `?lang=en` |
+| `i18n_enquete_en_360.png` | Enquête en anglais en 360 px ; un aller-retour FR/EN garde points, relevé, défaut choisi et onglet |
+| `i18n_resultat_fiche_en_360.png` | Résultat et fiche en anglais ; l'action traduite est notée juste (valeur = texte du firmware) |
+
+Playwright : aucune clé manquante (⟦…⟧) sur carte, enquête, fiche, aide et bilan d'examen ; 0 requête
+réseau hors la page ; 0 erreur ni avertissement en console.

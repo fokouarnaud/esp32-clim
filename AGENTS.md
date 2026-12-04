@@ -157,7 +157,10 @@ SMS reçu ≤ 2 min après confirmation.
   - Indices terrain (toucher, visuel) : `jeu/donnees/indices_terrain.json`, sourcés (`livre.pdf`,
     littérature), marqués « à valider par l'encadreur » tant qu'il ne les a pas relus.
   - Accessibilité : un état n'est jamais codé par la seule couleur (icône + texte) ; jouable au clavier ;
-    animations coupées si « réduire les animations » est activé. Interface en français.
+    animations coupées si « réduire les animations » est activé. Interface **bilingue français / anglais**
+    (décidé le 04/12/2026, G16) : sélecteur FR/EN, `?lang=en` dans l'adresse ; textes dans `jeu/src/i18n/`,
+    traductions `jeu/donnees/catalogue_en.json` (empreinte du texte firmware traduit, pas de recopie) et
+    `fiches_en.json` ; le français reste la référence et la langue par défaut.
 - **Sources** : photos et `livre.pdf` de `reference/chambre_froide/`, PDF/ZIP de `reference/`,
   cours ESP32 en ligne (consulté via Playwright, cité, jamais copié mot pour mot).
 
@@ -594,7 +597,7 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | NJ3 | Accessibilité : état jamais codé par la couleur seule, contraste ≥ 4,5:1, jouable au clavier, `prefers-reduced-motion` respecté, cibles tactiles ≥ 44 px |
 | NJ4 | Déterminisme : même graine ⇒ même manche ; logique pure séparée de l'affichage |
 | NJ5 | Traçabilité : chaque contenu affiché vient d'un JSON identifié (généré ou sourcé) |
-| NJ6 | Français ; unités °C (écarts compris), bar relatif, A, V ; codes de voies PRD‑4 affichés |
+| NJ6 | Français et anglais (sélecteur FR/EN, aucun texte affiché hors dictionnaire, vérifié par test) ; unités °C (écarts compris), bar relatif, A, V ; codes de voies PRD‑4 affichés |
 | NJ7 | Aucune donnée personnelle collectée ni transmise ; aucun identifiant dans le dépôt |
 
 #### PRD‑8.6 Jalons (après les US **M** de `v1.0.0` en cours, jamais à leur place)
@@ -684,6 +687,7 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | G13 | Pile technique ? | TypeScript sans framework + esbuild ; tests `node --test` |
 | G14 | Critères d'acceptation ? | Couverture/cohérence, usage réel, accessibilité, validation pédagogique (voir US‑H3) |
 | G15 | Place dans le rapport ? | Section au Ch4 + annexe des fiches + essai élèves au Ch5 |
+| G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site
 

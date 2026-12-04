@@ -48,3 +48,19 @@ Jeu web statique pour apprendre à reconnaître NORMAL et F1–F10. Cette versio
 Données rédigées : `donnees/fiches.json` (physique, comment trancher, idée reçue ; `valide_encadreur: false`).
 Les symptômes et actions affichés dans les fiches sont lus dans `catalogue.json`, jamais recopiés.
 Preuves visuelles : `docs/preuves/US-H3/README.md`.
+
+## Langues (FR/EN)
+
+Le jeu est bilingue. Le sélecteur FR/EN de l'en-tête mémorise le choix (`localStorage`) et l'écrit dans
+l'adresse (`?lang=en`, utile pour partager un lien). Sans choix, la langue du navigateur décide, sinon
+le français. Changer de langue redessine la vue courante sans perdre l'enquête en cours.
+
+- `src/i18n/fr.ts`, `src/i18n/en.ts` : tous les textes de l'interface, mêmes clés et paramètres `{nom}`.
+- `src/index.html` : chaque texte porte `data-i18n`, `data-i18n-html` ou `data-i18n-attr="attribut:clé"`.
+- `donnees/catalogue_en.json` : traduction du catalogue généré depuis le firmware ; chaque défaut porte
+  l'`empreinte` (FNV-1a) du texte français traduit. Si le firmware change, `test/contenu_en.test.ts`
+  échoue et affiche le nouveau texte à traduire. Les valeurs envoyées à `noterManche` restent le texte
+  du firmware : seul l'affichage est traduit.
+- `donnees/fiches_en.json` : les 11 fiches en anglais, même structure que `fiches.json`.
+- Tests : `test/i18n.test.ts` (choix de langue, traducteur, dictionnaires), `test/textes.test.ts`,
+  `test/contenu_en.test.ts`, `test/page_i18n.test.ts` (aucun texte en dur dans la page ni dans le code).
