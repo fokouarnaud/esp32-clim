@@ -71,6 +71,17 @@ function majProgres(): void {
 }
 
 // ------------------------------------------------------------------ figure
+/** Remplace le tracé d'un chemin par sa portion [de, a] (fractions de la longueur du tracé complet). */
+function couper(p: SVGPathElement, de: number, a: number): void {
+  if (!p.dataset.complet) p.dataset.complet = p.getAttribute("d") ?? "";
+  p.setAttribute("d", p.dataset.complet);
+  const l = p.getTotalLength();
+  if (!l || a <= de) { p.setAttribute("d", ""); return; }
+  const pts: string[] = [];
+  for (let d = de * l; d < a * l; d += 1.5) { const q = p.getPointAtLength(d); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`); }
+  const q = p.getPointAtLength(a * l); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
+  p.setAttribute("d", "M" + pts.join("L"));
+}
 interface Ventilo { el: Element; vue: number }
 /** Insère la figure et applique l'état ; `revele` limite l'affichage aux organes déjà inspectés. */
 function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { toucher: Set<string>; visuel: Set<string> } | null, surOrgane?: (code: string) => void): { maj: () => void; stop: () => void } {
@@ -101,15 +112,24 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
     // le tracé complet est gardé dans data-complet ; on le recoupe à la fraction voulue
     svg.querySelectorAll<SVGPathElement>(".jeu-front, .jeu-serpentin-givre").forEach((p) => {
       p.removeAttribute("pathLength");
-      if (!p.dataset.complet) p.dataset.complet = p.getAttribute("d")!;
-      p.setAttribute("d", p.dataset.complet);
-      const l = p.getTotalLength();
-      if (!l) return;
-      const fin = etat.front_evaporation * l, pts: string[] = [];
-      for (let d = 0; d < fin; d += 1.5) { const q = p.getPointAtLength(d); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`); }
-      const q = p.getPointAtLength(fin); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
-      p.setAttribute("d", "M" + pts.join("L"));
+      couper(p, 0, etat.front_evaporation);
     });
+    // flux dans le serpentin : ébullition jusqu'au front, vapeur surchauffée ensuite ;
+    // neutre tant que l'évaporateur n'a pas été regardé (sinon la figure donnerait la réponse)
+    const ebullition = svg.querySelector<SVGPathElement>(".jeu-flux-serpentin");
+    const surchauffe = svg.querySelector<SVGPathElement>(".jeu-flux-surchauffe");
+    if (ebullition && surchauffe) {
+      if (voit("EVA")) {
+        ebullition.dataset.phase = "evaporation";
+        couper(ebullition, 0, etat.front_evaporation);
+        if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
+        couper(surchauffe, etat.front_evaporation, 1);
+      } else {
+        ebullition.dataset.phase = "masque";
+        couper(ebullition, 0, 1);
+        surchauffe.setAttribute("d", "");
+      }
+    }
     svg.dataset.alimentation = voit("CMP") ? etat.alimentation : "normale";
     const porte = $<SVGGElement>(svg, "[data-porte]");
     if (porte) porte.style.transform = voit("PORTE") && etat.porte_ouverte ? "translate(10px, 6px)" : "";
@@ -138,9 +158,17 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
 
   // organes cliquables (US-H3.4 CA3) : les groupes d'un même organe partagent le survol
   if (surOrgane) {
+    // au doigt : si le toucher tombe à côté d'une pièce fine (capillaire, filtre), on cherche
+    // l'organe le plus proche dans un rayon de 14 px autour du point touché
+    const organeA = (x: number, y: number): string | undefined =>
+      document.elementsFromPoint(x, y).map((e) => e.closest<SVGGElement>("[data-organe]")?.dataset.organe).find(Boolean);
     svg.addEventListener("click", (ev) => {
-      const g = (ev.target as Element).closest<SVGGElement>("[data-organe]");
-      if (g) surOrgane(g.dataset.organe!);
+      let code = (ev.target as Element).closest<SVGGElement>("[data-organe]")?.dataset.organe;
+      for (let k = 0; !code && k < 16; k++) {
+        const a = (k % 8) * (Math.PI / 4), r = k < 8 ? 7 : 14;
+        code = organeA(ev.clientX + r * Math.cos(a), ev.clientY + r * Math.sin(a));
+      }
+      if (code) surOrgane(code);
     });
     svg.addEventListener("pointerover", (ev) => {
       const code = (ev.target as Element).closest<SVGGElement>("[data-organe]")?.dataset.organe;
@@ -151,10 +179,16 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
   }
   // Après insertion dans la page : cibles clavier (une par organe, sur l'enveloppe de ses pièces)
   // et bouton de zoom sur l'évaporateur. getBBox exige une figure affichée, d'où le rAF.
-  const vueComplete = svg.getAttribute("viewBox")!;
+  let vueComplete = svg.getAttribute("viewBox")!;
   let zoomId = 0;
   const preparer = (): void => {
     maj(); // longueurs des tracés mesurables seulement une fois la figure affichée
+    // recadrage sur le dessin : la figure gagne ~25 % de taille, surtout utile sur téléphone
+    const tout = svg.getBBox();
+    if (tout.width && tout.height) {
+      vueComplete = [tout.x - 6, tout.y - 6, tout.width + 12, tout.height + 12].map((v) => v.toFixed(1)).join(" ");
+      svg.setAttribute("viewBox", vueComplete);
+    }
     const ns = "http://www.w3.org/2000/svg";
     const enveloppe = (code: string): DOMRect | null => {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -217,6 +251,7 @@ function monterFigure(conteneur: HTMLElement, etat: EtatFigure, revele: { touche
       });
       legende.after(bouton);
     }
+    if (legende) legende.parentElement!.append(legendeFlux());
   };
   const idPrep = requestAnimationFrame(preparer);
   return { maj, stop: () => { cancelAnimationFrame(rafId); cancelAnimationFrame(idPrep); cancelAnimationFrame(zoomId); obs.disconnect(); } };
@@ -268,6 +303,12 @@ function vueCarte(): void {
   bSuivant.textContent = `${progression.resultats.N0 ? "Continuer" : "Commencer"} : ${suivant.code}`;
   bSuivant.addEventListener("click", () => (suivant.type === "examen" ? demarrerExamen() : vueEnquete(suivant, nouvelleGraine())));
   const figCarte = monterFigure($(f, "[data-figure]"), etatFigure("NORMAL"), null);
+  const tuileSuivante = $(f, `[data-niveau="${suivant.code}"]`);
+  if (tuileSuivante) {
+    tuileSuivante.parentElement!.classList.add("tuile-suivante");
+    tuileSuivante.parentElement!.prepend(el("span", { class: "bulle", "aria-hidden": "true" }, progression.resultats.N0 ? "Continuer ici" : "Commencer ici"));
+    tuileSuivante.setAttribute("aria-description", "niveau conseillé");
+  }
   const reset = el("button", { class: "bouton", type: "button" }, "Recommencer la progression");
   reset.addEventListener("click", () => {
     if (!confirm("Effacer toutes les étoiles gagnées sur cet appareil ?")) return;
@@ -279,7 +320,56 @@ function vueCarte(): void {
   pied.append(reset);
   groupes.append(pied);
   afficher(f);
-  arreterVue = figCarte.stop;
+  const stopParallaxe = parallaxe();
+  arreterVue = () => { figCarte.stop(); stopParallaxe(); };
+}
+
+/** Décor de la carte : chaque plan défile à sa vitesse (data-vitesse) ; rien si animations réduites. */
+function parallaxe(): () => void {
+  const plans = [...principal.querySelectorAll<SVGSVGElement>(".decor-plan")];
+  let id = 0;
+  const poser = (): void => {
+    id = 0;
+    const y = animationsReduites() ? 0 : scrollY;
+    // le cadre du décor dépasse sous l'écran de 0,47/1,47 de sa hauteur : on ne remonte pas au-delà
+    const marge = (plans[0]?.getBoundingClientRect().height ?? 0) * (0.47 / 1.47);
+    for (const p of plans) p.style.transform = `translate3d(0, ${(-Math.min(y * Number(p.dataset.vitesse), marge)).toFixed(1)}px, 0)`;
+  };
+  const surDefilement = (): void => { if (!id) id = requestAnimationFrame(poser); };
+  addEventListener("scroll", surDefilement, { passive: true });
+  poser();
+  return () => { removeEventListener("scroll", surDefilement); cancelAnimationFrame(id); };
+}
+
+/** Légende de la figure : formes du flux par état du fluide, teintes au toucher. */
+function legendeFlux(): HTMLDetailsElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const boite = el("details", { class: "legende-boite" });
+  boite.open = matchMedia("(min-width: 960px)").matches;
+  boite.append(el("summary", {}, "Légende : flux et toucher"));
+  const liste = el("ul", { class: "legende-figure", "aria-label": "Légende de la figure" });
+  boite.append(liste);
+  const PHASES: [string, string][] = [
+    ["vapeur-chaude", "Vapeur chaude (refoulement)"], ["liquide", "Liquide (condenseur, filtre)"],
+    ["detente", "Détente (capillaire)"], ["evaporation", "Ébullition (évaporateur)"], ["vapeur-froide", "Vapeur froide (aspiration)"],
+  ];
+  for (const [phase, texte] of PHASES) {
+    const li = el("li");
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 36 8"); svg.setAttribute("class", "legende-trait"); svg.setAttribute("aria-hidden", "true");
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("class", "jeu-flux"); p.setAttribute("data-phase", phase); p.setAttribute("d", "M2 4H34");
+    svg.append(p);
+    li.append(svg, document.createTextNode(texte));
+    liste.append(li);
+  }
+  const TOUCHER = { chaud: "chaud", tiede: "tiède", froid: "froid", glace: "glacé, givré" } as const;
+  for (const t of ["chaud", "tiede", "froid", "glace"] as const) {
+    const li = el("li");
+    li.append(el("span", { class: "pastille", "data-teinte": t, "aria-hidden": "true" }), document.createTextNode(`Au toucher : ${TOUCHER[t]}`));
+    liste.append(li);
+  }
+  return boite;
 }
 
 const nouvelleGraine = (): number => (Math.random() * 0xffffffff) >>> 0;
@@ -332,8 +422,22 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
     if (i.famille === "visuel") revele.visuel.add(i.cible);
     figure.maj();
     if (!deja) ajouterJournal(i);
+    // sur téléphone le relevé est sous la figure : on répète l'essentiel juste sous le dessin
+    annoncer((deja ? "Déjà relevé. " : `−${regles.cout_par_famille[i.famille]} pts. `) + resume(i));
     majJauge();
     dessinerOnglet();
+  }
+  /** Phrase courte qui résume un indice ouvert (légende sous la figure). */
+  function resume(i: Indice): string {
+    if (i.famille === "mesure") {
+      const g = i.cible as Grandeur, t = tendances[g];
+      return `${INFO_GRANDEUR[g].libelle} : ${formater(manche.grandeurs[g], INFO_GRANDEUR[g].decimales)} ${manche.grandeurs[g] === null ? "" : INFO_GRANDEUR[g].unite} (${LIBELLE_TENDANCE[t]})`;
+    }
+    if (i.famille === "courbe") return `Courbe de ${INFO_GRANDEUR[i.cible as Grandeur].libelle} ajoutée au relevé.`;
+    const o = ORGANES.find((x) => x.code === i.cible)!;
+    return i.famille === "toucher"
+      ? `Toucher ${o.libelle.toLowerCase()} : ${LIBELLE_TEINTE[etatFig.teintes[o.code]]}`
+      : `Regarder ${o.libelle.toLowerCase()} : ${observation(o.code, etatFig)}`;
   }
   function annoncer(msg: string): void { $(principal, "[data-legende]").textContent = msg; }
 
@@ -366,6 +470,7 @@ function vueEnquete(niveau: Niveau, graine: number, examen?: Examen): void {
         li.append(p);
       } else li.append(el("span", { class: "journal-note" }, observation(o.code, etatFig)));
     }
+    li.classList.add("nouveau");
     journal.prepend(li);
   }
 
@@ -574,6 +679,10 @@ function terminerExamen(niveau: Niveau, examen: Examen): void {
 }
 
 // ------------------------------------------------------------------ démarrage
+const aide = document.getElementById("aide") as HTMLDialogElement;
+const CLE_AIDE = "cf-ddf-jeu/aide-vue";
+document.querySelector("[data-ouvrir-aide]")?.addEventListener("click", () => aide.showModal());
+aide.addEventListener("close", () => stockage.setItem(CLE_AIDE, "1"));
 document.querySelector(".marque")?.addEventListener("click", vueCarte);
 // thème du kit : suit le réglage du téléphone
 const theme = matchMedia("(prefers-color-scheme: light)");
@@ -581,3 +690,4 @@ const appliquerTheme = (): void => { document.body.dataset.theme = theme.matches
 theme.addEventListener("change", appliquerTheme);
 appliquerTheme();
 vueCarte();
+if (!stockage.getItem(CLE_AIDE)) aide.showModal();
