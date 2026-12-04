@@ -2,6 +2,7 @@
 // Volontairement minces : toute la logique est dans ddf_core et testée sur PC.
 #pragma once
 
+#include <driver/gpio.h>
 #include <Arduino.h>
 #include <DHT.h>
 #include <OneWire.h>
@@ -75,20 +76,54 @@ class SerieArduino : public ddf::LiaisonSerie {
   HardwareSerial& s_;
 };
 
-// GPIO tout-ou-rien (ddf/acquisition/tor.h) : buzzer, voyant en sortie ; ILS, opto en entrée.
+// GPIO tout-ou-rien (ddf/acquisition/tor.h) : buzzer, voyant en sortie ; opto en entrée.
+// L'ILS de porte (GPIO39) est lu en tension par AdcArduino (SourceCapteurs).
 class BrochesArduino : public ddf::BrochesNumeriques {
  public:
-  // GPIO39 n'a pas de tirage interne : le tirage 10 kohm de l'ILS est externe (interfaces.md).
   void configurer(const ddf::BrochageTor& b) {
-    digitalWrite(b.buzzer, LOW);
     pinMode(b.buzzer, OUTPUT);
-    digitalWrite(b.voyant, LOW);
+    digitalWrite(b.buzzer, LOW);
     pinMode(b.voyant, OUTPUT);
-    pinMode(b.porte, INPUT);
-    pinMode(b.degivrage, INPUT_PULLUP);  // en plus du 10 kohm externe
+    digitalWrite(b.voyant, LOW);
+    pinMode(b.degivrage, INPUT_PULLUP);  // en plus du 10 kohm placé côté opto
+    buzzer_ = b.buzzer;
   }
   bool lire(int broche) override { return digitalRead(broche) == HIGH; }
-  void ecrire(int broche, bool niveau) override { digitalWrite(broche, niveau ? HIGH : LOW); }
+  // Test de présence : une entrée en l'air suit le tirage interne (~45 kohm) ; reliée au 10 kohm
+  // côté opto ou à l'opto passant, elle garde son niveau.
+  bool lireAvecTirage(int broche, bool haut) override {
+#ifdef CF_DDF_VELXIO
+    // velxio.dev impose le niveau du tirage interne à chaque pinMode et masque l'opto jusqu'au
+    // changement suivant du circuit : lecture simple (le test « opto retiré » est couvert par les
+    // tests unitaires et la carte réelle).
+    (void)haut;
+    return lire(broche);
+#else
+    pinMode(broche, haut ? INPUT_PULLUP : INPUT_PULLDOWN);
+    delayMicroseconds(50);
+    return digitalRead(broche) == HIGH;
+#endif
+  }
+  void ecrire(int broche, bool niveau) override {
+#ifdef CF_DDF_VELXIO
+    // velxio.dev traite son buzzer comme un buzzer PASSIF : un front haut démarre le son, mais le
+    // retour à l'état bas ne l'arrête pas (seul un PWM à 0 % l'arrête). On le pilote donc par
+    // tone()/noTone(). Sur l'armoire (buzzer actif), digitalWrite suffit : code inchangé.
+    if (broche == buzzer_) {
+      if (niveau != buzzerActif_) niveau ? tone(broche, FREQ_BUZZER_VELXIO_HZ) : noTone(broche);
+      buzzerActif_ = niveau;
+      return;
+    }
+#endif
+    digitalWrite(broche, niveau ? HIGH : LOW);
+  }
+
+ private:
+  int buzzer_ = -1;
+#ifdef CF_DDF_VELXIO
+  static constexpr unsigned FREQ_BUZZER_VELXIO_HZ = 2000;  // son du simulateur seulement
+  bool buzzerActif_ = false;
+#endif
 };
 
 class AdcArduino : public ddf::EntreeAnalogique {
@@ -107,6 +142,17 @@ class AdcArduino : public ddf::EntreeAnalogique {
     }
     if (mode_ == MODE_BRUT) return analogRead(b) * 3.3f / 4095.0f;
     return analogReadMilliVolts(b) / 1000.0f;
+  }
+  // Test d'entrée en l'air (transmetteurs de pression) : tirage interne ~45 kohm vers la masse
+  // pendant une lecture. Seules GPIO32/33 en ont un parmi les entrées ADC1 (34-39 : non).
+  float lireVoltsTireBas(int b) override {
+    if (b != 32 && b != 33) return lireVolts(b);
+    gpio_pulldown_en(static_cast<gpio_num_t>(b));
+    delayMicroseconds(200);
+    const float v = lireVolts(b);
+    gpio_pulldown_dis(static_cast<gpio_num_t>(b));
+    delayMicroseconds(200);  // le pont reprend sa tension avant la mesure
+    return v;
   }
   void echantillonner(int b, std::uint16_t* s, std::size_t n, unsigned periodeUs) override {
     uint32_t t = micros();

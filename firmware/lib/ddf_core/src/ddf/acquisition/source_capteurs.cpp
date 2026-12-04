@@ -31,10 +31,10 @@ void SourceCapteurs::definirVoies(const Voie voies[NB_VOIES]) {
   for (std::size_t i = 0; i < NB_VOIES; ++i) voies_[i] = voies[i];
 }
 
-Mesure SourceCapteurs::efficace(int broche, float coefficient) {
+Mesure SourceCapteurs::efficace(int broche, float coefficient, const FenetreAlternatif& milieu) {
   std::vector<std::uint16_t> s(c_.nEchantillonsRms);
   adc_.echantillonner(broche, s.data(), s.size(), c_.periodeEchantillonUs);
-  const float v = valeurEfficace(s.data(), s.size(), coefficient);
+  const float v = courantEfficace(s.data(), s.size(), coefficient, milieu);
   return std::isfinite(v) ? Mesure{v, Qualite::OK} : mesureInvalide();
 }
 
@@ -55,21 +55,39 @@ Echantillon SourceCapteurs::lire(long t) {
   poser(CodeVoie::T_ACO, tc, !dhtOk);
   poser(CodeVoie::HR_LOC, hr, !dhtOk);
 
-  poser(CodeVoie::P_HP, pressionDepuisTensionAdc(c_.hp, adc_.lireVolts(b_.adcHp)), false);
-  poser(CodeVoie::P_BP, pressionDepuisTensionAdc(c_.bp, adc_.lireVolts(b_.adcBp)), false);
+  // Test d'entrée en l'air d'abord (tirage interne), puis mesure sans tirage (pont non perturbé).
+  auto pression = [this](const TransmetteurPression& t, int broche) -> float {
+    if (!(adc_.lireVoltsTireBas(broche) >= c_.vEntreeEnLAirMax)) return NAN;
+    return pressionDepuisTensionAdc(t, adc_.lireVolts(broche));
+  };
+  poser(CodeVoie::P_HP, pression(c_.hp, b_.adcHp), false);
+  poser(CodeVoie::P_BP, pression(c_.bp, b_.adcBp), false);
 
-  const Mesure iCmp = efficace(b_.adcICmp, c_.coefICmp);
-  const Mesure iVev = efficace(b_.adcIVev, c_.coefIVev);
-  const Mesure uSec = efficace(b_.adcUSec, c_.coefUSec);
+  const Mesure iCmp = efficace(b_.adcICmp, c_.coefICmp, c_.milieuICmp);
+  const Mesure iVev = efficace(b_.adcIVev, c_.coefIVev, c_.milieuIVev);
+  const Mesure uSec = tension(b_.adcUSec);
   poser(CodeVoie::I_CMP, iCmp.valeur, !iCmp.estValide());
   poser(CodeVoie::I_VEV, iVev.valeur, !iVev.estValide());
   poser(CodeVoie::U_SEC, uSec.valeur, !uSec.estValide());
 
-  // GPIO directes : toujours lisibles ; un fil d'ILS coupé se lit « porte ouverte » (tirage haut).
+  // Porte : 3 niveaux de tension ; câble absent = invalide (F10), jamais « fermée » silencieuse.
+  const float vPorte = adc_.lireVolts(b_.adcPorte);
+  poser(CodeVoie::PORTE, vPorte >= c_.vPorteOuverteMin ? 1.0f : 0.0f, !(vPorte >= c_.vPorteAbsenteMax));
+
+  // Dégivrage : opto absent, ou aucun dégivrage depuis `degivrageMaxAbsentS` -> invalide (F10).
   const EntreesTor tor = tor_.lireEntrees();
-  poser(CodeVoie::PORTE, tor.porteOuverte ? 1.0f : 0.0f, false);
-  poser(CodeVoie::DEGIV, tor.degivrage ? 1.0f : 0.0f, false);
+  if (premiereLecture_ || tor.degivrage) dernierDegivrage_ = t;
+  premiereLecture_ = false;
+  const bool degivMuet = t - dernierDegivrage_ > c_.degivrageMaxAbsentS;
+  poser(CodeVoie::DEGIV, tor.degivrage ? 1.0f : 0.0f, !tor.degivrageBranche || degivMuet);
   return e;
+}
+
+Mesure SourceCapteurs::tension(int broche) {
+  std::vector<std::uint16_t> s(c_.nEchantillonsRms);
+  adc_.echantillonner(broche, s.data(), s.size(), c_.periodeEchantillonUs);
+  const float v = tensionSecteur(s.data(), s.size(), c_.coefUSec, c_.milieuUSec, c_.uPlausibleMinV);
+  return std::isfinite(v) ? Mesure{v, Qualite::OK} : mesureInvalide();
 }
 
 bool affecterParTemperature(const AdresseOneWire trouvees[5], const float temperatures[5], int n,

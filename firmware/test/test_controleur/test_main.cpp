@@ -48,6 +48,65 @@ class SourceFixe : public SourceMesures {
   int lectures = 0;
 };
 
+// Source à HP réglable (le reste sain) : pour provoquer des coupures HP_MAX répétées.
+class SourceHpReglable : public SourceMesures {
+ public:
+  Echantillon lire(long t) override {
+    Echantillon e{};
+    e.ts = t;
+    for (Mesure& m : e.mesures) m = mesureInvalide();
+    e.m(CodeVoie::P_HP) = {hp, Qualite::OK};
+    e.m(CodeVoie::I_CMP) = {3.0f, Qualite::OK};
+    e.m(CodeVoie::U_SEC) = {220.0f, Qualite::OK};
+    return e;
+  }
+  float hp = 18.0f;
+};
+
+// Trois coupures HP en moins d'une heure -> verrouillage (US-C1 CA3).
+long verrouiller(ControleurDdf& c, SourceHpReglable& s) {
+  long t = 0;
+  for (int k = 0; k < 3; ++k) {
+    s.hp = 30.0f;
+    for (int i = 0; i < 3; ++i, t += CYCLE_S) c.cycle(t);
+    s.hp = 18.0f;
+    for (int i = 0; i < 31; ++i, t += CYCLE_S) c.cycle(t);
+  }
+  return t;
+}
+
+void test_verrouillage_maintenu_sans_rearmement_manuel() {
+  SourceHpReglable s;
+  ControleurDdf c(s, TableParametres(), 3.0f);
+  long t = verrouiller(c, s);
+  ResultatCycle r{};
+  for (int i = 0; i < 60; ++i, t += CYCLE_S) r = c.cycle(t);  // HP normale depuis longtemps
+  TEST_ASSERT_TRUE(r.surete.verrouille);
+  TEST_ASSERT_TRUE(r.surete.couperCompresseur);
+}
+
+void test_rearmement_manuel_leve_le_verrouillage_si_la_condition_a_disparu() {
+  SourceHpReglable s;
+  ControleurDdf c(s, TableParametres(), 3.0f);
+  long t = verrouiller(c, s);
+  for (int i = 0; i < 31; ++i, t += CYCLE_S) c.cycle(t);
+  c.reamorcerSurete();
+  const ResultatCycle r = c.cycle(t);
+  TEST_ASSERT_FALSE(r.surete.verrouille);
+  TEST_ASSERT_FALSE(r.surete.couperCompresseur);
+}
+
+void test_rearmement_manuel_ne_reautorise_pas_si_la_hp_est_encore_excessive() {
+  SourceHpReglable s;
+  ControleurDdf c(s, TableParametres(), 3.0f);
+  long t = verrouiller(c, s);
+  s.hp = 30.0f;
+  c.cycle(t);
+  c.reamorcerSurete();
+  const ResultatCycle r = c.cycle(t + CYCLE_S);
+  TEST_ASSERT_TRUE(r.surete.couperCompresseur);  // la sûreté reste maître
+}
+
 void test_compresseur_en_marche_selon_le_courant() {
   Echantillon e{};
   e.m(CodeVoie::I_CMP) = {3.0f, Qualite::OK};
@@ -179,6 +238,9 @@ void test_relais_f10() { verifierRelais(CodeDefaut::F10); }
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_compresseur_en_marche_selon_le_courant);
+  RUN_TEST(test_verrouillage_maintenu_sans_rearmement_manuel);
+  RUN_TEST(test_rearmement_manuel_leve_le_verrouillage_si_la_condition_a_disparu);
+  RUN_TEST(test_rearmement_manuel_ne_reautorise_pas_si_la_hp_est_encore_excessive);
   RUN_TEST(test_cycle_produit_mesures_derivees_csv_et_json);
   RUN_TEST(test_source_substituable_meme_controleur);
   RUN_TEST(test_reference_apprise_signalee_dans_le_json);

@@ -46,6 +46,13 @@ void test_aucune_ressource_externe() {
   TEST_ASSERT_FALSE(contient("https://"));
 }
 
+// Une seule unité de température (décision du 04/12/2026) : écarts (surchauffe, sous-
+// refroidissement, approche, écart refoulement) en °C comme les températures, jamais en K.
+void test_une_seule_unite_de_temperature() {
+  TEST_ASSERT_TRUE(contient("\"Surchauffe\",\"°C\""));
+  TEST_ASSERT_FALSE(contient("\"K\""));
+}
+
 void test_taille_raisonnable_pour_l_esp32() { TEST_ASSERT_TRUE(page().size() < 14000); }
 
 int main(int, char**) {
@@ -55,6 +62,7 @@ int main(int, char**) {
   RUN_TEST(test_toutes_les_voies_et_grandeurs_affichees);
   RUN_TEST(test_mesure_invalide_jamais_affichee_zero);
   RUN_TEST(test_aucune_ressource_externe);
+  RUN_TEST(test_une_seule_unite_de_temperature);
   RUN_TEST(test_taille_raisonnable_pour_l_esp32);
   return UNITY_END();
 }

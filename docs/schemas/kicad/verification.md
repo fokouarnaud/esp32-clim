@@ -1,4 +1,4 @@
-# Vérification des schémas et de la carte CF-DDF (2026-12-02)
+# Vérification des schémas et de la carte CF-DDF (2026-12-02, mise à jour 2026-12-03)
 
 Vérification des schémas de puissance et de commande (`docs/schemas/schema_puissance.tex`,
 `schema_commande.tex`) contre la photo 07 du coffret, puis audit de la carte électronique KiCad
@@ -42,8 +42,6 @@ volant comme sur la plaque d'essai.
 | Contrôle | Résultat | Preuve |
 |---|---|---|
 | ERC (Gate 1) | 0 erreur, 0 avertissement | `erc.rpt` |
-| DRC + parité schéma (Gate 2) | 0 violation, 0 pastille non connectée, 0 écart schéma/carte | `drc.rpt` |
-| Routage Freerouting | 0 non routé ; côté soudure (B.Cu) = fil étamé, côté composants (F.Cu) = fil isolé | `_build/freerouting.log` |
 
 Grille d'audit (kicad-happy) :
 
@@ -60,36 +58,34 @@ Grille d'audit (kicad-happy) :
 | Module microSD | alimenté en 5 V (régulateur + adaptation 3,3 V sur le module) | à vérifier sur le module acheté |
 | Hors grille 2,54 mm | jacks J8/J9 (CUI SJ1-3533NG), C10 (pas 5,00 mm) : pattes à cambrer ou trous à percer | signalé dans la liste de câblage (`*`) |
 
-## 3 bis. Prototype sur plaques perforées KAMEU (2026-12-03)
+## 3 bis. Montage sur plaque d'essai en bakélite 10 x 20 cm (2026-12-03)
 
-Avant le circuit imprimé, le montage se fait sur plaques perforées du commerce local
-(KAMEU SHOPs, Yaoundé : 4 x 6 cm à 400 FCFA). Une seule 4 x 6 ne porte que l'ESP32 : le montage
-est réparti en **8 plaques 4 x 6** reliées par câbles Dupont (A ESP32, B pressions,
-C courants/tension, D arrivée 5 V/relais/opto, E bus I2C/SPI, F porte/bypass, G sondes/DHT11/façade,
-H GSM), soit 3 200 FCFA de plaques. Dessins et liste des fils : `docs/schemas/plaques/` (générés depuis la
-netlist du schéma par `construire_plaques.py`). Le schéma de commande montre désormais le
-**module relais K1** dans le coffret, IN sur GPIO2, R2 10 kΩ sur la plaque D.
+Le circuit imprimé et les 8 plaques 4 x 6 cm sont abandonnés : tout le montage tient sur **une
+plaque d'essai perforée en bakélite (marron) de 10 x 20 cm** (39 x 78 trous au pas de 2,54 mm),
+dont les zones reprennent la disposition du banc de capteurs velxio.dev (ESP32 au centre, sondes
+en haut, pressions et DHT11 à gauche, écran en haut à droite, entrées à droite, sorties en bas à
+droite ; courants, tension, arrivée 5 V et GSM marqués « hors simulation »). Dessin et liste des
+fils : `docs/schemas/plaques/` (`construire_plaques.py`, depuis la netlist du schéma). Prix : à
+relever en boutique (aucune offre 10 x 20 cm en ligne au Cameroun au 03/12/2026).
 
 ## 4. Montage dans le coffret (photo 07)
 
 - **Emplacement** : partie droite de la platine, sur le rail DIN libre en haut à droite (à côté de F1)
   ou en dessous ; côté opposé aux contacteurs pour éloigner la carte des bobines qui commutent.
-- **Fixation** : 4 entretoises nylon M3 de 10 mm minimum (trous H1–H4) sur la platine, ou support de
+- **Fixation** : 4 entretoises nylon M3 de 10 mm minimum (aux quatre coins de la plaque) sur la platine, ou support de
   carte pour rail DIN ; jamais la plaque posée sur le métal.
 - **Câblage** : TBT dans une goulotte séparée du 230 V ; câbles des sondes et des transmetteurs
   entrant par des presse-étoupes ; câbles SCT et pressions torsadés ou blindés.
 - **Façade** : buzzer et voyant sur la porte du coffret (bornier J20), écran OLED en façade si possible.
 - **Antenne GSM** : hors des parties métalliques (coffret plastique ou antenne déportée).
 - **Alimentation 5 V** : HLK-10M05 avec F3 et RV1 dans le coffret (ou alimentation pour rail DIN
-  5 V équivalente), sortie vers le bornier J3 de la carte.
+  5 V équivalente), sortie vers le bornier J3 de la plaque.
 
 ## 5. Fichiers
 
 | Fichier | Rôle |
 |---|---|
-| `cf-ddf.kicad_sch` / `cf-ddf.kicad_pcb` | schéma et carte (KiCad 9) |
-| `construire_carte.py` | placement automatique sur la grille 2,54 mm depuis la netlist |
-| `construire_tout.sh` | chaîne complète : ERC, netlist, placement, routage, DRC |
-| `liste_cablage.py` | liste de câblage point à point (trous colonne-ligne) |
+| `cf-ddf.kicad_sch` | schéma (KiCad 9) |
+| `construire_tout.sh` | chaîne : ERC, netlist, schéma PDF, plan de la plaque d'essai |
 | `compat_kicad9.py`, `nettoyer_orphelins.py` | outils (format KiCad 9, fils orphelins) |
-| `production/` | schéma PDF, plan d'implantation, côté soudure en miroir, rendu 3D, liste de câblage, nomenclature de la carte |
+| `production/` | schéma PDF, nomenclature de la carte |

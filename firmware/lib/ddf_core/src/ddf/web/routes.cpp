@@ -21,6 +21,7 @@ const Route ROUTES[] = {
     {Methode::POST, "/api/etalonnage", ActionWeb::ETALONNER},
     {Methode::POST, "/api/acquitter", ActionWeb::ACQUITTER},
     {Methode::POST, "/api/contacts", ActionWeb::GERER_CONTACTS},
+    {Methode::POST, "/api/rearmer", ActionWeb::REARMER},
 };
 
 }  // namespace

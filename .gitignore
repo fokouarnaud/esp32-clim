@@ -99,6 +99,7 @@ firmware/include/secrets.h
 
 # Paquets Velxio generes (simulation/preparer_velxio.py)
 simulation/velxio/*.zip
+simulation/velxio/*.vlx
 .playwright-mcp/
 simulation/velxio/*.png
 firmware/include/sondes.h

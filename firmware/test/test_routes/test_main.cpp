@@ -28,7 +28,7 @@ void test_routes_d_ecriture_protegees() {
       {"/api/parametres", ActionWeb::MODIFIER_PARAMETRE}, {"/api/etiquette", ActionWeb::ETIQUETER},
       {"/api/bypass", ActionWeb::BYPASS},                 {"/api/apprentissage", ActionWeb::APPRENTISSAGE},
       {"/api/etalonnage", ActionWeb::ETALONNER},          {"/api/acquitter", ActionWeb::ACQUITTER},
-      {"/api/contacts", ActionWeb::GERER_CONTACTS}};
+      {"/api/contacts", ActionWeb::GERER_CONTACTS},     {"/api/rearmer", ActionWeb::REARMER}};
   for (const auto& e : ecritures) {
     const Route* r = trouverRoute(Methode::POST, e.chemin);
     TEST_ASSERT_NOT_NULL_MESSAGE(r, e.chemin);

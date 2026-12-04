@@ -124,7 +124,8 @@ def cadre(url: str) -> str:
 
 
 def sources(lignes: list) -> list:
-    cf = [l for l in lignes if l["groupe"] == "cfddf" and l["prix_unitaire_fcfa"]]
+    # Lignes chiffrées, et lignes « à relever » qui citent une offre de référence capturée.
+    cf = [l for l in lignes if l["groupe"] == "cfddf" and (l["prix_unitaire_fcfa"] or l["capture"])]
     o = ["% GÉNÉRÉ par docs/schemas/gen_nomenclature.py depuis nomenclature.csv — ne pas éditer."]
     for i in range(0, len(cf), LIGNES_SOURCES):
         n, tot = i // LIGNES_SOURCES + 1, (len(cf) + LIGNES_SOURCES - 1) // LIGNES_SOURCES

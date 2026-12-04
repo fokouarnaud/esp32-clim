@@ -25,32 +25,34 @@ contacteurs, l'alimentation HLK-10M05 et ses protections, le module relais de co
 opto du dégivrage restent dans le coffret de l'armoire : la carte reçoit seulement le 5\,V et les
 signaux des capteurs. Le buzzer et le voyant sont montés sur la porte du coffret.
 
-Pour le prototype, le montage est réalisé sur des plaques perforées du commerce local (KAMEU
-SHOPs, Yaoundé, 400\,FCFA la plaque de 4 $\times$ 6\,cm), afin de remplacer les fils volants de la
-plaque d'essai. Une seule plaque ne peut pas tout porter : le montage est réparti en huit plaques
-4 $\times$ 6\,cm fonctionnelles, reliées par des câbles Dupont, chacune avec une barrette mâle
-d'arrivée (figures~\ref{fig:plaques-abcd} et~\ref{fig:plaques-efgh}). Le schéma de raccordement
-(figure~\ref{fig:raccordement}) montre comment les plaques se branchent sur le coffret et sur les capteurs :
-\begin{itemize}
-  \item \textbf{A} : l'ESP32 sur deux supports femelles, chaque broche reprise par un pont de soudure
-        sur une barrette mâle, et les découplages sous la carte ;
-  \item \textbf{B} : ponts diviseurs et filtres RC des transmetteurs HP et BP ;
-  \item \textbf{C} : jacks et points milieux des pinces SCT-013, connecteur du ZMPT101B ;
-  \item \textbf{D} : arrivée 5\,V, module relais et module opto du dégivrage ;
-  \item \textbf{E} : bus I2C et SPI (écran, horloge, carte microSD) ;
-  \item \textbf{F} : contact de porte et bypass S2 ;
-  \item \textbf{G} : sondes DS18B20, DHT11 et façade (buzzer, voyant) ;
-  \item \textbf{H} : module GSM SIM800L (alimentation 4,0\,V, pont sur RXD).
-\end{itemize}
-Les dessins sont générés depuis le schéma KiCad (\texttt{python}
-\nolinkurl{docs/schemas/plaques/construire_plaques.py}) : chaque composant est placé broche~1 sur un
-trou, sans chevauchement, et la liste des fils de chaque plaque et des câbles entre plaques est
-donnée dans \nolinkurl{docs/schemas/plaques/cablage_plaques.md}. Les plaques sont fixées par
-entretoises dans la partie libre du coffret, du côté opposé aux contacteurs.
+Le contrôle électrique du schéma (ERC) ne relève aucune erreur (\nolinkurl{docs/schemas/kicad/}).
+Aucun circuit imprimé n'est fabriqué : le montage est réalisé sur une \textbf{plaque d'essai
+perforée en bakélite (marron) de 10 $\times$ 20\,cm}, pastillée au pas de 2,54\,mm (39 $\times$ 78
+trous), qui remplace les fils volants de la plaque d'essai sans soudure. Ce format n'est proposé par
+aucune boutique en ligne camerounaise : son prix est à relever en boutique (la plaque de
+9 $\times$ 15\,cm en fibre de verre coûte 2\,001\,FCFA chez KOM\_Tech, à Yaoundé).
 
-Un circuit imprimé unique de 12 $\times$ 18\,cm est déjà routé sous KiCad pour une version
-ultérieure ; le contrôle électrique du schéma (ERC) et celui de la carte (DRC, cohérence entre schéma
-et carte) ne relèvent aucune erreur (\nolinkurl{docs/schemas/kicad/}).
+L'implantation reprend celle du banc de capteurs simulé sur velxio.dev (projet \nolinkurl{simulation/velxio/cf-ddf-capteurs.vlx}),
+pour que la démonstration en simulation et le prototype se lisent de la même façon
+(figure~\ref{fig:plaque-essai}) :
+\begin{itemize}
+  \item au centre, l'ESP32-DevKitC enfiché sur deux supports femelles 1 $\times$ 19 et ses découplages ;
+  \item en haut, le bornier des sondes DS18B20 et le tirage 4,7\,k\si{\ohm} du bus 1-Wire
+        (les cinq sondes de la simulation) ;
+  \item à gauche, les ponts diviseurs et filtres RC des transmetteurs HP et BP (les potentiomètres
+        de la simulation) et le DHT11 ;
+  \item en haut à droite, l'écran OLED, l'horloge DS3231 et la carte microSD ;
+  \item à droite, le contact de porte, le module opto du dégivrage et le bypass S2 (les
+        interrupteurs de la simulation) ;
+  \item en bas à droite, les sorties relais, buzzer et voyant (les trois voyants de la simulation).
+\end{itemize}
+Les fonctions sans équivalent dans la simulation (pinces SCT-013 et ZMPT101B, arrivée 5\,V,
+module GSM SIM800L) occupent les zones restantes, marquées \enquote{hors simulation}. Le dessin est
+généré depuis le schéma KiCad (\texttt{python} \nolinkurl{docs/schemas/plaques/construire_plaques.py}) :
+chaque composant est placé broche~1 sur un trou de sa zone, sans chevauchement, et la liste des
+fils est donnée dans \nolinkurl{docs/schemas/plaques/cablage_plaque.md}. La plaque est fixée par
+quatre entretoises dans la partie libre du coffret, du côté opposé aux contacteurs ; le schéma de
+raccordement (figure~\ref{fig:raccordement}) montre ses liaisons avec le coffret et les capteurs.
 
 \begin{landscape}
 \begin{figure}[p]
@@ -64,23 +66,15 @@ et carte) ne relèvent aucune erreur (\nolinkurl{docs/schemas/kicad/}).
 \begin{figure}[p]
   \centering
   \resizebox{\linewidth}{!}{\input{../docs/schemas/schema_raccordement}}
-  \caption{Schéma de raccordement final : coffret de l'armoire, plaques perforées A à H et capteurs}\label{fig:raccordement}
+  \caption{Schéma de raccordement final : coffret de l'armoire, plaque d'essai 10 $\times$ 20\,cm et capteurs}\label{fig:raccordement}
 \end{figure}
 \end{landscape}
 
 \begin{landscape}
 \begin{figure}[p]
   \centering
-  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_abcd}}
-  \caption{Montage sur plaques perforées 4 $\times$ 6\,cm : plaques A (ESP32), B (pressions), C (courants, tension) et D (arrivées)}\label{fig:plaques-abcd}
-\end{figure}
-\end{landscape}
-
-\begin{landscape}
-\begin{figure}[p]
-  \centering
-  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaques_efgh}}
-  \caption{Montage sur plaques perforées 4 $\times$ 6\,cm : plaques E (bus), F (porte, bypass), G (sondes, façade) et H (GSM)}\label{fig:plaques-efgh}
+  \resizebox{\linewidth}{!}{\input{../docs/schemas/plaques/plaque_essai}}
+  \caption{Montage sur la plaque d'essai en bakélite 10 $\times$ 20\,cm, zones disposées comme le banc de capteurs velxio.dev}\label{fig:plaque-essai}
 \end{figure}
 \end{landscape}
 
@@ -101,4 +95,9 @@ les SMS utilisent donc la même source, sans recopie.
 
 Aucun des dix défauts n'autorise la coupure du compresseur (\NbDefautsCoupure{} sur 10) : elle ne
 dépend que des trois conditions de sûreté (HP excessive, surintensité du compresseur, sous-tension
-sévère confirmées).
+sévère confirmées), et une mesure invalide n'en déclenche jamais. Le capteur de tension est donc
+contrôlé avant d'être cru : si le signal du ZMPT101B n'est plus centré (module débranché ou non
+alimenté), s'il est écrêté, ou s'il indique moins de 80~V alors que l'ESP32, alimenté par ce même
+secteur, fonctionne, la voie U\_SEC est déclarée invalide et lève F10 au lieu d'une fausse coupure
+pour sous-tension. Ce contrôle a été ajouté après l'essai du 3 décembre 2026 sur un ESP32 réel non
+câblé, où l'entrée de tension laissée en l'air avait provoqué la coupure \texttt{U\_MIN}.

@@ -74,9 +74,9 @@ void test_reponse_normale_mesures_utiles_au_technicien() {
   TEST_ASSERT_TRUE(contient(s, "Tenc=-17.6C"));
   TEST_ASSERT_TRUE(contient(s, "HP=18.2b"));
   TEST_ASSERT_TRUE(contient(s, "BP=1.02b"));
-  TEST_ASSERT_TRUE(contient(s, "SH=7.9K"));
-  TEST_ASSERT_TRUE(contient(s, "SC=4.1K"));
-  TEST_ASSERT_TRUE(contient(s, "APP=12.3K"));
+  TEST_ASSERT_TRUE(contient(s, "SH=7.9C"));
+  TEST_ASSERT_TRUE(contient(s, "SC=4.1C"));
+  TEST_ASSERT_TRUE(contient(s, "APP=12.3C"));
   TEST_ASSERT_TRUE(contient(s, "U=220V"));
   TEST_ASSERT_TRUE(contient(s, "CMP=OK"));
 }

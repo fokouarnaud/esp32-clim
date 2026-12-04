@@ -45,6 +45,26 @@ void test_coupure_de_surete_voyant_fixe_et_buzzer() {
   TEST_ASSERT_TRUE(e.voyant == Voyant::FIXE);
 }
 
+void test_silence_pendant_une_coupure_de_surete_coupe_le_buzzer_pas_le_voyant() {
+  // Relais coupé (HP_MAX), diagnostic normal : l'acquittement fait taire le buzzer, le voyant reste fixe.
+  SignalisationLocale s;
+  const SortieDiagnostic d = diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN);
+  s.evaluer(0, d, SURETE_COUPE);
+  s.couperBuzzer(10);
+  const EtatSignalisation e = s.evaluer(20, d, SURETE_COUPE);
+  TEST_ASSERT_FALSE(e.buzzer);
+  TEST_ASSERT_TRUE(e.voyant == Voyant::FIXE);
+}
+
+void test_nouvelle_coupure_de_surete_rearme_le_buzzer_pendant_le_silence() {
+  SignalisationLocale s;
+  const SortieDiagnostic d = diag(EtatDiagnostic::AUCUN, CodeDefaut::AUCUN);
+  s.evaluer(0, d, SURETE_COUPE);
+  s.couperBuzzer(10);
+  s.evaluer(20, d, SURETE_OK);                                   // condition disparue, relais réarmé
+  TEST_ASSERT_TRUE(s.evaluer(30, d, SURETE_COUPE).buzzer);       // nouvelle coupure : on resonne
+}
+
 void test_silence_coupe_le_buzzer_30_minutes_mais_pas_le_voyant() {
   SignalisationLocale s;
   const SortieDiagnostic d = diag(EtatDiagnostic::CONFIRME, CodeDefaut::F3);
@@ -100,6 +120,8 @@ int main() {
   RUN_TEST(test_confirme_voyant_fixe_et_buzzer);
   RUN_TEST(test_coupure_de_surete_voyant_fixe_et_buzzer);
   RUN_TEST(test_silence_coupe_le_buzzer_30_minutes_mais_pas_le_voyant);
+  RUN_TEST(test_silence_pendant_une_coupure_de_surete_coupe_le_buzzer_pas_le_voyant);
+  RUN_TEST(test_nouvelle_coupure_de_surete_rearme_le_buzzer_pendant_le_silence);
   RUN_TEST(test_nouveau_defaut_reactive_le_buzzer_pendant_le_silence);
   RUN_TEST(test_oled_quatre_lignes_de_21_caracteres_au_plus);
   RUN_TEST(test_oled_contenu);

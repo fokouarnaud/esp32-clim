@@ -3,10 +3,10 @@
 // assez de GPIO libres, et un composant de moins est à trouver sur le marché.
 // Brochage ESP32-DevKitC V4 (AGENTS.md) :
 //   GPIO25 buzzer (via transistor NPN si > 20 mA), GPIO26 voyant (LED + résistance) : ACTIFS HAUT.
-//   GPIO39 (VN, entrée seule, sans tirage interne) : ILS de porte, tirage 10 kohm vers 3,3 V
-//     externe ; contact fermé = porte fermée = 0 ; 1 = porte OUVERTE ou fil coupé (sûr : alerte).
-//   GPIO14 : opto PC817 (collecteur vers la broche, tirage 10 kohm) ; 0 = résistance de
-//     dégivrage alimentée.
+//   GPIO39 (VN) : ILS de porte, lu en TENSION par SourceCapteurs (3 niveaux, absent = invalide).
+//   GPIO14 : opto PC817 (collecteur vers la broche, tirage 10 kohm placé CÔTÉ OPTO) ; 0 = résistance
+//     de dégivrage alimentée. Opto retiré : la broche en l'air suit le tirage interne imposé ;
+//     lue au tirage bas puis haut, elle change -> entrée non branchée (DEGIV invalide, F10).
 #pragma once
 
 #include "ddf/hal/bus.h"
@@ -16,13 +16,12 @@ namespace ddf {
 struct BrochageTor {
   int buzzer = 25;
   int voyant = 26;
-  int porte = 39;
   int degivrage = 14;
 };
 
 struct EntreesTor {
-  bool porteOuverte;
   bool degivrage;
+  bool degivrageBranche;  // false : opto absent (GPIO14 en l'air)
 };
 
 class EsTor {

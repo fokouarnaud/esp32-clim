@@ -77,8 +77,8 @@ coefficient de performance :
 \end{equation}
 La figure~\ref{fig:ph} trace le cycle théorique de l'armoire avec les propriétés du R404A calculées
 par la bibliothèque libre CoolProp \autocite{bell2014coolprop}. Hypothèses : évaporation à
-\CyTev\,°C (soit environ 10\,K sous l'air de l'enceinte), condensation à \CyTcd\,°C, surchauffe
-\CySH\,K, sous-refroidissement \CySC\,K, rendement isentropique du compresseur \CyEtaIs.
+\CyTev\,°C (soit environ 10\,°C sous l'air de l'enceinte), condensation à \CyTcd\,°C, surchauffe
+\CySH\,°C, sous-refroidissement \CySC\,°C, rendement isentropique du compresseur \CyEtaIs.
 
 \figureimg{img/diagramme_ph_r404a.png}{0.92\textwidth}{Diagramme enthalpique du R404A et cycle
 théorique de l'armoire (CoolProp)}{fig:ph}
@@ -102,7 +102,7 @@ Coefficient de performance COP & \CyCOP & -- \\
 \end{table}
 
 Le taux de compression élevé et le faible COP sont caractéristiques du froid négatif : chaque
-kelvin perdu à l'évaporateur (givre, ventilateur arrêté) ou gagné au condenseur (encrassement)
+degré perdu à l'évaporateur (givre, ventilateur arrêté) ou gagné au condenseur (encrassement)
 augmente sensiblement la consommation et la température de refoulement. Le cycle mesuré sur site
 sera tracé sur ce même diagramme au chapitre~5.
 
@@ -142,7 +142,7 @@ réguler, mais seulement à surveiller, ce qui conditionne le choix de la métho
 \section{Le fluide frigorigène R404A}
 Le R404A est un mélange de trois hydrofluorocarbures (HFC) : R125, R143a et R134a, dans les
 proportions massiques 44/52/4\,\%. Il est \textbf{quasi azéotropique} : son glissement de
-température à l'évaporation est faible (environ \CyGlissement\,K à \CyTev\,°C d'après CoolProp),
+température à l'évaporation est faible (environ \CyGlissement\,°C à \CyTev\,°C d'après CoolProp),
 ce qui autorise l'usage de tables de saturation \enquote{bulle} et \enquote{rosée} très proches.
 Il est classé A1 (faible toxicité, ininflammable) selon l'ISO~817 \autocite{iso817}. Dans
 CoolProp, le R404A est traité comme un \textbf{fluide pseudo-pur} : une seule équation d'état pour

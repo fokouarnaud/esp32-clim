@@ -48,7 +48,7 @@ enregistrées dans le journal CSV du firmware. Les signatures attendues au chapi
         réchauffe ;
   \item \textbf{F6, capillaire obstrué} : surchauffe et sous-refroidissement montent ensemble.
 \end{itemize}
-Dans les quatre cas, la température de l'enceinte remonte de plusieurs kelvins : un simple
+Dans les quatre cas, la température de l'enceinte remonte de plusieurs degrés : un simple
 thermomètre finirait par voir le problème, mais sans pouvoir en indiquer la cause.
 
 \figureimg{img/sim_series.png}{\textwidth}{Évolution des grandeurs pour quatre défauts simulés
@@ -79,12 +79,12 @@ surintensité ou sous-tension sévère.
 
 \subsection{Interface web et alertes}
 \textbf{Tableau de bord sur smartphone.} La page servie par l'ESP32 a été ouverte dans Chrome sur un
-smartphone Android (Samsung Galaxy A20s), alimentée par le vrai contrôleur du firmware qui rejouait
+smartphone Android (Infinix X6525D, Android~14, thème clair), alimentée par le vrai contrôleur du firmware qui rejouait
 le défaut F3 sur PC. Elle se met à jour chaque seconde par WebSocket (indicateur \enquote{En direct}),
 sous la cible de 2\,s, et affiche successivement le fonctionnement normal, le défaut suspecté puis
 confirmé, avec la fiche de dépannage (figure~\ref{fig:smartphone}). On y lit les grandeurs du
-technicien : HP passe de 18,2 à 23,2\,bar et l'approche du condenseur de 12 à 22\,K, alors que la
-surchauffe reste vers 8\,K, signature de la mauvaise condensation. Une mesure invalide s'affiche
+technicien : HP passe de 18,2 à 23,2\,bar et l'approche du condenseur de 12 à 22\,°C, alors que la
+surchauffe reste vers 8\,°C, signature de la mauvaise condensation. Une mesure invalide s'affiche
 \enquote{invalide}, jamais 0.
 
 \begin{figure}[H]
@@ -109,10 +109,10 @@ est ignoré, pour qu'aucune mesure ne fuie.
 \toprule
 \entete Instant & Événement \\
 \midrule
-3\,300\,s & le technicien envoie \enquote{ETAT} : réponse \texttt{ETAT NORMAL Tenc=-17.9C HP=18.1b BP=1.01b SH=8.1K \ldots} \\
+3\,300\,s & le technicien envoie \enquote{ETAT} : réponse \texttt{ETAT NORMAL Tenc=-17.9C HP=18.1b BP=1.01b SH=8.1C \ldots} \\
 3\,360\,s & un numéro hors liste envoie \enquote{ETAT} : ignoré \\
 3\,940\,s & F3 confirmé : SMS \texttt{ALERTE F3 Mauvaise condensation. T=-12.8C. Nettoyer le condenseur\ldots} au premier contact \\
-4\,060\,s & l'exploitant envoie \enquote{Etat} : réponse \texttt{ETAT CONFIRME F3 \ldots HP=23.1b \ldots APP=22.1K} \\
+4\,060\,s & l'exploitant envoie \enquote{Etat} : réponse \texttt{ETAT CONFIRME F3 \ldots HP=23.1b \ldots APP=22.1C} \\
 4\,540\,s & pas d'acquittement : appel au premier contact (25\,s), SMS au deuxième \\
 5\,140\,s & toujours rien : appel au deuxième contact, SMS au troisième \\
 5\,260\,s & l'exploitant répond \enquote{OK} : alerte acquittée, fin des appels et rappels \\

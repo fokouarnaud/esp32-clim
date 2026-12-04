@@ -1,21 +1,21 @@
-"""Plan de montage CF-DDF sur plaques perforées 4 x 6 cm (KAMEU SHOPs, Yaoundé).
+"""Plan de montage CF-DDF sur une plaque d'essai perforée en bakélite (marron) de 10 x 20 cm.
 
 Usage (Python de KiCad 9, depuis la racine du dépôt) :
   "C:\\Program Files\\KiCad\\9.0\\bin\\python.exe" docs/schemas/plaques/construire_plaques.py
 
-Source : la netlist du schéma KiCad (docs/schemas/kicad/cf-ddf.net). Le montage est réparti sur
-8 plaques pastillées 4 x 6 cm (14 x 20 trous, pas 2,54 mm), reliées par des câbles Dupont :
-  A  ESP32 enfiché + barrettes mâles de sortie      B  pressions HP/BP (ponts, filtres RC)
-  C  courants SCT-013 et tension ZMPT101B           D  arrivée 5 V, relais, opto dégivrage
-  E  bus I2C/SPI (écran, horloge, microSD)          F  contact de porte, bypass S2
-  G  sondes DS18B20, DHT11, façade (buzzer, voyant) H  GSM SIM800L
-Chaque plaque reçoit une barrette mâle « H » (signaux venant de l'ESP32 et rails d'alimentation).
+Source : la netlist du schéma KiCad (docs/schemas/kicad/cf-ddf.net). Une seule plaque pastillée
+de 10 x 20 cm (39 x 78 trous, pas 2,54 mm) porte tout le montage très basse tension. Son
+implantation reprend celle du banc de capteurs simulé sur velxio.dev
+(simulation/velxio/cf-ddf-capteurs.zip) : ESP32 au centre, sondes DS18B20 en haut, pressions et
+DHT à gauche, écran en haut à droite, porte et dégivrage à droite, relais, buzzer et voyant en bas
+à droite. Les fonctions absentes de la simulation (courants, tension, horloge, microSD, GSM,
+alimentation) occupent les zones restantes et sont signalées « hors simulation ».
 Les empreintes KiCad donnent la position exacte des broches ; chaque composant est placé broche 1
-sur un trou, sans chevauchement (grille d'occupation).
+sur un trou de sa zone, sans chevauchement (grille d'occupation).
 
 Sorties (docs/schemas/plaques/) :
-  plaques_abcd.tex, plaques_efgh.tex dessins TikZ (vue côté composants, fils côté soudure)
-  cablage_plaques.md               fils de chaque plaque et câbles Dupont entre plaques
+  plaque_essai.tex     dessin TikZ (vue côté composants, fils côté soudure)
+  cablage_plaque.md    zones, correspondance avec velxio.dev et fils de la plaque
 """
 import math
 import os
@@ -27,47 +27,29 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 NETLIST = os.path.join(ICI, "..", "kicad", "cf-ddf.net")
 BIB = r"C:\Program Files\KiCad\9.0\share\kicad\footprints"
 P = 2.54
-COLS, LIGS = 14, 20  # plaque 4 x 6 cm (KAMEU « Plaque perforée 4*6 »), pour toutes les plaques
-FORMATS = {}
+COLS, LIGS = 78, 39  # 200 x 100 mm au pas de 2,54 mm (bakélite pastillée, format paysage)
 
-PLAQUES = {
-    "A": "ESP32",
-    "B": "Pressions HP / BP",
-    "C": "Courants et tension secteur",
-    "D": "Arrivée 5 V, relais, opto dégivrage",
-    "E": "Bus I2C / SPI : écran, horloge, microSD",
-    "F": "Porte, bypass S2",
-    "G": "Sondes DS18B20, DHT11, façade (buzzer, voyant)",
-    "H": "GSM SIM800L (alimentation 4,0 V, pont RXD)",
-}
-# Composants de chaque plaque, dans l'ordre de placement (borniers d'abord, vers les bords).
-GROUPES = {
-    # Plaque A : découplages bas, entre les supports, sous la carte ESP32 enfichée.
-    "A": ["C11", "C12"],
-    "B": ["J6", "J7", "R7", "R10", "R8", "R11", "R9", "R12", "C3", "C4"],
-    "C": ["J8", "J9", "J10", "R13", "R14", "R15", "R16", "C5", "C6"],
-    "D": ["J3", "J4", "J5", "C1", "C2", "R2", "R5"],
-    "E": ["J15", "J16", "J17", "R26", "R27", "R28"],
-    "F": ["J13", "J14", "R19", "R20", "C8", "R21", "R22", "C9"],
-    "G": ["J20", "J11", "J12", "Q4", "R17", "C7", "R18", "R23", "R24", "R25"],
-    "H": ["J18", "J19", "C10", "R29", "R30"],
-}
-# Barrette « H » de chaque plaque : signaux reçus par câble Dupont (ordre des broches).
-HARNAIS = {
-    "B": ["+5V", "GND", "P_HP", "P_BP"],
-    "C": ["+3V3", "GND", "I_CMP", "I_VEV", "U_SEC"],
-    "D": ["+5V", "+3V3", "GND", "RELAIS", "DEGIV"],
-    "E": ["+5V", "+3V3", "GND", "SDA", "SCL", "MOSI", "MISO", "SCK", "SD_CS"],
-    "F": ["+3V3", "GND", "PORTE", "BYPASS"],
-    "G": ["+5V", "+3V3", "GND", "ONEWIRE", "DHT", "BUZ", "VOY"],
-    "H": ["+5V", "GND", "TX2", "RX2"],
-}
-# Rotations (degrés) : résistances verticales pour gagner de la place.
-ROTATIONS = {r: 90 for r in ["R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16",
-                             "R2", "R5", "R17", "R18", "R19", "R20", "R21", "R22",
-                             "R23", "R26", "R27", "R28", "R30"]}
-# Borniers à vis verticaux : deux par rangée sur une plaque de 14 trous de large.
-ROTATIONS.update({r: 90 for r in ["J3", "J4", "J5", "J11", "J13", "J14"]})
+# Zones (colonnes c0..c1, lignes l0..l1 incluses), dans l'ordre de placement.
+# velxio : pièces du banc simulé que la zone remplace (None = hors simulation).
+ZONES = [
+    ("ds18b20", "Sondes DS18B20 (bus 1-Wire)", 18, 0, 58, 7,
+     ["J11", "R17", "C7"], "5 x pro-ds18b20, r_ow 4,7 k"),
+    ("pressions", "Pressions HP / BP", 0, 0, 16, 25,
+     ["J6", "J7", "R7", "R10", "R8", "R11", "R9", "R12", "C3", "C4"], "pot_hp, pot_bp"),
+    ("dht", "DHT11 (air du condenseur)", 18, 12, 29, 25, ["J12", "R18"], "dht_cond (DHT22)"),
+    ("mesures", "Courants et tension secteur", 0, 27, 27, 38,
+     ["J8", "J9", "J10", "R13", "R14", "R15", "R16", "C5", "C6"], None),
+    ("esp32", "ESP32-DevKitC V4 (enfiché)", 30, 9, 46, 29, ["C11", "C12"], "esp"),
+    ("alim", "Arrivée 5 V", 29, 31, 45, 38, ["J3", "C1", "C2"], None),
+    ("ecran", "Écran, horloge, microSD (I2C / SPI)", 60, 0, 77, 12,
+     ["J15", "R26", "R27", "J16", "J17", "R28"], "oled (horloge et microSD hors simulation)"),
+    ("entrees", "Porte, dégivrage, bypass S2", 49, 13, 77, 22,
+     ["J13", "R19", "R20", "C8", "J5", "R5", "J14", "R21", "R22", "C9"], "sw_porte, sw_degiv"),
+    ("sorties", "Relais, buzzer, voyant", 47, 23, 66, 38,
+     ["J4", "R2", "J20", "Q4", "R23", "R24", "R25"], "led_relais, led_buzzer, led_alarme"),
+    ("gsm", "GSM SIM800L (4,0 V)", 67, 23, 77, 38, ["J18", "J19", "C10", "R29", "R30"], None),
+]
+ROTATIONS = {}  # plaque large : résistances couchées à plat (5 trous), borniers horizontaux
 COULEURS = {"GND": "black", "+5V": "red", "+3V3": "orange", "+4V_GSM": "magenta"}
 
 
@@ -83,9 +65,8 @@ def lire_netlist():
 
 
 class Plaque:
-    def __init__(self, nom):
-        self.nom = nom
-        self.cols, self.ligs = FORMATS.get(nom, (COLS, LIGS))
+    def __init__(self):
+        self.cols, self.ligs = COLS, LIGS
         self.occupe = [[False] * self.ligs for _ in range(self.cols)]
         self.parts = []  # (ref, valeur, cadre (c0,l0,c1,l1), [(broche, col, lig, net, hors_grille)])
 
@@ -123,49 +104,39 @@ def geometrie(m, rot):
     return cadre, broches
 
 
-def placer(pl, ref, valeur, m, rot, nets, col=None, lig=None, force=False):
+def placer(pl, ref, valeur, m, rot, nets, zone, col=None, lig=None):
+    """Place le composant dans sa zone (cadre et broches entièrement dedans), premier trou libre."""
+    _, _, z0, y0, z1, y1 = zone[:6]
     cadre, broches = geometrie(m, rot)
-    essais = [(col, lig)] if col is not None else [(c, l) for l in range(pl.ligs) for c in range(pl.cols)]
+    essais = [(col, lig)] if col is not None else [(c, l) for l in range(y0, y1 + 1) for c in range(z0, z1 + 1)]
     for c, l in essais:
         cad = (c + cadre[0], l + cadre[1], c + cadre[2], l + cadre[3])
-        dedans = all(0 <= c + x < pl.cols + 0.1 and 0 <= l + y < pl.ligs + 0.1 for _, x, y, _ in broches)
-        if dedans and (force or pl.libre(*cad)):
+        dans_zone = (cad[0] >= z0 - 1 and cad[2] <= z1 + 1 and cad[1] >= y0 - 1 and cad[3] <= y1 + 1
+                     and all(z0 <= c + x <= z1 + 0.1 and y0 <= l + y <= y1 + 0.1 for _, x, y, _ in broches))
+        if dans_zone and pl.libre(*cad):
             pl.marquer(*cad)
             pl.parts.append((ref, valeur, cad, [(n, c + x, l + y, nets.get((ref, n), ""), h) for n, x, y, h in broches]))
             return
     for l in range(pl.ligs):
         print("%2d " % l + "".join("#" if pl.occupe[c][l] else "." for c in range(pl.cols)))
-    raise SystemExit(f"Plaque {pl.nom} : pas de place pour {ref}")
+    raise SystemExit(f"Zone {zone[0]} : pas de place pour {ref}")
 
 
 def construire():
     comps, nets = lire_netlist()
-    plaques = {k: Plaque(k) for k in PLAQUES}
-    # --- Plaque A : supports de l'ESP32 et barrettes mâles juste à côté (pont de soudure) ---
-    a = plaques["A"]
-    for ref, col in (("J1", 2), ("J2", 12)):
-        placer(a, ref, comps[ref][0], empreinte(comps[ref][1]), 0, nets, col, 0, force=True)
-    sortie = {}
-    for ref, src, col in (("HA1", "J1", 0), ("HA2", "J2", 13)):
-        m = empreinte("Connector_PinHeader_2.54mm:PinHeader_1x19_P2.54mm_Vertical")
-        ann = {(ref, str(i)): nets.get((src, str(i)), "") for i in range(1, 20)}
-        placer(a, ref, f"barrette mâle 1x19 (pont vers {src})", m, 0, ann, col, 0, force=True)
-        sortie.update({(ref, i): net for (r, i), net in ann.items()})
-    # --- Plaques B à E : barrette H puis groupe fonctionnel ---
-    for k, refs in GROUPES.items():
-        pl = plaques[k]
-        if k == "A":
-            for ref in refs:
-                placer(pl, ref, comps[ref][0], empreinte(comps[ref][1]), 0, nets)
-            continue
-        h = f"H{k}"
-        n = len(HARNAIS[k])
-        m = empreinte(f"Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical")
-        ann = {(h, str(i + 1)): net for i, net in enumerate(HARNAIS[k])}
-        placer(pl, h, f"barrette mâle 1x{n} (câbles Dupont)", m, 90, ann, 0, pl.ligs - 1)
-        for ref in refs:
-            placer(pl, ref, comps[ref][0], empreinte(comps[ref][1]), ROTATIONS.get(ref, 0), nets)
-    return plaques, sortie
+    pl = Plaque()
+    zones = {z[0]: z for z in ZONES}
+    # ESP32 au centre, comme sur velxio.dev : deux supports 1x19 espacés de 10 trous (25,4 mm).
+    for ref, col in (("J1", 33), ("J2", 43)):
+        placer(pl, ref, comps[ref][0], empreinte(comps[ref][1]), 0, nets, zones["esp32"], col, 10)
+    for z in ZONES:
+        for ref in sorted(z[6], key=lambda r: not r.startswith("J")):  # borniers d'abord
+            placer(pl, ref, comps[ref][0], empreinte(comps[ref][1]), ROTATIONS.get(ref, 0), nets, z)
+    places = {p[0] for p in pl.parts}
+    oublis = sorted(set(comps) - places)
+    if oublis:
+        raise SystemExit(f"Composants sans zone : {oublis}")
+    return pl
 
 
 def chaine(pts):
@@ -191,77 +162,76 @@ def tex_echappe(s):
     return s.replace("_", r"\_").replace("#", r"\#").replace("%", r"\%").replace("&", r"\&")
 
 
-ECHELLE = 0.4  # cm par pas de 2,54 mm sur le dessin
+K = 0.25  # cm par pas de 2,54 mm sur le dessin
 
 
-def dessin(pl, ox):
-    """TikZ d'une plaque ; 1 trou = ECHELLE cm ; origine (ox, 0), lignes vers le bas."""
-    k = ECHELLE
-    o = [rf"\begin{{scope}}[shift={{({ox},0)}}]",
-         rf"\fill[green!12] (-0.35,0.35) rectangle ({(pl.cols - 1) * k + 0.35},{-(pl.ligs - 1) * k - 0.35});",
-         rf"\draw[green!45!black, line width=0.6pt] (-0.35,0.35) rectangle ({(pl.cols - 1) * k + 0.35},{-(pl.ligs - 1) * k - 0.35});",
-         rf"\node[anchor=south, font=\footnotesize\bfseries] at ({(pl.cols - 1) * k / 2},0.4) {{Plaque {pl.nom}}};",
-         rf"\node[anchor=south, font=\scriptsize, text width=4.6cm, align=center] at ({(pl.cols - 1) * k / 2},0.75) "
-         rf"{{{tex_echappe(PLAQUES[pl.nom])}}};"]
-    for c in range(pl.cols):
-        for l in range(pl.ligs):
-            o.append(rf"\fill[gray!55] ({c * k},{-l * k}) circle (0.035);")
-    for ref, val, (c0, l0, c1, l1), broches in pl.parts:
+def dessin(pl):
+    o = [r"% GÉNÉRÉ par docs/schemas/plaques/construire_plaques.py — ne pas éditer.",
+         r"\begin{tikzpicture}[x=1cm,y=1cm]",
+         r"\definecolor{bakelite}{RGB}{176,112,62}\definecolor{cuivre}{RGB}{214,160,82}",
+         rf"\fill[bakelite!55, rounded corners=2pt] (-0.4,0.4) rectangle ({(COLS - 1) * K + 0.4},{-(LIGS - 1) * K - 0.4});",
+         rf"\draw[bakelite!80!black, line width=0.8pt, rounded corners=2pt] (-0.4,0.4) rectangle ({(COLS - 1) * K + 0.4},{-(LIGS - 1) * K - 0.4});"]
+    for c in range(COLS):
+        for l in range(LIGS):
+            o.append(rf"\fill[cuivre] ({c * K},{-l * K}) circle (0.055);")
+    for nom, titre, c0, l0, c1, l1, _, velxio in ZONES:
+        o.append(rf"\draw[black!70, dashed, line width=0.4pt, rounded corners=2pt] ({c0 * K - 0.12},{-l0 * K + 0.12}) "
+                 rf"rectangle ({c1 * K + 0.12},{-l1 * K - 0.12});")
+    etiquettes = []
+    for nom, titre, c0, l0, c1, l1, _, velxio in ZONES:
+        etiquette = tex_echappe(titre) + (r"\\\textit{velxio : " + tex_echappe(velxio) + "}" if velxio
+                                          else r"\\\textit{hors simulation}")
+        etiquettes.append(rf"\node[anchor=south west, font=\fontsize{{4.5}}{{5}}\selectfont, align=left, fill=white, "
+                          rf"fill opacity=0.85, text opacity=1, inner sep=1pt] at ({c0 * K - 0.1},{-l1 * K - 0.1}) {{{etiquette}}};")
+    for ref, val, (c0, l0, c1, l1), _ in pl.parts:
         o.append(rf"\draw[blue!50!black, fill=white, fill opacity=0.85, rounded corners=1pt] "
-                 rf"({c0 * k - 0.12},{-l0 * k + 0.12}) rectangle ({c1 * k + 0.12},{-l1 * k - 0.12});")
-        o.append(rf"\node[font=\tiny\bfseries, blue!50!black] at ({(c0 + c1) * k / 2},{-(l0 + l1) * k / 2}) {{{tex_echappe(ref)}}};")
+                 rf"({c0 * K - 0.1},{-l0 * K + 0.1}) rectangle ({c1 * K + 0.1},{-l1 * K - 0.1});")
+        o.append(rf"\node[font=\fontsize{{4}}{{4}}\selectfont\bfseries, blue!50!black] at ({(c0 + c1) * K / 2},{-(l0 + l1) * K / 2}) {{{tex_echappe(ref)}}};")
     for net, pts in fils(pl).items():
         coul = COULEURS.get(net, "blue!70")
         for (_, x0, y0), (_, x1, y1) in zip(pts, pts[1:]):
-            o.append(rf"\draw[{coul}, line width=0.7pt, opacity=0.75] ({x0 * k},{-y0 * k}) -- ({x1 * k},{-y0 * k}) -- ({x1 * k},{-y1 * k});")
+            o.append(rf"\draw[{coul}, line width=0.45pt, opacity=0.6] ({x0 * K},{-y0 * K}) -- ({x1 * K},{-y0 * K}) -- ({x1 * K},{-y1 * K});")
     for ref, val, _, broches in pl.parts:
         for n, c, l, net, hors in broches:
-            forme = "rectangle" if n == "1" else "circle"
-            if forme == "circle":
-                o.append(rf"\fill[black] ({c * k},{-l * k}) circle (0.06);")
+            if n == "1":
+                o.append(rf"\fill[black] ({c * K - 0.05},{-l * K - 0.05}) rectangle ({c * K + 0.05},{-l * K + 0.05});")
             else:
-                o.append(rf"\fill[black] ({c * k - 0.06},{-l * k - 0.06}) rectangle ({c * k + 0.06},{-l * k + 0.06});")
+                o.append(rf"\fill[black] ({c * K},{-l * K}) circle (0.05);")
             if hors:
-                o.append(rf"\draw[red] ({c * k},{-l * k}) circle (0.1);")
-    o.append(r"\end{scope}")
+                o.append(rf"\draw[red] ({c * K},{-l * K}) circle (0.09);")
+    # Module ESP32-DevKitC enfiché (vu par-dessus les supports J1 et J2), comme sur velxio.dev.
+    o.append(rf"\draw[black!75, fill=black!70, fill opacity=0.35, rounded corners=2pt] ({32.4 * K},{-8.6 * K}) "
+             rf"rectangle ({43.6 * K},{-30.2 * K});")
+    o.append(rf"\node[rotate=90, font=\fontsize{{5}}{{6}}\selectfont\bfseries, white] at ({38 * K},{-19.4 * K}) "
+             r"{ESP32-DevKitC V4 (enfiché)};")
+    o += etiquettes
+    o.append(rf"\node[anchor=north west, font=\scriptsize, text width={(COLS - 1) * K + 0.8:.1f}cm] at (-0.4,{-(LIGS - 1) * K - 0.55}) "
+             r"{Plaque pastillée en bakélite 10 $\times$ 20\,cm, vue côté composants, 1 point = 1 trou (pas 2,54\,mm). "
+             r"Carré = broche 1. Fils côté soudure : \textbf{noir} GND, \textcolor{red}{\textbf{rouge} +5\,V}, "
+             r"\textcolor{orange}{\textbf{orange} +3,3\,V}, \textcolor{magenta}{\textbf{magenta} +4\,V GSM}, "
+             r"\textcolor{blue!70}{\textbf{bleu} signaux}. Cercle rouge : broche hors grille (pattes à cambrer).};")
+    o.append(r"\end{tikzpicture}")
     return o
 
 
 def main():
-    plaques, sortie = construire()
-    entete = [r"% GÉNÉRÉ par docs/schemas/plaques/construire_plaques.py — ne pas éditer.",
-              r"\begin{tikzpicture}[x=1cm,y=1cm]"]
-    legende = (r"\node[anchor=north west, font=\scriptsize, text width=16cm] at (0,-6.5) {Vue côté composants, "
-               r"1 point = 1 trou (pas 2,54\,mm). Carré = broche 1. Fils côté soudure : "
-               r"\textcolor{black}{\textbf{noir} GND}, \textcolor{red}{\textbf{rouge} +5\,V}, "
-               r"\textcolor{orange}{\textbf{orange} +3,3\,V}, \textcolor{magenta}{\textbf{magenta} +4\,V GSM}, "
-               r"\textcolor{blue!70}{\textbf{bleu} signaux}. Cercle rouge : broche hors grille (pattes à cambrer).};")
-    for nom, lot in (("plaques_abcd.tex", "ABCD"), ("plaques_efgh.tex", "EFGH")):
-        corps, ox = [], 0.0
-        for k in lot:
-            corps += dessin(plaques[k], ox)
-            ox += (plaques[k].cols - 1) * ECHELLE + 1.6
-        bas = -(max(plaques[k].ligs for k in lot) - 1) * ECHELLE - 0.7
-        texte = legende.replace("at (0,-6.5)", f"at (-0.35,{bas:.2f})").replace("text width=16cm", f"text width={ox - 1.2:.1f}cm")
-        open(os.path.join(ICI, nom), "w", encoding="utf-8").write("\n".join(entete + corps + [texte, r"\end{tikzpicture}"]) + "\n")
-    # Liste de câblage
-    md = ["# Câblage CF-DDF sur 8 plaques perforées 4 x 6 cm (KAMEU SHOPs)", "",
-          "Trous comptés depuis le coin haut gauche, vue côté composants (C = colonne 0–13, L = ligne 0–19).",
-          "Plaque A : chaque broche du support J1 (col. 2) / J2 (col. 12) est reliée par un pont de soudure",
-          "à la broche de même numéro de la barrette mâle HA1 (col. 0) / HA2 (col. 13).", ""]
-    for k, pl in plaques.items():
-        md += [f"## Plaque {k} — {PLAQUES[k]}", "", "| Réseau | Chaîne de câblage |", "|---|---|"]
-        for net, pts in sorted(fils(pl).items()):
-            md.append(f"| {net} | " + " → ".join(f"{p[0]} (C{p[1]:.0f}-L{p[2]:.0f})" for p in pts) + " |")
-        md.append("")
-    md += ["## Câbles Dupont entre plaques", "", "| Plaque | Broche H | Signal | Depuis la plaque A |", "|---|---|---|---|"]
-    for k, sig in HARNAIS.items():
-        for i, s in enumerate(sig, 1):
-            src = [f"{r}.{n}" for (r, n), net in sortie.items() if net == s]
-            md.append(f"| {k} | H{k}.{i} | {s} | {', '.join(src[:2]) if src else ('bornier J3 (plaque D)' if s in ('+5V', 'GND') else '—')} |")
-    open(os.path.join(ICI, "cablage_plaques.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
-    for k, pl in plaques.items():
-        print(f"Plaque {k} : {len(pl.parts)} éléments, {sum(len(p) - 1 for p in fils(pl).values())} fils")
+    pl = construire()
+    open(os.path.join(ICI, "plaque_essai.tex"), "w", encoding="utf-8").write("\n".join(dessin(pl)) + "\n")
+    md = ["# Câblage CF-DDF sur la plaque d'essai en bakélite 10 x 20 cm", "",
+          "GÉNÉRÉ par `construire_plaques.py` depuis la netlist KiCad — ne pas éditer.", "",
+          f"Plaque pastillée {COLS} x {LIGS} trous (pas 2,54 mm). Trous comptés depuis le coin haut gauche,",
+          "vue côté composants (C = colonne 0–77, L = ligne 0–38). L'ESP32-DevKitC s'enfiche dans J1 (C33)",
+          "et J2 (C43), lignes 10 à 28.", "",
+          "## Zones et correspondance avec le banc velxio.dev", "",
+          "| Zone | Trous | Composants | Pièces velxio remplacées |", "|---|---|---|---|"]
+    for nom, titre, c0, l0, c1, l1, refs, velxio in ZONES:
+        md.append(f"| {titre} | C{c0}–C{c1}, L{l0}–L{l1} | {', '.join((['J1', 'J2'] if nom == 'esp32' else []) + refs)} | "
+                  f"{velxio or 'hors simulation'} |")
+    md += ["", "## Fils de la plaque", "", "| Réseau | Chaîne de câblage |", "|---|---|"]
+    for net, pts in sorted(fils(pl).items()):
+        md.append(f"| {net} | " + " → ".join(f"{p[0]} (C{p[1]:.0f}-L{p[2]:.0f})" for p in pts) + " |")
+    open(os.path.join(ICI, "cablage_plaque.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
+    print(f"Plaque 10 x 20 cm : {len(pl.parts)} éléments, {sum(len(p) - 1 for p in fils(pl).values())} fils")
 
 
 if __name__ == "__main__":

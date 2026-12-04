@@ -19,7 +19,7 @@ diagnostic, sûreté, alertes, journal et web ; un contrôleur orchestre le cycl
 ne dépend que des mesures, jamais du diagnostic. Trois environnements de compilation partagent ce
 même cœur :
 \begin{itemize}
-  \item \texttt{native} : le cœur est compilé et testé sur PC (345 tests unitaires) ;
+  \item \texttt{native} : le cœur est compilé et testé sur PC (379 tests unitaires) ;
   \item \texttt{sim} : sur ESP32, les mesures viennent d'un \textbf{scénario rejoué} au lieu des
         capteurs ;
   \item \texttt{real} : sur l'ESP32 de l'armoire, les mesures viennent des pilotes des capteurs
@@ -63,7 +63,7 @@ réponse les mesures clés (température de l'enceinte, HP, BP, surchauffe, sous
 \subsection{Générateur de scénarios}
 Onze scénarios sont rejoués de façon déterministe : le fonctionnement sain (NORMAL) et les dix
 défauts F1 à F10. Le générateur part du point de fonctionnement sain de l'armoire (évaporation à
-$-30$\,°C, condensation à 42\,°C, surchauffe 8\,K, sous-refroidissement 4\,K, enceinte à
+$-30$\,°C, condensation à 42\,°C, surchauffe 8\,°C, sous-refroidissement 4\,°C, enceinte à
 $-18$\,°C, secteur 220\,V). Il convertit ces températures en pressions avec les tables du R404A, puis
 ajoute un bruit de mesure reproductible (même graine, même instant, même valeur). Chaque défaut est
 représenté par un \textbf{écart} à ce point de fonctionnement, introduit progressivement à partir de
@@ -79,10 +79,18 @@ sonde basse pression. Le compresseur tourne en continu, sans cycle de dégivrage
         référence saine est d'abord apprise sur 24~heures, comme sur site. La campagne complète
         s'exécute en moins d'une minute et se relance par
         \nolinkurl{python simulation/campagne/lancer_campagne.py}.
-  \item \textbf{Simulateur Velxio.} Le firmware de l'environnement \texttt{sim} est importé dans
-        l'éditeur en ligne velxio.dev, compilé pour une carte ESP32-DevKitC~V4 et exécuté dans
-        l'émulateur du microcontrôleur, piloté automatiquement par le navigateur (Playwright). On
-        observe le moniteur série et les voyants, comme sur la carte réelle.
+  \item \textbf{Simulateur Velxio.} Le firmware de l'armoire (\nolinkurl{src/main_real.cpp}, seule
+        différence : l'option \texttt{CF\_DDF\_VELXIO}) est importé dans l'éditeur en ligne
+        velxio.dev avec le banc complet : ESP32-DevKitC~V4, cinq sondes DS18B20, DHT11, capteurs
+        de pression, de courant et de tension, contact de porte, optocoupleur de dégivrage,
+        relais, écran OLED, horloge, carte microSD, module SIM800L, buzzer et voyant. Les pièces
+        absentes du catalogue sont remplacées par un équivalent commercial (pince de courant
+        DFRobot à la place de la SCT-013, capteur de tension Grove à la place du ZMPT101B,
+        potentiomètre à la place du transmetteur HP). Le projet est compilé sur le serveur, puis
+        exécuté dans l'émulateur du microcontrôleur, piloté automatiquement par le navigateur
+        (Playwright). En mode scénario, les mesures sont rejouées depuis le modèle R404A ; en
+        mode « capteurs », elles sont lues sur les composants du banc. On observe le moniteur
+        série, l'écran OLED et les voyants, comme sur la carte réelle.
 \end{enumerate}
 
 \subsection{Déroulement observé}
@@ -97,7 +105,7 @@ figure~\ref{fig:velxio-f1} montre l'exécution du scénario F1.
 
 \begin{figure}[H]\centering
   \includegraphics[width=\textwidth]{../docs/preuves/US-G2/velxio_dev_f1.png}
-  \caption{Scénario F1 exécuté sur velxio.dev : moniteur série de l'ESP32 émulé}\label{fig:velxio-f1}
+  \caption{Scénario F1 exécuté sur velxio.dev : banc complet, écran OLED et moniteur série de l'ESP32 émulé}\label{fig:velxio-f1}
 \end{figure}
 
 % -----------------------------------------------------------------------------

@@ -25,5 +25,7 @@ Observations :
   sur site (servir la page en flux `PROGMEM` si cela se reproduit).
 - Sans capteurs, les sondes sont « invalide » (F10 confirmé) et les entrées analogiques en l'air
   donnent des valeurs fictives : la tension secteur lue basse a déclenché la coupure de sûreté
-  `U_MIN` (relais non câblé pendant l'essai). Comportement attendu sur banc nu.
+  `U_MIN` (relais non câblé pendant l'essai). **Corrigé ensuite** : la tension secteur est
+  contrôlée (point milieu, écrêtage, < 80 V impossible) et un capteur débranché donne U_SEC
+  invalide (F10), sans coupure (`tensionSecteur`, tests `test_capteurs` et `test_source_capteurs`).
 - Non testé : Android 11 et antérieur (le Samsung A20s n'était plus branché), iPhone.

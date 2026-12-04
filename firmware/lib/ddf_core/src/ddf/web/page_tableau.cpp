@@ -60,7 +60,7 @@ footer{font-size:12px;color:var(--doux);margin-top:20px}
 <script>
 const G=[
  [["P_HP","Haute pression","bar",2,"TSAT_CD","Tsat cond."],["P_BP","Basse pression","bar",2,"TSAT_EV","Tsat évap."]],
- [["SH","Surchauffe","K",1],["SC","Sous-refroidissement","K",1],["APP_CD","Approche condenseur","K",1],["DT_REF","Écart refoulement","K",1]],
+ [["SH","Surchauffe","°C",1],["SC","Sous-refroidissement","°C",1],["APP_CD","Approche condenseur","°C",1],["DT_REF","Écart refoulement","°C",1]],
  [["T_AMB","Enceinte","°C",1],["T_REF","Refoulement","°C",1],["T_LIQ","Ligne liquide","°C",1],["T_EVI","Entrée évaporateur","°C",1],["T_ASP","Aspiration","°C",1],["T_ACO","Air condenseur","°C",1],["HR_LOC","Humidité locale","%",0]],
  [["I_CMP","Courant compresseur","A",2],["I_VEV","Courant ventilateur évap.","A",2],["U_SEC","Tension secteur","V",0],["PORTE","Porte","",-1],["DEGIV","Dégivrage","",-2]]];
 const E={AUCUN:["Fonctionnement normal","ok"],INHIBE:["Diagnostic en attente (démarrage ou dégivrage)",""],SUSPECT:["Défaut suspecté","sus"],CONFIRME:["Défaut confirmé","al"]};

@@ -82,13 +82,14 @@ SMS reçu ≤ 2 min après confirmation.
   haut (transistor et diode intégrés), **10 kΩ de maintien au niveau bas** sur IN (relais nu : NPN,
   10 kΩ base-masse, diode de roue libre) ; bus 1-Wire des DS18B20 sur GPIO13 (tirage 4,7 kΩ) ; SPI 18/19/23 + CS 27 (microSD) ; I2C 21/22 (OLED, RTC) ;
   UART2 16/17 (SIM800L) ; entrées analogiques **ADC1 uniquement** (GPIO 32–36 ; ADC2 inutilisable
-  avec le WiFi) ; buzzer GPIO25 et voyant GPIO26 (actifs haut), ILS de porte GPIO39/VN (entrée seule,
-  tirage 10 kΩ externe), opto PC817 de dégivrage GPIO14 (tirage 10 kΩ) ; DHT11 sur GPIO4 ; lecture du bypass S2 sur GPIO5
-  (tirage 10 kΩ). Carte ESP32 sur plaque pastillée en très basse tension seule, montée dans le coffret
+  avec le WiFi) ; buzzer GPIO25 et voyant GPIO26 (actifs haut), ILS de porte GPIO39/VN lu en tension
+  (10 k / ILS + 10 k côté ILS, 100 k côté carte : câble absent = invalide), opto PC817 de dégivrage GPIO14 (tirage 10 kΩ
+  côté opto ; opto retiré ou aucun dégivrage en 24 h = invalide) ; DHT11 sur GPIO4 ; lecture du bypass S2 sur GPIO5
+  (tirage 10 kΩ). Carte ESP32 sur une plaque d'essai perforée en bakélite 10 x 20 cm (zones disposées comme le banc velxio.dev, pas de circuit imprimé), très basse tension seule, montée dans le coffret
   (KiCad : `docs/schemas/kicad/`).
 - **Adaptations électriques** (bonnes pratiques) : pont diviseur 10 k/12 k + RC sur les
   transmetteurs 0,5–4,5 V (4,5 V → 2,45 V) ; point milieu ≈ 1,3 V (15 k/10 k) pour les SCT-013 ; tirages 4,7 kΩ I2C (une paire),
-  10 kΩ sur les CS SPI, le DHT11, l'ILS et l'opto ; 100 nF de découplage par module ; diviseur sur
+  10 kΩ sur les CS SPI, le DHT11 et l'opto ; réseau 10 k / 10 k / 100 k de l'ILS ; 100 nF de découplage par module ; diviseur sur
   RXD du SIM800L (2,8 V) et alimentation 4 V/2 A + ≥ 1000 µF ; varistance/RC sur la bobine KM1.
 - **Sûreté** : relais **NF fail‑safe en série** dans la chaîne existante (thermostat + pressostats restent
   maîtres) ; ESP32 planté, en reset ou hors tension = relais au repos (garanti par la résistance
@@ -169,7 +170,7 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
 - **US‑A2 (M)** — En tant que technicien, je veux voir Tsat évap, Tsat cond, surchauffe,
   sous‑refroidissement, approche condenseur et ΔT refoulement, afin de raisonner comme au manifold.
   - CA1 : Tsat issue de la table R404A embarquée (point de rosée côté BP, point de bulle côté HP),
-    écart ≤ 0,5 K vs CoolProp sur la plage −45…+60 °C.
+    écart ≤ 0,5 °C vs CoolProp sur la plage −45…+60 °C.
   - CA2 : une grandeur dérivée dont une entrée est `invalide` est elle‑même `invalide`.
 - **US‑A3 (S)** — En tant que technicien, je veux étalonner chaque voie (offset/gain) depuis la page
   web, afin de compenser sondes et câbles. — CA : coefficients persistés en NVS, survivent au reboot.
@@ -451,3 +452,5 @@ Un élément n'est **Done** que si **tous** les critères de son niveau sont rem
 - Confirmer le capillaire, la présence de vannes Schrader HP/BP, le câblage de la minuterie de dégivrage.
 - Relever les prix réels d'achat.
 - Vérifier l'existence d'un dataset public de réfrigération compatible (état de l'art).
+- Identifier la sonde d'origine de l'armoire à l'ohmmètre (à 25 °C : ≈ 10 kΩ CTN, ≈ 1 kΩ CTP, ≈ 110 Ω PT100) avant toute réutilisation.
+- Pince SCT-013 débranchée d'une plaque câblée : lue 0 A (point milieu présent), non détectée comme F10 ; solution à arrêter avec l'encadreur.

@@ -8,6 +8,7 @@
 #include "ddf/acquisition/ds18b20.h"
 
 #include "ddf/acquisition/source_capteurs.h"
+#include "ddf/surete/surete.h"
 
 using namespace ddf;
 
@@ -70,23 +71,34 @@ class FauxAdc : public EntreeAnalogique {
  public:
   std::map<int, float> volts;
   std::map<int, float> amplitude;  // codes crête
+  std::map<int, float> milieu;     // point milieu (codes), 2048 par défaut
   std::uint16_t lireBrut(int) override { return 0; }
   float lireVolts(int b) override { return volts[b]; }
+  // Lecture avec tirage interne vers la masse : une entrée reliée (transmetteur + pont) bouge à peine,
+  // une entrée en l'air tombe à ~0 V. Par défaut : entrée reliée (89 % de la tension libre).
+  std::map<int, float> voltsTireBas;
+  float lireVoltsTireBas(int b) override { return voltsTireBas.count(b) ? voltsTireBas[b] : 0.89f * volts[b]; }
   void echantillonner(int b, std::uint16_t* s, std::size_t n, unsigned periodeUs) override {
     for (std::size_t k = 0; k < n; ++k) {
       const double t = k * periodeUs * 1e-6;
-      s[k] = static_cast<std::uint16_t>(2048.0 + amplitude[b] * std::sin(2.0 * 3.14159265358979 * 50.0 * t));
+      s[k] = static_cast<std::uint16_t>((milieu.count(b) ? milieu[b] : 2048.0) + amplitude[b] * std::sin(2.0 * 3.14159265358979 * 50.0 * t));
     }
   }
 };
 
-// GPIO tout-ou-rien : par défaut porte fermée (ILS à 0) et opto bloqué (dégivrage inactif, 1).
+// GPIO tout-ou-rien : par défaut opto bloqué (dégivrage inactif, 1, tirage côté opto).
+// Broche absente de `niveau` = en l'air : suit le tirage interne imposé.
 class FaussesBroches : public BrochesNumeriques {
  public:
-  std::map<int, bool> niveau{{39, false}, {14, true}};
+  std::map<int, bool> niveau{{14, true}};
   bool lire(int b) override { return niveau.count(b) ? niveau[b] : true; }
+  bool lireAvecTirage(int b, bool haut) override { return niveau.count(b) ? niveau[b] : haut; }
   void ecrire(int b, bool v) override { niveau[b] = v; }
 };
+
+// Réseau de l'ILS (interfaces.md) : 10 k vers 3,3 V et ILS + 10 k vers la masse côté ILS,
+// 100 k vers la masse côté carte -> fermée 1,57 V ; ouverte 3,0 V ; câble absent 0 V.
+constexpr float V_PORTE_FERMEE = 1.57f, V_PORTE_OUVERTE = 3.0f;
 
 AffectationSondes affectation() {
   AffectationSondes a;
@@ -109,6 +121,7 @@ struct Banc {
     adc.amplitude[b.adcICmp] = 370.0f;            // 370/sqrt2 * 0.0081 = 2,12 A
     adc.amplitude[b.adcIVev] = 130.0f;
     adc.amplitude[b.adcUSec] = 760.0f;            // 760/sqrt2 * 0.41 = 220 V
+    adc.volts[b.adcPorte] = V_PORTE_FERMEE;
   }
 };
 
@@ -150,6 +163,44 @@ void test_toutes_les_voies_sont_lues() {
   TEST_ASSERT_EQUAL_FLOAT(0.0f, e.m(CodeVoie::DEGIV).valeur);
 }
 
+void test_pince_absente_courants_invalides_jamais_zero() {
+  // US-A1 CA4 : sans SCT-013 (entrée sans point milieu), I_CMP et I_VEV sont invalides (F10),
+  // jamais 0 A, qui voudrait dire « compresseur à l'arrêt ».
+  Banc k;
+  k.src.initialiser();
+  k.adc.milieu[BrochageReel().adcICmp] = 30.0f;
+  k.adc.amplitude[BrochageReel().adcICmp] = 10.0f;
+  k.adc.milieu[BrochageReel().adcIVev] = 0.0f;
+  k.adc.amplitude[BrochageReel().adcIVev] = 0.0f;
+  const Echantillon e = k.src.lire(10);
+  TEST_ASSERT_FALSE(e.m(CodeVoie::I_CMP).estValide());
+  TEST_ASSERT_FALSE(e.m(CodeVoie::I_VEV).estValide());
+}
+
+void test_transmetteur_absent_entree_en_l_air_pression_invalide() {
+  // Carte nue : GPIO32/33 en l'air lisent une tension quelconque (relevé : 6,24 bar affichés).
+  // Avec le tirage interne vers la masse, l'entrée tombe à ~0 V : P_HP invalide (F10), jamais
+  // une pression inventée qui pourrait déclencher ou masquer HP_MAX.
+  Banc k;
+  k.src.initialiser();
+  k.adc.volts[k.b.adcHp] = 1.4f;
+  k.adc.voltsTireBas[k.b.adcHp] = 0.02f;
+  const Echantillon e = k.src.lire(10);
+  TEST_ASSERT_FALSE(e.m(CodeVoie::P_HP).estValide());
+  TEST_ASSERT_TRUE(e.m(CodeVoie::P_BP).estValide());  // BP reliée : mesurée normalement
+}
+
+void test_transmetteur_relie_au_minimum_reste_mesure() {
+  // 0 bar : 0,5 V x 0,545 = 0,27 V ; avec le tirage interne ~0,24 V : l'entrée est bien reliée.
+  Banc k;
+  k.src.initialiser();
+  k.adc.volts[k.b.adcBp] = 0.5f * 0.545f;
+  k.adc.voltsTireBas[k.b.adcBp] = 0.24f;
+  const Echantillon e = k.src.lire(10);
+  TEST_ASSERT_TRUE(e.m(CodeVoie::P_BP).estValide());
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 0.0f, e.m(CodeVoie::P_BP).valeur);
+}
+
 void test_chaque_sonde_sur_sa_voie() {
   Banc k;
   k.src.initialiser();
@@ -175,14 +226,14 @@ void test_pannes_rendent_les_voies_invalides() {
   k.ow.t[4] = NAN;                       // sonde T_ASP débranchée
   k.dht.ok = false;                      // DHT11 muet
   k.adc.volts[k.b.adcBp] = 0.0f;         // fil BP coupé
-  k.gpio.niveau.erase(39);               // fil de l'ILS coupé : tirage haut
+  k.adc.volts[k.b.adcPorte] = 0.0f;      // câble de l'ILS absent : 100 k vers la masse
   const Echantillon e = k.src.lire(0);
   TEST_ASSERT_FALSE(e.m(CodeVoie::T_ASP).estValide());
   TEST_ASSERT_FALSE(e.m(CodeVoie::T_ACO).estValide());
   TEST_ASSERT_FALSE(e.m(CodeVoie::HR_LOC).estValide());
   TEST_ASSERT_FALSE(e.m(CodeVoie::P_BP).estValide());
-  // Fil d'ILS coupé : lu « porte ouverte » (valeur sûre qui déclenche l'alerte), jamais 0 silencieux.
-  TEST_ASSERT_EQUAL_FLOAT(1.0f, e.m(CodeVoie::PORTE).valeur);
+  // Câble d'ILS absent : PORTE invalide (F10), jamais « fermée » silencieuse.
+  TEST_ASSERT_FALSE(e.m(CodeVoie::PORTE).estValide());
   TEST_ASSERT_TRUE(e.m(CodeVoie::T_REF).estValide());  // les autres restent bonnes
   TEST_ASSERT_TRUE(e.m(CodeVoie::P_HP).estValide());
 }
@@ -196,12 +247,47 @@ void test_dht11_hors_plage_invalide() {
 
 void test_entrees_tor_porte_et_degivrage() {
   Banc k;
-  k.gpio.niveau[39] = true;   // ILS ouvert : porte ouverte
-  k.gpio.niveau[14] = false;  // opto passant : dégivrage actif
+  k.adc.volts[k.b.adcPorte] = V_PORTE_OUVERTE;  // ILS ouvert : porte ouverte
+  k.gpio.niveau[14] = false;                     // opto passant : dégivrage actif
   k.src.initialiser();
   const Echantillon e = k.src.lire(0);
   TEST_ASSERT_EQUAL_FLOAT(1.0f, e.m(CodeVoie::PORTE).valeur);
   TEST_ASSERT_EQUAL_FLOAT(1.0f, e.m(CodeVoie::DEGIV).valeur);
+}
+
+// Carte nue (aucun capteur) : porte et dégivrage invalides, jamais « fermée » / « arrêté ».
+void test_carte_nue_porte_et_degivrage_invalides() {
+  Banc k;
+  k.adc.volts[k.b.adcPorte] = 0.0f;
+  k.gpio.niveau.erase(14);  // opto absent : GPIO14 en l'air
+  k.src.initialiser();
+  const Echantillon e = k.src.lire(0);
+  TEST_ASSERT_FALSE(e.m(CodeVoie::PORTE).estValide());
+  TEST_ASSERT_FALSE(e.m(CodeVoie::DEGIV).estValide());
+}
+
+void test_porte_fermee_valide_au_seuil_bas() {
+  Banc k;
+  k.src.initialiser();
+  k.adc.volts[k.b.adcPorte] = ConfigCapteurs().vPorteAbsenteMax + 0.05f;
+  const Mesure p = k.src.lire(0).m(CodeVoie::PORTE);
+  TEST_ASSERT_TRUE(p.estValide());
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, p.valeur);
+}
+
+// Opto branché mais côté 230 V non raccordé (ou minuterie HS) : aucun dégivrage vu depuis plus
+// de 24 h, alors qu'il en faut plusieurs par jour -> DEGIV invalide (F10) ; un dégivrage la rétablit.
+void test_aucun_degivrage_depuis_24_h_invalide() {
+  Banc k;
+  k.src.initialiser();
+  const long max = ConfigCapteurs().degivrageMaxAbsentS;
+  TEST_ASSERT_TRUE(k.src.lire(1000).m(CodeVoie::DEGIV).estValide());
+  TEST_ASSERT_TRUE(k.src.lire(1000 + max).m(CodeVoie::DEGIV).estValide());
+  TEST_ASSERT_FALSE(k.src.lire(1000 + max + 1).m(CodeVoie::DEGIV).estValide());
+  k.gpio.niveau[14] = false;  // un dégivrage
+  TEST_ASSERT_TRUE(k.src.lire(1000 + max + 2).m(CodeVoie::DEGIV).estValide());
+  k.gpio.niveau[14] = true;
+  TEST_ASSERT_TRUE(k.src.lire(1000 + max + 3).m(CodeVoie::DEGIV).estValide());
 }
 
 void test_chaine_complete_avec_le_controleur() {
@@ -239,6 +325,29 @@ void test_affectation_par_temperature_refusee_si_incomplete() {
   TEST_ASSERT_FALSE(affecterParTemperature(trouvees, lues, 4, attendues, a));
 }
 
+// Capteur de tension débranché sur l'armoire : la voie U_SEC devient invalide (F10) et la sûreté
+// ne coupe pas le compresseur sur une fausse sous-tension (bug observé le 03/12/2026 sur banc nu).
+void test_capteur_tension_debranche_invalide_et_pas_de_coupure() {
+  Banc k;
+  k.src.initialiser();
+  k.adc.milieu[k.b.adcUSec] = 30.0f;  // entrée tirée vers la masse, plus de point milieu
+  k.adc.amplitude[k.b.adcUSec] = 20.0f;
+  const Echantillon e = k.src.lire(0);
+  TEST_ASSERT_FALSE(e.m(CodeVoie::U_SEC).estValide());
+  GestionSurete s;
+  TEST_ASSERT_TRUE(s.evaluer(400, e.m(CodeVoie::P_HP), e.m(CodeVoie::I_CMP), e.m(CodeVoie::U_SEC), false).cause
+                   == CauseSurete::AUCUNE);
+}
+
+void test_vraie_sous_tension_reste_mesuree() {
+  Banc k;
+  k.src.initialiser();
+  k.adc.amplitude[k.b.adcUSec] = 500.0f;  // 145 V
+  const Mesure u = k.src.lire(0).m(CodeVoie::U_SEC);
+  TEST_ASSERT_TRUE(u.estValide());
+  TEST_ASSERT_FLOAT_WITHIN(3.0f, 145.0f, u.valeur);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_initialisation_lance_une_conversion);
@@ -246,10 +355,18 @@ int main() {
   RUN_TEST(test_chaque_lecture_relance_la_conversion_suivante);
   RUN_TEST(test_toutes_les_voies_sont_lues);
   RUN_TEST(test_chaque_sonde_sur_sa_voie);
+  RUN_TEST(test_pince_absente_courants_invalides_jamais_zero);
+  RUN_TEST(test_transmetteur_absent_entree_en_l_air_pression_invalide);
+  RUN_TEST(test_transmetteur_relie_au_minimum_reste_mesure);
   RUN_TEST(test_etalonnage_applique);
   RUN_TEST(test_pannes_rendent_les_voies_invalides);
+  RUN_TEST(test_capteur_tension_debranche_invalide_et_pas_de_coupure);
+  RUN_TEST(test_vraie_sous_tension_reste_mesuree);
   RUN_TEST(test_dht11_hors_plage_invalide);
   RUN_TEST(test_entrees_tor_porte_et_degivrage);
+  RUN_TEST(test_carte_nue_porte_et_degivrage_invalides);
+  RUN_TEST(test_porte_fermee_valide_au_seuil_bas);
+  RUN_TEST(test_aucun_degivrage_depuis_24_h_invalide);
   RUN_TEST(test_chaine_complete_avec_le_controleur);
   RUN_TEST(test_affectation_par_temperature);
   RUN_TEST(test_affectation_par_temperature_refusee_si_incomplete);

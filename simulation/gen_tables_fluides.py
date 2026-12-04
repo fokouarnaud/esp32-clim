@@ -3,7 +3,7 @@
 Source : CoolProp. Fluides retenus : ceux que CoolProp calcule de façon fiable et réalistes pour
 une enceinte négative au Cameroun. R448A / R449A / R452A ne sont pas dans CoolProp : à ajouter
 plus tard depuis les abaques P-T publiés par les fabricants (jamais inventés).
-Pas de 5 K de -50 à +65 °C ; pression ABSOLUE en bar ; le firmware interpole T en ln(P).
+Pas de 5 °C de -50 à +65 °C ; pression ABSOLUE en bar ; le firmware interpole T en ln(P).
 
 Usage : python simulation/gen_tables_fluides.py
 """
@@ -25,7 +25,7 @@ def main() -> None:
     temps = list(range(T_MIN, T_MAX + 1, PAS))
     l = [
         "// FICHIER GÉNÉRÉ par simulation/gen_tables_fluides.py — NE PAS MODIFIER À LA MAIN.",
-        f"// Source : CoolProp {CoolProp.__version__}, pression absolue (bar), {T_MIN}..{T_MAX} degC par pas de {PAS} K.",
+        f"// Source : CoolProp {CoolProp.__version__}, pression absolue (bar), {T_MIN}..{T_MAX} degC par pas de {PAS} degC.",
         "#pragma once",
         "",
         '#include "ddf/modele/thermo.h"',

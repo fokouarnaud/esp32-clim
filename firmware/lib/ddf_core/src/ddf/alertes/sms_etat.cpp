@@ -55,9 +55,9 @@ std::string formaterSmsEtat(const char* installation, const Echantillon& e, cons
   r += champ("Tenc", e.m(CodeVoie::T_AMB), 1, "C");
   r += champ("HP", e.m(CodeVoie::P_HP), 1, "b");
   r += champ("BP", e.m(CodeVoie::P_BP), 2, "b");
-  r += champ("SH", g.surchauffe, 1, "K");
-  r += champ("SC", g.sousRefroid, 1, "K");
-  r += champ("APP", g.approcheCond, 1, "K");
+  r += champ("SH", g.surchauffe, 1, "C");
+  r += champ("SC", g.sousRefroid, 1, "C");
+  r += champ("APP", g.approcheCond, 1, "C");
   r += champ("U", e.m(CodeVoie::U_SEC), 0, "V");
   r += s.couperCompresseur ? std::string(" CMP=COUPE ") + texteCauseSurete(s.cause) : std::string(" CMP=OK");
   if (s.verrouille) r += " VERROU";

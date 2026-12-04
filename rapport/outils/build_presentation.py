@@ -336,7 +336,7 @@ source(s, "Stoecker et Jones (1982) ; ASHRAE Handbook Refrigeration (2022).")
 # ------------------------------------------------------------------ 6. Diagramme enthalpique
 s = nouvelle("Le diagramme enthalpique du R404A", "Froid", notes=(
     f"Cycle théorique de l'armoire calculé avec CoolProp : évaporation à {C['CyTev']} °C, condensation à "
-    f"{C['CyTcd']} °C, surchauffe {C['CySH']} K, sous-refroidissement {C['CySC']} K. Le taux de compression est "
+    f"{C['CyTcd']} °C, surchauffe {C['CySH']} °C, sous-refroidissement {C['CySC']} °C. Le taux de compression est "
     f"de {C['CyTaux']}, le refoulement atteint {C['CyTref']} °C et le COP vaut {C['CyCOP']} : c'est typique du "
     "froid négatif. Le cycle mesuré sera tracé sur le même diagramme au chapitre 5."))
 image(s, SRC / "img" / "diagramme_ph_r404a.png", 0.4, 1.5, 8.2, 5.1)
@@ -345,7 +345,7 @@ metric(s, 10.95, 1.6, 1.9, C["CyTaux"], "taux de compression")
 metric(s, 8.9, 3.1, 1.9, f"{C['CyTref']} °C", "refoulement", ORANGE)
 metric(s, 10.95, 3.1, 1.9, f"{C['CyQev']} kJ/kg", "production frigorifique")
 textbox(s, 8.9, 4.65, 3.95, 1.8, f"Hypothèses : évaporation {C['CyTev']} °C, condensation {C['CyTcd']} °C, "
-        f"SH {C['CySH']} K, SC {C['CySC']} K, rendement isentropique {C['CyEtaIs']}", 12, False, GRIS)
+        f"SH {C['CySH']} °C, SC {C['CySC']} °C, rendement isentropique {C['CyEtaIs']}", 12, False, GRIS)
 source(s, "Bell et al. (2014), bibliothèque CoolProp.")
 
 # ------------------------------------------------------------------ 7. Applications
@@ -366,13 +366,13 @@ source(s, "ASHRAE Handbook Refrigeration (2022) ; dossier technique du cours, CF
 # ------------------------------------------------------------------ 8. R404A
 s = nouvelle("Le fluide R404A : performant, mais à fort impact climatique", "R404A et pannes", notes=(
     f"Le R404A est un mélange de R125, R143a et R134a, quasi azéotropique : glissement d'environ "
-    f"{C['CyGlissement']} K. Classé A1, ébullition à {C['FluTeb']} °C. Son PRP vaut 3922 ; le règlement européen "
+    f"{C['CyGlissement']} °C. Classé A1, ébullition à {C['FluTeb']} °C. Son PRP vaut 3922 ; le règlement européen "
     "2024/573 interdit depuis 2025 le fluide neuf de PRP supérieur à 2500 pour l'entretien. Une fuite est donc "
     "à la fois une panne et une émission à fort impact ; le fluide de CF-DDF est configurable."))
 metric(s, 0.6, 1.7, 2.8, "3 922", "PRP (× CO₂)", ORANGE)
 metric(s, 3.6, 1.7, 2.8, "A1", "ininflammable, faible toxicité")
 metric(s, 6.6, 1.7, 2.8, f"{C['FluTeb']} °C", "ébullition à 1 atm")
-metric(s, 9.6, 1.7, 2.8, f"{C['CyGlissement']} K", "glissement (quasi azéotrope)")
+metric(s, 9.6, 1.7, 2.8, f"{C['CyGlissement']} °C", "glissement (quasi azéotrope)")
 card(s, 0.6, 3.3, 5.9, 3.15, "Réglementation", ["Kigali (2016) : réduction mondiale des HFC",
      "UE 2024/573 : pas de fluide neuf PRP > 2 500 pour l'entretien depuis 2025"], 15)
 card(s, 6.8, 3.3, 5.6, 3.15, "Conséquences pour le projet", ["Fuite (F1) = panne + émission",

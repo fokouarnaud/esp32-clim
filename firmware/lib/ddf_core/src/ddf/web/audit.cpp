@@ -18,6 +18,7 @@ const char* texteAction(ActionWeb a) {
     case ActionWeb::ETALONNER: return "ETALONNER";
     case ActionWeb::ACQUITTER: return "ACQUITTER";
     case ActionWeb::GERER_CONTACTS: return "GERER_CONTACTS";
+    case ActionWeb::REARMER: return "REARMER";
   }
   return "?";
 }

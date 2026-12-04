@@ -48,6 +48,9 @@ elseif ($Demo -eq 'surete') {
   Commande 'pio test -e native -f test_controleur -v   # aucun defaut F1-F10 ne commande le relais'
   & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native -f test_controleur -v |
     Select-String -Pattern 'test_main.cpp:\d+:|test cases' | ForEach-Object { $_.Line -replace '^.*test_main.cpp:\d+: ', '  ' }
+  Commande 'pio test -e native -f test_source_capteurs -v   # capteur debranche (tension, pince, transmetteur) : invalide + F10, jamais de coupure'
+  & "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe" test -e native -f test_source_capteurs -v |
+    Select-String -Pattern 'tension|pince|transmetteur|test cases' | ForEach-Object { $_.Line -replace '^.*test_main.cpp:\d+: ', '  ' }
   Set-Location ..
 }
 elseif ($Demo -eq 'alertes') {
@@ -68,5 +71,5 @@ elseif ($Demo -eq 'campagne') {
 }
 Write-Host ''
 Write-Host '  Fin de la demonstration.' -ForegroundColor Green
-Start-Sleep -Seconds 6
-Set-Content -Path $Fin -Value 'ok'
+Set-Content -Path $Fin -Value 'ok'   # témoin écrit avant la pause : OBS s'arrête console encore ouverte
+Start-Sleep -Seconds 8

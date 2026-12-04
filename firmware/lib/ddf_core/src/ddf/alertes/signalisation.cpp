@@ -45,6 +45,8 @@ EtatSignalisation SignalisationLocale::evaluer(long t, const SortieDiagnostic& d
   dernier_ = confirme;
   if (silence_ && (t >= finSilence_ || (confirme != CodeDefaut::AUCUN && confirme != defautSilencie_)))
     silence_ = false;
+  if (surete.couperCompresseur && !coupe_) silence_ = false;  // nouvelle coupure de sûreté
+  coupe_ = surete.couperCompresseur;
 
   const bool alarme = confirme != CodeDefaut::AUCUN || surete.couperCompresseur;
   Voyant v = Voyant::ETEINT;
