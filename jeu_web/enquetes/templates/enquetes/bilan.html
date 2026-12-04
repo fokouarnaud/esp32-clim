@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="bilan" aria-labelledby="titre-bilan">
+  <h1 id="titre-bilan">{% translate "Bilan de l'examen" %}</h1>
+  <dl class="bilan-chiffres">
+    <div><dt>{% translate "Bons diagnostics" %}</dt><dd>{{ bonnes }} / {{ total }}</dd></div>
+    <div><dt>{% translate "Score" %}</dt><dd>{{ score }} %</dd></div>
+    <div><dt>{% translate "Durée" %}</dt><dd>{{ duree }}</dd></div>
+  </dl>
+  <h2>{% translate "Matrice de confusion" %}</h2>
+  <p class="bilan-aide">{% translate "Lignes : panne réelle. Colonnes : votre réponse. La diagonale compte les bons diagnostics." %}</p>
+  <div class="tableau-defile"><table class="confusion">
+    <caption class="bilan-aide">{{ note }}</caption>
+    <tr><th scope="col">{% translate "Réel \ Réponse" %}</th>{% for c in codes %}<th scope="col" translate="no">{{ c }}</th>{% endfor %}</tr>
+    {% for l in lignes %}<tr><th scope="row" translate="no">{{ l.code }}</th>{% for c in l.cellules %}<td{% if c.n and c.diag %} data-diag{% elif c.n %} data-erreur{% endif %}>{% if c.n %}{{ c.n }}{% else %}·{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  </table></div>
+  <div class="resultat-actions">
+    <a class="bouton bouton-principal" href="{% url 'csv' examen.pk %}" download>{% translate "Exporter en CSV" %}</a>
+    <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
+  </div>
+</section>
+{% endblock %}

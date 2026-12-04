@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="enquete" aria-labelledby="titre-enquete">
+  <div class="enquete-barre">
+    <h1 id="titre-enquete" class="enquete-titre">{{ titre }}</h1>
+    {% include "enquetes/_jauge.html" %}
+    <span class="chrono" data-chrono data-debut="{{ debut }}" aria-label="{% translate "Temps écoulé" %}"></span>
+    <span class="chrono">{% blocktranslate with graine=manche.graine %}graine {{ graine }}{% endblocktranslate %}</span>
+  </div>
+  <div class="enquete-corps">
+    <figure class="scene" data-url-indice="{% url 'indice' manche.pk %}">
+      {% include "enquetes/_figure.html" %}
+      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}</figcaption>
+    </figure>
+    <div class="panneau">
+      {% include "enquetes/_panneau.html" %}
+      <form class="conclusion" method="post" action="{% url 'reponse' manche.pk %}">{% csrf_token %}
+        <h2 class="conclusion-titre">{% translate "Votre diagnostic" %}</h2>
+        <label class="champ">
+          <span class="champ-label">{% translate "Défaut" %}</span>
+          <select name="defaut" required>
+            <option value="">{% translate "Choisir…" %}</option>
+            {% for code, libelle in cas %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="champ">
+          <span class="champ-label">{% translate "Action de dépannage" %}</span>
+          <select name="action" required>
+            <option value="">{% translate "Choisir…" %}</option>
+            {% for valeur, libelle in actions %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+          </select>
+          <span class="champ-aide">{% translate "Choisissez la première chose à faire sur place." %}</span>
+        </label>
+        <button class="bouton bouton-principal" type="submit">{% translate "Valider" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

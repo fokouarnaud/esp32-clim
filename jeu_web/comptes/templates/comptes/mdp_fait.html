@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="compte-page" aria-labelledby="titre-compte">
+  <h1 id="titre-compte">{% translate "Mot de passe changé" %}</h1>
+  <p><a class="bouton bouton-principal" href="{% url 'connexion' %}">{% translate "Se connecter" %}</a></p>
+</section>
+{% endblock %}

@@ -135,10 +135,20 @@ SMS reçu ≤ 2 min après confirmation.
   diagramme enthalpique Python (CoolProp + matplotlib) ; schéma électronique KiCad retiré le
   04/12/2026 (à reprendre après validation du câblage).
 - **Terminologie** : « DDF (FDD) », taxonomie Katipamula & Brambley ; rédaction en français, niveau APC.
-- **Dépôt** : `firmware/`, `simulation/`, `jeu/` (US‑H3), `rapport/` (= `tex_export_src` renommé, artefacts de
+- **Dépôt** : `firmware/`, `simulation/`, `jeu_web/` (US‑H3, version évoluée), `jeu/` (US‑H3, sauvegarde figée + données), `rapport/` (= `tex_export_src` renommé, artefacts de
   compilation ignorés), `docs/schemas/`, `reference/` ; travail sur `develop`, fusion dans `main`
   par jalon, tags `v1.0.0` / `v2.0.0`, branche `release/v1` conservée.
-- **Jeu de dépannage (US‑H3)** : page **statique**, sans serveur, sans base de données ni compte.
+- **Jeu de dépannage (US‑H3) — version Python (G17, 04/12/2026, sur demande de l'utilisateur)** : seule
+  version qui évolue. `jeu_web/` : Django 5.2 + SQLite + gabarits côté serveur + **htmx** (servi en local,
+  aucun CDN), i18n Django (msgid français, `locale/en/`), comptes élèves (identifiant, adresse e‑mail **obligatoire et vérifiée** par lien — G18 —, mot de passe ;
+  aucun nom réel ; clés UUID ; verrouillage après 5 échecs ; limite d'inscriptions par empreinte HMAC d'IP)
+  et progression sauvegardée (session pour un visiteur, fusionnée dans le compte à la connexion).
+  Hébergé sur **PythonAnywhere** (`https://fokouelectronic.pythonanywhere.com/`, compte gratuit de
+  l'utilisateur, déployé par `jeu_web/deploy.sh`) ; `SECRET_KEY` et réglages dans un `.env` du serveur,
+  jamais dans git. Logique portée de `jeu/src/logique` (même graine = même manche que la version TS),
+  tests `pytest` (TDD). Les données restent **lues** dans `jeu/donnees/` (générées depuis le firmware) ;
+  la figure `anatomy` est exportée par `jeu_web/outils/exporter_figure.mjs` (`--verifier`).
+- **Jeu de dépannage (US‑H3) — version statique (sauvegarde, gelée le 04/12/2026)** : page **statique**, sans serveur, sans base de données ni compte.
   **Publication (décidée le 04/12/2026, révise G9)** : le même fichier est aussi publié sur GitHub Pages
   (`https://fokouarnaud.github.io/esp32-clim/`) par le workflow `.github/workflows/jeu-pages.yml`
   (construction depuis `main`, aucun fichier construit versionné) ; il reste jouable hors‑ligne
@@ -180,8 +190,9 @@ SMS reçu ≤ 2 min après confirmation.
 - Stocker identifiants, mots de passe ou numéros de SIM dans le dépôt.
 - Reproduire tel quel du texte ou des figures du cours en ligne.
 - **Jeu de dépannage (US‑H3)** : reproduire le visuel, la marque ou les leçons de TypingClub (seule sa
-  mécanique de progression est reprise) ; serveur, base de données, comptes ou classement en ligne ;
-  service de la page par l'ESP32 ; hébergement en ligne autre que GitHub Pages (seul retenu le 04/12/2026) ; framework UI (React, Vue…) ;
+  mécanique de progression est reprise) ; classement en ligne entre élèves ; données personnelles autres que l'e‑mail de compte (nom réel…) ;
+  service de la page par l'ESP32 ; hébergement en ligne autre que PythonAnywhere (version Python) et GitHub Pages
+  (sauvegarde statique) ; CDN ou ressource externe ; framework UI (React, Vue…) ;
   copie manuelle de la matrice ou du catalogue (toujours générés depuis le C++) ; modification de la
   matrice firmware pour coller au jeu ; niveaux « ↑↑ / ↓↓ » ; deuxième modèle R404A en JavaScript ;
   détendeur thermostatique, froid positif ou climatisation dans le jeu ; IA dans le jeu.
@@ -687,6 +698,8 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | G13 | Pile technique ? | TypeScript sans framework + esbuild ; tests `node --test` |
 | G14 | Critères d'acceptation ? | Couverture/cohérence, usage réel, accessibilité, validation pédagogique (voir US‑H3) |
 | G15 | Place dans le rapport ? | Section au Ch4 + annexe des fiches + essai élèves au Ch5 |
+| G17 | Réécriture serveur (04/12/2026, demande de l'utilisateur) ? | **Python + SQLite** : Django 5.2, htmx, i18n Django, comptes et progression sauvegardée, hébergé sur PythonAnywhere (ancien site du compte sauvegardé puis remplacé) ; la version GitHub Pages reste en ligne comme **sauvegarde figée**, on n'évolue plus que la version Python. Révise G9 et G13 ; lève le hors‑scope « serveur, base de données, comptes » |
+| G18 | Comptes (04/12/2026, demande de l'utilisateur) ? | **Adresse e‑mail obligatoire**, unique, vérifiée par lien (compte inactif avant) ; mot de passe oublié par e‑mail ; envoi Gmail SMTP comme electroschool (`EMAIL_*` dans le `.env` du serveur, mot de passe d'application saisi par l'utilisateur, jamais dans git) ; identifiants **UUID** (utilisateurs, manches, examens). Évaporateur : titre de vapeur à l'entrée (NORMAL 20 % vapeur / 80 % liquide) évaporé progressivement jusqu'au front, variable selon le défaut. Révise NJ7 |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site

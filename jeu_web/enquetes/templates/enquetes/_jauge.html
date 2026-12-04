@@ -1,0 +1,4 @@
+{% load i18n %}<div class="jauge" id="jauge" role="meter" aria-label="{% translate "Points restants" %}" aria-valuemin="0" aria-valuemax="{{ budget }}" aria-valuenow="{{ points }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <span class="jauge-texte">{% blocktranslate %}{{ points }} / {{ budget }} points{% endblocktranslate %}</span>
+  <span class="jauge-piste" aria-hidden="true"><span class="jauge-remplie" style="transform: scaleX({{ remplie }})"></span></span>
+</div>

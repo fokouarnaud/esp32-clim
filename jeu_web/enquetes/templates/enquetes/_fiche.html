@@ -1,0 +1,13 @@
+{% load i18n %}<article class="fiche">
+  <h2 class="fiche-titre">{{ fiche.titre }}</h2>
+  <section class="fiche-bloc"><h3>{% translate "Ce qui se passe" %}</h3><p>{{ fiche.physique }}</p></section>
+  <section class="fiche-bloc"><h3>{% translate "Les symptômes attendus" %}</h3>
+    <table class="symptomes">
+      <thead><tr><th scope="col">{% translate "Grandeur" %}</th><th scope="col" translate="no">{{ fiche.code }}</th><th scope="col" translate="no">{{ fiche.confusable }}</th></tr></thead>
+      <tbody>{% for l in fiche.symptomes %}<tr data-accord="{% if l.accord %}oui{% else %}non{% endif %}"><td>{{ l.grandeur }}</td><td>{{ l.a }}</td><td>{{ l.b }}{% if not l.accord %} ≠{% endif %}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  <section class="fiche-bloc"><h3>{% translate "Comment trancher" %}</h3><p>{{ fiche.trancher }}</p></section>
+  <section class="fiche-bloc"><h3>{% translate "Le dépannage" %}</h3><ol>{% for a in fiche.actions %}<li>{{ a }}</li>{% endfor %}</ol></section>
+  <section class="fiche-bloc fiche-idee"><h3>{% translate "Idée reçue" %}</h3><p class="idee-affirmation">{{ fiche.idee }}</p><p>{{ fiche.correction }}</p></section>
+</article>

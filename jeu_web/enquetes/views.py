@@ -1,0 +1,155 @@
+"""Vues du jeu (US-H3.2 à H3.7) : pages complètes, et fragments htmx pour l'ouverture d'un indice.
+
+Chaque action qui modifie quelque chose passe en POST (jeton CSRF) ; une manche ou un examen n'est
+visible que par son joueur (404 sinon, sans révéler qu'il existe).
+"""
+from __future__ import annotations
+
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_POST
+
+from . import donnees, presentation, services
+from .logique.examen import bilan_examen, exporter_csv, ordre_examen
+from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
+from .logique.notation import Indice, noter_manche, ouvrir_indice
+from .logique.progression import niveau_debloque
+from .models import Examen, IndiceOuvert, Manche
+from .textes import COURBES
+
+CIBLES = {"mesure": GRANDEURS, "courbe": COURBES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
+
+
+def _manche(request, pk) -> Manche:
+    return get_object_or_404(Manche.objects.select_related("examen"), pk=pk, **services.proprietaire(request))
+
+
+def _examen(request, pk) -> Examen:
+    return get_object_or_404(Examen, pk=pk, **services.proprietaire(request))
+
+
+@require_GET
+def carte(request):
+    return render(request, "enquetes/carte.html", presentation.carte(request))
+
+
+@require_POST
+def jouer(request, code: str):
+    n = niveau(code)
+    if n is None:
+        raise Http404
+    if n.type == "examen":
+        return demarrer_examen(request)
+    if not niveau_debloque(services.progression(request), code, donnees.regles()["etoiles_deblocage"]):
+        return HttpResponseForbidden()
+    m = services.nouvelle_manche(request, code)
+    return redirect("manche", m.pk)
+
+
+@require_GET
+def manche(request, pk):
+    m = _manche(request, pk)
+    if m.fin is not None:
+        return redirect("resultat", m.pk)
+    onglet = request.GET.get("onglet", "mesure")
+    return render(request, "enquetes/enquete.html", presentation.enquete(request, services.enquete(m), onglet))
+
+
+@require_POST
+def indice(request, pk):
+    m = _manche(request, pk)
+    famille, cible = request.POST.get("famille", ""), request.POST.get("cible", "")
+    if famille not in FAMILLES_INDICE or cible not in CIBLES[famille]:
+        return HttpResponseBadRequest()
+    if m.fin is not None:
+        return HttpResponse(status=409)
+    e = services.enquete(m)
+    i = Indice(famille, cible)
+    deja = i in e.etat.indices
+    ok, _ = ouvrir_indice(e.etat, i, donnees.regles())
+    if ok and not deja:
+        IndiceOuvert.objects.get_or_create(manche=m, famille=famille, cible=cible, defaults={
+            "ordre": len(e.etat.indices), "cout": donnees.regles()["cout_par_famille"][famille]})
+    onglet = request.POST.get("onglet", famille)
+    if not request.headers.get("HX-Request"):
+        return redirect(f"{reverse('manche', args=[m.pk])}?onglet={onglet}")
+    contexte = presentation.enquete(request, services.enquete(m), onglet)
+    contexte["annonce"] = presentation.annonce(contexte, i, ok, deja)
+    return render(request, "enquetes/_indice_reponse.html", contexte)
+
+
+@require_POST
+def reponse(request, pk):
+    m = _manche(request, pk)
+    if m.fin is not None:
+        return redirect("resultat", m.pk)
+    defaut, action = request.POST.get("defaut", ""), request.POST.get("action", "").strip()
+    if defaut not in CODES_CAS or not action:
+        return HttpResponseBadRequest()
+    e = services.enquete(m)
+    m.fin = timezone.now()
+    m.duree_s = max(0, round((m.fin - m.debut).total_seconds()))
+    note = noter_manche(e.etat, defaut, action, m.duree_s, donnees.regles(), donnees.catalogue())
+    m.defaut_choisi, m.action_choisie = defaut, action[:200]
+    m.etoiles, m.points, m.action_ok = note.etoiles, note.points, note.action_ok
+    m.save()
+    if m.examen_id is None:
+        services.enregistrer_resultat(request, m.niveau_code, note.etoiles)
+        return redirect("resultat", m.pk)
+    ex = m.examen
+    if m.rang + 1 < len(ex.ordre):
+        suivante = Manche.objects.create(niveau_code="EX", graine=ex.graine + m.rang + 1, examen=ex, rang=m.rang + 1,
+                                         **services.proprietaire(request))
+        return redirect("manche", suivante.pk)
+    ex.fin = timezone.now()
+    ex.etoiles = services.etoiles_examen(bilan_examen(services.manches_passees(ex)))
+    ex.save()
+    services.enregistrer_resultat(request, "EX", ex.etoiles)
+    return redirect("bilan", ex.pk)
+
+
+@require_GET
+def resultat(request, pk):
+    m = _manche(request, pk)
+    if m.fin is None:
+        return redirect("manche", m.pk)
+    if m.examen_id is not None:
+        return redirect("bilan" if m.examen.fin else "manche", m.examen.pk if m.examen.fin else m.pk)
+    return render(request, "enquetes/resultat.html", presentation.resultat(request, services.enquete(m)))
+
+
+@require_POST
+def demarrer_examen(request):
+    graine = services.nouvelle_graine()
+    ex = Examen.objects.create(graine=graine, ordre=ordre_examen(graine, donnees.regles()["nb_manches_examen"]),
+                               **services.proprietaire(request))
+    m = Manche.objects.create(niveau_code="EX", graine=graine, examen=ex, rang=0, **services.proprietaire(request))
+    return redirect("manche", m.pk)
+
+
+@require_GET
+def bilan(request, pk):
+    ex = _examen(request, pk)
+    if ex.fin is None:
+        en_cours = ex.manches.filter(fin__isnull=True).first()
+        return redirect("manche", en_cours.pk) if en_cours else redirect("carte")
+    return render(request, "enquetes/bilan.html", presentation.bilan(request, ex))
+
+
+@require_GET
+def csv(request, pk):
+    ex = _examen(request, pk)
+    profil = request.user.get_username() if request.user.is_authenticated else "anonyme"
+    texte = exporter_csv(services.manches_passees(ex), ex.debut.date().isoformat(), profil)
+    r = HttpResponse(texte, content_type="text/csv; charset=utf-8")
+    r["Content-Disposition"] = f'attachment; filename="examen_{ex.debut.date().isoformat()}.csv"'
+    return r
+
+
+@require_POST
+def effacer(request):
+    services.effacer_progression(request)
+    return redirect("carte")
+

@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate with nom=user.get_username %}Bonjour {{ nom }},{% endblocktranslate %}
+
+{% translate "Pour choisir un nouveau mot de passe, ouvrez ce lien :" %}
+{{ protocol }}://{{ domain }}{% url 'mot_de_passe_nouveau' uidb64=uid token=token %}
+
+{% translate "Si vous n'avez rien demandé, ignorez ce message." %}

@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate with nom=utilisateur.get_username %}Bonjour {{ nom }},{% endblocktranslate %}
+
+{% translate "Pour activer votre compte des Enquêtes au capillaire, ouvrez ce lien :" %}
+{{ lien }}
+
+{% translate "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message." %}

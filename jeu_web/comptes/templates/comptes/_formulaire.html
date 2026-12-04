@@ -1,0 +1,10 @@
+{% load i18n champs %}{% if form.non_field_errors %}<div class="erreurs" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for champ in form.visible_fields %}{% if champ.name == "site_web" %}
+<div class="champ-piege" aria-hidden="true"><label for="{{ champ.id_for_label }}">{{ champ.label }}</label>{{ champ }}</div>
+{% else %}
+<div class="champ" data-champ="{{ champ.name }}">
+  <div class="champ-tete"><label class="champ-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>{% if champ.name == "password" and lien_oubli %}<a class="champ-lien" href="{% url 'mot_de_passe' %}">{% translate "Mot de passe oublié ?" %}</a>{% endif %}</div>
+  {{ champ|relie }}
+  {% if champ.help_text %}<p class="champ-aide" id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</p>{% endif %}
+  {% if champ.errors %}<p class="champ-erreur" id="{{ champ.auto_id }}_erreur" role="alert">{{ champ.errors|join:" " }}</p>{% endif %}
+</div>{% endif %}{% endfor %}
