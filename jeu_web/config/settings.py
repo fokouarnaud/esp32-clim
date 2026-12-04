@@ -103,6 +103,12 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = Path(os.environ.get("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
+if not DEBUG:
+    # collectstatic écrit jeu.<empreinte>.js : un fichier modifié change de nom, le navigateur le recharge.
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+    }
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 180  # la progression d'un visiteur tient six mois
 if not DEBUG:
