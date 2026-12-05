@@ -11,7 +11,8 @@ from dataclasses import dataclass, replace
 from django.utils import timezone
 
 from . import donnees
-from .logique.atelier import QUESTIONS, Correction, corriger, etoiles_atelier
+from .logique.atelier import (QUESTIONS, Correction, CorrectionTerrain, corriger, corriger_terrain,
+                              etoiles_atelier, releve_attendu, tsat_appli)
 from .logique.examen import ManchePassee
 from .logique.manche import MancheTiree, tirer_manche
 from .logique.modele import Niveau, niveau
@@ -85,20 +86,54 @@ def enquete(manche: Manche) -> Enquete:
 
 
 def est_atelier(manche: Manche) -> bool:
-    """N0 hors examen (G22) : l'élève calcule Tsat, SH et SC au lieu d'ouvrir des indices payants."""
+    """N0 hors examen (G22, G23) : tournée du technicien, gestes gratuits, note sur les compétences."""
     return manche.examen_id is None and niveau_de(manche).type == "bases"
 
 
+FLUIDE_INSTALLATION = "R404A"  # fluide de l'armoire (Installation, PRD-4) ; extraire_catalogue.FLUIDE_JEU
+
+
+def _calculs(m: Manche) -> dict:
+    return {"consultations": [], "saisies": {}, **(m.calculs or {})}
+
+
+def champs_tournee() -> list[str]:
+    a = donnees.regles()["atelier"]
+    return [f"toucher_{o}" for o in a["tournee_toucher"]] + [f"regarder_{o}" for o in a["tournee_regarder"]]
+
+
 def saisies_atelier(post) -> dict:
-    return {q: (post.get(q) or "").strip()[:20] for q in QUESTIONS}
+    return {k: (post.get(k) or "").strip()[:20] for k in (*QUESTIONS, *champs_tournee())}
 
 
-def corriger_atelier(e: Enquete, saisies: dict) -> dict[str, Correction]:
-    return corriger(saisies, e.tiree.voies, e.tiree.grandeurs, donnees.regles()["atelier"])
+def consulter_appli(m: Manche, fluide: str, cote: str, p_rel: float) -> float | None:
+    """Une consultation de l'appli P/T : calculée sur la table du firmware et gardée pour la notation (G23)."""
+    tsat = tsat_appli(donnees.catalogue()["fluides_pt"][fluide], cote, p_rel)
+    c = _calculs(m)
+    c["consultations"] = [*c["consultations"], {"fluide": fluide, "cote": cote, "p_rel": round(p_rel, 2)}][-40:]
+    m.calculs = c
+    m.save(update_fields=["calculs"])
+    return tsat
 
 
-def etoiles_de_l_atelier(corrections: dict, defaut_ok: bool, action_ok: bool) -> int:
-    return etoiles_atelier(sum(c.juste for c in corrections.values()), defaut_ok and action_ok)
+def _gestes(e: Enquete, famille: str) -> set[str]:
+    return {i.cible for i in e.etat.indices if i.famille == famille}
+
+
+def corriger_atelier(e: Enquete) -> dict[str, Correction]:
+    c = _calculs(e.manche)
+    return corriger(c["saisies"], e.tiree.voies, e.tiree.grandeurs, donnees.regles()["atelier"], c["consultations"],
+                    FLUIDE_INSTALLATION, _gestes(e, "mesure"))
+
+
+def corriger_tournee(e: Enquete) -> dict[str, CorrectionTerrain]:
+    attendu = releve_attendu(e.figure, donnees.regles()["atelier"])
+    return corriger_terrain(_calculs(e.manche)["saisies"], _gestes(e, "toucher"), _gestes(e, "visuel"), attendu)
+
+
+def etoiles_de_l_atelier(e: Enquete, defaut_ok: bool, action_ok: bool) -> int:
+    n = sum(c.juste for c in corriger_atelier(e).values()) + sum(c.juste for c in corriger_tournee(e).values())
+    return etoiles_atelier(n, defaut_ok and action_ok)
 
 
 def nouvelle_manche(request, code: str) -> Manche:

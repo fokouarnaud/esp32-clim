@@ -25,7 +25,8 @@
         {% for l in correction.lignes %}
         <li class="correction-ligne" data-calcul-juste="{% if l.juste %}true{% else %}false{% endif %}">
           <p class="correction-tete"><span class="verdict" aria-hidden="true">{% if l.juste %}✓{% else %}✗{% endif %}</span> <strong>{{ l.libelle }}</strong> : {{ l.verdict }}</p>
-          <p class="correction-valeurs">{% blocktranslate with saisie=l.saisie attendu=l.attendu %}Votre réponse : {{ saisie }} · attendu : {{ attendu }}{% endblocktranslate %}</p>
+          {% if l.valeurs %}<p class="correction-valeurs">{{ l.valeurs }}</p>{% endif %}
+          {% if l.points %}<ul class="correction-points">{% for p in l.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
           <p class="correction-demarche">{{ l.demarche }}</p>
         </li>
         {% endfor %}

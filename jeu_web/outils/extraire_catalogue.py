@@ -185,8 +185,11 @@ def construire(depot: Path) -> dict:
                         "causes": d["causes"], "consequences": d["consequences"],
                         "actions_depannage": decouper_actions(d["action"]),
                         "symptomes": matrice[d["code"]]})
-    table = extraire_table_saturation((depot / CHEMIN_TABLES).read_text(encoding="utf-8"), FLUIDE_JEU,
-                                      (depot / CHEMIN_THERMO).read_text(encoding="utf-8"))
+    texte_tables, texte_thermo = ((depot / c).read_text(encoding="utf-8") for c in (CHEMIN_TABLES, CHEMIN_THERMO))
+    # appli P/T du N0 (G23) : tous les fluides de TABLES, dans l'ordre du firmware
+    noms = re.findall(r'\{"([^"]+)",\s*-?\d+(?:\.\d+)?f,', texte_tables.split("TABLES[", 1)[1])
+    fluides_pt = {nom: extraire_table_saturation(texte_tables, nom, texte_thermo) for nom in noms}
+    table = fluides_pt[FLUIDE_JEU]
     attendu = diagnostic_attendu((depot / CHEMIN_RESULTATS).read_text(encoding="utf-8"))
     series = []
     for n, sc in enumerate(SCENARIOS):
@@ -199,7 +202,7 @@ def construire(depot: Path) -> dict:
                       "source": [CHEMIN_MATRICE, CHEMIN_CATALOGUE, CHEMIN_DIAGNOSTIC, CHEMIN_SCENARIO,
                                  CHEMIN_TABLES, CHEMIN_THERMO],
                       "grandeurs": list(GRANDEURS), "moteur": moteur, "defauts": defauts,
-                      "table_saturation": table},
+                      "table_saturation": table, "fluides_pt": fluides_pt},
         "series": {"version": VERSION_FORMAT, "source": [CHEMIN_SERIES, CHEMIN_RESULTATS],
                    "colonnes": list(COLONNES_SERIE),
                    "reference_saine": reference_saine(lire_serie(

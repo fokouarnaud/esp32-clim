@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from . import donnees, services, textes
-from .logique.atelier import QUESTIONS, encadrer, table_absolue
+from .logique.atelier import QUESTIONS, RELEVES, SENSATIONS
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
 from .logique.notation import ACTION_AUCUNE
@@ -101,6 +101,8 @@ def carte(request) -> dict:
 
 # ------------------------------------------------------------------ enquête
 def _resume(e: services.Enquete, famille: str, cible: str) -> str:
+    if famille == "mesure" and cible in RELEVES:
+        return _("%(libelle)s : %(valeur)s") % {"libelle": _releves_atelier()[cible][0], "valeur": _valeur_releve(e, cible)}
     if famille == "mesure":
         v, info = e.tiree.grandeurs[cible], textes.INFO_GRANDEUR[cible]
         return _("%(libelle)s : %(valeur)s %(unite)s (%(tendance)s)") % {
@@ -121,6 +123,8 @@ def annonce(contexte: dict, indice, ok: bool, deja: bool) -> str:
         return _("Plus assez de points pour cet indice.")
     if deja:
         return _("Déjà relevé. %(resume)s") % {"resume": _resume(e, indice.famille, indice.cible)}
+    if contexte.get("atelier"):
+        return _resume(e, indice.famille, indice.cible)
     return _("−%(cout)s pts. %(resume)s") % {"cout": donnees.regles()["cout_par_famille"][indice.famille],
                                             "resume": _resume(e, indice.famille, indice.cible)}
 
@@ -158,7 +162,10 @@ def courbe_svg(e: services.Enquete, g: str) -> dict:
 def _journal(e: services.Enquete) -> list[dict]:
     lignes = []
     for i in e.etat.indices:
-        if i.famille == "mesure":
+        if i.famille == "mesure" and i.cible in RELEVES:  # atelier : relevé brut, sans tendance (rien n'est encore jugé)
+            lignes.append({"famille": "releve", "quoi": _releves_atelier()[i.cible][0], "code": i.cible,
+                           "valeur": _valeur_releve(e, i.cible)})
+        elif i.famille == "mesure":
             g, info, t = i.cible, textes.INFO_GRANDEUR[i.cible], e.tendances[i.cible]
             brut = e.tiree.grandeurs[g]
             valeur = None if brut is None else (e.tiree.voies.get("I_CMP") if g == "I_CMP" else brut)
@@ -185,12 +192,13 @@ def _journal(e: services.Enquete) -> list[dict]:
     return lignes
 
 
-# ------------------------------------------------------------------ atelier N0 (G22)
+# ------------------------------------------------------------------ atelier N0 (G22, G23)
 def _releves_atelier() -> dict:
+    """Ce que donne l'onglet Mesures en atelier : manomètres du manifold et pinces thermométriques."""
     return {"P_BP": (_("BP au manifold"), _("bar relatif"), 2),
             "P_HP": (_("HP au manifold"), _("bar relatif"), 2),
-            "T_ASP": (_("Sonde en sortie d'évaporateur (aspiration)"), "°C", 1),
-            "T_LIQ": (_("Sonde sur la ligne liquide (sortie du filtre)"), "°C", 1)}
+            "T_ASP": (_("Pince en sortie d'évaporateur (aspiration)"), "°C", 1),
+            "T_LIQ": (_("Pince sur la ligne liquide (sortie du filtre)"), "°C", 1)}
 
 
 def _questions_atelier() -> dict:
@@ -198,68 +206,114 @@ def _questions_atelier() -> dict:
             "sh": _("Surchauffe SH"), "sc": _("Sous-refroidissement SC")}
 
 
-def atelier(e: services.Enquete) -> dict:
-    """Ce qu'a un technicien sur le terrain : manomètres, sondes, table du fluide. Pas la formule (compétence évaluée)."""
-    table, plages = donnees.catalogue()["table_saturation"], donnees.regles()["atelier"]
-    releves = [{"code": c, "libelle": lib, "valeur": textes.formater(e.tiree.voies.get(c), dec), "unite": u}
-               for c, (lib, u, dec) in _releves_atelier().items()]
+def _cotes() -> dict:
+    return {"rosee": _("Point de rosée"), "bulle": _("Point de bulle")}
 
-    def lignes(cote, plage):
-        return [{"t": textes.formater(t, 0), "p": textes.formater(p, 2)} for t, p in table_absolue(table, cote, *plage)]
-    return {"releves": releves, "fluide": table["fluide"],
-            "tables": [{"cote": "rosee", "titre": _("Côté BP : point de rosée"), "lignes": lignes("rosee", plages["table_bp_c"])},
-                       {"cote": "bulle", "titre": _("Côté HP : point de bulle"), "lignes": lignes("bulle", plages["table_hp_c"])}],
+
+def _choix_regarder(organe: str) -> dict:
+    if organe == "EVA":
+        return {"aucun": _("Pas de givre"), "leger": _("Voile de givre léger et régulier"),
+                "entree": _("Givre au début du serpentin seulement"), "total": _("Pris en glace")}
+    return {"marche": _("L'hélice tourne"), "arret": _("L'hélice est arrêtée")}
+
+
+def _valeur_releve(e: services.Enquete, code: str) -> str:
+    lib, unite, dec = _releves_atelier()[code]
+    v = e.tiree.voies.get(code)
+    return f"{textes.formater(v, dec)} {'' if v is None else unite}".strip()
+
+
+def appli(m, derniere: dict | None = None) -> dict:
+    """Appli P/T : fluide, pression relative, rosée / bulle ; la dernière lecture est rappelée."""
+    lecture = None
+    if derniere:
+        lecture = {"fluide": derniere["fluide"], "cote": str(_cotes()[derniere["cote"]]).lower(),
+                   "pression": textes.formater(derniere["p_rel"], 2),
+                   "tsat": None if derniere["tsat"] is None else textes.formater(derniere["tsat"], 1)}
+    return {"manche": m, "fluides": list(donnees.catalogue()["fluides_pt"]), "cotes": list(_cotes().items()),
+            "lecture": lecture}
+
+
+def atelier(e: services.Enquete) -> dict:
+    """La tournée du technicien. Pas de formule : la compétence est évaluée, la démarche vient à la correction."""
+    a = donnees.regles()["atelier"]
+    sensations = [(k, textes.TEINTE_COURT[k]) for k in SENSATIONS]
+    tournee = ([{"nom": f"toucher_{o}", "libelle": textes.ORGANES[o], "choix": sensations} for o in a["tournee_toucher"]],
+               [{"nom": f"regarder_{o}", "libelle": textes.ORGANES[o], "choix": list(_choix_regarder(o).items())}
+                for o in a["tournee_regarder"]])
+    return {**appli(e.manche), "toucher": tournee[0], "regarder": tournee[1],
             "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()]}
 
 
-def _demarche_tsat(table: dict, cote: str, p_rel: float | None, tsat: float, nom: str) -> str:
-    if p_rel is None:
-        return _("Pression invalide : la Tsat ne se calcule pas.")
-    p_abs = p_rel + table["p_atm_bar"]
-    colonne = _("rosée") if cote == "rosee" else _("bulle")
-    cadre = encadrer(table, cote, p_abs)
-    base = _("%(p)s bar relatif + %(atm)s = %(abs)s bar absolue.") % {
-        "p": textes.formater(p_rel, 2), "atm": textes.formater(table["p_atm_bar"], 3), "abs": textes.formater(p_abs, 2)}
-    if cadre is None:
-        return base
-    (t0, p0), (t1, p1) = cadre
-    return base + " " + _("Colonne %(colonne)s : entre %(t0)s °C (%(p0)s bar) et %(t1)s °C (%(p1)s bar), donc %(nom)s ≈ %(tsat)s °C.") % {
-        "colonne": colonne, "t0": textes.formater(t0, 0), "p0": textes.formater(p0, 2), "t1": textes.formater(t1, 0),
-        "p1": textes.formater(p1, 2), "nom": nom, "tsat": textes.formater(tsat, 1)}
+def _demarche_tsat(q: str, c, e: services.Enquete) -> str:
+    voie = "P_BP" if q == "tsat_evap" else "P_HP"
+    cote = "rosee" if q == "tsat_evap" else "bulle"
+    nom = _questions_atelier()[q]
+    texte = _("Mesure %(voie)s au manifold : %(valeur)s. Appli P/T : %(fluide)s, %(cote)s, pression relative → %(nom)s = %(tsat)s °C.") % {
+        "voie": voie, "valeur": _valeur_releve(e, voie), "fluide": services.FLUIDE_INSTALLATION,
+        "cote": str(_cotes()[cote]).lower(), "nom": nom, "tsat": textes.formater(c.attendu, 1)}
+    manques = []
+    if not c.mesure:
+        manques.append(_("Vous n'avez pas relevé %(voie)s.") % {"voie": voie})
+    if c.consultation is False:
+        manques.append(_("L'appli n'a pas été consultée en %(fluide)s au %(cote)s à cette pression.") % {
+            "fluide": services.FLUIDE_INSTALLATION, "cote": str(_cotes()[cote]).lower()})
+    return " ".join([texte, *manques])
 
 
 def correction_atelier(e: services.Enquete) -> dict:
-    c = services.corriger_atelier(e, e.manche.calculs or {})
-    v, g, table = e.tiree.voies, e.tiree.grandeurs, donnees.catalogue()["table_saturation"]
-    f = textes.formater
+    c = services.corriger_atelier(e)
+    v, g, f = e.tiree.voies, e.tiree.grandeurs, textes.formater
     demarches = {
-        "tsat_evap": _demarche_tsat(table, "rosee", v.get("P_BP"), g["BP"], _("Tsat évaporation")),
-        "tsat_cond": _demarche_tsat(table, "bulle", v.get("P_HP"), g["HP"], _("Tsat condensation")),
+        "tsat_evap": _demarche_tsat("tsat_evap", c["tsat_evap"], e),
+        "tsat_cond": _demarche_tsat("tsat_cond", c["tsat_cond"], e),
         "sh": _("SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C. Quelques °C : tout le liquide a bouilli juste avant la sortie de l'évaporateur.") % {
             "a": f(v.get("T_ASP"), 1), "b": f(g["BP"], 1), "r": f(g["SH"], 1)},
         "sc": _("SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C. Quelques °C : il reste une réserve de liquide au bas du condenseur.") % {
             "a": f(g["HP"], 1), "b": f(v.get("T_LIQ"), 1), "r": f(g["SC"], 1)},
     }
+    for q, voie in (("sh", "T_ASP"), ("sc", "T_LIQ")):
+        if not c[q].mesure:
+            demarches[q] += " " + _("Vous n'avez pas relevé %(voie)s.") % {"voie": voie}
     libelles = _questions_atelier()
     lignes = [{"nom": q, "libelle": libelles[q], "juste": c[q].juste,
                "verdict": _("Juste") if c[q].juste else _("Faux"),
-               "saisie": _("non renseigné") if c[q].saisie is None else f"{f(c[q].saisie, 1)} °C",
-               "attendu": f"{f(c[q].attendu, 1)} °C", "demarche": demarches[q]} for q in QUESTIONS]
+               "valeurs": _("Votre réponse : %(saisie)s · attendu : %(attendu)s") % {
+                   "saisie": _("non renseigné") if c[q].saisie is None else f"{f(c[q].saisie, 1)} °C",
+                   "attendu": f"{f(c[q].attendu, 1)} °C"},
+               "demarche": demarches[q]} for q in QUESTIONS]
+    tournee = services.corriger_tournee(e)
+    titres = {"toucher": _("Toucher : la tournée des mains"), "regarder": _("Regarder : givre et ventilateurs")}
+    for famille, ct in tournee.items():
+        points = []
+        for p in ct.points:
+            nommer = (lambda k: textes.TEINTE_COURT[k]) if famille == "toucher" else (lambda k, o=p.organe: _choix_regarder(o)[k])
+            etat = (_("pas fait") if not p.fait else _("juste") if p.juste else _("faux"))
+            points.append(_("%(organe)s : %(attendu)s (vous : %(saisie)s, %(etat)s)") % {
+                "organe": textes.ORGANES[p.organe], "attendu": nommer(p.attendu),
+                "saisie": _("non renseigné") if p.saisie is None else nommer(p.saisie) if p.saisie in (
+                    SENSATIONS if famille == "toucher" else _choix_regarder(p.organe)) else p.saisie, "etat": etat})
+        lignes.append({"nom": famille, "libelle": titres[famille], "juste": ct.juste,
+                       "verdict": _("Juste") if ct.juste else _("Faux"), "points": points,
+                       "demarche": _("Un relevé ne compte que si l'organe a été touché ou regardé sur la figure.")})
     n = sum(l["juste"] for l in lignes)
-    return {"lignes": lignes, "bilan": ngettext("%(n)s calcul juste sur 4.", "%(n)s calculs justes sur 4.", n) % {"n": n}}
+    return {"lignes": lignes, "bilan": ngettext("%(n)s compétence sur 6.", "%(n)s compétences sur 6.", n) % {"n": n}}
 
 
 def enquete(request, e: services.Enquete, onglet: str) -> dict:
     regles = donnees.regles()
-    onglet = onglet if onglet in FAMILLES_INDICE else "mesure"
-    cibles = {"mesure": [(g, textes.GRANDEURS[g]) for g in GRANDEURS],
+    en_atelier = services.est_atelier(e.manche)
+    familles = ("mesure", "toucher", "visuel") if en_atelier else FAMILLES_INDICE
+    onglet = onglet if onglet in familles else "mesure"
+    cibles = {"mesure": ([(c, _releves_atelier()[c][0]) for c in RELEVES] if en_atelier
+                         else [(g, textes.GRANDEURS[g]) for g in GRANDEURS]),
               "courbe": [(g, textes.GRANDEURS[g]) for g in textes.COURBES],
               "toucher": [(o, textes.ORGANES[o]) for o in ORGANES_TERRAIN],
               "visuel": [(o, textes.ORGANES[o]) for o in ORGANES_TERRAIN]}
     ouverts = {(i.famille, i.cible) for i in e.etat.indices}
     panneaux = []
-    for f in FAMILLES_INDICE:
-        cout = regles["cout_par_famille"][f]
+    for f in familles:
+        cout = 0 if en_atelier else regles["cout_par_famille"][f]  # atelier : gestes gratuits (G23)
         panneaux.append({"famille": f, "libelle": textes.FAMILLES[f], "cout": cout, "actif": f == onglet,
                          "choix": [{"cible": c, "libelle": lib, "deja": (f, c) in ouverts,
                                     "desactive": (f, c) not in ouverts and cout > e.etat.points} for c, lib in cibles[f]]})
@@ -277,9 +331,8 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
         "remplie": f"{e.etat.points / regles['budget_points']:.3f}", "panneaux": panneaux, "onglet": onglet,
         "journal": _journal(e), "debut": int((examen.debut if examen else m.debut).timestamp() * 1000),
         "cas": [(c, textes.libelle_cas(c)) for c in CODES_CAS], "actions": actions,
-        "figure": _figure(e.figure, revele, interactif=not services.est_atelier(m),
-                          tout_visible=not examen and e.niveau.type == "bases"),
-        "atelier": atelier(e) if services.est_atelier(m) else None,
+        "figure": _figure(e.figure, revele, interactif=True),  # G23 : plus de figure révélée d'emblée en N0
+        "atelier": atelier(e) if en_atelier else None,
     }
 
 

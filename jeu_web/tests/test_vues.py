@@ -140,12 +140,15 @@ def test_reponse_incomplete_refusee(client):
     assert client.post(reverse("reponse", args=[m.pk]), {"defaut": "F99", "action": ""}).status_code == 400
 
 
-def test_joueur_connecte_progression_en_base(client):
+def test_la_progression_garde_les_etoiles_de_l_atelier_pas_celles_du_bareme_a_points(client):
+    """Régression (05/12/2026) : un N0 répondu sans aucun calcul affichait 0 ★ mais enregistrait 3 ★ et ouvrait N1."""
     u = get_user_model().objects.get(username="eleve")
     m = jouer(client)
     client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
-    assert ResultatNiveau.objects.get(utilisateur=u, niveau_code="N0").meilleures_etoiles == 3
-    assert client.post(reverse("jouer", args=["N1"])).status_code == 302
+    m.refresh_from_db()
+    assert m.etoiles == 0
+    assert ResultatNiveau.objects.get(utilisateur=u, niveau_code="N0").meilleures_etoiles == 0
+    assert client.post(reverse("jouer", args=["N1"])).status_code == 403
 
 
 def test_effacer_la_progression(client):
@@ -247,10 +250,10 @@ def _donnees_figure(html):
     return json.loads(re.search(r'<script id="etat-figure" type="application/json">(.*?)</script>', html, re.S).group(1))
 
 
-def test_n0_montre_l_armoire_saine_en_entier_les_autres_niveaux_masquent(client):
-    """N0 apprend le cycle sain : évaporateur (liquide, givre) visible d'emblée. Ailleurs, le voir est un indice payant."""
+def test_aucun_niveau_ne_revele_la_figure_d_emblee(client):
+    """G23 : même en N0, on sent et on voit en touchant et en regardant (gratuitement en N0)."""
     m = jouer(client, "N0")
-    assert _donnees_figure(client.get(reverse("manche", args=[m.pk])).content.decode())["tout_visible"] is True
+    assert _donnees_figure(client.get(reverse("manche", args=[m.pk])).content.decode())["tout_visible"] is False
     client.post(reverse("examen"))
     ex = Manche.objects.latest("debut")
     assert _donnees_figure(client.get(reverse("manche", args=[ex.pk])).content.decode())["tout_visible"] is False

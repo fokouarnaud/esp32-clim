@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from . import donnees, presentation, services
+from .logique.atelier import COTES, RELEVES, lire_nombre
 from .logique.examen import bilan_examen, exporter_csv, ordre_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
 from .logique.notation import Indice, noter_manche, ouvrir_indice
@@ -22,6 +23,8 @@ from .models import Examen, IndiceOuvert, Manche
 from .textes import COURBES
 
 CIBLES = {"mesure": GRANDEURS, "courbe": COURBES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
+# atelier N0 (G23) : l'onglet Mesures donne les relevés bruts, pas de courbes
+CIBLES_ATELIER = {"mesure": RELEVES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
 
 
 def _manche(request, pk) -> Manche:
@@ -75,19 +78,21 @@ def manche(request, pk):
 def indice(request, pk):
     m = _manche(request, pk)
     famille, cible = request.POST.get("famille", ""), request.POST.get("cible", "")
-    if famille not in FAMILLES_INDICE or cible not in CIBLES[famille]:
+    atelier = services.est_atelier(m)
+    cibles = CIBLES_ATELIER if atelier else CIBLES
+    if famille not in cibles or cible not in cibles[famille]:
         return HttpResponseBadRequest()
     if m.fin is not None:
         return HttpResponse(status=409)
-    if services.est_atelier(m):  # N0 : rien à acheter, tout est sur la page
-        return HttpResponseBadRequest()
     e = services.enquete(m)
     i = Indice(famille, cible)
     deja = i in e.etat.indices
-    ok, _ = ouvrir_indice(e.etat, i, donnees.regles())
-    if ok and not deja:
+    ok = True
+    if not atelier:
+        ok, _ = ouvrir_indice(e.etat, i, donnees.regles())
+    if ok and not deja:  # en atelier, mesurer, toucher et regarder sont gratuits (G23)
         IndiceOuvert.objects.get_or_create(manche=m, famille=famille, cible=cible, defaults={
-            "ordre": len(e.etat.indices), "cout": donnees.regles()["cout_par_famille"][famille]})
+            "ordre": len(e.etat.indices), "cout": 0 if atelier else donnees.regles()["cout_par_famille"][famille]})
     onglet = request.POST.get("onglet", famille)
     if not request.headers.get("HX-Request"):
         return redirect(f"{reverse('manche', args=[m.pk])}?onglet={onglet}")
@@ -112,11 +117,11 @@ def reponse(request, pk):
     m.defaut_choisi, m.action_choisie = defaut, action[:200]
     m.etoiles, m.points, m.action_ok = note.etoiles, note.points, note.action_ok
     if services.est_atelier(m):
-        m.calculs = services.saisies_atelier(request.POST)
-        m.etoiles = services.etoiles_de_l_atelier(services.corriger_atelier(e, m.calculs), note.defaut_ok, note.action_ok)
+        m.calculs = {**(m.calculs or {}), "saisies": services.saisies_atelier(request.POST)}
+        m.etoiles = services.etoiles_de_l_atelier(e, note.defaut_ok, note.action_ok)
     m.save()
     if m.examen_id is None:
-        services.enregistrer_resultat(request, m.niveau_code, note.etoiles)
+        services.enregistrer_resultat(request, m.niveau_code, m.etoiles)
         return redirect("resultat", m.pk)
     ex = m.examen
     if m.rang + 1 < len(ex.ordre):
@@ -178,3 +183,23 @@ def effacer(request):
     services.effacer_progression(request)
     return redirect("carte")
 
+
+
+@require_POST
+@login_required
+def appli_pt(request, pk):
+    """Appli P/T de l'atelier N0 (G23) : fluide, pression relative, rosée / bulle → Tsat (table du firmware)."""
+    m = _manche(request, pk)
+    if not services.est_atelier(m):
+        raise Http404
+    if m.fin is not None:
+        return HttpResponse(status=409)
+    fluide, cote = request.POST.get("fluide", ""), request.POST.get("cote", "")
+    p_rel = lire_nombre(request.POST.get("pression"))
+    if fluide not in donnees.catalogue()["fluides_pt"] or cote not in COTES or p_rel is None:
+        return HttpResponseBadRequest()
+    tsat = services.consulter_appli(m, fluide, cote, p_rel)
+    contexte = presentation.appli(m, {"fluide": fluide, "cote": cote, "p_rel": p_rel, "tsat": tsat})
+    if not request.headers.get("HX-Request"):
+        return redirect("manche", m.pk)
+    return render(request, "enquetes/_appli.html", contexte)

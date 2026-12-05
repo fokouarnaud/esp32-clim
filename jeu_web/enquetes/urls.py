@@ -8,6 +8,7 @@ urlpatterns = [
     path("niveau/<str:code>/jouer/", views.jouer, name="jouer"),
     path("manche/<uuid:pk>/", views.manche, name="manche"),
     path("manche/<uuid:pk>/indice/", views.indice, name="indice"),
+    path("manche/<uuid:pk>/appli/", views.appli_pt, name="appli_pt"),
     path("manche/<uuid:pk>/reponse/", views.reponse, name="reponse"),
     path("manche/<uuid:pk>/resultat/", views.resultat, name="resultat"),
     path("examen/", views.demarrer_examen, name="examen"),

@@ -12,12 +12,30 @@
   <div class="enquete-corps">
     <figure class="scene" data-url-indice="{% url 'indice' manche.pk %}">
       {% include "enquetes/_figure.html" %}
-      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% if atelier %}{% translate "L'armoire en fonctionnement : ses mesures sont relevées dans l'atelier." %}{% else %}{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}{% endif %}</figcaption>
+      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% if atelier %}{% translate "Touchez ou regardez un organe sur la figure, ou choisissez-le dans les onglets." %}{% else %}{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}{% endif %}</figcaption>
     </figure>
     <div class="panneau">
-      {% if atelier %}{% include "enquetes/_atelier.html" %}{% else %}{% include "enquetes/_panneau.html" %}{% endif %}
+      {% include "enquetes/_panneau.html" %}
+      {% if atelier %}{% include "enquetes/_atelier.html" %}{% endif %}
       <form class="conclusion" method="post" action="{% url 'reponse' manche.pk %}">{% csrf_token %}
         {% if atelier %}
+        <h2 class="conclusion-titre">{% translate "Votre relevé de tournée" %}</h2>
+        <fieldset class="tournee">
+          <legend class="champ-label">{% translate "Au toucher" %}</legend>
+          {% for t in atelier.toucher %}
+          <label class="champ"><span class="champ-label">{{ t.libelle }}</span>
+            <select name="{{ t.nom }}" required><option value="">{% translate "Choisir…" %}</option>{% for v, lib in t.choix %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select>
+          </label>
+          {% endfor %}
+        </fieldset>
+        <fieldset class="tournee">
+          <legend class="champ-label">{% translate "À l'œil" %}</legend>
+          {% for t in atelier.regarder %}
+          <label class="champ"><span class="champ-label">{{ t.libelle }}</span>
+            <select name="{{ t.nom }}" required><option value="">{% translate "Choisir…" %}</option>{% for v, lib in t.choix %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select>
+          </label>
+          {% endfor %}
+        </fieldset>
         <h2 class="conclusion-titre">{% translate "Vos calculs" %}</h2>
         <div class="atelier-calculs">
           {% for q in atelier.questions %}

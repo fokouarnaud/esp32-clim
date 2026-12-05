@@ -1,3 +1,3 @@
 {% include "enquetes/_panneau.html" with nouveau=True %}
-{% include "enquetes/_jauge.html" with oob=True %}
+{% if not atelier %}{% include "enquetes/_jauge.html" with oob=True %}{% endif %}
 <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite" hx-swap-oob="true">{{ annonce }}</figcaption>

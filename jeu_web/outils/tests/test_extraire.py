@@ -229,6 +229,15 @@ class TestTableSaturation(unittest.TestCase):
         self.assertAlmostEqual(t["bulle_abs_bar"][0], 0.84236)  # -50 °C
         self.assertAlmostEqual(t["p_atm_bar"], 1.01325)
 
+    def test_l_appli_pt_propose_tous_les_fluides_du_firmware(self):
+        """G23 : l'élève choisit le fluide dans l'appli P/T ; la liste est celle de TABLES (tables_fluides.h)."""
+        cat = ex.construire(DEPOT)["catalogue"]
+        self.assertEqual(list(cat["fluides_pt"]), ["R404A", "R507A", "R22", "R134a", "R290", "R407C"])
+        self.assertEqual(cat["fluides_pt"]["R404A"], cat["table_saturation"])
+        self.assertAlmostEqual(cat["fluides_pt"]["R134a"]["bulle_abs_bar"][0], ex.extraire_table_saturation(
+            (DEPOT / ex.CHEMIN_TABLES).read_text(encoding="utf-8"), "R134a",
+            (DEPOT / ex.CHEMIN_THERMO).read_text(encoding="utf-8"))["bulle_abs_bar"][0])
+
     def test_le_catalogue_genere_porte_la_table(self):
         cat = ex.construire(DEPOT)["catalogue"]
         self.assertEqual(cat["table_saturation"]["fluide"], "R404A")

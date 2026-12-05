@@ -79,12 +79,12 @@ def valider_regles(r: dict) -> list[str]:
     if not r.get("temps_cible_s", 0) > 0:
         e.append("temps_cible_s doit être > 0")
     a = r.get("atelier", {})
-    if not (_positif(a.get("tolerance_tsat_c")) and _positif(a.get("tolerance_ecart_c"))):
-        e.append("atelier : tolérances (°C) positives exigées")
-    for cle in ("table_bp_c", "table_hp_c"):
-        plage = a.get(cle)
-        if not (isinstance(plage, list) and len(plage) == 2 and plage[0] < plage[1]):
-            e.append(f"atelier.{cle} : [t_min, t_max] croissant exigé")
+    if not all(_positif(a.get(k)) for k in ("tolerance_tsat_c", "tolerance_ecart_c", "tolerance_pression_bar")):
+        e.append("atelier : tolérances positives exigées")
+    for cle in ("tournee_toucher", "tournee_regarder"):
+        t = a.get(cle)
+        if not (isinstance(t, list) and t and set(t) <= set(ORGANES_TERRAIN)):
+            e.append(f"atelier.{cle} : liste non vide d'organes de la figure exigée")
     return e
 
 

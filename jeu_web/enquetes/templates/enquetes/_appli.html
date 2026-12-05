@@ -1,0 +1,22 @@
+{% load i18n %}<form class="appli" id="appli-pt" method="post" action="{% url 'appli_pt' manche.pk %}" hx-post="{% url 'appli_pt' manche.pk %}" hx-target="#appli-pt" hx-swap="outerHTML">{% csrf_token %}
+  <h3 class="appli-titre">{% translate "Appli P/T" %}</h3>
+  <div class="appli-champs">
+    <label class="champ">
+      <span class="champ-label">{% translate "Fluide" %}</span>
+      <select name="fluide" required>
+        <option value="">{% translate "Choisir…" %}</option>
+        {% for f in fluides %}<option value="{{ f }}"{% if lecture.fluide == f %} selected{% endif %}>{{ f }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="champ">
+      <span class="champ-label">{% translate "Pression" %} <span class="champ-unite">({% translate "bar relatif" %})</span></span>
+      <input class="champ-nombre" type="text" name="pression" inputmode="decimal" autocomplete="off" spellcheck="false" required>
+    </label>
+  </div>
+  <fieldset class="appli-cote">
+    <legend class="champ-label">{% translate "Point lu" %}</legend>
+    {% for valeur, libelle in cotes %}<label class="bascule"><input type="radio" name="cote" value="{{ valeur }}" required> {{ libelle }}</label>{% endfor %}
+  </fieldset>
+  <button class="bouton" type="submit">{% translate "Lire la Tsat" %}</button>
+  <p class="appli-lecture" aria-live="polite">{% if lecture %}{% if lecture.tsat %}{% blocktranslate with fluide=lecture.fluide pression=lecture.pression cote=lecture.cote tsat=lecture.tsat %}{{ fluide }} à {{ pression }} bar relatif, {{ cote }} : Tsat = {{ tsat }} °C{% endblocktranslate %}{% else %}{% blocktranslate with fluide=lecture.fluide pression=lecture.pression %}{{ fluide }} à {{ pression }} bar relatif : hors de la table du fluide.{% endblocktranslate %}{% endif %}{% endif %}</p>
+</form>
