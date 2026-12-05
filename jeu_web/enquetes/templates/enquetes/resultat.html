@@ -32,6 +32,13 @@
         {% endfor %}
       </ol>
     </section>
+    <section class="cycle" aria-labelledby="titre-cycle">
+      <h2 id="titre-cycle">{% translate "Le cycle de cette manche" %}</h2>
+      <ol class="cycle-liste">
+        {% for c in correction.cycle %}<li><strong>{{ c.organe }}</strong><p>{{ c.point }}</p><p>{{ c.suite }}</p></li>{% endfor %}
+      </ol>
+      <p>{% translate "SH et SC mesurent l'éloignement par rapport à Tsat, une fois le changement d'état terminé." %}</p>
+    </section>
     {% endif %}
     {% include "enquetes/_fiche.html" %}
     </div>

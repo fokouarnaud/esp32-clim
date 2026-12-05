@@ -9,5 +9,8 @@
   </section>
   <section class="fiche-bloc"><h3>{% translate "Comment trancher" %}</h3><p>{{ fiche.trancher }}</p></section>
   <section class="fiche-bloc"><h3>{% translate "Le dépannage" %}</h3><ol>{% for a in fiche.actions %}<li>{{ a }}</li>{% endfor %}</ol></section>
+  {% if fiche.notions %}<section class="fiche-bloc fiche-notions"><h3>{% translate "Les notions à retenir" %}</h3>
+    {% for n in fiche.notions %}<h4>{{ n.titre }}</h4><p>{{ n.texte }}</p>{% endfor %}
+  </section>{% endif %}
   <section class="fiche-bloc fiche-idee"><h3>{% translate "Idée reçue" %}</h3><p class="idee-affirmation">{{ fiche.idee }}</p><p>{{ fiche.correction }}</p></section>
 </article>

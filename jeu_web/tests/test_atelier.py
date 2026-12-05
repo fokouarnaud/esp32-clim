@@ -364,3 +364,44 @@ def test_le_toucher_du_condenseur_et_du_filtre_suit_la_physique():
     assert "on ne garde pas la main" not in str(textes.sensation("CDS", "chaud"))
     assert "un peu plus chaud que l'air du local" in str(textes.sensation("FDS", "tiede"))
     assert str(textes.sensation("CMP", "chaud")) == str(textes.TEINTE["chaud"])
+
+
+# ------------------------------------------------------------------ notions après la réponse (05/12/2026)
+def _texte(html):
+    import html as h
+    return h.unescape(re.sub(r"<[^>]+>", " ", html))
+
+
+@pytest.mark.django_db
+def test_les_trois_notions_n_apparaissent_qu_apres_la_reponse(client, eleve):
+    m = _n0(client)
+    avant = _texte(client.get(reverse("manche", args=[m.pk])).content.decode())
+    assert "dernière bulle" not in avant and "réserve de liquide" not in avant
+    client.post(reverse("reponse", args=[m.pk]), _tout_juste(client, m))
+    apres = _texte(client.get(reverse("resultat", args=[m.pk])).content.decode())
+    # 1) bulle / rosée ; 2) quel point de quel côté ; 3) SC = réserve qui ne stagne pas
+    assert "dernière bulle" in apres and "dernière goutte" in apres and "désignent le point" in apres
+    assert "commence le sous-refroidissement" in apres and "commence la surchauffe" in apres
+    assert "réserve de liquide" in apres and "ne stagne pas" in apres
+
+
+@pytest.mark.django_db
+def test_la_correction_retrace_le_cycle_avec_les_valeurs_de_la_manche(client, eleve):
+    m = _n0(client)
+    t = enquete(m).tiree
+    client.post(reverse("reponse", args=[m.pk]), _tout_juste(client, m))
+    html = client.get(reverse("resultat", args=[m.pk])).content.decode()
+    cycle = re.search(r'<section class="cycle".*?</section>', html, re.S)
+    assert cycle, "section du cycle absente"
+    texte = _texte(cycle.group(0))
+    f = lambda x, d: f"{x:.{d}f}".replace(".", ",")
+    for valeur in (f(t.voies["P_BP"], 2), f(t.voies["P_HP"], 2), f(t.grandeurs["BP"], 1), f(t.grandeurs["HP"], 1),
+                   f(t.grandeurs["SH"], 1), f(t.grandeurs["SC"], 1)):
+        assert valeur in texte, valeur
+    assert "Point de rosée" in texte and "Point de bulle" in texte and "100 % vapeur" in texte and "100 % liquide" in texte
+
+
+def test_la_fiche_normal_porte_les_trois_notions_en_francais_et_en_anglais():
+    for langue in ("fr", "en"):
+        notions = donnees.fiches(langue)["NORMAL"]["notions"]
+        assert len(notions) == 3 and all(n["titre"] and n["texte"] for n in notions)

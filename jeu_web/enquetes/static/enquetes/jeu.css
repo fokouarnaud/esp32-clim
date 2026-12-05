@@ -509,3 +509,11 @@ form.langues, form.compte { margin: 0; }
 .tournee legend { grid-column: 1 / -1; margin-bottom: 4px; }
 @media (max-width: 360px) { .tournee { grid-template-columns: 1fr; } }
 .correction-points { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; font-size: 0.88rem; color: var(--anatomy-strong); }
+
+/* Cycle de la manche et notions (après la réponse, N0) */
+.cycle { display: grid; gap: 8px; padding: 20px; border-radius: var(--rayon); background: var(--anatomy-card); }
+.cycle h2 { font-size: 1.1rem; margin: 0; }
+.cycle-liste { display: grid; gap: .75rem; padding-inline-start: 1.25rem; }
+.cycle-liste p { margin: .25rem 0 0; }
+.fiche-notions h4 { margin: .75rem 0 .25rem; font-size: 1rem; }
+.fiche-notions p { margin: 0; }

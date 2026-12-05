@@ -262,6 +262,19 @@ def _demarche_tsat(q: str, c, e: services.Enquete) -> str:
     return " ".join([texte, *manques])
 
 
+def cycle_atelier(e: services.Enquete) -> list[dict]:
+    """Le cycle de la manche, du point de rosée au point de bulle, avec les valeurs de la série (après la réponse)."""
+    v, g, f = e.tiree.voies, e.tiree.grandeurs, textes.formater
+    return [
+        {"organe": _("Évaporateur, BP %(p)s bar") % {"p": f(v.get("P_BP"), 2)},
+         "point": _("Point de rosée : la dernière goutte vient de s'évaporer, 100 %% vapeur à Tsat évaporation = %(t)s °C.") % {"t": f(g["BP"], 1)},
+         "suite": _("Ensuite la vapeur se réchauffe : surchauffe SH = %(sh)s °C à l'aspiration.") % {"sh": f(g["SH"], 1)}},
+        {"organe": _("Condenseur, HP %(p)s bar") % {"p": f(v.get("P_HP"), 2)},
+         "point": _("Point de bulle : la dernière bulle vient de disparaître, 100 %% liquide à Tsat condensation = %(t)s °C.") % {"t": f(g["HP"], 1)},
+         "suite": _("Ensuite le liquide se refroidit : sous-refroidissement SC = %(sc)s °C sur la ligne liquide.") % {"sc": f(g["SC"], 1)}},
+    ]
+
+
 def correction_atelier(e: services.Enquete) -> dict:
     c = services.corriger_atelier(e)
     v, g, f = e.tiree.voies, e.tiree.grandeurs, textes.formater
@@ -298,7 +311,7 @@ def correction_atelier(e: services.Enquete) -> dict:
                        "verdict": _("Juste") if ct.juste else _("Faux"), "points": points,
                        "demarche": _("Un relevé ne compte que si l'organe a été touché ou regardé sur la figure.")})
     n = sum(l["juste"] for l in lignes)
-    return {"lignes": lignes, "bilan": ngettext("%(n)s compétence sur 6.", "%(n)s compétences sur 6.", n) % {"n": n}}
+    return {"lignes": lignes, "cycle": cycle_atelier(e), "bilan": ngettext("%(n)s compétence sur 6.", "%(n)s compétences sur 6.", n) % {"n": n}}
 
 
 def enquete(request, e: services.Enquete, onglet: str) -> dict:
@@ -352,6 +365,7 @@ def fiche(code: str) -> dict:
         "trancher": _("Face à %(cas)s : %(critere)s") % {"cas": textes.libelle_cas(confusable), "critere": f["trancher"]["critere"]},
         "idee": _("« %(affirmation)s »") % {"affirmation": f["idee_recue"]["affirmation"]},
         "correction": f["idee_recue"]["correction"], "symptomes": lignes, "actions": textes.actions_affichees(code),
+        "notions": f.get("notions", []),  # NORMAL : bulle / rosée, quel côté, SC (affichées après la réponse)
     }
 
 
