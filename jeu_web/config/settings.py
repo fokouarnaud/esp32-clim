@@ -19,8 +19,8 @@ if not DEBUG and (SECRET_KEY == CLE_DEV or len(SECRET_KEY) < 50 or len(set(SECRE
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if h]
 CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if "." in h and h != "127.0.0.1"]
 
-# Données du jeu : jeu/donnees du dépôt (générées depuis le firmware), sauf réglage contraire.
-JEU_DONNEES = Path(os.environ.get("JEU_DONNEES", BASE_DIR.parent / "jeu" / "donnees"))
+# Données du jeu : jeu_web/donnees du dépôt (générées depuis le firmware), sauf réglage contraire.
+JEU_DONNEES = Path(os.environ.get("JEU_DONNEES", BASE_DIR / "donnees"))
 
 INSTALLED_APPS = [
     "django.contrib.admin",

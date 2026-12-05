@@ -1,4 +1,4 @@
-"""Fixtures communes : données du jeu lues dans jeu/donnees (source unique, générée depuis le firmware)."""
+"""Fixtures communes : données du jeu lues dans jeu_web/donnees (source unique, générée depuis le firmware)."""
 import pytest
 
 from enquetes import donnees

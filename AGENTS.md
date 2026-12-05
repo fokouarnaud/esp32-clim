@@ -135,43 +135,37 @@ SMS reçu ≤ 2 min après confirmation.
   diagramme enthalpique Python (CoolProp + matplotlib) ; schéma électronique KiCad retiré le
   04/12/2026 (à reprendre après validation du câblage).
 - **Terminologie** : « DDF (FDD) », taxonomie Katipamula & Brambley ; rédaction en français, niveau APC.
-- **Dépôt** : `firmware/`, `simulation/`, `jeu_web/` (US‑H3, version évoluée), `jeu/` (US‑H3, sauvegarde figée + données), `rapport/` (= `tex_export_src` renommé, artefacts de
+- **Dépôt** : `firmware/`, `simulation/`, `jeu_web/` (US‑H3, avec ses données `donnees/` et outils `outils/`), `rapport/` (= `tex_export_src` renommé, artefacts de
   compilation ignorés), `docs/schemas/`, `reference/` ; travail sur `develop`, fusion dans `main`
   par jalon, tags `v1.0.0` / `v2.0.0`, branche `release/v1` conservée.
 - **Jeu de dépannage (US‑H3) — version Python (G17, 04/12/2026, sur demande de l'utilisateur)** : seule
-  version qui évolue. `jeu_web/` : Django 5.2 + SQLite + gabarits côté serveur + **htmx** (servi en local,
+  version du jeu. `jeu_web/` : Django 5.2 + SQLite + gabarits côté serveur + **htmx** (servi en local,
   aucun CDN), i18n Django (msgid français, `locale/en/`), comptes élèves (identifiant, adresse e‑mail **obligatoire et vérifiée** par lien — G18 —, mot de passe ;
   aucun nom réel ; clés UUID ; verrouillage après 5 échecs ; limite d'inscriptions par empreinte HMAC d'IP)
   et progression sauvegardée **en base SQLite uniquement** (G19 : accueil public avec catalogue des jeux ;
   jouer et gagner des étoiles exige un compte connecté ; aucun `localStorage`, aucune progression en session).
   Hébergé sur **PythonAnywhere** (`https://fokouelectronic.pythonanywhere.com/`, compte gratuit de
   l'utilisateur, déployé par `jeu_web/deploy.sh`) ; `SECRET_KEY` et réglages dans un `.env` du serveur,
-  jamais dans git. Logique portée de `jeu/src/logique` (même graine = même manche que la version TS),
-  tests `pytest` (TDD). Les données restent **lues** dans `jeu/donnees/` (générées depuis le firmware) ;
-  la figure `anatomy` est exportée par `jeu_web/outils/exporter_figure.mjs` (`--verifier`).
-- **Jeu de dépannage (US‑H3) — version statique (sauvegarde, gelée le 04/12/2026)** : page **statique**, sans serveur, sans base de données ni compte.
-  **Publication (décidée le 04/12/2026, révise G9)** : le même fichier est aussi publié sur GitHub Pages
-  (`https://fokouarnaud.github.io/esp32-clim/`) par le workflow `.github/workflows/jeu-pages.yml`
-  (construction depuis `main`, aucun fichier construit versionné) ; il reste jouable hors‑ligne
-  une fois enregistré sur le téléphone.
-  Sources TypeScript sans framework dans `jeu/`, construites par esbuild en **un seul fichier**
-  `jeu/dist/index.html` (JSON, SVG, CSS et JS intégrés ; `jeu/dist/` ignoré par git). Il s'ouvre par
-  double-clic, 100 % hors‑ligne, fait ≤ 2 Mo et charge en ≤ 3 s sur un smartphone Android d'entrée de gamme. La progression
-  est gardée en `localStorage`. Tests de la logique avec `node --test`.
-  - Données : `jeu/donnees/catalogue.json` est **généré** depuis le C++ (`matrice.cpp`, `modele.cpp`,
-    `depannage.cpp`) par `jeu/outils/extraire_catalogue.py` ; un contrôle `--verifier` échoue si le JSON
+  jamais dans git. Logique portée de l'ancienne version TypeScript (même graine = même manche),
+  tests `pytest` (TDD). Les données sont **lues** dans `jeu_web/donnees/` (générées depuis le firmware) ;
+  la figure `anatomy` (`jeu_web/outils/figure.mjs`, kit dans `jeu_web/vendor/anatomy/`) est exportée par
+  `jeu_web/outils/exporter_figure.mjs` (`--verifier`).
+- **Jeu de dépannage (US‑H3) — données et contenu** (repris de l'ancienne version statique, supprimée le
+  05/12/2026 avec sa publication GitHub Pages, G21) :
+  - Données : `jeu_web/donnees/catalogue.json` est **généré** depuis le C++ (`matrice.cpp`, `modele.cpp`,
+    `depannage.cpp`) par `jeu_web/outils/extraire_catalogue.py` ; un contrôle `--verifier` échoue si le JSON
     est périmé. **La matrice firmware fait foi** ; les écarts avec le brief sont listés pour l'encadreur.
   - Valeurs des manches : séries `simulation/resultats/series/scenario_*.csv`, avec un instant tiré au
     hasard (graine affichée), **sans bruit ajouté** (révisé le 04/12/2026 : un bruit proportionnel créait
     de faux symptômes, p. ex. U_SEC ↑ sur NORMAL) ; le diagnostic attendu de chaque manche = celui du
     moteur DDF. `k_sigma`, `seuil_score`, planchers et courant nominal sont extraits du firmware.
-  - Indices terrain (toucher, visuel) : `jeu/donnees/indices_terrain.json`, sourcés (`livre.pdf`,
-    littérature), marqués « à valider par l'encadreur » tant qu'il ne les a pas relus.
+  - Indices terrain (toucher, visuel) : sourcés (`livre.pdf`, littérature), marqués « à valider par
+    l'encadreur » tant qu'il ne les a pas relus.
   - Accessibilité : un état n'est jamais codé par la seule couleur (icône + texte) ; jouable au clavier ;
     animations coupées si « réduire les animations » est activé. Interface **bilingue français / anglais**
-    (décidé le 04/12/2026, G16) : sélecteur FR/EN, `?lang=en` dans l'adresse ; textes dans `jeu/src/i18n/`,
-    traductions `jeu/donnees/catalogue_en.json` (empreinte du texte firmware traduit, pas de recopie) et
-    `fiches_en.json` ; le français reste la référence et la langue par défaut.
+    (G16) : sélecteur FR/EN ; traductions Django `locale/en/`, `jeu_web/donnees/catalogue_en.json`
+    (empreinte du texte firmware traduit, pas de recopie) et `fiches_en.json` ; le français reste la
+    référence et la langue par défaut.
 - **Sources** : photos et `livre.pdf` de `reference/chambre_froide/`, PDF/ZIP de `reference/`,
   cours ESP32 en ligne (consulté via Playwright, cité, jamais copié mot pour mot).
 
@@ -192,8 +186,7 @@ SMS reçu ≤ 2 min après confirmation.
 - Reproduire tel quel du texte ou des figures du cours en ligne.
 - **Jeu de dépannage (US‑H3)** : reproduire le visuel, la marque ou les leçons de TypingClub (seule sa
   mécanique de progression est reprise) ; classement en ligne entre élèves ; données personnelles autres que l'e‑mail de compte (nom réel…) ;
-  service de la page par l'ESP32 ; hébergement en ligne autre que PythonAnywhere (version Python) et GitHub Pages
-  (sauvegarde statique) ; CDN ou ressource externe ; framework UI (React, Vue…) ;
+  service de la page par l'ESP32 ; hébergement en ligne autre que PythonAnywhere ; CDN ou ressource externe ; framework UI (React, Vue…) ;
   copie manuelle de la matrice ou du catalogue (toujours générés depuis le C++) ; modification de la
   matrice firmware pour coller au jeu ; niveaux « ↑↑ / ↓↓ » ; deuxième modèle R404A en JavaScript ;
   détendeur thermostatique, froid positif ou climatisation dans le jeu ; IA dans le jeu.
@@ -513,9 +506,9 @@ gain entre un premier passage et un passage après entraînement.
 
 - **US‑H3.1 (M¹) Données générées depuis le firmware** — En tant que formateur, je veux que le jeu
   utilise la matrice et le catalogue du firmware, afin qu'il n'enseigne jamais autre chose que le moteur DDF.
-  - CA1 : `jeu/outils/extraire_catalogue.py` produit `jeu/donnees/catalogue.json` depuis `matrice.cpp`,
+  - CA1 : `jeu_web/outils/extraire_catalogue.py` produit `jeu_web/donnees/catalogue.json` depuis `matrice.cpp`,
     `modele.cpp`, `depannage.cpp` ; `--verifier` sort en erreur si le JSON diffère du C++.
-  - CA2 : le même script produit `jeu/donnees/series.json` depuis `simulation/resultats/series/scenario_*.csv`
+  - CA2 : le même script produit `jeu_web/donnees/series.json` depuis `simulation/resultats/series/scenario_*.csv`
     (fenêtres hors inhibition, codes de voies PRD‑4).
   - CA3 : pour chaque série, `diagnostic_attendu` = résultat du moteur (`simulation/resultats/resultats.csv`).
 - **US‑H3.2 (M¹) Carte des niveaux et progression** — En tant qu'élève, je veux une carte de niveaux
@@ -553,7 +546,7 @@ gain entre un premier passage et un passage après entraînement.
     matrice de confusion affichés et exportables en CSV (`;`, décimale `.`).
 - **US‑H3.8 (M¹) Fichier unique hors‑ligne** — En tant qu'élève sans data mobile, je veux ouvrir le
   jeu sans internet, afin de jouer partout.
-  - CA : `jeu/dist/index.html` seul, ≤ 2 Mo, aucune requête réseau, ouverture ≤ 3 s sur Android
+  - CA (révisé G21 : vaut pour les pages servies par PythonAnywhere) : `jeu/dist/index.html` seul, ≤ 2 Mo, aucune requête réseau, ouverture ≤ 3 s sur Android
     d'entrée de gamme, utilisable de 360 px de large au bureau.
 - **US‑H3.9 (M¹) Indices terrain sourcés** — En tant qu'encadreur, je veux relire chaque indice de
   toucher et d'observation, afin qu'aucune erreur physique ne soit enseignée.
@@ -568,7 +561,7 @@ gain entre un premier passage et un passage après entraînement.
 
 #### PRD‑8.4 Modélisation logique des données
 
-Stockage : fichiers JSON générés ou rédigés dans `jeu/donnees/` (intégrés au HTML à la construction),
+Stockage : fichiers JSON générés ou rédigés dans `jeu_web/donnees/` (intégrés au HTML à la construction),
 `localStorage` pour la progression. Aucune base de données. Les entités **Defaut**, **Symptome**,
 **Scenario** et les codes de **Voie** sont ceux du PRD‑4 (vocabulaire imposé, non redéfini ici).
 
@@ -583,7 +576,7 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 
 | Entité | Attributs principaux | Règles |
 |--------|----------------------|--------|
-| **Defaut** (PRD‑4) | `code` PK (F1…F10), libelle, causes[], consequences[], actions_depannage[], gravite | Généré ; jamais édité à la main dans `jeu/` |
+| **Defaut** (PRD‑4) | `code` PK (F1…F10), libelle, causes[], consequences[], actions_depannage[], gravite | Généré ; jamais édité à la main dans `jeu_web/` |
 | **Symptome** (PRD‑4) | (`defaut_code`, grandeur) PK, tendance_attendue | Généré de `kMatrice` ; fait foi sur tout texte |
 | **Organe** | `code` PK (`CMP`, `CDS`, `VCD`, `FDS`, `CAP`, `EVA`, `VEV`, `ASP`, `PORTE`, `RES_DEG`, `MANIFOLD`), libelle, voies[] (codes PRD‑4 mesurés) | Liste figée ; un organe = une zone cliquable de la figure |
 | **SerieJeu** | `id` PK, `scenario_code` FK (NORMAL, F1…F10), pas_s, echantillons[{t, `T_REF`…`U_SEC`, qualite}], reference_saine{grandeur: moyenne, ecart_type}, diagnostic_attendu | Généré ; `diagnostic_attendu` = moteur DDF |
@@ -625,12 +618,12 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 
 **DoD — User Story US‑H3.x**
 1. Tous ses CA vérifiés, preuve archivée dans `docs/preuves/US-H3/` (capture, sortie de test, log).
-2. `python jeu/outils/extraire_catalogue.py --verifier` vert ; `node --test` vert ; construction
+2. `python jeu_web/outils/extraire_catalogue.py --verifier` vert ; `node --test` vert ; construction
    esbuild sans erreur ni avertissement ; logique (`tirage`, `coderSymptome`, `noterManche`, déblocage) couverte à 100 % des branches.
 3. Aucune valeur magique : coûts, barème et seuils dans `regles_jeu.json` ; constantes du moteur extraites du firmware.
-4. Aucune donnée de matrice ou de catalogue écrite à la main dans `jeu/` (vérifié par le test de fraîcheur).
+4. Aucune donnée de matrice ou de catalogue écrite à la main dans `jeu_web/` (vérifié par le test de fraîcheur).
 5. Firmware non modifié par le jeu : `pio test -e native` reste vert, diff `firmware/` vide.
-6. Aucun secret, identifiant ou numéro dans le diff ; documentation mise à jour (`AGENTS.md`, `jeu/README.md`).
+6. Aucun secret, identifiant ou numéro dans le diff ; documentation mise à jour (`AGENTS.md`, `jeu_web/README.md`).
 7. Revue par le binôme consignée dans le commit ou la PR.
 
 **DoD — US‑H3 (jeu complet)**
@@ -687,7 +680,7 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | G2 | Public et niveau ? | Élèves APC Froid & climatisation, des bases au diagnostic |
 | G3 | Source des données (règle de source unique) ? | `catalogue.json` généré depuis le C++ + contrôle de fraîcheur |
 | G4 | Indices offerts au joueur ? | Mesures (10 grandeurs, ↑/=/↓), toucher, observation visuelle, courbes |
-| G4b | Où vivent les indices terrain absents du C++ ? | `jeu/donnees/indices_terrain.json`, sourcés, à valider par l'encadreur, cités au rapport |
+| G4b | Où vivent les indices terrain absents du C++ ? | `jeu_web/donnees/indices_terrain.json`, sourcés, à valider par l'encadreur, cités au rapport |
 | G5 | Découpage des niveaux ? | N0 bases → N1–N10 un défaut → paires confusables → examen aléatoire + NORMAL |
 | G6 | Déroulé d'une manche et notation ? | Enquête à budget d'indices, défaut + action, 1–3 étoiles, 2 pour débloquer |
 | G7 | Matérialisation par `anatomy` ? | Une figure isométrique du circuit complet, animée selon le défaut, organes cliquables, zoom évaporateur |
@@ -703,6 +696,7 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | G18 | Comptes (04/12/2026, demande de l'utilisateur) ? | **Adresse e‑mail obligatoire**, unique, vérifiée par lien (compte inactif avant) ; mot de passe oublié par e‑mail ; envoi Gmail SMTP comme electroschool (`EMAIL_*` dans le `.env` du serveur, mot de passe d'application saisi par l'utilisateur, jamais dans git) ; identifiants **UUID** (utilisateurs, manches, examens). Évaporateur : titre de vapeur à l'entrée (NORMAL 20 % vapeur / 80 % liquide) évaporé progressivement jusqu'au front, variable selon le défaut. Révise NJ7 |
 | G19 | Stockage de la progression (05/12/2026, demande de l'utilisateur) ? | Ne pas charger le `localStorage` du navigateur : **accueil public** avec **catalogue des jeux** (`/`, un jeu aujourd'hui : `/jeux/capillaire/`) ; **inscription et connexion obligatoires avant de jouer** ; manches, examens et étoiles (« 3 / 51 étoiles ») uniquement en **SQLite**, rattachés au compte ; plus de joueur visiteur (champ supprimé, parties de visiteurs effacées à la migration) ; repère « aide vue » dans la session Django (en base). Révise G17 (progression du visiteur fusionnée) |
 | G20 | Évaporateur et fluidité mobile (05/12/2026, demande de l'utilisateur) ? | La **zone liquide / vapeur du serpentin** (trait épais à l'entrée côté capillaire, de plus en plus fin vers l'aspiration, front d'évaporation, vapeur sèche surchauffée en pointillés ambre) et le **givre de l'évaporateur** (ex. F1 : givre au début seulement) sont **toujours dessinés**, à tous les niveaux (N0–N10, paires, examen) ; teintes au toucher, givre du filtre et de l'aspiration, ventilateurs restent des indices. Animation de la figure par une horloge unique (~12 pas/s), en pause pendant le geste, hors écran ou onglet caché ; figure sur son propre calque ; **gouverneur** de cadence (sonde après 2 s de chauffe, figure fixe après 2 mesures sous 40 images/s) et bouton Animer / Arrêter (WCAG 2.2.2). Mesuré sur Infinix X6525D |
+| G21 | Ancienne version statique (05/12/2026, demande de l'utilisateur) ? | **Supprimée** : dossier `jeu/` (TypeScript, esbuild, tests `node --test`) et publication **GitHub Pages** (workflow `jeu-pages.yml`, site désactivé). Les données, l'extracteur, ses tests, la figure et le kit `anatomy` sont déplacés dans `jeu_web/` (`donnees/`, `outils/`, `vendor/`). Révise G9, G13 et G17 ; les critères de PRD‑8 propres au fichier unique (`jeu/dist/index.html`, `node --test`, `localStorage`) sont remplacés par ceux de la version Python |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site

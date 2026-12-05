@@ -1,4 +1,4 @@
-"""Décodage de series.json (format tabulaire généré par jeu/outils/extraire_catalogue.py)."""
+"""Décodage de series.json (format tabulaire généré par jeu_web/outils/extraire_catalogue.py)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

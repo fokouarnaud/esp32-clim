@@ -3,8 +3,8 @@
 Source unique (CLAUDE.md) : la matrice et le catalogue restent dans le C++ du firmware ; ce script
 les recopie en JSON pour le jeu et ne doit jamais être contourné par une copie manuelle.
 
-    python jeu/outils/extraire_catalogue.py            # régénère jeu/donnees/*.json
-    python jeu/outils/extraire_catalogue.py --verifier # échoue si les JSON sont périmés
+    python jeu_web/outils/extraire_catalogue.py            # régénère jeu_web/donnees/*.json
+    python jeu_web/outils/extraire_catalogue.py --verifier # échoue si les JSON sont périmés
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ CHEMIN_DIAGNOSTIC = "firmware/lib/ddf_core/src/ddf/diagnostic/diagnostic.h"
 CHEMIN_SCENARIO = "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h"
 CHEMIN_SERIES = "simulation/resultats/series"
 CHEMIN_RESULTATS = "simulation/resultats/resultats.csv"
-DOSSIER_DONNEES = "jeu/donnees"
+DOSSIER_DONNEES = "jeu_web/donnees"
 VERSION_FORMAT = 1
 
 # Ordre de l'enum Grandeur (diagnostic/reference.h) et colonnes CSV (PRD-4) correspondantes.
@@ -210,9 +210,9 @@ def main(argv: list[str]) -> int:
     dossier = depot / DOSSIER_DONNEES
     if "--verifier" in argv:
         if verifier(donnees, dossier):
-            print("OK : jeu/donnees à jour avec le firmware et la simulation.")
+            print("OK : jeu_web/donnees à jour avec le firmware et la simulation.")
             return 0
-        print("ÉCHEC : jeu/donnees périmé, relancer extraire_catalogue.py.", file=sys.stderr)
+        print("ÉCHEC : jeu_web/donnees périmé, relancer extraire_catalogue.py.", file=sys.stderr)
         return 1
     ecrire(donnees, dossier)
     print(f"Écrit : {', '.join(f'{n}.json' for n in donnees)} dans {DOSSIER_DONNEES}/")

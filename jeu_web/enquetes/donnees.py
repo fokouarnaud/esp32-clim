@@ -1,4 +1,4 @@
-"""Données du jeu lues dans jeu/donnees (générées depuis le firmware et la simulation : source unique).
+"""Données du jeu lues dans jeu_web/donnees (générées depuis le firmware et la simulation : source unique).
 
 Rien n'est recopié ici : catalogue, matrice, séries, règles et fiches sont lus tels quels.
 """

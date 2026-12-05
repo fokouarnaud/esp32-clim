@@ -3,21 +3,21 @@
 Enquêtes au capillaire F1 à F10, en ligne : <https://fokouelectronic.pythonanywhere.com/>.
 Django 5.2 + SQLite, pages rendues par le serveur, **htmx** pour ouvrir les indices sans recharger,
 interface **FR/EN** (i18n Django), **comptes** élèves et **progression sauvegardée**.
-C'est la seule version qui évolue ; `../jeu/` (page statique GitHub Pages) est une sauvegarde figée.
+C'est la seule version du jeu (l'ancienne page statique `jeu/` et sa publication GitHub Pages ont été supprimées le 05/12/2026).
 
 ## Arborescence
 
 | Dossier | Rôle |
 |---|---|
-| `enquetes/logique/` | Logique pure portée de `jeu/src/logique` (graine mulberry32 identique : même graine, même manche) |
+| `enquetes/logique/` | Logique pure portée de l'ancienne version TypeScript (graine mulberry32 identique : même graine, même manche) |
 | `enquetes/` | Modèles SQLite (`Manche`, `IndiceOuvert`, `Examen`, `ResultatNiveau`), vues, gabarits htmx, `static/` (htmx 2.0.11 local, `jeu.js`) |
 | `comptes/` | Utilisateur (clé UUID, identifiant, e-mail vérifié par lien, mot de passe), mot de passe oublié par e-mail, inscription, connexion à verrouillage |
 | `locale/en/` | Traduction anglaise (msgid français) ; `.po` et `.mo` versionnés |
-| `outils/exporter_figure.mjs` | Exporte la figure `anatomy` et la feuille du kit depuis `../jeu/` (`--verifier` : à jour ?) |
+| `outils/exporter_figure.mjs` | Exporte la figure `anatomy` et la feuille du kit depuis `outils/figure.mjs` et `vendor/anatomy/` (`--verifier` : à jour ?) |
 | `tests/` | `pytest` : logique, comptes, vues, i18n |
 
-Les données (catalogue, matrice, séries, fiches) sont **lues** dans `../jeu/donnees/`, générées depuis le
-firmware par `../jeu/outils/extraire_catalogue.py` : jamais recopiées.
+Les données (catalogue, matrice, séries, fiches) sont **lues** dans `donnees/`, générées depuis le
+firmware par `outils/extraire_catalogue.py` (tests : `outils/tests/`) : jamais recopiées.
 
 ## Développer
 

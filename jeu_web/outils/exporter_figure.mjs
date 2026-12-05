@@ -1,11 +1,11 @@
-// Exporte la figure anatomy du circuit (calculée par jeu/outils/figure.mjs) et la feuille de style du kit
+// Exporte la figure anatomy du circuit (calculée par jeu_web/outils/figure.mjs) et la feuille de style du kit
 // pour l'application Django : enquetes/templates/enquetes/_figure.svg et enquetes/static/enquetes/kit.css.
 // Fichiers générés et versionnés (le serveur n'a pas besoin de Node). --verifier : échoue s'ils sont périmés.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ISO_CSS } from "../../jeu/vendor/anatomy/iso-kit.mjs";
-import { construireFigure } from "../../jeu/outils/figure.mjs";
+import { ISO_CSS } from "../vendor/anatomy/iso-kit.mjs";
+import { construireFigure } from "./figure.mjs";
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const sorties = {

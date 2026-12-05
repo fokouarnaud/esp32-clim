@@ -1,4 +1,4 @@
-"""Logique pure du jeu (portage de jeu/src/logique, US-H3.2 à H3.7) : aucun accès Django ni base.
+"""Logique pure du jeu (portage de l'ancienne version TypeScript, US-H3.2 à H3.7) : aucun accès Django ni base.
 
 Les valeurs de référence du générateur à graine viennent de la version TypeScript (même graine,
 même manche dans les deux versions).
