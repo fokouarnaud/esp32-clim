@@ -70,6 +70,13 @@ def accueil(request) -> dict:
 
 
 # ------------------------------------------------------------------ carte
+def _titre_tuile(n, resultat: dict | None) -> str:
+    """G26 : une panne N1–N10 ne se nomme sur la carte qu'une fois le niveau étoilé ; avant, « Panne n° k »."""
+    if n.type == "defaut" and not (resultat and resultat.get("meilleures_etoiles", 0) >= 1):
+        return _("Panne n° %(k)s") % {"k": n.code[1:]}
+    return textes.titre_niveau(n)
+
+
 def carte(request) -> dict:
     p = services.progression(request)
     regles = donnees.regles()
@@ -89,7 +96,7 @@ def carte(request) -> dict:
             ouvert = niveau_debloque(p, n.code, seuil)
             r = p.get(n.code)
             tuiles.append({
-                "code": n.code, "titre": textes.titre_niveau(n), "ouvert": ouvert, "suivant": n.code == suivant.code,
+                "code": n.code, "titre": _titre_tuile(n, r), "ouvert": ouvert, "suivant": n.code == suivant.code,
                 "etoiles": etoiles(r["meilleures_etoiles"]) if r else None,
                 "reussi": bool(r) and r["meilleures_etoiles"] >= seuil,
                 "verrou": _("Verrouillé, %(n)s ★ en %(niveau)s") % {"n": seuil, "niveau": n.prerequis or ""},
@@ -204,7 +211,8 @@ def _releves_atelier() -> dict:
             "T_AMB": (_("Thermomètre dans l'enceinte"), "°C", 1),
             "I_CMP": (_("Pince ampèremétrique sur le compresseur"), "A", 2),
             "I_VEV": (_("Pince ampèremétrique sur le ventilateur évaporateur"), "A", 2),
-            "U_SEC": (_("Multimètre sur l'alimentation (tension secteur)"), "V", 0)}
+            "U_SEC": (_("Multimètre sur l'alimentation (tension secteur)"), "V", 0),
+            "CFDDF": (_("Écran du CF-DDF (voies de surveillance)"), "", 0)}
 
 
 def _questions_atelier() -> dict:
@@ -228,6 +236,11 @@ def _choix_regarder(organe: str) -> dict:
 
 
 def _valeur_releve(e: services.Enquete, code: str) -> str:
+    if code == "CFDDF":  # G26 : le CF-DDF dit quelles voies sont muettes ; le circuit, lui, se mesure aux instruments
+        noms = {"P_BP": "BP", "P_HP": "HP"}
+        muettes = [_("Transmetteur %(nom)s (%(code)s) : invalide") % {"nom": noms.get(v, v), "code": v}
+                   for v in e.tiree.invalides]
+        return " ; ".join(muettes) if muettes else _("Toutes les voies répondent")
     lib, unite, dec = _releves_atelier()[code]
     v = e.tiree.voies.get(code)
     return f"{textes.formater(v, dec)} {'' if v is None else unite}".strip()
@@ -268,7 +281,7 @@ def _unite_comparer(g: str) -> tuple[str, int]:
 
 
 def _tendances_saisies() -> dict:
-    return {"H": _("↑ haut"), "N": _("= normal"), "B": _("↓ bas"), "X": _("✕ voie invalide")}
+    return {"H": _("↑ haut"), "N": _("= normal"), "B": _("↓ bas")}
 
 
 def _comparer(e: services.Enquete) -> dict:
@@ -330,9 +343,6 @@ def correction_atelier(e: services.Enquete) -> dict:
         if not c[q].mesure:
             demarches[q] += " " + _("Vous n'avez pas relevé %(voie)s.") % {"voie": voie}
     brutes = services._calculs(e.manche)["saisies"]
-    for q in QUESTIONS:
-        if c[q].attendu is None:  # G25 : sonde muette, aucun calcul possible
-            demarches[q] = _("Voie invalide : la mesure manque, aucune valeur ne peut être calculée. Réponse attendue : « invalide », puis chercher la sonde débranchée.")
 
     def saisie(q):
         if c[q].saisie is not None:
@@ -344,7 +354,7 @@ def correction_atelier(e: services.Enquete) -> dict:
                "verdict": _("Juste") if c[q].juste else _("Faux"),
                "valeurs": _("Votre réponse : %(saisie)s · attendu : %(attendu)s") % {
                    "saisie": saisie(q),
-                   "attendu": _("invalide") if c[q].attendu is None else f"{f(c[q].attendu, 1)} °C"},
+                   "attendu": f"{f(c[q].attendu, 1)} °C"},
                "demarche": demarches[q]} for q in QUESTIONS]
     tournee = services.corriger_tournee(e)
     titres = {"toucher": _("Toucher : la tournée des mains"), "regarder": _("Regarder : givre et ventilateurs")}
@@ -394,8 +404,6 @@ def _ligne_comparer(e: services.Enquete, c) -> dict:
         demarche.append(_("Approche condenseur = Tsat condensation − T_ACO (air qui entre dans le condenseur)."))
     if "DT_REF" in fiche:
         demarche.append(_("Écart refoulement = T_REF − Tsat condensation (surchauffe des gaz de refoulement)."))
-    if any(p.attendu == "X" for p in c.points):
-        demarche.append(_("Une grandeur calculée sur une voie invalide est elle-même invalide (✕) : on ne la compare pas, on cherche la sonde."))
     return {"nom": "comparer", "libelle": _("Comparer à la mise en service"), "juste": c.juste,
             "verdict": _("Juste") if c.juste else _("Faux"), "points": points,
             "demarche": " ".join(demarche)}
@@ -421,6 +429,7 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     m = e.manche
     examen = m.examen if m.examen_id else None
     titre = (_("Examen : manche %(i)s sur %(n)s") % {"i": m.rang + 1, "n": len(examen.ordre)} if examen
+             else f"{e.niveau.code} · {_('Panne à identifier')}" if services.compare_au_sain(m)  # G26 : rien ne trahit le défaut
              else f"{e.niveau.code} · {textes.titre_niveau(e.niveau)}")
     actions = [(ACTION_AUCUNE, _("Aucune intervention : fonctionnement normal"))]
     for d in donnees.catalogue()["defauts"]:

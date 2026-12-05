@@ -15,7 +15,7 @@ from .logique.atelier import (QUESTIONS, RELEVES, RELEVES_PANNE, Correction, Cor
                               corriger_comparaison, corriger_terrain, etoiles_atelier, organes_tournee,
                               releve_attendu, tsat_appli)
 from .logique.examen import ManchePassee
-from .logique.manche import MancheTiree, tirer_manche
+from .logique.manche import MancheTiree, circuit, tirer_manche
 from .logique.modele import Niveau, niveau
 from .logique.notation import EtatEnquete, Indice
 from .logique.progression import enregistrer
@@ -78,6 +78,8 @@ def enquete(manche: Manche) -> Enquete:
     series, reference = donnees.series()
     n = niveau_de(manche)
     tiree = tirer_manche(n, series, manche.graine)
+    if est_atelier(manche):  # tournée : les instruments du technicien mesurent le circuit (G26)
+        tiree = circuit(tiree, series)
     indices = tuple(Indice(i.famille, i.cible) for i in manche.indices.all())
     depense = sum(i.cout for i in manche.indices.all())
     etat = EtatEnquete(tiree.diagnostic_attendu, tuple(tiree.invalides), indices,
@@ -181,7 +183,7 @@ def competences(e: Enquete) -> tuple[int, int]:
 
 
 def etoiles_de_l_atelier(e: Enquete, defaut_ok: bool, action_ok: bool) -> int:
-    if not set(e.tiree.invalides) <= _gestes(e, "mesure"):  # US-H3.6 CA2 : la sonde muette se repère d'abord (G25)
+    if e.tiree.invalides and "CFDDF" not in _gestes(e, "mesure"):  # US-H3.6 CA2 : l'écran du CF-DDF d'abord (G26)
         return 0
     n, total = competences(e)
     return etoiles_atelier(n, defaut_ok and action_ok, total)

@@ -16,8 +16,9 @@ QUESTIONS = ("tsat_evap", "tsat_cond", "sh", "sc")
 RELEVES = ("P_BP", "P_HP", "T_ASP", "T_LIQ")  # ce que donne l'onglet Mesures en atelier
 # Trousse des tournées sur panne (G24, G25) : manifold, pinces thermométriques, thermomètres, pinces ampèremétriques,
 # multimètre.
-RELEVES_PANNE = (*RELEVES, "T_REF", "T_ACO", "T_AMB", "I_CMP", "I_VEV", "U_SEC")
-TENDANCES_SAISIES = ("H", "N", "B", "X")  # X : voie invalide (G25)
+# multimètre ; plus l'écran du CF-DDF (G26), qui dit quelles voies de surveillance sont muettes.
+RELEVES_PANNE = (*RELEVES, "T_REF", "T_ACO", "T_AMB", "I_CMP", "I_VEV", "U_SEC", "CFDDF")
+TENDANCES_SAISIES = ("H", "N", "B")
 GRANDEUR_DE = {"tsat_evap": "BP", "tsat_cond": "HP", "sh": "SH", "sc": "SC"}
 VOIE_DE = {"tsat_evap": "P_BP", "tsat_cond": "P_HP", "sh": "T_ASP", "sc": "T_LIQ"}
 COTE_DE = {"tsat_evap": "rosee", "tsat_cond": "bulle"}
@@ -31,7 +32,7 @@ VENTILATEURS = ("marche", "arret")
 @dataclass(frozen=True)
 class Correction:
     saisie: float | None
-    attendu: float | None  # None : grandeur invalide (une voie muette), réponse attendue « invalide »
+    attendu: float
     juste: bool
     mesure: bool = True            # la voie nécessaire a-t-elle été mesurée ?
     consultation: bool | None = None  # Tsat : l'appli a-t-elle été consultée au bon point ?
@@ -96,18 +97,14 @@ def corriger(saisies: dict, voies: dict, grandeurs: dict, regles_atelier: dict, 
     s = {q: lire_nombre(saisies.get(q)) for q in QUESTIONS}
     att = {q: grandeurs[GRANDEUR_DE[q]] for q in QUESTIONS}
     tol_t, tol_e, tol_p = (regles_atelier[k] for k in ("tolerance_tsat_c", "tolerance_ecart_c", "tolerance_pression_bar"))
-    # Une grandeur invalide (sonde muette, F10) dépend de toutes ses voies : il faut les avoir relevées.
-    voies_de = {"tsat_evap": ("P_BP",), "tsat_cond": ("P_HP",), "sh": ("T_ASP", "P_BP"), "sc": ("P_HP", "T_LIQ")}
-    mesure = {q: (VOIE_DE[q] in mesurees) if att[q] is not None else set(voies_de[q]) <= mesurees for q in QUESTIONS}
-    # G25 : sur une voie invalide, la réponse attendue est « invalide » (texte non numérique), sans appli.
-    invalide_ok = {q: att[q] is None and s[q] is None and bool((saisies.get(q) or "").strip()) for q in QUESTIONS}
+    mesure = {q: VOIE_DE[q] in mesurees for q in QUESTIONS}
     consult = {q: a_consulte(consultations, fluide, COTE_DE[q], voies.get(VOIE_DE[q]), tol_p) for q in COTE_DE}
-    ok = {q: mesure[q] and (invalide_ok[q] or (consult[q] and _proche(s[q], att[q], tol_t))) for q in COTE_DE}
+    ok = {q: mesure[q] and consult[q] and _proche(s[q], att[q], tol_t) for q in COTE_DE}
     for q, tsat, signe in (("sh", "tsat_evap", 1), ("sc", "tsat_cond", -1)):
         v = voies.get(VOIE_DE[q])
-        coherent = att[q] is not None and ok[tsat] and v is not None and s[tsat] is not None and _proche(s[q], signe * (v - s[tsat]), tol_e)
-        ok[q] = mesure[q] and (invalide_ok[q] or _proche(s[q], att[q], tol_e) or coherent)
-    return {q: Correction(s[q], att[q], ok[q], mesure[q], None if att[q] is None else consult.get(q)) for q in QUESTIONS}
+        coherent = ok[tsat] and v is not None and _proche(s[q], signe * (v - s[tsat]), tol_e)
+        ok[q] = mesure[q] and (_proche(s[q], att[q], tol_e) or coherent)
+    return {q: Correction(s[q], att[q], ok[q], mesure[q], consult.get(q)) for q in QUESTIONS}
 
 
 def vu(etat: dict, organe: str) -> str:

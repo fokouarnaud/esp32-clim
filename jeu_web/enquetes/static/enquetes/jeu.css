@@ -154,7 +154,7 @@ a.entete-progres:hover { text-decoration: underline; }
 .jauge-remplie { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transition: transform .4s cubic-bezier(.16,1,.3,1); }
 .chrono { font: 600 0.9rem var(--mono); color: var(--sourdine); min-width: 4.5ch; text-align: right; }
 
-.enquete-corps, .resultat-corps { display: grid; gap: 20px; }
+.enquete-corps, .resultat-corps { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) {
   .enquete-corps { grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr); align-items: start; }
   .resultat-corps { grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr); align-items: start; }
@@ -166,7 +166,8 @@ a.entete-progres:hover { text-decoration: underline; }
 .scene-figure svg { will-change: transform; }
 .scene-legende { font-size: 0.85rem; color: var(--sourdine); padding: 4px 8px 0; min-height: 1.6em; }
 
-.panneau { display: grid; gap: 16px; }
+.panneau { display: grid; gap: 16px; min-width: 0; }
+.onglet-contenu button, .tournee .champ-label, .mise-en-service-table th { overflow-wrap: anywhere; hyphens: auto; }
 .onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: var(--rayon); background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); }
 .onglet { min-height: 40px; border: 0; border-radius: var(--rayon-ctrl); background: transparent; color: var(--anatomy-text); font-weight: 560; cursor: pointer; font-size: 0.92rem; }
 .onglet[aria-selected="true"] { background: var(--anatomy-page); color: var(--anatomy-strong); box-shadow: inset 0 0 0 1px var(--anatomy-lo); }
@@ -189,6 +190,10 @@ a.entete-progres:hover { text-decoration: underline; }
 .journal-liste li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-radius: var(--rayon-ctrl); background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); font-size: 0.9rem; }
 .journal-quoi { color: var(--anatomy-strong); font-weight: 560; }
 .journal-valeur { font-family: var(--mono); color: var(--anatomy-strong); text-align: right; white-space: nowrap; }
+/* Écran du CF-DDF (G26) : une phrase, pas un nombre ; elle passe sous le libellé et se coupe */
+.journal-valeur-texte { grid-column: 1 / -1; white-space: normal; text-align: left; }
+.panneau, .panneau-indices, .journal, .journal-liste { grid-template-columns: minmax(0, 1fr); }
+.journal-liste li { grid-template-columns: minmax(0, 1fr) auto; }
 .journal-note { grid-column: 1 / -1; color: var(--anatomy-text); }
 .journal-vide { font-size: 0.88rem; color: var(--sourdine); }
 .tendance { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.8rem; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--anatomy-lo); margin-left: 6px; }

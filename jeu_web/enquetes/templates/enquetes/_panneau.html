@@ -33,7 +33,7 @@
           </svg>
         {% elif j.famille == "releve" %}
           <span class="journal-quoi">{{ j.quoi }} <span class="releve-code" translate="no">{{ j.code }}</span></span>
-          <span class="journal-valeur">{{ j.valeur }}</span>
+          <span class="journal-valeur{% if j.code == "CFDDF" %} journal-valeur-texte{% endif %}">{{ j.valeur }}</span>
         {% elif j.famille == "toucher" %}
           <span class="journal-quoi">{{ j.quoi }}</span>
           <span class="journal-note"><span class="pastille" data-teinte="{{ j.teinte }}" aria-hidden="true"></span>{{ j.note }}</span>
