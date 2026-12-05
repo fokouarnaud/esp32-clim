@@ -198,8 +198,10 @@ def appli_pt(request, pk):
     p_rel = lire_nombre(request.POST.get("pression"))
     if fluide not in donnees.catalogue()["fluides_pt"] or cote not in COTES or p_rel is None:
         return HttpResponseBadRequest()
-    tsat = services.consulter_appli(m, fluide, cote, p_rel)
-    contexte = presentation.appli(m, {"fluide": fluide, "cote": cote, "p_rel": p_rel, "tsat": tsat})
+    # sous −1,013 bar relatif, la pression absolue serait négative : c'est presque toujours une Tsat tapée à la place
+    impossible = p_rel + donnees.catalogue()["fluides_pt"][fluide]["p_atm_bar"] <= 0
+    tsat = None if impossible else services.consulter_appli(m, fluide, cote, p_rel)
+    contexte = presentation.appli(m, {"fluide": fluide, "cote": cote, "p_rel": p_rel, "tsat": tsat, "impossible": impossible})
     if not request.headers.get("HX-Request"):
         return redirect("manche", m.pk)
     return render(request, "enquetes/_appli.html", contexte)

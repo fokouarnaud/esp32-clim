@@ -338,3 +338,29 @@ def test_l_atelier_parle_anglais(client, eleve):
     assert "P/T app" in html and "Dew" in html and "Bubble" in html and "Field readings" in html
     client.post(reverse("reponse", args=[m.pk]), _tout_juste(client, m))
     assert "Correct" in client.get(reverse("resultat", args=[m.pk])).content.decode()
+
+
+# ------------------------------------------------------------------ retours du 05/12/2026
+@pytest.mark.django_db
+def test_une_temperature_saisie_comme_pression_est_signalee(client, eleve):
+    """Erreur vue en test : −30,65 (une Tsat) tapé dans la case Pression → « hors table » n'aidait pas."""
+    m = _n0(client)
+    html = _consulter(client, m, "R404A", "bulle", "-30,65").content.decode()
+    assert "impossible" in html and "pas une température" in html and "hors de la table" not in html
+
+
+@pytest.mark.django_db
+def test_l_appli_rappelle_rosee_et_bulle_sans_dire_quel_cote_choisir(client, eleve):
+    m = _n0(client)
+    html = client.get(reverse("manche", args=[m.pk])).content.decode()
+    assert "vapeur saturée" in html and "liquide saturé" in html
+    assert "côté BP" not in html and "côté HP" not in html  # le choix du point reste la compétence évaluée
+
+
+def test_le_toucher_du_condenseur_et_du_filtre_suit_la_physique():
+    """Cycle sain : refoulement ≈ 87 °C, condensation ≈ 42 °C, liquide au filtre ≈ 38 °C, air du local ≈ 30 °C."""
+    from enquetes import textes
+    assert "Brûlant" in str(textes.sensation("CDS", "chaud"))
+    assert "on ne garde pas la main" not in str(textes.sensation("CDS", "chaud"))
+    assert "un peu plus chaud que l'air du local" in str(textes.sensation("FDS", "tiede"))
+    assert str(textes.sensation("CMP", "chaud")) == str(textes.TEINTE["chaud"])

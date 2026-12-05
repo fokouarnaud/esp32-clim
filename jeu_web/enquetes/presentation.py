@@ -113,7 +113,7 @@ def _resume(e: services.Enquete, famille: str, cible: str) -> str:
     nom = str(textes.ORGANES[cible])
     organe = nom[:1].lower() + nom[1:]  # « Toucher évaporateur : … »
     if famille == "toucher":
-        return _("Toucher %(organe)s : %(teinte)s") % {"organe": organe, "teinte": textes.TEINTE[e.figure["teintes"][cible]]}
+        return _("Toucher %(organe)s : %(teinte)s") % {"organe": organe, "teinte": textes.sensation(cible, e.figure["teintes"][cible])}
     return _("Regarder %(organe)s : %(obs)s") % {"organe": organe, "obs": textes.observation(cible, e.figure)}
 
 
@@ -184,7 +184,7 @@ def _journal(e: services.Enquete) -> list[dict]:
         elif i.famille == "toucher":
             teinte = e.figure["teintes"][i.cible]
             lignes.append({"famille": "toucher", "quoi": _("Toucher : %(organe)s") % {"organe": textes.ORGANES[i.cible]},
-                           "teinte": teinte, "note": textes.TEINTE[teinte]})
+                           "teinte": teinte, "note": textes.sensation(i.cible, teinte)})
         else:
             lignes.append({"famille": "visuel", "quoi": _("Regarder : %(organe)s") % {"organe": textes.ORGANES[i.cible]},
                            "note": textes.observation(i.cible, e.figure)})
@@ -228,6 +228,7 @@ def appli(m, derniere: dict | None = None) -> dict:
     lecture = None
     if derniere:
         lecture = {"fluide": derniere["fluide"], "cote": str(_cotes()[derniere["cote"]]).lower(),
+                   "impossible": derniere.get("impossible", False),
                    "pression": textes.formater(derniere["p_rel"], 2),
                    "tsat": None if derniere["tsat"] is None else textes.formater(derniere["tsat"], 1)}
     return {"manche": m, "fluides": list(donnees.catalogue()["fluides_pt"]), "cotes": list(_cotes().items()),

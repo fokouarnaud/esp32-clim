@@ -36,8 +36,21 @@ TENDANCE_COURT = {"H": pgettext_lazy("tendance", "haut"), "B": pgettext_lazy("te
 FLECHE = {"H": "↑", "B": "↓", "N": "=", "X": "?"}
 SYMBOLE = {"H": gettext_lazy("↑ haut"), "B": gettext_lazy("↓ bas"), "N": gettext_lazy("= norm."), "X": gettext_lazy("· indiff.")}
 TEINTE = {"chaud": gettext_lazy("Chaud : on ne garde pas la main dessus."),
-          "tiede": gettext_lazy("Tiède, à peu près à la température du local."),
+          "tiede": gettext_lazy("Tiède, proche de la température du local."),
           "froid": gettext_lazy("Froid au toucher."), "glace": gettext_lazy("Très froid, collant, couvert de givre.")}
+# Sensations propres à un organe (cycle sain : refoulement ≈ 87 °C, condensation ≈ 42 °C, liquide au filtre ≈ 38 °C,
+# air du local ≈ 30 °C) ; à valider par l'encadreur.
+SENSATION_ORGANE = {
+    ("CDS", "chaud"): gettext_lazy("Brûlant sur les premières passes (vapeur de refoulement), chaud mais supportable sur le reste du serpentin."),
+    ("FDS", "tiede"): gettext_lazy("Tiède, un peu plus chaud que l'air du local : c'est le liquide qui sort du condenseur."),
+}
+
+
+def sensation(organe: str, teinte: str):
+    """Ce que sent la main sur un organe : texte propre à l'organe s'il existe, sinon celui de la teinte."""
+    return SENSATION_ORGANE.get((organe, teinte), TEINTE[teinte])
+
+
 TEINTE_COURT = {"chaud": gettext_lazy("chaud"), "tiede": gettext_lazy("tiède"), "froid": gettext_lazy("froid"), "glace": gettext_lazy("glacé, givré")}
 FAMILLES = {"mesure": gettext_lazy("Mesures"), "toucher": gettext_lazy("Toucher"), "visuel": gettext_lazy("Regarder"), "courbe": gettext_lazy("Courbes")}
 PHASES = {"vapeur-chaude": gettext_lazy("Vapeur chaude (refoulement)"), "liquide": gettext_lazy("Liquide (condenseur, filtre)"),
