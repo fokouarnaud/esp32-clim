@@ -112,7 +112,7 @@ def test_aucun_attribut_lu_a_l_ecran_en_dur():
     fautifs = []
     for p in GABARITS:
         for m in re.finditer(r'\b(aria-label|aria-description|title|placeholder|alt|content|data-confirmer)="([^"{]*[A-Za-zÀ-ÿ]{3,}[^"{]*)"', p.read_text(encoding="utf-8")):
-            if not (m.group(1) == "content" and m.group(2).startswith(("width", "light"))):
+            if not (m.group(1) == "content" and m.group(2).startswith(("width", "light", "noindex"))):
                 fautifs.append(f"{p.name}: {m.group(0)}")
     assert fautifs == []
 

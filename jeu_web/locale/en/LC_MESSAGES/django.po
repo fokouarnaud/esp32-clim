@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 05:46+0100\n"
+"POT-Creation-Date: 2026-12-05 06:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,7 +67,7 @@ msgstr "Forgot your password?"
 msgid "Vos étoiles et vos examens restent attachés à votre compte, sur tous vos appareils."
 msgstr "Your stars and exams stay with your account, on all your devices."
 
-#: comptes/templates/comptes/connexion.html:9 templates/base.html:36
+#: comptes/templates/comptes/connexion.html:9 templates/base.html:37
 msgid "Connexion"
 msgstr "Sign in"
 
@@ -88,7 +88,7 @@ msgstr "No account yet?"
 
 #: comptes/templates/comptes/connexion.html:16
 #: comptes/templates/comptes/inscription.html:9
-#: enquetes/templates/enquetes/accueil.html:13 templates/base.html:37
+#: enquetes/templates/enquetes/accueil.html:13 templates/base.html:38
 msgid "Créer un compte"
 msgstr "Create an account"
 
@@ -268,7 +268,7 @@ msgid_plural "%(n)s étoiles sur 3"
 msgstr[0] "%(n)s star out of 3"
 msgstr[1] "%(n)s stars out of 3"
 
-#: enquetes/presentation.py:58 templates/base.html:21
+#: enquetes/presentation.py:58 templates/404.html:2 templates/base.html:22
 msgid "Enquêtes au capillaire"
 msgstr "Capillary investigations"
 
@@ -999,57 +999,78 @@ msgstr "The LP transducer connector is hanging loose, unplugged."
 msgid "Rien d'anormal à l'œil."
 msgstr "Nothing abnormal to the eye."
 
+#: templates/404.html:2 templates/404.html:8
+msgid "Page introuvable"
+msgstr "Page not found"
+
+#: templates/404.html:7
+msgid "Erreur 404"
+msgstr "Error 404"
+
+#: templates/404.html:9
+#, python-format
+msgid "L'adresse <code>%(adresse)s</code> ne mène à aucune page du jeu. Elle a peut-être été mal saisie, ou la page a été déplacée."
+msgstr "The address <code>%(adresse)s</code> does not lead to any page of the game. It may have been mistyped, or the page has moved."
+
+# | msgid "Retour à la carte"
+#: templates/404.html:11 templates/base.html:20
+msgid "Retour à l'accueil"
+msgstr "Back to home"
+
+#: templates/404.html:12
+msgid "Reprendre le jeu"
+msgstr "Back to the game"
+
+#: templates/404.html:39
+msgid "Comme un flexible de manifold raccordé à aucune valve : ce lien ne mène nulle part."
+msgstr "Like a manifold hose connected to no valve: this link leads nowhere."
+
 #: templates/base.html:8
 msgid "Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire."
 msgstr "An investigation game to learn how to recognise faults F1 to F10 of a low-temperature cabinet freezer with a capillary tube."
 
-#: templates/base.html:9
+#: templates/base.html:10
 msgid "Enquêtes au capillaire : dépannage F1 à F10"
 msgstr "Capillary investigations: troubleshooting F1 to F10"
 
-#: templates/base.html:17
+#: templates/base.html:18
 msgid "Aller au contenu"
 msgstr "Skip to content"
 
-# | msgid "Retour à la carte"
-#: templates/base.html:19
-msgid "Retour à l'accueil"
-msgstr "Back to home"
-
-#: templates/base.html:23
+#: templates/base.html:24
 #, python-format
 msgid "%(gagnees)s / %(total)s étoiles"
 msgstr "%(gagnees)s / %(total)s stars"
 
-#: templates/base.html:25
+#: templates/base.html:26
 msgid "Langue du jeu"
 msgstr "Game language"
 
-#: templates/base.html:33
+#: templates/base.html:34
 msgid "Déconnexion"
 msgstr "Sign out"
 
-#: templates/base.html:39
+#: templates/base.html:40
 msgid "Aide"
 msgstr "Help"
 
-#: templates/base.html:43
+#: templates/base.html:44
 msgid "Contenu pédagogique en cours de validation par l'encadreur."
 msgstr "Teaching content under review by the supervisor."
 
-#: templates/base.html:47
+#: templates/base.html:48
 msgid "Comment jouer"
 msgstr "How to play"
 
-#: templates/base.html:48
+#: templates/base.html:49
 msgid "Fermer l'aide"
 msgstr "Close help"
 
-#: templates/base.html:48
+#: templates/base.html:49
 msgid "Fermer"
 msgstr "Close"
 
-#: templates/base.html:51
+#: templates/base.html:52
 msgid "<strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 étoiles. Commencez par N0, l'armoire saine."
 msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 stars. Start with N0, the healthy cabinet."
 
@@ -1057,34 +1078,34 @@ msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 star
 # | "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures 5, "
 # | "toucher 8, regarder 8, courbes 12. Une flèche ↑ ↓ = compare la mesure à "
 # | "l'armoire saine."
-#: templates/base.html:52
+#: templates/base.html:53
 #, python-format
 msgid "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures %(mesure)s, toucher %(toucher)s, regarder %(visuel)s, courbes %(courbe)s. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
 msgstr "<strong>Investigate.</strong> Every clue costs points: readings %(mesure)s, touch %(toucher)s, look %(visuel)s, trends %(courbe)s. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
 
-#: templates/base.html:53
+#: templates/base.html:54
 msgid "<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée."
 msgstr "<strong>Tap the drawing.</strong> A tapped component gives its temperature (Touch tab) or what you can see (Look tab). With a keyboard: Tab then Enter."
 
-#: templates/base.html:54
+#: templates/base.html:55
 msgid "<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme."
 msgstr "<strong>Zoom into the evaporator</strong> to see how far the liquid boils and where the frost forms."
 
-#: templates/base.html:55
+#: templates/base.html:56
 msgid "<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure)."
 msgstr "<strong>Follow the refrigerant.</strong> The dots move in the direction of flow; their pattern changes with the state of the refrigerant (key under the drawing)."
 
-#: templates/base.html:56
+#: templates/base.html:57
 msgid "<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier."
 msgstr "<strong>Conclude.</strong> Pick the fault, then the action. A silent probe (invalid channel) is always checked first."
 
 # | msgid "<strong>Gardez vos étoiles.</strong> Sans compte, elles restent
 # dans ce navigateur. Avec un compte, elles vous suivent sur tous vos
 # appareils."
-#: templates/base.html:57
+#: templates/base.html:58
 msgid "<strong>Gardez vos étoiles.</strong> Elles sont enregistrées dans votre compte et vous suivent sur tous vos appareils."
 msgstr "<strong>Keep your stars.</strong> They are saved in your account and follow you on all your devices."
 
-#: templates/base.html:59
+#: templates/base.html:60
 msgid "C'est parti"
 msgstr "Let's go"

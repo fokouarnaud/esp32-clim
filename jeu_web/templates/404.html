@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load i18n %}
+{% block titre %}{% translate "Page introuvable" %} · {% translate "Enquêtes au capillaire" %}{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block contenu %}
+<section class="erreur" aria-labelledby="titre-erreur">
+  <div class="erreur-texte">
+    <p class="erreur-code">{% translate "Erreur 404" %}</p>
+    <h1 id="titre-erreur">{% translate "Page introuvable" %}</h1>
+    <p>{% blocktranslate with adresse=request_path %}L'adresse <code>{{ adresse }}</code> ne mène à aucune page du jeu. Elle a peut-être été mal saisie, ou la page a été déplacée.{% endblocktranslate %}</p>
+    <div class="accueil-actions">
+      <a class="bouton bouton-principal" href="{% url 'accueil' %}">{% translate "Retour à l'accueil" %}</a>
+      {% if user.is_authenticated %}<a class="bouton" href="{% url 'carte' %}">{% translate "Reprendre le jeu" %}</a>{% endif %}
+    </div>
+  </div>
+  <figure class="erreur-scene">
+    <svg class="erreur-figure" viewBox="0 0 360 250" aria-hidden="true" focusable="false">
+      <ellipse class="ef-ombre" cx="196" cy="236" rx="150" ry="8"/>
+      <rect class="ef-tube" x="246" y="200" width="108" height="16" rx="8"/>
+      <path class="ef-trait" d="M262 204H346"/>
+      <rect class="ef-valve" x="293" y="180" width="16" height="22" rx="3"/>
+      <rect class="ef-bouchon" x="290" y="172" width="22" height="10" rx="3"/>
+      <path class="ef-flexible-bord" d="M120 188C120 232 206 240 236 192"/>
+      <path class="ef-flexible" d="M120 188C120 232 206 240 236 192"/>
+      <path class="ef-flexible-fil" d="M120 188C120 232 206 240 236 192"/>
+      <g transform="rotate(-38 241 184)"><rect class="ef-raccord" x="233" y="170" width="17" height="22" rx="3"/><path class="ef-trait" d="M236 176H247M236 181H247M236 186H247"/></g>
+      <path class="ef-pointilles" d="M256 168Q272 158 288 168"/>
+      <rect class="ef-tige" x="112" y="172" width="16" height="18" rx="2"/>
+      <circle class="ef-lunette" cx="120" cy="104" r="72"/>
+      <circle class="ef-cadran" cx="120" cy="104" r="63"/>
+      <path class="ef-vide" d="M80.4 143.6A56 56 0 0 1 64.2 108.4"/>
+      <path class="ef-graduation" d="M70.5 134.3L74 132.2M64.8 121.9L68.6 120.7M62.7 94.9L66.7 95.6M66.4 81.8L70.1 83.3M82.3 59.9L84.9 62.9M93.7 52.3L95.5 55.9M120 46L120 50M133.5 47.6L132.6 51.5M157.7 59.9L155.1 62.9M166.9 69.9L163.7 72.3M177.3 94.9L173.3 95.6M177.8 108.6L173.8 108.2M169.5 134.3L166 132.2M161 145L158.2 142.2"/>
+      <path class="ef-graduation-maj" d="M79 145L84.6 139.4M62.2 108.6L70.2 107.9M73.1 69.9L79.5 74.6M106.5 47.6L108.3 55.4M146.3 52.3L142.7 59.4M173.6 81.8L166.2 84.9M175.2 121.9L167.6 119.5"/>
+      <text class="ef-zero" x="78.1" y="110.3">0</text>
+      <text class="ef-sigle" x="120" y="134">BP</text>
+      <g class="ef-aiguille" style="--depart: 116deg"><path d="M120.8 95L81.5 135.9"/></g>
+      <circle class="ef-moyeu" cx="120" cy="104" r="6"/>
+      <circle class="ef-vis" cx="120" cy="104" r="1.6"/>
+    </svg>
+    <figcaption class="erreur-legende">{% translate "Comme un flexible de manifold raccordé à aucune valve : ce lien ne mène nulle part." %}</figcaption>
+  </figure>
+</section>
+{% endblock %}
