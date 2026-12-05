@@ -271,11 +271,7 @@ svg[data-front-visible] .jeu-serpentin-givre { stroke-opacity: 0; } /* le givre 
 .jeu-liquide-seg { fill: none; stroke: var(--t-froid); stroke-opacity: .95; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .legende-trait .jeu-liquide-seg { stroke-width: 4.8; }
 .jeu-flux[data-phase="vapeur-froide"] { stroke: var(--t-glace); stroke-dasharray: 0.1 6; stroke-width: 1.8; --pas: 6.1px; }
-@media (prefers-reduced-motion: no-preference) {
-  .jeu-flux { animation: flux 1.2s linear infinite; }
-  svg[data-alimentation="sous_tension"] .jeu-flux { animation-duration: 3.6s; }
-}
-@keyframes flux { to { stroke-dashoffset: calc(-1 * var(--pas)); } }
+/* défilement des pointillés : horloge de jeu.js (--pas = longueur d'un motif), pas d'animation CSS continue */
 
 /* Légende sous la figure */
 .legende-boite { margin: 8px 8px 0; border-top: 1px solid var(--anatomy-faint); }

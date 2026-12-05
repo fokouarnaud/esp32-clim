@@ -206,14 +206,32 @@
     if (porte) porte.style.transform = voit("PORTE") && etat.porte_ouverte ? "translate(10px, 6px)" : "";
   }
 
-  // hélices : défilement des vues précalculées, arrêtées si le ventilateur est HS
+  // ---------------------------------------------------------------- horloge de la figure
+  // Flux pointillés et hélices avancent ensemble, ~12 fois par seconde : la figure (≈ 800 tracés) n'est
+  // redessinée qu'une fois par pas. Une animation CSS continue la redessinait 60 fois par seconde et
+  // occupait tout le fil principal d'un téléphone d'entrée de gamme : le défilement ne suivait plus le doigt.
+  // Pause pendant un geste (toucher, défilement), hors de l'écran, onglet caché ou animations réduites.
+  const IMAGE_MS = 80;
+  const PERIODE_FLUX_MS = 1200;  // un motif de pointillés parcouru en 1,2 s (3,6 s en sous-tension)
+  const CALME_MS = 250;          // reprise 250 ms après la fin du geste
   const ventilos = [...svg.querySelectorAll("[data-ventilateur]")].map((el) => ({ el, vue: 0 }));
-  let visible = true, dernier = 0;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(svg);
-  const tourner = (temps) => {
-    requestAnimationFrame(tourner);
-    if (!visible || reduit() || temps - dernier < 45) return;
-    dernier = temps;
+  const pasDe = new WeakMap();
+  const pas = (el) => {  // longueur d'un motif (--pas du CSS), relue seulement si la phase change
+    const phase = el.dataset.phase || "";
+    let c = pasDe.get(el);
+    if (!c || c.phase !== phase) { c = { phase, v: parseFloat(getComputedStyle(el).getPropertyValue("--pas")) || 9 }; pasDe.set(el, c); }
+    return c.v;
+  };
+  let visible = false, doigt = false, geste = false, attente = 0, finGeste = 0;
+  const actif = () => visible && !doigt && !geste && !document.hidden && !reduit();
+  const image = (temps) => {
+    attente = 0;
+    if (!actif()) return;
+    const lent = svg.dataset.alimentation === "sous_tension" ? 3 : 1;
+    for (const el of document.querySelectorAll(".jeu-flux")) {
+      const periode = PERIODE_FLUX_MS * (svg.contains(el) ? lent : 1);
+      el.style.strokeDashoffset = (-((temps / periode) % 1) * pas(el)).toFixed(2);
+    }
     for (const v of ventilos) {
       const code = v.el.dataset.ventilateur;
       if (voit(code) && etat.ventilateurs[code] === "arret") continue;
@@ -222,8 +240,23 @@
       v.vue = (v.vue + 1) % vues.length;
       vues[v.vue].removeAttribute("hidden");
     }
+    attente = setTimeout(() => requestAnimationFrame(image), IMAGE_MS);
   };
-  requestAnimationFrame(tourner);
+  const relancer = () => { if (!attente && actif()) attente = setTimeout(() => requestAnimationFrame(image), 0); };
+  const pendantGeste = () => {
+    geste = true;
+    clearTimeout(finGeste);
+    finGeste = setTimeout(() => { geste = false; relancer(); }, CALME_MS);
+  };
+  // doigt posé : pause jusqu'à ce qu'il se lève, même immobile (le glissé peut commencer à tout instant)
+  addEventListener("touchstart", () => { doigt = true; }, { passive: true });
+  const leve = (ev) => { if (!ev.touches.length) { doigt = false; pendantGeste(); } };
+  addEventListener("touchend", leve, { passive: true });
+  addEventListener("touchcancel", leve, { passive: true });
+  addEventListener("scroll", pendantGeste, { passive: true });
+  document.addEventListener("visibilitychange", relancer);
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", relancer);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; relancer(); }).observe(svg);
 
   const legende = scene?.querySelector(".scene-legende");
   const annoncer = (txt) => { const l = document.getElementById("annonce"); if (l) l.textContent = txt; };
