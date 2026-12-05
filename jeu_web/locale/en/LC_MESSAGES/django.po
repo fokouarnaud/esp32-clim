@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 05:31+0100\n"
+"POT-Creation-Date: 2026-12-05 05:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,7 +398,7 @@ msgstr "Look: %(organe)s"
 msgid "Examen : manche %(i)s sur %(n)s"
 msgstr "Exam: round %(i)s of %(n)s"
 
-#: enquetes/presentation.py:205 enquetes/textes.py:121
+#: enquetes/presentation.py:205 enquetes/textes.py:122
 msgid "Aucune intervention : fonctionnement normal"
 msgstr "No work needed: normal operation"
 
@@ -789,7 +789,7 @@ msgstr "↓ below normal"
 msgid "= normal"
 msgstr "= normal"
 
-#: enquetes/textes.py:33 enquetes/textes.py:74
+#: enquetes/textes.py:33 enquetes/textes.py:75
 msgid "invalide"
 msgstr "invalid"
 
@@ -898,100 +898,104 @@ msgid "Liquide restant dans l'évaporateur (plus le trait est épais, plus il y 
 msgstr "Liquid left in the evaporator (the thicker the line, the more liquid)"
 
 #: enquetes/textes.py:46
+msgid "Vapeur sèche surchauffée (évaporateur, après le front : ne produit plus de froid)"
+msgstr "Dry superheated vapour (evaporator, past the front: no longer produces cold)"
+
+#: enquetes/textes.py:47
 msgid "Vapeur froide (aspiration)"
 msgstr "Cold vapour (suction)"
 
-#: enquetes/textes.py:101
+#: enquetes/textes.py:102
 msgid "Fonctionnement normal"
 msgstr "Normal operation"
 
-#: enquetes/textes.py:103
+#: enquetes/textes.py:104
 #, python-format
 msgid "%(code)s : %(libelle)s"
 msgstr "%(code)s: %(libelle)s"
 
-#: enquetes/textes.py:110
+#: enquetes/textes.py:111
 #, python-format
 msgid "%(a)s ou %(b)s ?"
 msgstr "%(a)s or %(b)s?"
 
-#: enquetes/textes.py:111
+#: enquetes/textes.py:112
 msgid "Examen"
 msgstr "Exam"
 
-#: enquetes/textes.py:111
+#: enquetes/textes.py:112
 msgid "Le cycle sain : Tsat, SH, SC"
 msgstr "The healthy cycle: Tsat, SH, SC"
 
-#: enquetes/textes.py:130
+#: enquetes/textes.py:131
 #, python-format
 msgid "À l'entrée : environ %(liquide)s %% de liquide et %(vapeur)s %% de vapeur."
 msgstr "At the inlet: about %(liquide)s %% liquid and %(vapeur)s %% vapour."
 
-#: enquetes/textes.py:133
+#: enquetes/textes.py:134
 #, python-format
 msgid "Du liquide ressort encore à la sortie (%(liquide)s %%)."
 msgstr "Liquid still leaves at the outlet (%(liquide)s %%)."
 
-#: enquetes/textes.py:135
+#: enquetes/textes.py:136
 #, python-format
 msgid "Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, vapeur surchauffée."
 msgstr "The last liquid boils off at %(front)s %% of the coil; after that, superheated vapour."
 
-#: enquetes/textes.py:145
+#: enquetes/textes.py:146
 #, python-format
 msgid "Serpentin givré sur les %(front)s premiers %% seulement (là où le liquide bout) ; le reste est sec."
 msgstr "Coil frosted on the first %(front)s %% only (where the liquid boils); the rest is dry."
 
-#: enquetes/textes.py:148
+#: enquetes/textes.py:149
 msgid "Ailettes prises en glace sur toute la hauteur."
 msgstr "Fins iced up over the whole height."
 
-#: enquetes/textes.py:149
+#: enquetes/textes.py:150
 msgid "Voile de givre léger et régulier sur les ailettes."
 msgstr "Light, even film of frost on the fins."
 
-#: enquetes/textes.py:152
+#: enquetes/textes.py:153
 msgid "Le filtre est couvert de givre."
 msgstr "The drier is covered in frost."
 
-#: enquetes/textes.py:152
+#: enquetes/textes.py:153
 msgid "Givre épais sur toute la ligne."
 msgstr "Thick frost along the whole line."
 
-#: enquetes/textes.py:154
+#: enquetes/textes.py:155
 msgid "Traces d'huile grasses aux brasures."
 msgstr "Greasy oil marks at the brazed joints."
 
-#: enquetes/textes.py:156
+#: enquetes/textes.py:157
 msgid "L'hélice est immobile."
 msgstr "The fan blade is not turning."
 
-#: enquetes/textes.py:156
+#: enquetes/textes.py:157
 msgid "L'hélice tourne normalement."
 msgstr "The fan blade turns normally."
 
-#: enquetes/textes.py:158
+#: enquetes/textes.py:159
 msgid "Ailettes bouchées par la poussière et les peluches."
 msgstr "Fins clogged with dust and lint."
 
-#: enquetes/textes.py:160
+#: enquetes/textes.py:161
 msgid "La porte n'est pas plaquée : le joint laisse passer l'air."
 msgstr "The door does not seal: air leaks past the gasket."
 
-#: enquetes/textes.py:161
+#: enquetes/textes.py:162
 msgid "Porte fermée, joint plaqué."
 msgstr "Door closed, gasket sealing."
 
-#: enquetes/textes.py:163
+#: enquetes/textes.py:164
 msgid "Le compresseur grogne et peine à démarrer, l'éclairage du local baisse."
 msgstr "The compressor hums and struggles to start, the room lights dim."
 
-#: enquetes/textes.py:165
+#: enquetes/textes.py:166
 msgid "Le connecteur du transmetteur BP pend, débranché."
 msgstr "The LP transducer connector is hanging loose, unplugged."
 
-#: enquetes/textes.py:166
+#: enquetes/textes.py:167
 msgid "Rien d'anormal à l'œil."
 msgstr "Nothing abnormal to the eye."
 

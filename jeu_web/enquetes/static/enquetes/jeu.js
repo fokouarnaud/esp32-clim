@@ -175,32 +175,31 @@
     });
     svg.querySelectorAll("[data-organe-givre]").forEach((g) => {
       const code = g.dataset.organeGivre;
-      g.dataset.niveau = voit(code) ? etat.givre[code] || "aucun" : "aucun";
+      // givre de l'évaporateur : partie de la zone liquide / vapeur, toujours dessiné (filtre, aspiration : indices)
+      g.dataset.niveau = code === "EVA" || voit(code) ? etat.givre[code] || "aucun" : "aucun";
     });
     svg.querySelectorAll("[data-organe-huile]").forEach((g) => {
       g.toggleAttribute("data-visible", voit(g.dataset.organeHuile) && etat.huile.includes(g.dataset.organeHuile));
     });
     if (voit("CDS") && etat.encrasse) svg.dataset.encrasse = etat.encrasse; else delete svg.dataset.encrasse;
     if (voit("ASP") && etat.sondes_debranchees.length) svg.dataset.sondeDebranchee = etat.sondes_debranchees[0]; else delete svg.dataset.sondeDebranchee;
-    svg.toggleAttribute("data-front-visible", voit("EVA"));
-    svg.querySelectorAll(".jeu-front, .jeu-serpentin-givre").forEach((p) => { p.removeAttribute("pathLength"); couper(p, 0, etat.front_evaporation); });
-    // serpentin : ébullition jusqu'au front, vapeur surchauffée ensuite ; neutre tant que l'évaporateur
-    // n'a pas été regardé (sinon la figure donnerait la réponse)
+    // zone liquide / vapeur du serpentin : toujours dessinée, à tous les niveaux (trait épais à l'entrée côté
+    // capillaire, de plus en plus fin vers l'aspiration, puis vapeur surchauffée après le front d'évaporation).
+    // Le givre et les teintes au toucher restent des indices à ouvrir.
     const ebullition = svg.querySelector(".jeu-flux-serpentin");
     const surchauffe = svg.querySelector(".jeu-flux-surchauffe");
-    if (ebullition && surchauffe) {
-      if (voit("EVA")) {
-        ebullition.dataset.phase = "evaporation";
-        couper(ebullition, 0, etat.front_evaporation);
-        if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
-        couper(surchauffe, etat.front_evaporation, 1);
-        liquide(true);
-      } else {
-        liquide(false);
-        ebullition.dataset.phase = "masque";
-        couper(ebullition, 0, 1);
-        surchauffe.setAttribute("d", "");
-      }
+    if (!svg.hasAttribute("data-front-visible")) {  // tracés calculés une fois : ils ne dépendent que du cas joué
+      svg.toggleAttribute("data-front-visible", true);
+      svg.querySelectorAll(".jeu-front, .jeu-serpentin-givre").forEach((p) => { p.removeAttribute("pathLength"); couper(p, 0, etat.front_evaporation); });
+    }
+    if (ebullition && surchauffe && !ebullition.dataset.dessine) {
+      ebullition.dataset.dessine = "";
+      ebullition.dataset.phase = "evaporation";
+      couper(ebullition, 0, etat.front_evaporation);
+      if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
+      couper(surchauffe, etat.front_evaporation, 1);
+      surchauffe.dataset.phase = "vapeur-surchauffee";  // après le front : vapeur sèche qui se réchauffe
+      liquide(true);
     }
     svg.dataset.alimentation = voit("CMP") ? etat.alimentation : "normale";
     const porte = svg.querySelector("[data-porte]");
@@ -218,6 +217,8 @@
   // Le bouton « Animer la figure » permet de forcer l'animation, « Arrêter l'animation » de la couper.
   const IMAGE_MS = 80;
   const SONDE_MS = 1000;
+  const CHAUFFE_MS = 2000;
+  const ECHECS_MAX = 2;
   const FPS_MIN = 40;
   const PERIODE_FLUX_MS = 1200;  // un motif de pointillés parcouru en 1,2 s (3,6 s en sous-tension)
   const CALME_MS = 250;          // reprise 250 ms après la fin du geste
@@ -237,19 +238,26 @@
   let anime = true, sondee = false, choixManuel = false;
   const actif = () => anime && visible && !doigt && !geste && !document.hidden && !reduit();
   let majBouton = () => {};
-  /** Sonde : compte les images réellement produites pendant que la figure s'anime. */
+  /** Sonde : compte les images réellement produites pendant que la figure s'anime.
+   *  Mesure après la chauffe du chargement (premier affichage de la page, rastérisation initiale), et
+   *  ECHECS_MAX mesures lentes de suite avant de figer : un accroc isolé ne coupe pas l'animation. */
+  let echecs = 0;
   const sonder = () => {
     if (sondee || choixManuel) return;
     sondee = true;
-    let n = 0, t0 = 0;
-    const compter = (t) => {
-      if (!actif()) { sondee = false; return; }  // geste, onglet caché… : mesure à refaire plus tard
-      if (!t0) t0 = t;
-      n++;
-      if (t - t0 < SONDE_MS) { requestAnimationFrame(compter); return; }
-      if ((n - 1) * 1000 / (t - t0) < FPS_MIN && !choixManuel) { anime = false; majBouton(); }
-    };
-    requestAnimationFrame(compter);
+    setTimeout(() => {
+      let n = 0, t0 = 0;
+      const compter = (t) => {
+        if (!actif()) { sondee = false; return; }  // geste, onglet caché… : mesure à refaire plus tard
+        if (!t0) t0 = t;
+        n++;
+        if (t - t0 < SONDE_MS) { requestAnimationFrame(compter); return; }
+        if ((n - 1) * 1000 / (t - t0) >= FPS_MIN || choixManuel) return;  // l'appareil tient le budget
+        if (++echecs < ECHECS_MAX) { sondee = false; sonder(); return; }  // nouvelle mesure
+        anime = false; majBouton();
+      };
+      if (actif()) requestAnimationFrame(compter); else sondee = false;
+    }, echecs ? 0 : CHAUFFE_MS);
   };
   const image = (temps) => {
     attente = 0;

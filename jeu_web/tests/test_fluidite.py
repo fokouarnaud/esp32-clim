@@ -64,3 +64,13 @@ def test_la_boucle_d_animation_n_alloue_pas(  ):
 
 def test_la_figure_a_son_propre_calque():
     assert re.search(r"\.scene-figure \{[^}]*contain: layout paint", CSS)
+
+
+def test_la_sonde_ignore_la_chauffe_du_chargement_et_confirme_avant_de_figer():
+    """Infinix X6525D, 05/12/2026 : animée, la figure tient 58-60 images/s une fois la page affichée ; la sonde
+    lancée pendant le chargement en voyait moins de 40 et la figeait à tort. On attend CHAUFFE_MS, et il faut
+    ECHECS_MAX mesures lentes de suite pour figer."""
+    chauffe = re.search(r"const CHAUFFE_MS = (\d+);", JS)
+    echecs = re.search(r"const ECHECS_MAX = (\d+);", JS)
+    assert chauffe and int(chauffe.group(1)) >= 1500
+    assert echecs and int(echecs.group(1)) >= 2

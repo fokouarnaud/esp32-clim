@@ -250,3 +250,57 @@ def test_n0_montre_l_armoire_saine_en_entier_les_autres_niveaux_masquent(client)
     client.post(reverse("examen"))
     ex = Manche.objects.latest("debut")
     assert _donnees_figure(client.get(reverse("manche", args=[ex.pk])).content.decode())["tout_visible"] is False
+
+
+def test_la_zone_liquide_vapeur_de_l_evaporateur_se_voit_a_tous_les_niveaux():
+    """Décision du 05/12/2026 : le profil liquide/vapeur du serpentin (trait épais à l'entrée côté capillaire,
+    de plus en plus fin vers l'aspiration, front d'évaporation) est toujours dessiné, en N0 comme en N1-N10,
+    paires et examen. Seuls le givre et les teintes restent des indices à ouvrir."""
+    from pathlib import Path
+    js = (Path(__file__).resolve().parent.parent / "enquetes" / "static" / "enquetes" / "jeu.js").read_text(encoding="utf-8")
+    corps = js[js.index("function maj()"):js.index("// ---------------------------------------------------------------- horloge")]
+    assert "liquide(false)" not in corps and "liquide(true)" in corps
+    assert 'data-front-visible", voit("EVA")' not in corps
+    assert 'dataset.phase = "masque"' not in corps
+
+
+def test_apres_le_front_la_vapeur_seche_surchauffee_se_distingue_et_le_givre_de_l_evaporateur_se_voit():
+    """N1 (fuite) doit ressembler à une fuite sans ouvrir d'indice : givre à l'entrée seulement, liquide sur
+    quelques centimètres, puis vapeur sèche surchauffée (pointillés tièdes, pas bleus) sur le reste du serpentin."""
+    from pathlib import Path
+    from enquetes.textes import PHASES
+    base = Path(__file__).resolve().parent.parent / "enquetes" / "static" / "enquetes"
+    js = (base / "jeu.js").read_text(encoding="utf-8")
+    css = (base / "jeu.css").read_text(encoding="utf-8")
+    assert 'surchauffe.dataset.phase = "vapeur-surchauffee"' in js
+    assert re.search(r'\.jeu-flux\[data-phase="vapeur-surchauffee"\] \{[^}]*stroke: var\(--eva-surchauffe\)', css)
+    assert "vapeur-surchauffee" in PHASES
+    assert 'code === "EVA" || voit(code)' in js  # givre de l'évaporateur : toujours dessiné
+
+
+@pytest.mark.parametrize("code", ["N0", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10",
+                                  "P1", "P2", "P3", "P4", "P5", "EX"])
+def test_chaque_niveau_montre_l_evaporateur_de_son_propre_cas(client, code):
+    """N1-N10, paires et examen : la figure (front d'évaporation, profil liquide/vapeur, givre) est celle du
+    cas réellement tiré pour la manche, jamais un état fixe."""
+    import datetime
+    from enquetes.logique.etat_figure import etat_figure
+    from enquetes.logique.modele import NIVEAUX
+    from enquetes.presentation import profil_titre
+    from enquetes.services import enquete
+    u = get_user_model().objects.get(username="eleve")
+    for n in NIVEAUX:
+        ResultatNiveau.objects.create(utilisateur=u, niveau_code=n.code, meilleures_etoiles=3, tentatives=1,
+                                      derniere_date=datetime.date.today())
+    for _ in range(4):  # plusieurs tirages : paires et examen changent de cas
+        if code == "EX":
+            client.post(reverse("examen"))
+            m = Manche.objects.latest("debut")
+        else:
+            m = jouer(client, code)
+        cas = enquete(m).tiree.scenario_code
+        figure = _donnees_figure(client.get(reverse("manche", args=[m.pk])).content.decode())
+        attendu = etat_figure(cas)
+        assert figure["etat"]["front_evaporation"] == attendu["front_evaporation"], (code, cas)
+        assert figure["etat"]["givre"]["EVA"] == attendu["givre"]["EVA"], (code, cas)
+        assert figure["titre"] == pytest.approx(profil_titre(attendu)), (code, cas)

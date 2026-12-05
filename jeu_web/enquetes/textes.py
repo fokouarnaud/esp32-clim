@@ -43,6 +43,7 @@ FAMILLES = {"mesure": gettext_lazy("Mesures"), "toucher": gettext_lazy("Toucher"
 PHASES = {"vapeur-chaude": gettext_lazy("Vapeur chaude (refoulement)"), "liquide": gettext_lazy("Liquide (condenseur, filtre)"),
           "detente": gettext_lazy("Détente (capillaire)"), "evaporation": gettext_lazy("Ébullition (évaporateur)"),
           "liquide-evap": gettext_lazy("Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a de liquide)"),
+          "vapeur-surchauffee": gettext_lazy("Vapeur sèche surchauffée (évaporateur, après le front : ne produit plus de froid)"),
           "vapeur-froide": gettext_lazy("Vapeur froide (aspiration)")}
 VOIES_MANIFOLD = {"P_BP": "BP", "P_HP": "HP"}
 
