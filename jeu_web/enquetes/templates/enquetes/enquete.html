@@ -45,7 +45,7 @@
           </label>
           {% endfor %}
         </div>
-        <p class="champ-aide">{% translate "Un nombre par case, la virgule est acceptée (exemple : -12,5)." %}</p>
+        <p class="champ-aide">{% translate "Un nombre par case, la virgule est acceptée (exemple : -12,5)." %}{% if atelier.comparer %} {% translate "Si une mesure nécessaire est invalide, écrivez « invalide »." %}{% endif %}</p>
         {% if atelier.comparer %}
         <h2 class="conclusion-titre">{% translate "Comparez à la mise en service" %}</h2>
         <fieldset class="tournee">

@@ -89,8 +89,14 @@ def valider_regles(r: dict) -> list[str]:
     if not (isinstance(n, list) and n and set(n) <= set(_PAR_CODE)):
         e.append("atelier.niveaux_tournee : liste non vide de niveaux exigée")
     c = a.get("comparer")
-    if not (isinstance(c, list) and c and set(c) <= set(GRANDEURS)):
-        e.append("atelier.comparer : liste non vide de grandeurs exigée")
+    if not (isinstance(c, dict) and c and set(c) <= set(_PAR_CODE)
+            and all(isinstance(g, list) and g and set(g) <= set(GRANDEURS) for g in c.values())):
+        e.append("atelier.comparer : par niveau, une liste non vide de grandeurs exigée")
+    gn = a.get("gestes_niveau", {})
+    if not (isinstance(gn, dict) and set(gn) <= set(_PAR_CODE) and all(
+            isinstance(g, dict) and set(g) <= {"toucher", "regarder"}
+            and all(isinstance(o, list) and set(o) <= set(ORGANES_TERRAIN) for o in g.values()) for g in gn.values())):
+        e.append("atelier.gestes_niveau : organes à toucher / regarder par niveau exigés")
     return e
 
 

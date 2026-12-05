@@ -78,7 +78,7 @@ def test_jouer_un_niveau_verrouille_est_refuse(client):
 
 
 def test_jouer_cree_une_manche_et_affiche_l_enquete(client):
-    m = jouer(client, "N2")
+    m = jouer(client, "P1")
     r = client.get(reverse("manche", args=[m.pk]))
     html = r.content.decode()
     assert r.status_code == 200 and "100 / 100" in html and 'data-organe="EVA"' in html
@@ -101,7 +101,7 @@ def test_une_manche_n_est_visible_que_par_son_joueur(client):
 
 
 def test_ouvrir_un_indice_debite_et_renvoie_un_fragment_htmx(client):
-    m = jouer(client, "N2")
+    m = jouer(client, "P1")
     r = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}, **HTMX)
     html = r.content.decode()
     assert r.status_code == 200 and "<html" not in html
@@ -111,31 +111,33 @@ def test_ouvrir_un_indice_debite_et_renvoie_un_fragment_htmx(client):
 
 
 def test_un_indice_invalide_est_refuse(client):
-    m = jouer(client, "N2")
+    m = jouer(client, "P1")
     assert client.post(reverse("indice", args=[m.pk]), {"famille": "magie", "cible": "SC"}).status_code == 400
     assert client.post(reverse("indice", args=[m.pk]), {"famille": "toucher", "cible": "XYZ"}).status_code == 400
 
 
 def test_sans_htmx_ouvrir_un_indice_revient_a_la_page(client):
-    m = jouer(client, "N2")
+    m = jouer(client, "P1")
     r = client.post(reverse("indice", args=[m.pk]), {"famille": "toucher", "cible": "FDS"})
     assert r.status_code == 302 and r["Location"].startswith(reverse("manche", args=[m.pk]))
 
 
 def test_repondre_note_enregistre_et_montre_la_fiche(client):
-    m = jouer(client, "N2")
+    m = jouer(client, "P1")
     client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"})
-    r = client.post(reverse("reponse", args=[m.pk]), {"defaut": "F2", "action": donnees.defaut("F2")["actions_depannage"][0]})
+    from enquetes.services import enquete
+    cas = enquete(m).tiree.diagnostic_attendu  # P1 : F1 ou F6 selon la graine
+    r = client.post(reverse("reponse", args=[m.pk]), {"defaut": cas, "action": donnees.defaut(cas)["actions_depannage"][0]})
     assert r.status_code == 302 and r["Location"] == reverse("resultat", args=[m.pk])
     m.refresh_from_db()
-    assert m.etoiles == 3 and m.defaut_choisi == "F2" and m.fin is not None
+    assert m.etoiles == 3 and m.defaut_choisi == cas and m.fin is not None
     html = client.get(reverse("resultat", args=[m.pk])).content.decode()
     assert "Bien vu" in html and "Comment trancher" in html
-    assert ResultatNiveau.objects.get(niveau_code="N2").meilleures_etoiles == 3
+    assert ResultatNiveau.objects.get(niveau_code="P1").meilleures_etoiles == 3
     # une manche close ne se rejoue pas
     client.post(reverse("reponse", args=[m.pk]), {"defaut": "F3", "action": "x"})
     m.refresh_from_db()
-    assert m.defaut_choisi == "F2"
+    assert m.defaut_choisi == cas
 
 
 def test_reponse_incomplete_refusee(client):

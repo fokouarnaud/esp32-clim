@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:57+0100\n"
+"POT-Creation-Date: 2026-12-05 14:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -422,108 +422,168 @@ msgstr "Clamp at the evaporator outlet (suction)"
 msgid "Pince sur la ligne liquide (sortie du filtre)"
 msgstr "Clamp on the liquid line (filter-drier outlet)"
 
+# | msgid "Sonde sur la ligne liquide (sortie du filtre)"
+# | msgid "Pince sur la ligne liquide (sortie du filtre)"
 #: enquetes/presentation.py:202
+msgid "Pince sur le refoulement (sortie du compresseur)"
+msgstr "Clamp on the discharge line (compressor outlet)"
+
+#: enquetes/presentation.py:203
+msgid "Thermomètre à l'entrée d'air du condenseur"
+msgstr "Thermometer at the condenser air inlet"
+
+# | msgid "Température enceinte"
+#: enquetes/presentation.py:204
+msgid "Thermomètre dans l'enceinte"
+msgstr "Thermometer inside the cabinet"
+
+#: enquetes/presentation.py:205
 msgid "Pince ampèremétrique sur le compresseur"
 msgstr "Clamp meter on the compressor"
 
-#: enquetes/presentation.py:206 enquetes/textes.py:27
+# | msgid "Pince ampèremétrique sur le compresseur"
+#: enquetes/presentation.py:206
+msgid "Pince ampèremétrique sur le ventilateur évaporateur"
+msgstr "Clamp meter on the evaporator fan"
+
+#: enquetes/presentation.py:207
+msgid "Multimètre sur l'alimentation (tension secteur)"
+msgstr "Multimeter on the power supply (mains voltage)"
+
+#: enquetes/presentation.py:211 enquetes/textes.py:27
 msgid "Tsat évaporation"
 msgstr "Evaporating Tsat"
 
-#: enquetes/presentation.py:206 enquetes/textes.py:27
+#: enquetes/presentation.py:211 enquetes/textes.py:27
 msgid "Tsat condensation"
 msgstr "Condensing Tsat"
 
 # | msgid "Surchauffe"
-#: enquetes/presentation.py:207
+#: enquetes/presentation.py:212
 msgid "Surchauffe SH"
 msgstr "Superheat SH"
 
 # | msgid "Sous-refroidissement"
-#: enquetes/presentation.py:207
+#: enquetes/presentation.py:212
 msgid "Sous-refroidissement SC"
 msgstr "Subcooling SC"
 
 # | msgid "Côté BP : point de rosée"
-#: enquetes/presentation.py:211
+#: enquetes/presentation.py:216
 msgid "Point de rosée"
 msgstr "Dew point"
 
 # | msgid "Côté HP : point de bulle"
-#: enquetes/presentation.py:211
+#: enquetes/presentation.py:216
 msgid "Point de bulle"
 msgstr "Bubble point"
 
-#: enquetes/presentation.py:216
+#: enquetes/presentation.py:221
 msgid "Pas de givre"
 msgstr "No frost"
 
 # | msgid "Voile de givre léger et régulier sur les ailettes."
-#: enquetes/presentation.py:216
+#: enquetes/presentation.py:221
 msgid "Voile de givre léger et régulier"
 msgstr "Light, even film of frost"
 
-#: enquetes/presentation.py:217
+#: enquetes/presentation.py:222
 msgid "Givre au début du serpentin seulement"
 msgstr "Frost on the start of the coil only"
 
-#: enquetes/presentation.py:217
+#: enquetes/presentation.py:222
 msgid "Pris en glace"
 msgstr "Iced up"
 
+#: enquetes/presentation.py:224
+msgid "Ailettes propres"
+msgstr "Clean fins"
+
+# | msgid "Ailettes bouchées par la poussière et les peluches."
+#: enquetes/presentation.py:224
+msgid "Ailettes encrassées (poussière, peluches)"
+msgstr "Fins clogged (dust, lint)"
+
+# | msgid "Porte fermée, joint plaqué."
+#: enquetes/presentation.py:226
+msgid "Porte fermée, joint plaqué"
+msgstr "Door closed, gasket sealing"
+
+# | msgid "La porte n'est pas plaquée : le joint laisse passer l'air."
+#: enquetes/presentation.py:226
+msgid "Porte mal fermée, le joint laisse passer l'air"
+msgstr "Door not closed properly, air leaks past the gasket"
+
 # | msgid "L'hélice tourne normalement."
-#: enquetes/presentation.py:218
+#: enquetes/presentation.py:227
 msgid "L'hélice tourne"
 msgstr "The fan is turning"
 
 # | msgid "L'hélice est immobile."
-#: enquetes/presentation.py:218
+#: enquetes/presentation.py:227
 msgid "L'hélice est arrêtée"
 msgstr "The fan is stopped"
 
-#: enquetes/presentation.py:279
+#: enquetes/presentation.py:271 enquetes/textes.py:37
+msgid "↑ haut"
+msgstr "↑ high"
+
+#: enquetes/presentation.py:271 enquetes/textes.py:33
+msgid "= normal"
+msgstr "= normal"
+
+#: enquetes/presentation.py:271 enquetes/textes.py:37
+msgid "↓ bas"
+msgstr "↓ low"
+
+# | msgid "invalide"
+#: enquetes/presentation.py:271
+msgid "✕ voie invalide"
+msgstr "✕ invalid channel"
+
+#: enquetes/presentation.py:293
 #, python-format
 msgid "Mesure %(voie)s au manifold : %(valeur)s. Appli P/T : %(fluide)s, %(cote)s, pression relative → %(nom)s = %(tsat)s °C."
 msgstr "%(voie)s reading on the gauge manifold: %(valeur)s. P/T app: %(fluide)s, %(cote)s, gauge pressure → %(nom)s = %(tsat)s °C."
 
 # | msgid "Vous avez répondu %(cas)s."
-#: enquetes/presentation.py:284 enquetes/presentation.py:317
+#: enquetes/presentation.py:298 enquetes/presentation.py:331
 #, python-format
 msgid "Vous n'avez pas relevé %(voie)s."
 msgstr "You did not take the %(voie)s reading."
 
-#: enquetes/presentation.py:286
+#: enquetes/presentation.py:300
 #, python-format
 msgid "L'appli n'a pas été consultée en %(fluide)s au %(cote)s à cette pression."
 msgstr "The app was not checked for %(fluide)s at the %(cote)s at this pressure."
 
 # | msgid "Évaporateur"
-#: enquetes/presentation.py:295
+#: enquetes/presentation.py:309
 #, python-format
 msgid "Évaporateur, BP %(p)s bar"
 msgstr "Evaporator, low side %(p)s bar"
 
-#: enquetes/presentation.py:296
+#: enquetes/presentation.py:310
 #, python-format
 msgid "Point de rosée : la dernière goutte vient de s'évaporer, 100 %% vapeur à Tsat évaporation = %(t)s °C."
 msgstr "Dew point: the last drop has just evaporated, 100 %% vapour at evaporating Tsat = %(t)s °C."
 
-#: enquetes/presentation.py:297
+#: enquetes/presentation.py:311
 #, python-format
 msgid "Ensuite la vapeur se réchauffe : surchauffe SH = %(sh)s °C à l'aspiration."
 msgstr "Then the vapour warms up: superheat SH = %(sh)s °C at the suction line."
 
-#: enquetes/presentation.py:298
+#: enquetes/presentation.py:312
 #, python-format
 msgid "Condenseur, HP %(p)s bar"
 msgstr "Condenser, high side %(p)s bar"
 
-#: enquetes/presentation.py:299
+#: enquetes/presentation.py:313
 #, python-format
 msgid "Point de bulle : la dernière bulle vient de disparaître, 100 %% liquide à Tsat condensation = %(t)s °C."
 msgstr "Bubble point: the last bubble has just disappeared, 100 %% liquid at condensing Tsat = %(t)s °C."
 
-#: enquetes/presentation.py:300
+#: enquetes/presentation.py:314
 #, python-format
 msgid "Ensuite le liquide se refroidit : sous-refroidissement SC = %(sc)s °C sur la ligne liquide."
 msgstr "Then the liquid cools down: subcooling SC = %(sc)s °C on the liquid line."
@@ -531,65 +591,73 @@ msgstr "Then the liquid cools down: subcooling SC = %(sc)s °C on the liquid lin
 # | msgid "SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C.
 # Quelques °C : tout le liquide a bouilli juste avant la sortie de
 # l'évaporateur."
-#: enquetes/presentation.py:310
+#: enquetes/presentation.py:324
 #, python-format
 msgid "SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C."
 msgstr "SH = T_ASP − evaporating Tsat = %(a)s − (%(b)s) = %(r)s °C."
 
 # | msgid "SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C. Quelques
 # °C : il reste une réserve de liquide au bas du condenseur."
-#: enquetes/presentation.py:312
+#: enquetes/presentation.py:326
 #, python-format
 msgid "SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C."
 msgstr "SC = condensing Tsat − T_LIQ = %(a)s − %(b)s = %(r)s °C."
 
-#: enquetes/presentation.py:320 enquetes/presentation.py:337
-#: enquetes/presentation.py:369
+#: enquetes/presentation.py:335
+msgid "Voie invalide : la mesure manque, aucune valeur ne peut être calculée. Réponse attendue : « invalide », puis chercher la sonde débranchée."
+msgstr "Invalid channel: the measurement is missing, no value can be calculated. Expected answer: \"invalid\", then look for the disconnected sensor."
+
+#: enquetes/presentation.py:340 enquetes/presentation.py:358
+#: enquetes/presentation.py:391
+msgid "non renseigné"
+msgstr "left blank"
+
+#: enquetes/presentation.py:344 enquetes/presentation.py:361
+#: enquetes/presentation.py:400
 msgid "Juste"
 msgstr "Correct"
 
-#: enquetes/presentation.py:320 enquetes/presentation.py:337
-#: enquetes/presentation.py:369
+#: enquetes/presentation.py:344 enquetes/presentation.py:361
+#: enquetes/presentation.py:400
 msgid "Faux"
 msgstr "Wrong"
 
-#: enquetes/presentation.py:321
+#: enquetes/presentation.py:345
 #, python-format
 msgid "Votre réponse : %(saisie)s · attendu : %(attendu)s"
 msgstr "Your answer: %(saisie)s · expected: %(attendu)s"
 
-#: enquetes/presentation.py:322 enquetes/presentation.py:334
-#: enquetes/presentation.py:367
-msgid "non renseigné"
-msgstr "left blank"
+#: enquetes/presentation.py:347 enquetes/textes.py:33 enquetes/textes.py:88
+msgid "invalide"
+msgstr "invalid"
 
-#: enquetes/presentation.py:326
+#: enquetes/presentation.py:350
 msgid "Toucher : la tournée des mains"
 msgstr "Touch: the hand check"
 
-#: enquetes/presentation.py:326
+#: enquetes/presentation.py:350
 msgid "Regarder : givre et ventilateurs"
 msgstr "Look: frost and fans"
 
-#: enquetes/presentation.py:331
+#: enquetes/presentation.py:355
 msgid "pas fait"
 msgstr "not done"
 
 # | msgid "Juste"
-#: enquetes/presentation.py:331 enquetes/presentation.py:363
+#: enquetes/presentation.py:355 enquetes/presentation.py:387
 msgid "juste"
 msgstr "correct"
 
-#: enquetes/presentation.py:331 enquetes/presentation.py:363
+#: enquetes/presentation.py:355 enquetes/presentation.py:387
 msgid "faux"
 msgstr "wrong"
 
-#: enquetes/presentation.py:332
+#: enquetes/presentation.py:356
 #, python-format
 msgid "%(organe)s : %(attendu)s (vous : %(saisie)s, %(etat)s)"
 msgstr "%(organe)s: %(attendu)s (you: %(saisie)s, %(etat)s)"
 
-#: enquetes/presentation.py:338
+#: enquetes/presentation.py:362
 msgid "Un relevé ne compte que si l'organe a été touché ou regardé sur la figure."
 msgstr "A reading only counts if the part was touched or looked at on the figure."
 
@@ -597,7 +665,7 @@ msgstr "A reading only counts if the part was touched or looked at on the figure
 # | msgid_plural "%(n)s étoiles sur 3"
 # | msgid "%(n)s compétence sur 6."
 # | msgid_plural "%(n)s compétences sur 6."
-#: enquetes/presentation.py:344
+#: enquetes/presentation.py:368
 #, python-format
 msgid "%(n)s compétence sur %(total)s."
 msgid_plural "%(n)s compétences sur %(total)s."
@@ -607,112 +675,124 @@ msgstr[1] "%(n)s skills out of %(total)s."
 # | msgid "SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C.
 # Quelques °C : tout le liquide a bouilli juste avant la sortie de
 # l'évaporateur."
-#: enquetes/presentation.py:349
+#: enquetes/presentation.py:373
 msgid "Quelques °C : tout le liquide a bouilli juste avant la sortie de l'évaporateur."
 msgstr "A few °C: all the liquid has boiled just before the evaporator outlet."
 
-#: enquetes/presentation.py:350
+#: enquetes/presentation.py:374
 msgid "SH élevé : le liquide a fini de bouillir tôt, le reste de l'évaporateur ne voit plus que de la vapeur qui se réchauffe."
 msgstr "High SH: the liquid finished boiling early, the rest of the evaporator only carries vapour that warms up."
 
-#: enquetes/presentation.py:351
+#: enquetes/presentation.py:375
 msgid "SH faible : du liquide bout jusqu'à la sortie de l'évaporateur, risque de retour de liquide au compresseur."
 msgstr "Low SH: liquid is still boiling at the evaporator outlet, risk of liquid flooding back to the compressor."
 
 # | msgid "SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C. Quelques
 # °C : il reste une réserve de liquide au bas du condenseur."
-#: enquetes/presentation.py:352
+#: enquetes/presentation.py:376
 msgid "Quelques °C : il reste une réserve de liquide au bas du condenseur."
 msgstr "A few °C: there is still a reserve of liquid at the bottom of the condenser."
 
-#: enquetes/presentation.py:353
+#: enquetes/presentation.py:377
 msgid "SC faible : plus de réserve de liquide au bas du condenseur, des bulles peuvent entrer dans le capillaire."
 msgstr "Low SC: no more liquid reserve at the bottom of the condenser, bubbles can enter the capillary."
 
-#: enquetes/presentation.py:354
+#: enquetes/presentation.py:378
 msgid "SC élevé : le liquide s'accumule dans le condenseur."
 msgstr "High SC: liquid is building up in the condenser."
 
-#: enquetes/presentation.py:363
+#: enquetes/presentation.py:387
 msgid "pas mesuré"
 msgstr "not measured"
 
 # | msgid "%(organe)s : %(attendu)s (vous : %(saisie)s, %(etat)s)"
-#: enquetes/presentation.py:364
+#: enquetes/presentation.py:388
 #, python-format
 msgid "%(grandeur)s : %(valeur)s contre %(sain)s → %(attendu)s (vous : %(saisie)s, %(etat)s)"
 msgstr "%(grandeur)s: %(valeur)s versus %(sain)s → %(attendu)s (you: %(saisie)s, %(etat)s)"
 
-#: enquetes/presentation.py:368
-msgid "Comparer à la mise en service"
-msgstr "Compare with commissioning"
-
-#: enquetes/presentation.py:370
+#: enquetes/presentation.py:392
 msgid "Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise en service dépasse l'écart toléré ; sinon elle est normale (=). On ne compare que ce qu'on a mesuré."
 msgstr "A quantity is up (↑) or down (↓) when its gap from the commissioning sheet exceeds the allowed gap; otherwise it is normal (=). Only what was measured can be compared."
 
-#: enquetes/presentation.py:392
+#: enquetes/presentation.py:394
+msgid "Approche condenseur = Tsat condensation − T_ACO (air qui entre dans le condenseur)."
+msgstr "Condenser approach = condensing Tsat − T_ACO (air entering the condenser)."
+
+#: enquetes/presentation.py:396
+msgid "Écart refoulement = T_REF − Tsat condensation (surchauffe des gaz de refoulement)."
+msgstr "Discharge gap = T_REF − condensing Tsat (superheat of the discharge gas)."
+
+#: enquetes/presentation.py:398
+msgid "Une grandeur calculée sur une voie invalide est elle-même invalide (✕) : on ne la compare pas, on cherche la sonde."
+msgstr "A quantity calculated from an invalid channel is itself invalid (✕): do not compare it, look for the sensor."
+
+#: enquetes/presentation.py:399
+msgid "Comparer à la mise en service"
+msgstr "Compare with commissioning"
+
+#: enquetes/presentation.py:423
 #, python-format
 msgid "Examen : manche %(i)s sur %(n)s"
 msgstr "Exam: round %(i)s of %(n)s"
 
-#: enquetes/presentation.py:394 enquetes/textes.py:135
+#: enquetes/presentation.py:425 enquetes/textes.py:135
 msgid "Aucune intervention : fonctionnement normal"
 msgstr "No work needed: normal operation"
 
-#: enquetes/presentation.py:419
+#: enquetes/presentation.py:450
 #, python-format
 msgid "Fiche : %(cas)s"
 msgstr "Fault sheet: %(cas)s"
 
-#: enquetes/presentation.py:421
+#: enquetes/presentation.py:452
 #, python-format
 msgid "Face à %(cas)s : %(critere)s"
 msgstr "Against %(cas)s: %(critere)s"
 
-#: enquetes/presentation.py:422
+#: enquetes/presentation.py:453
 #, python-format
 msgid "« %(affirmation)s »"
 msgstr "“%(affirmation)s”"
 
-#: enquetes/presentation.py:435
+#: enquetes/presentation.py:466
 msgid "Bonne action de dépannage."
 msgstr "Right repair action."
 
-#: enquetes/presentation.py:436
+#: enquetes/presentation.py:467
 msgid "Le défaut est juste mais l'action ne règle pas la panne."
 msgstr "Right fault, but that action does not fix it."
 
-#: enquetes/presentation.py:438
+#: enquetes/presentation.py:469
 msgid "Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."
 msgstr "A channel was invalid and you did not check it: always find the silent probe first."
 
-#: enquetes/presentation.py:440
+#: enquetes/presentation.py:471
 #, python-format
 msgid "Il vous reste %(pct)s %% des points."
 msgstr "You kept %(pct)s %% of your points."
 
-#: enquetes/presentation.py:441
+#: enquetes/presentation.py:472
 #, python-format
 msgid "Bien vu : %(cas)s"
 msgstr "Well spotted: %(cas)s"
 
-#: enquetes/presentation.py:443
+#: enquetes/presentation.py:474
 #, python-format
 msgid "Vous avez répondu %(cas)s."
 msgstr "You answered %(cas)s."
 
-#: enquetes/presentation.py:444
+#: enquetes/presentation.py:475
 #, python-format
 msgid "C'était %(cas)s"
 msgstr "It was %(cas)s"
 
-#: enquetes/presentation.py:460
+#: enquetes/presentation.py:491
 #, python-format
 msgid "%(min)s min %(s)s"
 msgstr "%(min)s min %(s)s"
 
-#: enquetes/presentation.py:462
+#: enquetes/presentation.py:493
 #, python-format
 msgid "Examen noté %(n)s étoile sur 3 (%(etoiles)s)"
 msgid_plural "Examen noté %(n)s étoiles sur 3 (%(etoiles)s)"
@@ -1021,6 +1101,10 @@ msgstr "Your calculations"
 msgid "Un nombre par case, la virgule est acceptée (exemple : -12,5)."
 msgstr "One number per box, a comma is accepted (example: -12.5)."
 
+#: enquetes/templates/enquetes/enquete.html:48
+msgid "Si une mesure nécessaire est invalide, écrivez « invalide »."
+msgstr "If a required measurement is invalid, write \"invalid\"."
+
 #: enquetes/templates/enquetes/enquete.html:50
 msgid "Comparez à la mise en service"
 msgstr "Compare with commissioning"
@@ -1157,14 +1241,6 @@ msgstr "↑ above normal"
 msgid "↓ en dessous de la normale"
 msgstr "↓ below normal"
 
-#: enquetes/textes.py:33
-msgid "= normal"
-msgstr "= normal"
-
-#: enquetes/textes.py:33 enquetes/textes.py:88
-msgid "invalide"
-msgstr "invalid"
-
 #: enquetes/textes.py:34
 msgctxt "tendance"
 msgid "haut"
@@ -1184,14 +1260,6 @@ msgstr "normal"
 msgctxt "tendance"
 msgid "invalide"
 msgstr "invalid"
-
-#: enquetes/textes.py:37
-msgid "↑ haut"
-msgstr "↑ high"
-
-#: enquetes/textes.py:37
-msgid "↓ bas"
-msgstr "↓ low"
 
 #: enquetes/textes.py:37
 msgid "= norm."

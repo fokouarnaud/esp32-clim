@@ -7,5 +7,18 @@
  "temps_cible_s": 180,
  "atelier": { "tolerance_tsat_c": 1.0, "tolerance_ecart_c": 1.0, "tolerance_pression_bar": 0.05,
    "tournee_toucher": ["CMP", "CDS", "FDS", "ASP"], "tournee_regarder": ["EVA", "VCD", "VEV"],
-    "niveaux_tournee": ["N0", "N1"], "comparer": ["BP", "HP", "SH", "SC", "I_CMP"] }
+    "niveaux_tournee": ["N0", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10"],
+    "comparer": {
+      "N1": ["BP", "HP", "SH", "SC", "I_CMP"],
+      "N2": ["BP", "HP", "SH", "SC", "I_CMP"],
+      "N3": ["BP", "HP", "APP_CD", "DT_REF", "I_CMP"],
+      "N4": ["BP", "SH", "I_VEV", "T_AMB"],
+      "N5": ["BP", "SH", "I_VEV", "T_AMB"],
+      "N6": ["BP", "SH", "SC", "I_CMP"],
+      "N7": ["BP", "HP", "SC", "DT_REF", "I_CMP"],
+      "N8": ["BP", "SH", "T_AMB"],
+      "N9": ["U_SEC", "I_CMP"],
+      "N10": ["BP", "HP", "SH", "SC"]
+    },
+    "gestes_niveau": {"N3": {"regarder": ["CDS"]}, "N6": {"toucher": ["CAP"]}, "N8": {"regarder": ["PORTE"]}} }
 }

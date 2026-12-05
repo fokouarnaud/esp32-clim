@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from . import donnees, services, textes
-from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES
+from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES, organes_tournee
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
 from .logique.notation import ACTION_AUCUNE
@@ -199,7 +199,12 @@ def _releves_atelier() -> dict:
             "P_HP": (_("HP au manifold"), _("bar relatif"), 2),
             "T_ASP": (_("Pince en sortie d'évaporateur (aspiration)"), "°C", 1),
             "T_LIQ": (_("Pince sur la ligne liquide (sortie du filtre)"), "°C", 1),
-            "I_CMP": (_("Pince ampèremétrique sur le compresseur"), "A", 2)}
+            "T_REF": (_("Pince sur le refoulement (sortie du compresseur)"), "°C", 1),
+            "T_ACO": (_("Thermomètre à l'entrée d'air du condenseur"), "°C", 1),
+            "T_AMB": (_("Thermomètre dans l'enceinte"), "°C", 1),
+            "I_CMP": (_("Pince ampèremétrique sur le compresseur"), "A", 2),
+            "I_VEV": (_("Pince ampèremétrique sur le ventilateur évaporateur"), "A", 2),
+            "U_SEC": (_("Multimètre sur l'alimentation (tension secteur)"), "V", 0)}
 
 
 def _questions_atelier() -> dict:
@@ -215,6 +220,10 @@ def _choix_regarder(organe: str) -> dict:
     if organe == "EVA":
         return {"aucun": _("Pas de givre"), "leger": _("Voile de givre léger et régulier"),
                 "entree": _("Givre au début du serpentin seulement"), "total": _("Pris en glace")}
+    if organe == "CDS":
+        return {"propre": _("Ailettes propres"), "encrasse": _("Ailettes encrassées (poussière, peluches)")}
+    if organe == "PORTE":
+        return {"plaquee": _("Porte fermée, joint plaqué"), "ouverte": _("Porte mal fermée, le joint laisse passer l'air")}
     return {"marche": _("L'hélice tourne"), "arret": _("L'hélice est arrêtée")}
 
 
@@ -240,9 +249,10 @@ def atelier(e: services.Enquete) -> dict:
     """La tournée du technicien. Pas de formule : la compétence est évaluée, la démarche vient à la correction."""
     a = donnees.regles()["atelier"]
     sensations = [(k, textes.TEINTE_COURT[k]) for k in SENSATIONS]
-    tournee = ([{"nom": f"toucher_{o}", "libelle": textes.ORGANES[o], "choix": sensations} for o in a["tournee_toucher"]],
+    organes = organes_tournee(a, e.manche.niveau_code)  # tournée commune + gestes propres au niveau (G25)
+    tournee = ([{"nom": f"toucher_{o}", "libelle": textes.ORGANES[o], "choix": sensations} for o in organes["toucher"]],
                [{"nom": f"regarder_{o}", "libelle": textes.ORGANES[o], "choix": list(_choix_regarder(o).items())}
-                for o in a["tournee_regarder"]])
+                for o in organes["regarder"]])
     return {**appli(e.manche), "toucher": tournee[0], "regarder": tournee[1],
             "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()],
             **(_comparer(e) if services.compare_au_sain(e.manche) else {})}
@@ -254,7 +264,11 @@ def _libelle_comparer(g: str) -> str:
 
 
 def _unite_comparer(g: str) -> tuple[str, int]:
-    return ("A", 2) if g == "I_CMP" else ("°C", 1)
+    return {"I_CMP": ("A", 2), "I_VEV": ("A", 2), "U_SEC": ("V", 0)}.get(g, ("°C", 1))
+
+
+def _tendances_saisies() -> dict:
+    return {"H": _("↑ haut"), "N": _("= normal"), "B": _("↓ bas"), "X": _("✕ voie invalide")}
 
 
 def _comparer(e: services.Enquete) -> dict:
@@ -262,14 +276,14 @@ def _comparer(e: services.Enquete) -> dict:
     Aucune tendance de la manche n'est donnée : c'est à l'élève de comparer."""
     f = textes.formater
     fiche = []
-    for g, v in services.mise_en_service().items():
+    for g, v in services.mise_en_service(e.manche).items():
         unite, dec = _unite_comparer(g)
         fiche.append({"libelle": _libelle_comparer(g), "valeur": f"{f(v['moyenne'], dec)} {unite}",
                       "ecart": f"± {f(v['ecart'], dec)} {unite}"})
-    choix = [(k, textes.SYMBOLE[k]) for k in TENDANCES_SAISIES]
+    choix = list(_tendances_saisies().items())
     return {"mise_en_service": fiche,
             "comparer": [{"nom": f"comparer_{g}", "libelle": _libelle_comparer(g), "choix": choix}
-                         for g in donnees.regles()["atelier"]["comparer"]]}
+                         for g in services.grandeurs_a_comparer(e.manche)]}
 
 
 def _demarche_tsat(q: str, c, e: services.Enquete) -> str:
@@ -315,12 +329,22 @@ def correction_atelier(e: services.Enquete) -> dict:
     for q, voie in (("sh", "T_ASP"), ("sc", "T_LIQ")):
         if not c[q].mesure:
             demarches[q] += " " + _("Vous n'avez pas relevé %(voie)s.") % {"voie": voie}
+    brutes = services._calculs(e.manche)["saisies"]
+    for q in QUESTIONS:
+        if c[q].attendu is None:  # G25 : sonde muette, aucun calcul possible
+            demarches[q] = _("Voie invalide : la mesure manque, aucune valeur ne peut être calculée. Réponse attendue : « invalide », puis chercher la sonde débranchée.")
+
+    def saisie(q):
+        if c[q].saisie is not None:
+            return f"{f(c[q].saisie, 1)} °C"
+        return brutes.get(q) or _("non renseigné")
+
     libelles = _questions_atelier()
     lignes = [{"nom": q, "libelle": libelles[q], "juste": c[q].juste,
                "verdict": _("Juste") if c[q].juste else _("Faux"),
                "valeurs": _("Votre réponse : %(saisie)s · attendu : %(attendu)s") % {
-                   "saisie": _("non renseigné") if c[q].saisie is None else f"{f(c[q].saisie, 1)} °C",
-                   "attendu": f"{f(c[q].attendu, 1)} °C"},
+                   "saisie": saisie(q),
+                   "attendu": _("invalide") if c[q].attendu is None else f"{f(c[q].attendu, 1)} °C"},
                "demarche": demarches[q]} for q in QUESTIONS]
     tournee = services.corriger_tournee(e)
     titres = {"toucher": _("Toucher : la tournée des mains"), "regarder": _("Regarder : givre et ventilateurs")}
@@ -355,19 +379,26 @@ def _sens(g: str, tendance: str) -> str:
 
 
 def _ligne_comparer(e: services.Enquete, c) -> dict:
-    f, fiche = textes.formater, services.mise_en_service()
+    f, fiche = textes.formater, services.mise_en_service(e.manche)
     points = []
     for p in c.points:
         unite, dec = _unite_comparer(p.organe)
-        valeur = e.tiree.voies.get("I_CMP") if p.organe == "I_CMP" else e.tiree.grandeurs[p.organe]
+        valeur = e.tiree.voies.get("I_CMP") if p.organe == "I_CMP" else e.tiree.grandeurs[p.organe]  # I_CMP brut en A
         etat = _("pas mesuré") if not p.fait else _("juste") if p.juste else _("faux")
         points.append(_("%(grandeur)s : %(valeur)s contre %(sain)s → %(attendu)s (vous : %(saisie)s, %(etat)s)") % {
             "grandeur": _libelle_comparer(p.organe), "valeur": f"{f(valeur, dec)} {unite}",
-            "sain": f"{f(fiche[p.organe]['moyenne'], dec)} {unite}", "attendu": textes.SYMBOLE[p.attendu],
-            "saisie": textes.SYMBOLE[p.saisie] if p.saisie in TENDANCES_SAISIES else _("non renseigné"), "etat": etat})
+            "sain": f"{f(fiche[p.organe]['moyenne'], dec)} {unite}", "attendu": _tendances_saisies()[p.attendu],
+            "saisie": _tendances_saisies()[p.saisie] if p.saisie in TENDANCES_SAISIES else _("non renseigné"), "etat": etat})
+    demarche = [_("Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise en service dépasse l'écart toléré ; sinon elle est normale (=). On ne compare que ce qu'on a mesuré.")]
+    if "APP_CD" in fiche:
+        demarche.append(_("Approche condenseur = Tsat condensation − T_ACO (air qui entre dans le condenseur)."))
+    if "DT_REF" in fiche:
+        demarche.append(_("Écart refoulement = T_REF − Tsat condensation (surchauffe des gaz de refoulement)."))
+    if any(p.attendu == "X" for p in c.points):
+        demarche.append(_("Une grandeur calculée sur une voie invalide est elle-même invalide (✕) : on ne la compare pas, on cherche la sonde."))
     return {"nom": "comparer", "libelle": _("Comparer à la mise en service"), "juste": c.juste,
             "verdict": _("Juste") if c.juste else _("Faux"), "points": points,
-            "demarche": _("Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise en service dépasse l'écart toléré ; sinon elle est normale (=). On ne compare que ce qu'on a mesuré.")}
+            "demarche": " ".join(demarche)}
 
 
 def enquete(request, e: services.Enquete, onglet: str) -> dict:

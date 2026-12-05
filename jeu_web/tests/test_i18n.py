@@ -159,7 +159,15 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     client_en.post(reverse("indice", args=[n1.pk]), {"famille": "mesure", "cible": "I_CMP"}, HTTP_HX_REQUEST="true")
     client_en.post(reverse("reponse", args=[n1.pk]), {"defaut": "F1", "action": ACTION_AUCUNE, "comparer_I_CMP": "B", "comparer_SH": "N"})
     pages.append(client_en.get(reverse("resultat", args=[n1.pk])))  # correction avec « comparer »
-    client_en.post(reverse("jouer", args=["N2"]))
+    for code in ("N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10"):  # tournées N2–N10 (G25) supposées réussies
+        ResultatNiveau.objects.create(utilisateur=n1.utilisateur, niveau_code=code, meilleures_etoiles=3, tentatives=1,
+                                      derniere_date="2026-12-05")
+    client_en.post(reverse("jouer", args=["N10"]))
+    n10 = Manche.objects.latest("debut")
+    pages.append(client_en.get(reverse("manche", args=[n10.pk])))  # tournée N10 : voie invalide
+    client_en.post(reverse("reponse", args=[n10.pk]), {"defaut": "F10", "action": "x", "tsat_evap": "invalide", "comparer_BP": "X"})
+    pages.append(client_en.get(reverse("resultat", args=[n10.pk])))
+    client_en.post(reverse("jouer", args=["P1"]))  # indices payants : paires et examen
     m = Manche.objects.latest("debut")
     for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA"), ("courbe", "SH")):
         pages.append(client_en.post(reverse("indice", args=[m.pk]), {"famille": famille, "cible": cible}, HTTP_HX_REQUEST="true"))

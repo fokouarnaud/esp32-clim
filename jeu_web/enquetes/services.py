@@ -12,7 +12,8 @@ from django.utils import timezone
 
 from . import donnees
 from .logique.atelier import (QUESTIONS, RELEVES, RELEVES_PANNE, Correction, CorrectionTerrain, corriger,
-                              corriger_comparaison, corriger_terrain, etoiles_atelier, releve_attendu, tsat_appli)
+                              corriger_comparaison, corriger_terrain, etoiles_atelier, organes_tournee,
+                              releve_attendu, tsat_appli)
 from .logique.examen import ManchePassee
 from .logique.manche import MancheTiree, tirer_manche
 from .logique.modele import Niveau, niveau
@@ -100,7 +101,12 @@ def releves(manche: Manche) -> tuple[str, ...]:
 
 
 def champs_comparer(manche: Manche) -> list[str]:
-    return [f"comparer_{g}" for g in donnees.regles()["atelier"]["comparer"]] if compare_au_sain(manche) else []
+    return [f"comparer_{g}" for g in grandeurs_a_comparer(manche)]
+
+
+def grandeurs_a_comparer(manche: Manche) -> list[str]:
+    """Gestes propres au niveau (G25) : grandeurs à comparer à la mise en service, lues dans regles_jeu.json."""
+    return donnees.regles()["atelier"]["comparer"].get(manche.niveau_code, []) if compare_au_sain(manche) else []
 
 
 FLUIDE_INSTALLATION = "R404A"  # fluide de l'armoire (Installation, PRD-4) ; extraire_catalogue.FLUIDE_JEU
@@ -110,13 +116,13 @@ def _calculs(m: Manche) -> dict:
     return {"consultations": [], "saisies": {}, **(m.calculs or {})}
 
 
-def champs_tournee() -> list[str]:
-    a = donnees.regles()["atelier"]
-    return [f"toucher_{o}" for o in a["tournee_toucher"]] + [f"regarder_{o}" for o in a["tournee_regarder"]]
+def champs_tournee(manche: Manche) -> list[str]:
+    o = organes_tournee(donnees.regles()["atelier"], manche.niveau_code)
+    return [f"toucher_{x}" for x in o["toucher"]] + [f"regarder_{x}" for x in o["regarder"]]
 
 
 def saisies_atelier(post, manche: Manche) -> dict:
-    return {k: (post.get(k) or "").strip()[:20] for k in (*QUESTIONS, *champs_tournee(), *champs_comparer(manche))}
+    return {k: (post.get(k) or "").strip()[:20] for k in (*QUESTIONS, *champs_tournee(manche), *champs_comparer(manche))}
 
 
 def consulter_appli(m: Manche, fluide: str, cote: str, p_rel: float) -> float | None:
@@ -140,7 +146,7 @@ def corriger_atelier(e: Enquete) -> dict[str, Correction]:
 
 
 def corriger_tournee(e: Enquete) -> dict[str, CorrectionTerrain]:
-    attendu = releve_attendu(e.figure, donnees.regles()["atelier"])
+    attendu = releve_attendu(e.figure, donnees.regles()["atelier"], e.manche.niveau_code)
     return corriger_terrain(_calculs(e.manche)["saisies"], _gestes(e, "toucher"), _gestes(e, "visuel"), attendu)
 
 
@@ -148,16 +154,16 @@ def corriger_comparer(e: Enquete) -> CorrectionTerrain | None:
     """Comparer au sain (G24) : tendances attendues = codage du moteur (coderSymptome) sur la série tirée."""
     if not compare_au_sain(e.manche):
         return None
-    attendu = {g: e.tendances[g] for g in donnees.regles()["atelier"]["comparer"]}
+    attendu = {g: e.tendances[g] for g in grandeurs_a_comparer(e.manche)}
     return corriger_comparaison(_calculs(e.manche)["saisies"], attendu, _gestes(e, "mesure"))
 
 
-def mise_en_service() -> dict:
+def mise_en_service(manche: Manche) -> dict:
     """Fiche de mise en service de l'armoire : valeurs saines (référence des séries) et écart toléré du moteur."""
     _, reference = donnees.series()
     moteur = donnees.catalogue()["moteur"]
     fiche = {}
-    for g in donnees.regles()["atelier"]["comparer"]:
+    for g in grandeurs_a_comparer(manche):
         ref = reference[g]
         ecart = max(moteur["k_sigma"] * ref["ecart_type"], moteur["planchers"][g])
         echelle = moteur["courant_nominal_a"] if g == "I_CMP" else 1.0  # I_CMP du moteur = courant / nominal
@@ -175,6 +181,8 @@ def competences(e: Enquete) -> tuple[int, int]:
 
 
 def etoiles_de_l_atelier(e: Enquete, defaut_ok: bool, action_ok: bool) -> int:
+    if not set(e.tiree.invalides) <= _gestes(e, "mesure"):  # US-H3.6 CA2 : la sonde muette se repère d'abord (G25)
+        return 0
     n, total = competences(e)
     return etoiles_atelier(n, defaut_ok and action_ok, total)
 

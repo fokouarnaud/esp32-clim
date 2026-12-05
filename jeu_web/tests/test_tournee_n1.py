@@ -63,8 +63,8 @@ def _reponse(t, **autres):
 # ------------------------------------------------------------------ règles et logique pure
 def test_les_niveaux_en_tournee_et_les_grandeurs_a_comparer_sont_dans_les_regles():
     a = donnees.regles()["atelier"]
-    assert a["niveaux_tournee"] == ["N0", "N1"] and a["comparer"] == list(COMPARER)
-    for cle, mauvais in (("niveaux_tournee", ["N0", "Z9"]), ("comparer", ["BP", "XX"]), ("comparer", [])):
+    assert a["niveaux_tournee"][:2] == ["N0", "N1"] and a["comparer"]["N1"] == list(COMPARER)
+    for cle, mauvais in (("niveaux_tournee", ["N0", "Z9"]), ("comparer", {"N1": ["BP", "XX"]}), ("comparer", {"N1": []})):
         r = donnees.regles()
         r = {**r, "atelier": {**r["atelier"], cle: mauvais}}
         assert any("atelier" in e for e in valider_regles(r))
