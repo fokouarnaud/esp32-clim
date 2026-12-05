@@ -4,7 +4,7 @@
  "source": "Traduction anglaise de fiches.json (même structure, même défaut confusable) ; à relire par l'encadreur (US-H3.9)",
  "fiches": {
   "NORMAL": {
-   "physique": "The compressor draws vapour from the evaporator and discharges it hot to the condenser. There it condenses and is subcooled by a few °C. The capillary drops the pressure: the liquid boils over almost the whole length of the evaporator and leaves slightly superheated.",
+   "physique": "The compressor draws vapour from the evaporator and discharges it hot to the condenser, where it condenses; the capillary drops the pressure and the liquid boils in the evaporator. This cycle is judged with three quantities. The saturation temperature (Tsat) is read in the refrigerant table from the absolute pressure (gauge pressure + 1.013 bar): on the low side at the dew point (evaporating Tsat), on the high side at the bubble point (condensing Tsat). Superheat SH = T_ASP − evaporating Tsat tells whether all the liquid has boiled before the evaporator outlet: a few °C is healthy. Subcooling SC = condensing Tsat − T_LIQ tells whether a liquid reserve remains at the bottom of the condenser: a few °C is healthy.",
    "trancher": { "confusable": "F8", "critere": "A cabinet that warms up a little after the door has been opened is not a fault. If every quantity stays within its band (=), do not conclude anything." },
    "idee_recue": { "affirmation": "A lightly frosted evaporator is always a fault.", "correction": "Wrong: a film of frost is normal at low temperature. Ice that blocks the fins is what points to a fault (F4, F5)." }
   },

@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from django.utils import timezone
 
 from . import donnees
+from .logique.atelier import QUESTIONS, Correction, corriger, etoiles_atelier
 from .logique.examen import ManchePassee
 from .logique.manche import MancheTiree, tirer_manche
 from .logique.modele import Niveau, niveau
@@ -81,6 +82,23 @@ def enquete(manche: Manche) -> Enquete:
                        donnees.regles()["budget_points"] - depense)
     return Enquete(manche, n, tiree, coder_symptomes(tiree.grandeurs, reference, donnees.catalogue()["moteur"]),
                    etat_figure(tiree.scenario_code), etat)
+
+
+def est_atelier(manche: Manche) -> bool:
+    """N0 hors examen (G22) : l'élève calcule Tsat, SH et SC au lieu d'ouvrir des indices payants."""
+    return manche.examen_id is None and niveau_de(manche).type == "bases"
+
+
+def saisies_atelier(post) -> dict:
+    return {q: (post.get(q) or "").strip()[:20] for q in QUESTIONS}
+
+
+def corriger_atelier(e: Enquete, saisies: dict) -> dict[str, Correction]:
+    return corriger(saisies, e.tiree.voies, e.tiree.grandeurs, donnees.regles()["atelier"])
+
+
+def etoiles_de_l_atelier(corrections: dict, defaut_ok: bool, action_ok: bool) -> int:
+    return etoiles_atelier(sum(c.juste for c in corrections.values()), defaut_ok and action_ok)
 
 
 def nouvelle_manche(request, code: str) -> Manche:

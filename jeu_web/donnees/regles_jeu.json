@@ -4,5 +4,6 @@
  "bareme_etoiles": { "seuil_2": 60, "seuil_3": 85 },
  "etoiles_deblocage": 2,
  "nb_manches_examen": 11,
- "temps_cible_s": 180
+ "temps_cible_s": 180,
+ "atelier": { "tolerance_tsat_c": 2.5, "tolerance_ecart_c": 1.0, "table_bp_c": [-45, -10], "table_hp_c": [25, 55] }
 }

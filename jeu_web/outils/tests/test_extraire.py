@@ -215,5 +215,25 @@ class TestConstruction(unittest.TestCase):
         self.assertFalse(ex.verifier(self.donnees, d))
 
 
+class TestTableSaturation(unittest.TestCase):
+    """N0 (G22) : la table R404A montrée à l'élève est celle du firmware (tables_fluides.h), jamais recopiée."""
+
+    def test_la_table_r404a_est_lue_dans_le_firmware(self):
+        texte = (DEPOT / ex.CHEMIN_TABLES).read_text(encoding="utf-8")
+        t = ex.extraire_table_saturation(texte, "R404A", (DEPOT / ex.CHEMIN_THERMO).read_text(encoding="utf-8"))
+        self.assertEqual(t["fluide"], "R404A")
+        self.assertEqual((t["t_min_c"], t["pas_c"]), (-50.0, 5.0))
+        self.assertEqual(len(t["rosee_abs_bar"]), 24)
+        self.assertEqual(len(t["bulle_abs_bar"]), 24)
+        self.assertAlmostEqual(t["rosee_abs_bar"][4], 2.02234)  # -30 °C
+        self.assertAlmostEqual(t["bulle_abs_bar"][0], 0.84236)  # -50 °C
+        self.assertAlmostEqual(t["p_atm_bar"], 1.01325)
+
+    def test_le_catalogue_genere_porte_la_table(self):
+        cat = ex.construire(DEPOT)["catalogue"]
+        self.assertEqual(cat["table_saturation"]["fluide"], "R404A")
+        self.assertIn(ex.CHEMIN_TABLES, cat["source"])
+
+
 if __name__ == "__main__":
     unittest.main()

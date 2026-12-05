@@ -4,7 +4,7 @@
  "source": "Brief F1/F6 du 04/12/2026, catalogue et matrice du firmware (catalogue.json) ; à relire par l'encadreur (US-H3.9)",
  "fiches": {
   "NORMAL": {
-   "physique": "Le compresseur aspire la vapeur de l'évaporateur et la refoule chaude au condenseur. Le fluide s'y condense puis se sous-refroidit de quelques °C. Le capillaire fait chuter la pression : le liquide bout sur presque toute la longueur de l'évaporateur et ressort légèrement surchauffé.",
+   "physique": "Le compresseur aspire la vapeur de l'évaporateur et la refoule chaude au condenseur, où elle se condense ; le capillaire fait chuter la pression et le liquide bout dans l'évaporateur. On juge ce cycle avec trois grandeurs. La température de saturation (Tsat) se lit dans la table du fluide à partir de la pression absolue (pression du manomètre + 1,013 bar) : côté BP au point de rosée (Tsat évaporation), côté HP au point de bulle (Tsat condensation). La surchauffe SH = T_ASP − Tsat évaporation dit si tout le liquide a bouilli avant la sortie de l'évaporateur : quelques °C, c'est sain. Le sous-refroidissement SC = Tsat condensation − T_LIQ dit s'il reste une réserve de liquide au bas du condenseur : quelques °C, c'est sain.",
    "trancher": { "confusable": "F8", "critere": "Une enceinte qui remonte un peu après une ouverture de porte n'est pas une panne. Si toutes les grandeurs restent dans leur bande (=), ne concluez rien." },
    "idee_recue": { "affirmation": "Un évaporateur légèrement givré est toujours un défaut.", "correction": "Faux : un voile de givre est normal en froid négatif. C'est une prise en glace qui bloque les ailettes qui signale un défaut (F4, F5)." }
   },

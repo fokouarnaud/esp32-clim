@@ -19,6 +19,9 @@ CHEMIN_MATRICE = "firmware/lib/ddf_core/src/ddf/diagnostic/matrice.cpp"
 CHEMIN_CATALOGUE = "firmware/lib/ddf_core/src/ddf/modele/modele.cpp"
 CHEMIN_DIAGNOSTIC = "firmware/lib/ddf_core/src/ddf/diagnostic/diagnostic.h"
 CHEMIN_SCENARIO = "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h"
+CHEMIN_TABLES = "firmware/lib/ddf_core/src/ddf/modele/tables_fluides.h"
+CHEMIN_THERMO = "firmware/lib/ddf_core/src/ddf/modele/thermo.cpp"
+FLUIDE_JEU = "R404A"  # fluide de l'armoire du jeu (MR22T)
 CHEMIN_SERIES = "simulation/resultats/series"
 CHEMIN_RESULTATS = "simulation/resultats/resultats.csv"
 DOSSIER_DONNEES = "jeu_web/donnees"
@@ -68,6 +71,25 @@ def extraire_float(texte: str, nom: str) -> float:
     if m is None:
         raise ValueError(f"constante {nom} introuvable")
     return float(m.group(1))
+
+
+def _tableau_float(texte: str, nom: str) -> list[float]:
+    bloc = texte[texte.index(f"{nom}[")::]
+    bloc = bloc[bloc.index("{") + 1: bloc.index("};")]
+    return [float(v) for v in re.findall(r"(-?\d+(?:\.\d+)?)f", bloc)]
+
+
+def extraire_table_saturation(texte_tables: str, fluide: str, texte_thermo: str) -> dict:
+    """Lit la table de saturation d'un fluide (tables_fluides.h, pression absolue) pour l'atelier N0 (G22)."""
+    m = re.search(rf'\{{"{re.escape(fluide)}",\s*(-?\d+(?:\.\d+)?)f,\s*(\d+(?:\.\d+)?)f,', texte_tables)
+    if m is None:
+        raise ValueError(f"fluide {fluide} absent de TABLES")
+    rosee, bulle = _tableau_float(texte_tables, f"{fluide}_ROSEE"), _tableau_float(texte_tables, f"{fluide}_BULLE")
+    if len(rosee) != len(bulle):
+        raise ValueError(f"{fluide} : tables rosée et bulle de tailles différentes")
+    return {"fluide": fluide, "t_min_c": float(m.group(1)), "pas_c": float(m.group(2)),
+            "p_atm_bar": extraire_float(texte_thermo, "P_ATM_BAR"),
+            "rosee_abs_bar": rosee, "bulle_abs_bar": bulle}
 
 
 def extraire_catalogue_cpp(texte: str) -> list[dict]:
@@ -163,6 +185,8 @@ def construire(depot: Path) -> dict:
                         "causes": d["causes"], "consequences": d["consequences"],
                         "actions_depannage": decouper_actions(d["action"]),
                         "symptomes": matrice[d["code"]]})
+    table = extraire_table_saturation((depot / CHEMIN_TABLES).read_text(encoding="utf-8"), FLUIDE_JEU,
+                                      (depot / CHEMIN_THERMO).read_text(encoding="utf-8"))
     attendu = diagnostic_attendu((depot / CHEMIN_RESULTATS).read_text(encoding="utf-8"))
     series = []
     for n, sc in enumerate(SCENARIOS):
@@ -172,8 +196,10 @@ def construire(depot: Path) -> dict:
                        "lignes": [_en_ligne(e) for e in s["echantillons"]]})
     return {
         "catalogue": {"version": VERSION_FORMAT,
-                      "source": [CHEMIN_MATRICE, CHEMIN_CATALOGUE, CHEMIN_DIAGNOSTIC, CHEMIN_SCENARIO],
-                      "grandeurs": list(GRANDEURS), "moteur": moteur, "defauts": defauts},
+                      "source": [CHEMIN_MATRICE, CHEMIN_CATALOGUE, CHEMIN_DIAGNOSTIC, CHEMIN_SCENARIO,
+                                 CHEMIN_TABLES, CHEMIN_THERMO],
+                      "grandeurs": list(GRANDEURS), "moteur": moteur, "defauts": defauts,
+                      "table_saturation": table},
         "series": {"version": VERSION_FORMAT, "source": [CHEMIN_SERIES, CHEMIN_RESULTATS],
                    "colonnes": list(COLONNES_SERIE),
                    "reference_saine": reference_saine(lire_serie(

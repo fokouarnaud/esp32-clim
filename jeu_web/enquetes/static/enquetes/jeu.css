@@ -92,7 +92,7 @@ button, select { font: inherit; color: inherit; }
 .champ { display: grid; gap: 6px; }
 .champ-label { font-size: 0.85rem; font-weight: 600; color: var(--anatomy-strong); }
 .champ-aide { font-size: 0.8rem; color: var(--sourdine); }
-select {
+select, .champ-nombre {
   min-height: 44px; width: 100%; padding: 0 12px; border-radius: var(--rayon-ctrl);
   border: 1px solid var(--anatomy-lo); background: var(--anatomy-card); color: var(--anatomy-strong);
 }
@@ -466,3 +466,42 @@ form.langues, form.compte { margin: 0; }
   .ef-aiguille { animation: ef-chute 1.2s cubic-bezier(.2, .9, .25, 1.12) .3s both; }
 }
 @keyframes ef-chute { from { transform: rotate(var(--depart)); } to { transform: rotate(0deg); } }
+
+/* ------------------------------------------------------------------ atelier N0 (G22) */
+.champ-nombre { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1rem; }
+.champ-nombre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.champ-unite { font-weight: 400; color: var(--sourdine); }
+.atelier { display: grid; gap: 14px; padding: 16px; border-radius: var(--rayon); background: var(--anatomy-card);
+  border: 1px solid var(--anatomy-faint); box-shadow: var(--anatomy-lift); }
+.atelier-titre { font-size: 1.05rem; margin: 0; }
+.atelier-consigne { margin: 0; font-size: 0.9rem; color: var(--sourdine); max-width: 60ch; }
+.releves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.releve { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--rayon-ctrl); border: 1px solid var(--anatomy-faint); }
+.releve dt { font-size: 0.8rem; color: var(--sourdine); line-height: 1.3; }
+.releve-code { font-family: var(--mono); font-size: 0.72rem; color: var(--anatomy-mid); }
+.releve dd { margin: 0; font-size: 0.85rem; color: var(--sourdine); }
+.releve-valeur { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 600; color: var(--anatomy-strong); }
+.tables-fluide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.table-fluide { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.table-fluide caption { text-align: left; font-size: 0.78rem; font-weight: 600; color: var(--anatomy-strong); padding-bottom: 6px; }
+.table-fluide th, .table-fluide td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--anatomy-faint); font-family: var(--mono); }
+.table-fluide thead th { font-family: var(--police); font-weight: 600; font-size: 0.72rem; color: var(--sourdine); }
+.table-fluide tbody th { font-weight: 400; color: var(--anatomy-strong); }
+.atelier-calculs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+@media (max-width: 360px) { .releves, .tables-fluide, .atelier-calculs { grid-template-columns: 1fr; } }
+
+.resultat-colonne { display: grid; gap: 20px; align-content: start; }
+.correction { display: grid; gap: 12px; padding: 20px; border-radius: var(--rayon); background: var(--anatomy-card);
+  border: 1px solid var(--anatomy-faint); box-shadow: var(--anatomy-lift); }
+.correction h2 { font-size: 1.1rem; margin: 0; }
+.correction-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.correction-ligne { display: grid; gap: 4px; padding: 12px; border-radius: var(--rayon-ctrl); border: 1px solid var(--anatomy-faint);
+  border-left-width: 4px; }
+.correction-ligne[data-calcul-juste="true"] { border-left-color: var(--accent); }
+.correction-ligne[data-calcul-juste="false"] { border-left-color: var(--danger); }
+.correction-ligne p { margin: 0; }
+.correction-tete { font-size: 0.95rem; }
+.correction-ligne[data-calcul-juste="true"] .verdict { color: var(--accent); }
+.correction-ligne[data-calcul-juste="false"] .verdict { color: var(--danger); }
+.correction-valeurs { font-variant-numeric: tabular-nums; font-size: 0.88rem; font-weight: 600; color: var(--anatomy-strong); }
+.correction-demarche { font-size: 0.88rem; color: var(--sourdine); line-height: 1.5; }

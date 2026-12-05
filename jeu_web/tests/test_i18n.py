@@ -148,6 +148,11 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     pages = [client_en.get(reverse("accueil")), client_en.get(reverse("carte")), client_en.get(reverse("connexion")),
              client_en.get(reverse("inscription"))]
     client_en.post(reverse("jouer", args=["N0"]))
+    pages.append(client_en.get(reverse("manche", args=[Manche.objects.latest("debut").pk])))  # atelier N0
+    from enquetes.models import ResultatNiveau
+    ResultatNiveau.objects.create(utilisateur=Manche.objects.latest("debut").utilisateur, niveau_code="N0",
+                                  meilleures_etoiles=3, tentatives=1, derniere_date="2026-12-05")
+    client_en.post(reverse("jouer", args=["N1"]))
     m = Manche.objects.latest("debut")
     for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA"), ("courbe", "SH")):
         pages.append(client_en.post(reverse("indice", args=[m.pk]), {"famille": famille, "cible": cible}, HTTP_HX_REQUEST="true"))

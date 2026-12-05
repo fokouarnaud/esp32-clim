@@ -79,6 +79,8 @@ def indice(request, pk):
         return HttpResponseBadRequest()
     if m.fin is not None:
         return HttpResponse(status=409)
+    if services.est_atelier(m):  # N0 : rien à acheter, tout est sur la page
+        return HttpResponseBadRequest()
     e = services.enquete(m)
     i = Indice(famille, cible)
     deja = i in e.etat.indices
@@ -109,6 +111,9 @@ def reponse(request, pk):
     note = noter_manche(e.etat, defaut, action, m.duree_s, donnees.regles(), donnees.catalogue())
     m.defaut_choisi, m.action_choisie = defaut, action[:200]
     m.etoiles, m.points, m.action_ok = note.etoiles, note.points, note.action_ok
+    if services.est_atelier(m):
+        m.calculs = services.saisies_atelier(request.POST)
+        m.etoiles = services.etoiles_de_l_atelier(services.corriger_atelier(e, m.calculs), note.defaut_ok, note.action_ok)
     m.save()
     if m.examen_id is None:
         services.enregistrer_resultat(request, m.niveau_code, note.etoiles)

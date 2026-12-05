@@ -1,0 +1,21 @@
+{% load i18n %}<section class="atelier" aria-labelledby="titre-atelier">
+  <h2 id="titre-atelier" class="atelier-titre">{% translate "Atelier : mesurez, calculez, concluez" %}</h2>
+  <p class="atelier-consigne">{% translate "Comme au manifold : partez des relevés et de la table du fluide. Rien ne coûte de points ; la note dépend de vos calculs." %}</p>
+  <dl class="releves">
+    {% for r in atelier.releves %}
+    <div class="releve" data-releve="{{ r.code }}">
+      <dt>{{ r.libelle }} <span class="releve-code" translate="no">{{ r.code }}</span></dt>
+      <dd><span class="releve-valeur">{{ r.valeur }}</span> {{ r.unite }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+  <div class="tables-fluide">
+    {% for t in atelier.tables %}
+    <table class="table-fluide" data-cote="{{ t.cote }}">
+      <caption>{% blocktranslate with fluide=atelier.fluide %}Table {{ fluide }}{% endblocktranslate %} · {{ t.titre }}</caption>
+      <thead><tr><th scope="col">{% translate "Tsat (°C)" %}</th><th scope="col">{% translate "P (bar absolue)" %}</th></tr></thead>
+      <tbody>{% for l in t.lignes %}<tr><th scope="row">{{ l.t }}</th><td>{{ l.p }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% endfor %}
+  </div>
+</section>

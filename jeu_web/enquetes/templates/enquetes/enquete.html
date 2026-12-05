@@ -3,19 +3,33 @@
 <section class="enquete" aria-labelledby="titre-enquete">
   <div class="enquete-barre">
     <h1 id="titre-enquete" class="enquete-titre">{{ titre }}</h1>
+    {% if not atelier %}
     {% include "enquetes/_jauge.html" %}
     <span class="chrono" data-chrono data-debut="{{ debut }}" aria-label="{% translate "Temps écoulé" %}"></span>
     <span class="chrono">{% blocktranslate with graine=manche.graine %}graine {{ graine }}{% endblocktranslate %}</span>
+    {% endif %}
   </div>
   <div class="enquete-corps">
     <figure class="scene" data-url-indice="{% url 'indice' manche.pk %}">
       {% include "enquetes/_figure.html" %}
-      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}</figcaption>
+      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% if atelier %}{% translate "L'armoire en fonctionnement : ses mesures sont relevées dans l'atelier." %}{% else %}{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}{% endif %}</figcaption>
     </figure>
     <div class="panneau">
-      {% include "enquetes/_panneau.html" %}
+      {% if atelier %}{% include "enquetes/_atelier.html" %}{% else %}{% include "enquetes/_panneau.html" %}{% endif %}
       <form class="conclusion" method="post" action="{% url 'reponse' manche.pk %}">{% csrf_token %}
-        <h2 class="conclusion-titre">{% translate "Votre diagnostic" %}</h2>
+        {% if atelier %}
+        <h2 class="conclusion-titre">{% translate "Vos calculs" %}</h2>
+        <div class="atelier-calculs">
+          {% for q in atelier.questions %}
+          <label class="champ">
+            <span class="champ-label">{{ q.libelle }} <span class="champ-unite">(°C)</span></span>
+            <input class="champ-nombre" type="text" name="{{ q.nom }}" inputmode="decimal" autocomplete="off" spellcheck="false" required>
+          </label>
+          {% endfor %}
+        </div>
+        <p class="champ-aide">{% translate "Un nombre par case, la virgule est acceptée (exemple : -12,5)." %}</p>
+        {% endif %}
+        <h2 class="conclusion-titre">{% if atelier %}{% translate "Ce cycle est-il sain ?" %}{% else %}{% translate "Votre diagnostic" %}{% endif %}</h2>
         <label class="champ">
           <span class="champ-label">{% translate "Défaut" %}</span>
           <select name="defaut" required>

@@ -4,7 +4,9 @@
   "firmware/lib/ddf_core/src/ddf/diagnostic/matrice.cpp",
   "firmware/lib/ddf_core/src/ddf/modele/modele.cpp",
   "firmware/lib/ddf_core/src/ddf/diagnostic/diagnostic.h",
-  "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h"
+  "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h",
+  "firmware/lib/ddf_core/src/ddf/modele/tables_fluides.h",
+  "firmware/lib/ddf_core/src/ddf/modele/thermo.cpp"
  ],
  "grandeurs": [
   "BP",
@@ -275,5 +277,63 @@
     "U_SEC": "X"
    }
   }
- ]
+ ],
+ "table_saturation": {
+  "fluide": "R404A",
+  "t_min_c": -50.0,
+  "pas_c": 5.0,
+  "p_atm_bar": 1.01325,
+  "rosee_abs_bar": [
+   0.81009,
+   1.03652,
+   1.3098,
+   1.63621,
+   2.02234,
+   2.47512,
+   3.0018,
+   3.60991,
+   4.3073,
+   5.10209,
+   6.00273,
+   7.01796,
+   8.15688,
+   9.42893,
+   10.84398,
+   12.41235,
+   14.1449,
+   16.05317,
+   18.14949,
+   20.44728,
+   22.96147,
+   25.70934,
+   28.71219,
+   32.00013
+  ],
+  "bulle_abs_bar": [
+   0.84236,
+   1.07399,
+   1.35289,
+   1.68531,
+   2.07783,
+   2.53734,
+   3.07103,
+   3.68641,
+   4.39124,
+   5.19359,
+   6.10181,
+   7.12455,
+   8.27078,
+   9.54985,
+   10.97146,
+   12.5458,
+   14.28356,
+   16.19606,
+   18.29543,
+   20.5948,
+   23.1087,
+   25.85376,
+   28.85,
+   32.12416
+  ]
+ }
 }

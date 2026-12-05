@@ -45,6 +45,7 @@ class Manche(models.Model):
     etoiles = models.PositiveSmallIntegerField(null=True, blank=True)
     points = models.PositiveSmallIntegerField(null=True, blank=True)
     action_ok = models.BooleanField(null=True)
+    calculs = models.JSONField(null=True, blank=True)  # atelier N0 (G22) : saisies brutes de l'élève
 
 
 class IndiceOuvert(models.Model):

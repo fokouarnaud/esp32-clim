@@ -78,6 +78,13 @@ def valider_regles(r: dict) -> list[str]:
         e.append("nb_manches_examen doit être un entier ≥ 1")
     if not r.get("temps_cible_s", 0) > 0:
         e.append("temps_cible_s doit être > 0")
+    a = r.get("atelier", {})
+    if not (_positif(a.get("tolerance_tsat_c")) and _positif(a.get("tolerance_ecart_c"))):
+        e.append("atelier : tolérances (°C) positives exigées")
+    for cle in ("table_bp_c", "table_hp_c"):
+        plage = a.get(cle)
+        if not (isinstance(plage, list) and len(plage) == 2 and plage[0] < plage[1]):
+            e.append(f"atelier.{cle} : [t_min, t_max] croissant exigé")
     return e
 
 

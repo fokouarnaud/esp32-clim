@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from . import donnees, services, textes
+from .logique.atelier import QUESTIONS, encadrer, table_absolue
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
 from .logique.notation import ACTION_AUCUNE
@@ -184,6 +185,70 @@ def _journal(e: services.Enquete) -> list[dict]:
     return lignes
 
 
+# ------------------------------------------------------------------ atelier N0 (G22)
+def _releves_atelier() -> dict:
+    return {"P_BP": (_("BP au manifold"), _("bar relatif"), 2),
+            "P_HP": (_("HP au manifold"), _("bar relatif"), 2),
+            "T_ASP": (_("Sonde en sortie d'évaporateur (aspiration)"), "°C", 1),
+            "T_LIQ": (_("Sonde sur la ligne liquide (sortie du filtre)"), "°C", 1)}
+
+
+def _questions_atelier() -> dict:
+    return {"tsat_evap": _("Tsat évaporation"), "tsat_cond": _("Tsat condensation"),
+            "sh": _("Surchauffe SH"), "sc": _("Sous-refroidissement SC")}
+
+
+def atelier(e: services.Enquete) -> dict:
+    """Ce qu'a un technicien sur le terrain : manomètres, sondes, table du fluide. Pas la formule (compétence évaluée)."""
+    table, plages = donnees.catalogue()["table_saturation"], donnees.regles()["atelier"]
+    releves = [{"code": c, "libelle": lib, "valeur": textes.formater(e.tiree.voies.get(c), dec), "unite": u}
+               for c, (lib, u, dec) in _releves_atelier().items()]
+
+    def lignes(cote, plage):
+        return [{"t": textes.formater(t, 0), "p": textes.formater(p, 2)} for t, p in table_absolue(table, cote, *plage)]
+    return {"releves": releves, "fluide": table["fluide"],
+            "tables": [{"cote": "rosee", "titre": _("Côté BP : point de rosée"), "lignes": lignes("rosee", plages["table_bp_c"])},
+                       {"cote": "bulle", "titre": _("Côté HP : point de bulle"), "lignes": lignes("bulle", plages["table_hp_c"])}],
+            "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()]}
+
+
+def _demarche_tsat(table: dict, cote: str, p_rel: float | None, tsat: float, nom: str) -> str:
+    if p_rel is None:
+        return _("Pression invalide : la Tsat ne se calcule pas.")
+    p_abs = p_rel + table["p_atm_bar"]
+    colonne = _("rosée") if cote == "rosee" else _("bulle")
+    cadre = encadrer(table, cote, p_abs)
+    base = _("%(p)s bar relatif + %(atm)s = %(abs)s bar absolue.") % {
+        "p": textes.formater(p_rel, 2), "atm": textes.formater(table["p_atm_bar"], 3), "abs": textes.formater(p_abs, 2)}
+    if cadre is None:
+        return base
+    (t0, p0), (t1, p1) = cadre
+    return base + " " + _("Colonne %(colonne)s : entre %(t0)s °C (%(p0)s bar) et %(t1)s °C (%(p1)s bar), donc %(nom)s ≈ %(tsat)s °C.") % {
+        "colonne": colonne, "t0": textes.formater(t0, 0), "p0": textes.formater(p0, 2), "t1": textes.formater(t1, 0),
+        "p1": textes.formater(p1, 2), "nom": nom, "tsat": textes.formater(tsat, 1)}
+
+
+def correction_atelier(e: services.Enquete) -> dict:
+    c = services.corriger_atelier(e, e.manche.calculs or {})
+    v, g, table = e.tiree.voies, e.tiree.grandeurs, donnees.catalogue()["table_saturation"]
+    f = textes.formater
+    demarches = {
+        "tsat_evap": _demarche_tsat(table, "rosee", v.get("P_BP"), g["BP"], _("Tsat évaporation")),
+        "tsat_cond": _demarche_tsat(table, "bulle", v.get("P_HP"), g["HP"], _("Tsat condensation")),
+        "sh": _("SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C. Quelques °C : tout le liquide a bouilli juste avant la sortie de l'évaporateur.") % {
+            "a": f(v.get("T_ASP"), 1), "b": f(g["BP"], 1), "r": f(g["SH"], 1)},
+        "sc": _("SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C. Quelques °C : il reste une réserve de liquide au bas du condenseur.") % {
+            "a": f(g["HP"], 1), "b": f(v.get("T_LIQ"), 1), "r": f(g["SC"], 1)},
+    }
+    libelles = _questions_atelier()
+    lignes = [{"nom": q, "libelle": libelles[q], "juste": c[q].juste,
+               "verdict": _("Juste") if c[q].juste else _("Faux"),
+               "saisie": _("non renseigné") if c[q].saisie is None else f"{f(c[q].saisie, 1)} °C",
+               "attendu": f"{f(c[q].attendu, 1)} °C", "demarche": demarches[q]} for q in QUESTIONS]
+    n = sum(l["juste"] for l in lignes)
+    return {"lignes": lignes, "bilan": ngettext("%(n)s calcul juste sur 4.", "%(n)s calculs justes sur 4.", n) % {"n": n}}
+
+
 def enquete(request, e: services.Enquete, onglet: str) -> dict:
     regles = donnees.regles()
     onglet = onglet if onglet in FAMILLES_INDICE else "mesure"
@@ -212,7 +277,9 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
         "remplie": f"{e.etat.points / regles['budget_points']:.3f}", "panneaux": panneaux, "onglet": onglet,
         "journal": _journal(e), "debut": int((examen.debut if examen else m.debut).timestamp() * 1000),
         "cas": [(c, textes.libelle_cas(c)) for c in CODES_CAS], "actions": actions,
-        "figure": _figure(e.figure, revele, interactif=True, tout_visible=not examen and e.niveau.type == "bases"),
+        "figure": _figure(e.figure, revele, interactif=not services.est_atelier(m),
+                          tout_visible=not examen and e.niveau.type == "bases"),
+        "atelier": atelier(e) if services.est_atelier(m) else None,
     }
 
 
@@ -239,18 +306,22 @@ def resultat(request, e: services.Enquete) -> dict:
     m = e.manche
     note = noter_manche(e.etat, m.defaut_choisi, m.action_choisie, m.duree_s or 0, donnees.regles(), donnees.catalogue())
     cas = e.tiree.diagnostic_attendu
+    correction = correction_atelier(e) if services.est_atelier(m) else None
     if note.defaut_ok:
         raisons = [_("Bonne action de dépannage.") if note.action_ok
                    else _("Le défaut est juste mais l'action ne règle pas la panne.")]
         if not note.voie_invalide_vue:
             raisons.append(_("Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."))
-        raisons.append(_("Il vous reste %(pct)s %% des points.") % {"pct": note.pourcentage})
+        if correction is None:  # en atelier, la note vient des calculs, pas des points
+            raisons.append(_("Il vous reste %(pct)s %% des points.") % {"pct": note.pourcentage})
         titre = _("Bien vu : %(cas)s") % {"cas": textes.libelle_cas(cas)}
     else:
         raisons = [_("Vous avez répondu %(cas)s.") % {"cas": textes.libelle_cas(m.defaut_choisi)}]
         titre = _("C'était %(cas)s") % {"cas": textes.libelle_cas(cas)}
+    if correction:
+        raisons.insert(0, correction["bilan"])
     return {"manche": m, "etoiles": etoiles(m.etoiles or 0), "titre": titre, "detail": " ".join(raisons),
-            "fiche": fiche(cas), "figure": _figure(e.figure)}
+            "fiche": fiche(cas), "figure": _figure(e.figure), "correction": correction}
 
 
 # ------------------------------------------------------------------ bilan d'examen
