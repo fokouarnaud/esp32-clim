@@ -168,6 +168,7 @@
   }
 
   function maj() {
+    flux = null;
     svg.querySelectorAll("[data-organe]").forEach((g) => {
       const code = g.dataset.organe;
       if (touche(code)) g.dataset.teinte = etat.teintes[code]; else delete g.dataset.teinte;
@@ -211,7 +212,13 @@
   // redessinée qu'une fois par pas. Une animation CSS continue la redessinait 60 fois par seconde et
   // occupait tout le fil principal d'un téléphone d'entrée de gamme : le défilement ne suivait plus le doigt.
   // Pause pendant un geste (toucher, défilement), hors de l'écran, onglet caché ou animations réduites.
+  // Gouverneur, comme dans un moteur de jeu : au premier démarrage, la cadence réelle est mesurée pendant
+  // SONDE_MS ; sous FPS_MIN, l'appareil ne tient pas le budget (sur un Infinix X6525D, chaque pas fait
+  // re-rastériser la figure par le GPU en ~700 ms et le geste du doigt attend) : la figure reste fixe.
+  // Le bouton « Animer la figure » permet de forcer l'animation, « Arrêter l'animation » de la couper.
   const IMAGE_MS = 80;
+  const SONDE_MS = 1000;
+  const FPS_MIN = 40;
   const PERIODE_FLUX_MS = 1200;  // un motif de pointillés parcouru en 1,2 s (3,6 s en sous-tension)
   const CALME_MS = 250;          // reprise 250 ms après la fin du geste
   const ventilos = [...svg.querySelectorAll("[data-ventilateur]")].map((el) => ({ el, vue: 0 }));
@@ -222,15 +229,34 @@
     if (!c || c.phase !== phase) { c = { phase, v: parseFloat(getComputedStyle(el).getPropertyValue("--pas")) || 9 }; pasDe.set(el, c); }
     return c.v;
   };
+  // flux de la figure et de la légende : liste mise en cache (aucune recherche ni allocation à chaque pas),
+  // vidée quand la figure ou la légende change
+  let flux = null;
+  const listeFlux = () => flux ??= [...document.querySelectorAll(".jeu-flux")].map((el) => ({ el, figure: svg.contains(el) }));
   let visible = false, doigt = false, geste = false, attente = 0, finGeste = 0;
-  const actif = () => visible && !doigt && !geste && !document.hidden && !reduit();
+  let anime = true, sondee = false, choixManuel = false;
+  const actif = () => anime && visible && !doigt && !geste && !document.hidden && !reduit();
+  let majBouton = () => {};
+  /** Sonde : compte les images réellement produites pendant que la figure s'anime. */
+  const sonder = () => {
+    if (sondee || choixManuel) return;
+    sondee = true;
+    let n = 0, t0 = 0;
+    const compter = (t) => {
+      if (!actif()) { sondee = false; return; }  // geste, onglet caché… : mesure à refaire plus tard
+      if (!t0) t0 = t;
+      n++;
+      if (t - t0 < SONDE_MS) { requestAnimationFrame(compter); return; }
+      if ((n - 1) * 1000 / (t - t0) < FPS_MIN && !choixManuel) { anime = false; majBouton(); }
+    };
+    requestAnimationFrame(compter);
+  };
   const image = (temps) => {
     attente = 0;
     if (!actif()) return;
     const lent = svg.dataset.alimentation === "sous_tension" ? 3 : 1;
-    for (const el of document.querySelectorAll(".jeu-flux")) {
-      const periode = PERIODE_FLUX_MS * (svg.contains(el) ? lent : 1);
-      el.style.strokeDashoffset = (-((temps / periode) % 1) * pas(el)).toFixed(2);
+    for (const f of listeFlux()) {
+      f.el.style.strokeDashoffset = (-((temps / (PERIODE_FLUX_MS * (f.figure ? lent : 1))) % 1) * pas(f.el)).toFixed(2);
     }
     for (const v of ventilos) {
       const code = v.el.dataset.ventilateur;
@@ -242,7 +268,7 @@
     }
     attente = setTimeout(() => requestAnimationFrame(image), IMAGE_MS);
   };
-  const relancer = () => { if (!attente && actif()) attente = setTimeout(() => requestAnimationFrame(image), 0); };
+  const relancer = () => { if (!attente && actif()) { attente = setTimeout(() => requestAnimationFrame(image), 0); sonder(); } };
   const pendantGeste = () => {
     geste = true;
     clearTimeout(finGeste);
@@ -358,7 +384,18 @@
       });
       legende.after(bouton);
     }
+    if (legende) {
+      const bouton = document.createElement("button");
+      bouton.className = "bouton bouton-animation";
+      bouton.type = "button";
+      majBouton = () => { bouton.textContent = anime ? T.arreter : T.animer; bouton.hidden = reduit(); };
+      bouton.addEventListener("click", () => { choixManuel = true; anime = !anime; majBouton(); relancer(); });
+      matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", majBouton);
+      majBouton();
+      (scene.querySelector(".bouton-zoom") || legende).after(bouton);
+    }
     if (scene) scene.append(legendeFlux());
+    flux = null;
   });
 
   /** Légende : forme du flux par état du fluide, teintes au toucher. */

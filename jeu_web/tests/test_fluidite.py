@@ -32,3 +32,35 @@ def test_aucun_ecouteur_tactile_bloquant():
     """Un écouteur touch/wheel non passif oblige le navigateur à attendre le script avant de défiler."""
     for m in re.finditer(r'addEventListener\("(touchstart|touchmove|wheel)"[^\n]*', JS):
         assert "passive: true" in m.group(0)
+
+
+# ---------------------------------------------------------------- gouverneur (mesuré sur Infinix X6525D, 05/12/2026)
+# Sur ce téléphone, chaque pas d'animation fait re-rastériser toute la figure par le GPU (~700 ms) : le geste
+# du doigt attendait cette rastérisation (700 ms à 3 s). Figure fixe : 8 à 44 ms. Comme un moteur de jeu, le
+# script mesure la cadence réelle au démarrage et passe la figure en « fixe » si l'appareil ne tient pas le budget.
+def test_un_gouverneur_mesure_la_cadence_et_fige_la_figure_si_l_appareil_ne_suit_pas():
+    fps = re.search(r"const FPS_MIN = (\d+);", JS)
+    sonde = re.search(r"const SONDE_MS = (\d+);", JS)
+    assert fps and 30 <= int(fps.group(1)) <= 55
+    assert sonde and 500 <= int(sonde.group(1)) <= 2000
+
+
+def test_un_bouton_arrete_ou_relance_l_animation(rf):
+    """WCAG 2.2.2 : un contenu animé plus de 5 s doit pouvoir être arrêté ; il sert aussi à forcer l'animation."""
+    from enquetes.contexte import jeu
+    from django.contrib.auth.models import AnonymousUser
+    requete = rf.get("/")
+    requete.user = AnonymousUser()
+    textes = jeu(requete)["textes_js"]
+    assert textes["animer"] and textes["arreter"]
+    assert 'bouton-animation' in JS and "T.animer" in JS and "T.arreter" in JS
+
+
+def test_la_boucle_d_animation_n_alloue_pas(  ):
+    """Pas de querySelectorAll à chaque pas : la liste des flux est mise en cache (moins de ramasse-miettes)."""
+    corps = JS[JS.index("const image = (temps) =>"):JS.index("const relancer")]
+    assert "querySelectorAll" not in corps
+
+
+def test_la_figure_a_son_propre_calque():
+    assert re.search(r"\.scene-figure \{[^}]*contain: layout paint", CSS)

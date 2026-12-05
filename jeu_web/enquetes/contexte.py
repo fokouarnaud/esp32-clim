@@ -11,6 +11,7 @@ def jeu(request):
         "textes_js": {
             "mdp_afficher": _("Afficher"), "mdp_masquer": _("Masquer"), "envoi": _("Envoi en cours…"),
             "zoom": _("Zoom évaporateur"), "ensemble": _("Vue d'ensemble"),
+            "animer": _("Animer la figure"), "arreter": _("Arrêter l'animation"),
             "organes": _("Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter"),
             "inspecter": _("%(organe)s : Entrée pour l'inspecter"),
             "legende_titre": _("Légende : flux et toucher"), "legende_aria": _("Légende de la figure"),

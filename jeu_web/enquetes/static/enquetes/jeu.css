@@ -156,7 +156,9 @@ a.entete-progres:hover { text-decoration: underline; }
   .scene { position: sticky; top: 16px; }
 }
 .scene { margin: 0; background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); border-radius: var(--rayon); box-shadow: var(--anatomy-lift); padding: 8px 8px 12px; }
-.scene-figure { touch-action: manipulation; }
+/* figure sur son propre calque : la redessiner ne touche pas au reste de la page (pas de contain: size, qui l'écraserait) */
+.scene-figure { touch-action: manipulation; contain: layout paint style; }
+.scene-figure svg { will-change: transform; }
 .scene-legende { font-size: 0.85rem; color: var(--sourdine); padding: 4px 8px 0; min-height: 1.6em; }
 
 .panneau { display: grid; gap: 16px; }
@@ -345,7 +347,7 @@ svg[data-sonde-debranchee="P_BP"] [data-sonde][data-etat="debranchee"] { display
 .jeu-cibles rect { fill: transparent; stroke: none; pointer-events: none; }
 .jeu-cibles rect:focus { outline: none; }
 .jeu-cibles rect:focus-visible { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
-.bouton-zoom { margin: 8px 8px 0; min-height: 44px; font-size: 0.9rem; }
+.bouton-zoom, .bouton-animation { margin: 8px 8px 0; min-height: 44px; font-size: 0.9rem; }
 
 @media (max-width: 600px) {
   .scene { padding: 4px 4px 10px; }
