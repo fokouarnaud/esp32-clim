@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="htmx-config" content='{"historyEnabled": false, "historyCacheSize": 0}'>
 <meta name="description" content="{% translate "Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire." %}">
 <title>{% block titre %}{% translate "Enquêtes au capillaire : dépannage F1 à F10" %}{% endblock %}</title>
 <link rel="icon" href="data:,">
@@ -12,15 +13,15 @@
 <script src="{% static 'enquetes/htmx-2.0.11.min.js' %}" defer></script>
 <script src="{% static 'enquetes/jeu.js' %}" defer></script>
 </head>
-<body class="iso" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="iso" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if aide_auto %} data-aide-auto{% endif %}>
 <a class="lien-evitement" href="#principal">{% translate "Aller au contenu" %}</a>
 <header class="entete">
-  <a class="marque" href="{% url 'carte' %}" aria-label="{% translate "Retour à la carte des niveaux" %}">
+  <a class="marque" href="{% url 'accueil' %}" aria-label="{% translate "Retour à l'accueil" %}">
     <span class="marque-logo" aria-hidden="true" translate="no">F</span>
     <span class="marque-nom">{% translate "Enquêtes au capillaire" %}</span>
   </a>
+  {% if progres %}<a class="entete-progres" href="{% url 'carte' %}" aria-live="polite">{% blocktranslate with gagnees=progres.gagnees total=progres.total %}{{ gagnees }} / {{ total }} étoiles{% endblocktranslate %}</a>{% endif %}
   <div class="entete-droite">
-    <p class="entete-progres" aria-live="polite">{% blocktranslate with gagnees=progres.gagnees total=progres.total %}{{ gagnees }} / {{ total }} étoiles{% endblocktranslate %}</p>
     <form class="langues" action="{% url 'set_language' %}" method="post" aria-label="{% translate "Langue du jeu" %}">{% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
       <button class="langue" type="submit" name="language" value="fr" lang="fr" translate="no" aria-pressed="{% if LANGUE|slice:':2' == 'fr' %}true{% else %}false{% endif %}">FR</button>
@@ -33,6 +34,7 @@
     </form>
     {% elif request.resolver_match.url_name != "connexion" and request.resolver_match.url_name != "inscription" %}
     <a class="bouton" href="{% url 'connexion' %}">{% translate "Connexion" %}</a>
+    <a class="bouton bouton-principal entete-inscription" href="{% url 'inscription' %}">{% translate "Créer un compte" %}</a>
     {% endif %}
     <button class="bouton bouton-aide" type="button" data-ouvrir-aide aria-haspopup="dialog">{% translate "Aide" %}</button>
   </div>
@@ -52,7 +54,7 @@
     <li>{% translate "<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme." %}</li>
     <li>{% translate "<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure)." %}</li>
     <li>{% translate "<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier." %}</li>
-    <li>{% translate "<strong>Gardez vos étoiles.</strong> Sans compte, elles restent dans ce navigateur. Avec un compte, elles vous suivent sur tous vos appareils." %}</li>
+    <li>{% translate "<strong>Gardez vos étoiles.</strong> Elles sont enregistrées dans votre compte et vous suivent sur tous vos appareils." %}</li>
   </ol>
   <form method="dialog" class="aide-pied"><button class="bouton bouton-principal" type="submit">{% translate "C'est parti" %}</button></form>
 </dialog>

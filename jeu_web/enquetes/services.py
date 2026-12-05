@@ -1,15 +1,13 @@
-"""Services du jeu : joueur courant (compte ou visiteur), progression, reconstitution d'une enquête.
+"""Services du jeu : joueur courant (compte connecté), progression en base SQLite, reconstitution d'une enquête.
 
-Un visiteur joue sans compte : sa progression vit dans sa session (cookie signé). À l'inscription ou à
-la connexion, elle est fusionnée dans son compte (meilleur score par niveau) et ses manches lui sont
-rattachées : rien n'est perdu.
+G19 : jouer exige un compte ; manches, examens et étoiles sont rattachés à l'utilisateur en base,
+rien n'est gardé dans la session ni dans le navigateur.
 """
 from __future__ import annotations
 
 import secrets
 from dataclasses import dataclass, replace
 
-from django.db import transaction
 from django.utils import timezone
 
 from . import donnees
@@ -17,14 +15,10 @@ from .logique.examen import ManchePassee
 from .logique.manche import MancheTiree, tirer_manche
 from .logique.modele import Niveau, niveau
 from .logique.notation import EtatEnquete, Indice
-from .logique.progression import enregistrer, fusionner
+from .logique.progression import enregistrer
 from .logique.symptomes import coder_symptomes
 from .logique.etat_figure import etat_figure
 from .models import Examen, Manche, ResultatNiveau
-
-CLE_PROGRESSION = "progression"
-CLE_VISITEUR = "visiteur"
-
 
 def nouvelle_graine() -> int:
     return secrets.randbits(32)
@@ -36,56 +30,26 @@ def aujourdhui() -> str:
 
 # ------------------------------------------------------------------ joueur
 def proprietaire(request) -> dict:
-    """Filtre des objets du joueur courant : son compte, ou l'identifiant aléatoire de sa session."""
-    if request.user.is_authenticated:
-        return {"utilisateur": request.user}
-    v = request.session.get(CLE_VISITEUR)
-    if not v:
-        v = request.session[CLE_VISITEUR] = secrets.token_hex(16)
-    return {"visiteur": v}
+    """Filtre des objets du joueur courant : son compte (les vues de jeu exigent d'être connecté)."""
+    return {"utilisateur": request.user}
 
 
-# ------------------------------------------------------------------ progression
+# ------------------------------------------------------------------ progression (table ResultatNiveau)
 def progression(request) -> dict:
-    if request.user.is_authenticated:
-        return {r.niveau_code: {"meilleures_etoiles": r.meilleures_etoiles, "tentatives": r.tentatives,
-                                "derniere_date": r.derniere_date.isoformat()}
-                for r in ResultatNiveau.objects.filter(utilisateur=request.user)}
-    return dict(request.session.get(CLE_PROGRESSION, {}))
-
-
-def _ecrire_en_base(utilisateur, resultats: dict) -> None:
-    for code, r in resultats.items():
-        ResultatNiveau.objects.update_or_create(utilisateur=utilisateur, niveau_code=code, defaults=r)
+    if not request.user.is_authenticated:
+        return {}
+    return {r.niveau_code: {"meilleures_etoiles": r.meilleures_etoiles, "tentatives": r.tentatives,
+                            "derniere_date": r.derniere_date.isoformat()}
+            for r in ResultatNiveau.objects.filter(utilisateur=request.user)}
 
 
 def enregistrer_resultat(request, code: str, etoiles: int) -> None:
-    resultats = enregistrer(progression(request), code, etoiles, aujourdhui())
-    if request.user.is_authenticated:
-        _ecrire_en_base(request.user, {code: resultats[code]})
-    else:
-        request.session[CLE_PROGRESSION] = resultats
+    r = enregistrer(progression(request), code, etoiles, aujourdhui())[code]
+    ResultatNiveau.objects.update_or_create(utilisateur=request.user, niveau_code=code, defaults=r)
 
 
 def effacer_progression(request) -> None:
-    if request.user.is_authenticated:
-        ResultatNiveau.objects.filter(utilisateur=request.user).delete()
-    request.session.pop(CLE_PROGRESSION, None)
-
-
-@transaction.atomic
-def rattacher_au_compte(request, utilisateur) -> None:
-    """Après connexion ou inscription : fusionne la progression du visiteur et lui rend ses manches."""
-    visiteur = request.session.pop(CLE_VISITEUR, None)
-    session = request.session.pop(CLE_PROGRESSION, None)
-    if session:
-        actuels = {r.niveau_code: {"meilleures_etoiles": r.meilleures_etoiles, "tentatives": r.tentatives,
-                                   "derniere_date": r.derniere_date.isoformat()}
-                   for r in ResultatNiveau.objects.filter(utilisateur=utilisateur)}
-        _ecrire_en_base(utilisateur, fusionner(actuels, session))
-    if visiteur:
-        Manche.objects.filter(visiteur=visiteur).update(utilisateur=utilisateur, visiteur="")
-        Examen.objects.filter(visiteur=visiteur).update(utilisateur=utilisateur, visiteur="")
+    ResultatNiveau.objects.filter(utilisateur=request.user).delete()
 
 
 # ------------------------------------------------------------------ enquête

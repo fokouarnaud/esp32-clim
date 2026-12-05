@@ -13,7 +13,7 @@ from enquetes.logique.modele import (
     CODES_CAS, GRANDEURS, NIVEAUX, ORGANES, VOIES_DE_GRANDEUR, niveau, valider_catalogue, valider_regles,
 )
 from enquetes.logique.notation import ACTION_AUCUNE, EtatEnquete, Indice, actions_correctes, noter_manche, ouvrir_indice
-from enquetes.logique.progression import enregistrer, fusionner, niveau_debloque
+from enquetes.logique.progression import enregistrer, niveau_debloque
 from enquetes.logique.symptomes import coder_symptome, coder_symptomes
 
 REGLES = {
@@ -246,15 +246,6 @@ def test_deblocage_a_deux_etoiles():
     assert not niveau_debloque({}, "N1", 2)
     assert niveau_debloque(enregistrer({}, "N0", 2, "d"), "N1", 2)
     assert not niveau_debloque({}, "ZZ", 2)
-
-
-def test_fusion_garde_le_meilleur_de_chaque_niveau():
-    a = {"N0": {"meilleures_etoiles": 3, "tentatives": 2, "derniere_date": "2026-12-01"}}
-    b = {"N0": {"meilleures_etoiles": 1, "tentatives": 1, "derniere_date": "2026-12-04"},
-         "N1": {"meilleures_etoiles": 2, "tentatives": 1, "derniere_date": "2026-12-04"}}
-    f = fusionner(a, b)
-    assert f["N0"] == {"meilleures_etoiles": 3, "tentatives": 3, "derniere_date": "2026-12-04"}
-    assert f["N1"]["meilleures_etoiles"] == 2
 
 
 # ------------------------------------------------------------------ figure

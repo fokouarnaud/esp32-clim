@@ -9,10 +9,6 @@
       <form method="post" action="{% url 'jouer' suivant %}">{% csrf_token %}
         <button class="bouton bouton-principal" type="submit">{% if deja_commence %}{% blocktranslate with code=suivant %}Continuer : {{ code }}{% endblocktranslate %}{% else %}{% blocktranslate with code=suivant %}Commencer : {{ code }}{% endblocktranslate %}{% endif %}</button>
       </form>
-      {% if not user.is_authenticated %}
-      <p class="carte-compte">{% translate "Vos étoiles restent dans ce navigateur." %}
-        <a href="{% url 'inscription' %}">{% translate "Créez un compte" %}</a> {% translate "pour les retrouver sur tous vos appareils." %}</p>
-      {% endif %}
     </div>
     <figure class="scene carte-figure">
       {% include "enquetes/_figure.html" %}

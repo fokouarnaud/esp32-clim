@@ -1,4 +1,6 @@
-"""Parcours du joueur côté serveur : carte, manche, indices (htmx), réponse, résultat, examen, CSV."""
+"""Parcours du joueur côté serveur : carte, manche, indices (htmx), réponse, résultat, examen, CSV.
+
+G19 : jouer exige un compte ; ici, chaque test joue avec un élève connecté (fixture « client »)."""
 import re
 
 import pytest
@@ -11,6 +13,17 @@ from enquetes.models import Manche, ResultatNiveau
 
 pytestmark = pytest.mark.django_db
 HTMX = {"HTTP_HX_REQUEST": "true"}
+
+
+def _connecte(client, identifiant="eleve"):
+    u = get_user_model().objects.create_user(identifiant, email=f"{identifiant}@exemple.cm", password="givre-capillaire-2026")
+    client.force_login(u)
+    return client
+
+
+@pytest.fixture
+def client(client):
+    return _connecte(client)
 
 
 def jouer(client, code="N0"):
@@ -75,7 +88,7 @@ def test_les_adresses_des_manches_et_examens_portent_un_uuid(client):
 
 def test_une_manche_n_est_visible_que_par_son_joueur(client):
     m = jouer(client)
-    autre = Client()
+    autre = _connecte(Client(), "autre")
     assert autre.get(reverse("manche", args=[m.pk])).status_code == 404
     assert autre.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}).status_code == 404
 
@@ -111,7 +124,7 @@ def test_repondre_note_enregistre_et_montre_la_fiche(client):
     assert m.etoiles == 3 and m.defaut_choisi == "NORMAL" and m.fin is not None
     html = client.get(reverse("resultat", args=[m.pk])).content.decode()
     assert "Bien vu" in html and "Comment trancher" in html
-    assert client.session["progression"]["N0"]["meilleures_etoiles"] == 3
+    assert ResultatNiveau.objects.get(niveau_code="N0").meilleures_etoiles == 3
     # une manche close ne se rejoue pas
     client.post(reverse("reponse", args=[m.pk]), {"defaut": "F1", "action": "x"})
     m.refresh_from_db()
@@ -124,8 +137,7 @@ def test_reponse_incomplete_refusee(client):
 
 
 def test_joueur_connecte_progression_en_base(client):
-    u = get_user_model().objects.create_user("bob", password="givre-capillaire-2026")
-    client.force_login(u)
+    u = get_user_model().objects.get(username="eleve")
     m = jouer(client)
     client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
     assert ResultatNiveau.objects.get(utilisateur=u, niveau_code="N0").meilleures_etoiles == 3
@@ -136,7 +148,7 @@ def test_effacer_la_progression(client):
     m = jouer(client)
     client.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})
     client.post(reverse("effacer"))
-    assert client.session.get("progression", {}) == {}
+    assert not ResultatNiveau.objects.exists()
 
 
 # ------------------------------------------------------------------ examen

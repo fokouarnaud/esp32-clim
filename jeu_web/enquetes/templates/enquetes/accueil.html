@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="carte accueil" aria-labelledby="titre-accueil">
+  {% include "enquetes/_decor.html" %}
+  <div class="carte-tete">
+    <div class="carte-intro">
+      <h1 id="titre-accueil">{% translate "Apprenez le dépannage frigorifique en menant l'enquête." %}</h1>
+      <p>{% translate "Des jeux pour les élèves de Froid et climatisation : relevez des mesures, touchez les organes, regardez le givre, puis nommez le défaut et l'action de dépannage." %}</p>
+      <div class="accueil-actions">
+        {% if user.is_authenticated %}
+        <a class="bouton bouton-principal" href="#catalogue">{% translate "Choisir un jeu" %}</a>
+        {% else %}
+        <a class="bouton bouton-principal" href="{% url 'inscription' %}">{% translate "Créer un compte" %}</a>
+        <a class="bouton" href="{% url 'connexion' %}">{% translate "Se connecter" %}</a>
+        {% endif %}
+      </div>
+      {% if not user.is_authenticated %}
+      <p class="accueil-note">{% translate "Un compte (adresse e-mail vérifiée) est nécessaire pour jouer : vos étoiles y sont enregistrées et vous suivent sur tous vos appareils." %}</p>
+      {% endif %}
+    </div>
+    <figure class="scene carte-figure">
+      {% include "enquetes/_figure.html" %}
+      <figcaption class="scene-legende">{% translate "L'armoire en fonctionnement normal : la référence de chaque enquête." %}</figcaption>
+    </figure>
+  </div>
+
+  <section class="catalogue" id="catalogue" aria-labelledby="titre-catalogue">
+    <h2 class="groupe-titre" id="titre-catalogue">{% translate "Catalogue des jeux" %}</h2>
+    <ul class="catalogue-liste">
+      {% for j in jeux %}
+      <li>
+        <article class="jeu-fiche" data-jeu="{{ j.cle }}" aria-labelledby="jeu-{{ j.cle }}">
+          <h3 id="jeu-{{ j.cle }}">{{ j.titre }}</h3>
+          <p>{{ j.resume }}</p>
+          <ul class="jeu-faits">{% for f in j.faits %}<li>{{ f }}</li>{% endfor %}</ul>
+          <a class="bouton bouton-principal" href="{{ j.url }}">{% if user.is_authenticated %}{% translate "Jouer" %}{% else %}{% translate "Se connecter pour jouer" %}{% endif %}</a>
+        </article>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if not user.is_authenticated %}
+  <section class="accueil-etapes" aria-labelledby="titre-etapes">
+    <h2 class="groupe-titre" id="titre-etapes">{% translate "Pour commencer" %}</h2>
+    <ol>
+      <li>{% translate "<strong>Créez votre compte</strong> avec un identifiant et votre adresse e-mail." %}</li>
+      <li>{% translate "<strong>Confirmez l'adresse</strong> en cliquant sur le lien reçu par e-mail." %}</li>
+      <li>{% translate "<strong>Jouez</strong> : chaque niveau réussi vous rapporte jusqu'à 3 étoiles, gardées dans votre compte." %}</li>
+    </ol>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

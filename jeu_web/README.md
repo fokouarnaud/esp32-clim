@@ -35,12 +35,14 @@ page anglaise contient une phrase française.
 
 ## Progression et comptes
 
-- Sans compte, les étoiles vivent dans la session du navigateur (cookie signé, 6 mois).
-- À l'inscription ou à la connexion, elles sont **fusionnées** dans le compte (meilleur score par niveau,
-  tentatives cumulées) et les manches jouées sont rattachées au compte.
+- `/` : accueil public avec le **catalogue des jeux** (un seul aujourd'hui : `/jeux/capillaire/`).
+- **Jouer exige un compte connecté** (G19) : carte, manches, examen et bilan renvoient sinon à la
+  connexion. Manches, examens et étoiles (`ResultatNiveau`) sont en base SQLite, rattachés au compte ;
+  rien n'est gardé dans le navigateur (aucun `localStorage`). L'aide s'ouvre seule à la première visite
+  de la carte (repère gardé dans la session Django, elle aussi en base).
 - Connexion : verrouillage d'un identifiant 15 min après 5 échecs. Inscription : champ piège à robots,
   10 inscriptions par heure et par adresse (empreinte HMAC, jamais l'adresse en clair).
-- Mot de passe oublié : pas d'e-mail collecté ; le formateur le réinitialise dans `/admin/`.
+- Mot de passe oublié : lien de réinitialisation envoyé à l'adresse du compte (voir « E-mail »).
 - L'examen (`POST /examen/`) est ouvert sans prérequis : le formateur peut l'utiliser comme examen
   « avant entraînement » (PRD-8.7). La tuile EX de la carte suit, elle, le déblocage normal.
 

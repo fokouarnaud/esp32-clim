@@ -7,7 +7,7 @@
   </figure>
   <section class="compte-colonne" aria-labelledby="titre-compte">
     <h1 id="titre-compte">{% translate "Connexion" %}</h1>
-    <p class="compte-intro">{% translate "Les étoiles gagnées sans compte dans ce navigateur s'ajoutent à votre compte." %}</p>
+    <p class="compte-intro">{% translate "Connectez-vous pour jouer : vos étoiles sont enregistrées dans votre compte." %}</p>
     <form method="post" class="formulaire" novalidate>{% csrf_token %}
       {% include "comptes/_formulaire.html" %}
       <input type="hidden" name="next" value="{{ next }}">

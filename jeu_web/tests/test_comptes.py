@@ -1,5 +1,4 @@
-"""Comptes : inscription, connexion, verrouillage, progression du visiteur rattachée au compte (G17)."""
-import gc
+"""Comptes : inscription, connexion, verrouillage, mot de passe oublié (G17, G18) ; jouer exige un compte (G19)."""
 import re
 import uuid
 
@@ -45,7 +44,7 @@ def test_inscription_compte_inactif_et_e_mail_de_verification(client):
     u = get_user_model().objects.get(username="aline")
     assert not u.is_active and isinstance(u.pk, uuid.UUID)
     assert len(mail.outbox) == 1 and mail.outbox[0].to == ["aline@exemple.cm"]
-    assert not client.get(reverse("carte")).context["user"].is_authenticated
+    assert not client.get(reverse("accueil")).context["user"].is_authenticated
 
 
 def test_le_lien_active_le_compte_et_connecte_une_seule_fois(client):
@@ -95,7 +94,7 @@ def test_connexion_et_deconnexion(client):
     assert r.status_code == 302
     assert client.get(reverse("carte")).context["user"].is_authenticated
     client.post(reverse("deconnexion"))
-    assert not client.get(reverse("carte")).context["user"].is_authenticated
+    assert not client.get(reverse("accueil")).context["user"].is_authenticated
 
 
 def test_verrouillage_apres_trop_d_echecs(client, settings):
@@ -105,41 +104,6 @@ def test_verrouillage_apres_trop_d_echecs(client, settings):
     r = client.post(reverse("connexion"), {"username": "bob", "password": MDP})
     assert r.status_code == 200 and not r.context["user"].is_authenticated
     assert "Trop de tentatives" in r.content.decode()
-
-
-def test_la_progression_du_visiteur_rejoint_le_compte_a_l_inscription(client):
-    gc.collect()  # un récepteur de signal tenu par référence faible disparaîtrait ici (bug vu en production)
-    client.get(reverse("carte"))
-    session = client.session
-    session["progression"] = {"N0": {"meilleures_etoiles": 3, "tentatives": 1, "derniere_date": "2026-12-04"}}
-    session.save()
-    inscrire(client)
-    client.get(lien_de_verification())
-    r = ResultatNiveau.objects.get(utilisateur__username="aline", niveau_code="N0")
-    assert r.meilleures_etoiles == 3 and r.tentatives == 1
-    assert "progression" not in client.session
-
-
-def test_la_connexion_fusionne_en_gardant_le_meilleur(client):
-    u = get_user_model().objects.create_user("bob", password=MDP)
-    ResultatNiveau.objects.create(utilisateur=u, niveau_code="N0", meilleures_etoiles=1, tentatives=2, derniere_date="2026-12-01")
-    client.get(reverse("carte"))
-    session = client.session
-    session["progression"] = {"N0": {"meilleures_etoiles": 3, "tentatives": 1, "derniere_date": "2026-12-04"}}
-    session.save()
-    client.post(reverse("connexion"), {"username": "bob", "password": MDP})
-    r = ResultatNiveau.objects.get(utilisateur=u, niveau_code="N0")
-    assert (r.meilleures_etoiles, r.tentatives, str(r.derniere_date)) == (3, 3, "2026-12-04")
-
-
-def test_le_recepteur_de_connexion_est_tenu_par_reference_forte():
-    """En production (Python 3.12) le récepteur, fonction locale tenue par référence faible, avait disparu."""
-    import weakref
-
-    from django.contrib.auth.signals import user_logged_in
-
-    entrees = [r for (cle, *_), r, *_ in user_logged_in.receivers if cle == "comptes.rattacher_progression"]
-    assert len(entrees) == 1 and not isinstance(entrees[0], weakref.ReferenceType)
 
 
 # ------------------------------------------------------------------ ergonomie des formulaires de compte

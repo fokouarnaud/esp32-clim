@@ -24,16 +24,3 @@ def niveau_debloque(resultats: dict, code: str, etoiles_deblocage: int) -> bool:
     if n.prerequis is None:
         return True
     return resultats.get(n.prerequis, {}).get("meilleures_etoiles", 0) >= etoiles_deblocage
-
-
-def fusionner(a: dict, b: dict) -> dict:
-    """Progression d'un visiteur rattachée à un compte : meilleur score, tentatives cumulées, date la plus récente."""
-    f = dict(a)
-    for code, r in b.items():
-        x = f.get(code)
-        f[code] = dict(r) if x is None else {
-            "meilleures_etoiles": max(x["meilleures_etoiles"], r["meilleures_etoiles"]),
-            "tentatives": x["tentatives"] + r["tentatives"],
-            "derniere_date": max(x["derniere_date"], r["derniere_date"]),
-        }
-    return f

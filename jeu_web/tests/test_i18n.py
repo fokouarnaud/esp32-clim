@@ -131,6 +131,7 @@ def _phrases_francaises():
 
 @pytest.fixture
 def client_en(client):
+    client.force_login(get_user_model().objects.create_user("eleve", email="eleve@exemple.cm", password="givre-capillaire-2026"))
     client.post(reverse("set_language"), {"language": "en", "next": "/"})
     return client
 
@@ -144,7 +145,8 @@ def _sans_francais(html: str) -> list[str]:
 
 @pytest.mark.django_db
 def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
-    pages = [client_en.get(reverse("carte")), client_en.get(reverse("connexion")), client_en.get(reverse("inscription"))]
+    pages = [client_en.get(reverse("accueil")), client_en.get(reverse("carte")), client_en.get(reverse("connexion")),
+             client_en.get(reverse("inscription"))]
     client_en.post(reverse("jouer", args=["N0"]))
     m = Manche.objects.latest("debut")
     for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA"), ("courbe", "SH")):
@@ -159,7 +161,7 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     pages.append(client_en.get(reverse("bilan", args=[ex.pk])))
     trouvees = {p for r in pages for p in _sans_francais(r.content.decode())}
     assert sorted(trouvees) == []
-    assert "Find the fault" in pages[0].content.decode()
+    assert "Learn refrigeration troubleshooting" in pages[0].content.decode() and "Find the fault" in pages[1].content.decode()
 
 
 @pytest.mark.django_db

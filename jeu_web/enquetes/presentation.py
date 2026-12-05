@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -40,9 +41,31 @@ def etoiles(n: int) -> dict:
             "aria": ngettext("%(n)s étoile sur 3", "%(n)s étoiles sur 3", n) % {"n": n}}
 
 
-def progres(request) -> dict:
+def progres(request) -> dict | None:
+    """Étoiles de l'en-tête : seulement pour un compte connecté (elles vivent en base, G19)."""
+    if not request.user.is_authenticated:
+        return None
     p = services.progression(request)
     return {"gagnees": sum(r["meilleures_etoiles"] for r in p.values()), "total": len(NIVEAUX) * 3}
+
+
+# ------------------------------------------------------------------ accueil et catalogue
+def catalogue_jeux() -> list[dict]:
+    """Jeux proposés à l'accueil. Un seul aujourd'hui ; chaque jeu a sa propre carte de niveaux."""
+    regles = donnees.regles()
+    return [{
+        "cle": "capillaire", "url": reverse("carte"),
+        "titre": _("Enquêtes au capillaire"),
+        "resume": _("Armoire frigorifique négative à tube capillaire, en R404A : reconnaître le fonctionnement "
+                    "normal et les défauts F1 à F10, puis choisir l'action de dépannage."),
+        "faits": [ngettext("%(n)s niveau", "%(n)s niveaux", len(NIVEAUX)) % {"n": len(NIVEAUX)},
+                  _("11 cas : NORMAL et F1 à F10"),
+                  _("Examen de %(n)s manches") % {"n": regles["nb_manches_examen"]}],
+    }]
+
+
+def accueil(request) -> dict:
+    return {"jeux": catalogue_jeux(), "figure": figure_reference()}
 
 
 # ------------------------------------------------------------------ carte

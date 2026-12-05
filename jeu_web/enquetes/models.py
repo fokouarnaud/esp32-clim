@@ -1,7 +1,7 @@
 """Tables SQLite du jeu (PRD-8.4) : ResultatNiveau, Examen, Manche, IndiceOuvert.
 
-Une manche appartient à un compte ou, pour un visiteur, à l'identifiant aléatoire gardé dans sa session
-(« visiteur ») ; ses valeurs se recalculent depuis la graine, rien d'autre n'est stocké.
+Toute manche, tout examen et toute étoile appartiennent à un compte (G19 : jouer exige d'être connecté) ;
+les valeurs d'une manche se recalculent depuis la graine, rien d'autre n'est stocké.
 """
 import uuid
 
@@ -22,8 +22,7 @@ class ResultatNiveau(models.Model):
 
 class Examen(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE)
-    visiteur = models.CharField(max_length=32, blank=True, db_index=True)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     graine = models.BigIntegerField()
     ordre = models.JSONField()
     debut = models.DateTimeField(auto_now_add=True)
@@ -33,8 +32,7 @@ class Examen(models.Model):
 
 class Manche(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE)
-    visiteur = models.CharField(max_length=32, blank=True, db_index=True)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     niveau_code = models.CharField(max_length=4)
     graine = models.BigIntegerField()
     examen = models.ForeignKey(Examen, null=True, blank=True, on_delete=models.CASCADE, related_name="manches")

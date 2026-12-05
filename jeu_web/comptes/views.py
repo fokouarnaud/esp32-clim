@@ -1,5 +1,5 @@
-"""Inscription avec e-mail vérifié : compte inactif jusqu'au clic sur le lien ; le clic connecte l'élève et
-rattache à son compte la progression jouée dans ce navigateur (signal user_logged_in)."""
+"""Inscription avec e-mail vérifié : compte inactif jusqu'au clic sur le lien ; le clic connecte l'élève,
+qui peut alors jouer (G19 : jouer exige un compte, étoiles en base)."""
 from django.contrib.auth import login
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render

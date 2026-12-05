@@ -1,10 +1,12 @@
 """Vues du jeu (US-H3.2 à H3.7) : pages complètes, et fragments htmx pour l'ouverture d'un indice.
 
-Chaque action qui modifie quelque chose passe en POST (jeton CSRF) ; une manche ou un examen n'est
-visible que par son joueur (404 sinon, sans révéler qu'il existe).
+Accueil et catalogue publics ; tout le reste exige un compte connecté (G19 : les étoiles vivent en base,
+rattachées à l'utilisateur). Chaque action qui modifie quelque chose passe en POST (jeton CSRF) ; une
+manche ou un examen n'est visible que par son joueur (404 sinon, sans révéler qu'il existe).
 """
 from __future__ import annotations
 
+from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -31,11 +33,21 @@ def _examen(request, pk) -> Examen:
 
 
 @require_GET
+def accueil(request):
+    return render(request, "enquetes/accueil.html", presentation.accueil(request))
+
+
+@require_GET
+@login_required
 def carte(request):
-    return render(request, "enquetes/carte.html", presentation.carte(request))
+    contexte = presentation.carte(request)
+    contexte["aide_auto"] = not request.session.get("aide_vue")  # aide ouverte à la première visite seulement
+    request.session["aide_vue"] = True
+    return render(request, "enquetes/carte.html", contexte)
 
 
 @require_POST
+@login_required
 def jouer(request, code: str):
     n = niveau(code)
     if n is None:
@@ -49,6 +61,7 @@ def jouer(request, code: str):
 
 
 @require_GET
+@login_required
 def manche(request, pk):
     m = _manche(request, pk)
     if m.fin is not None:
@@ -58,6 +71,7 @@ def manche(request, pk):
 
 
 @require_POST
+@login_required
 def indice(request, pk):
     m = _manche(request, pk)
     famille, cible = request.POST.get("famille", ""), request.POST.get("cible", "")
@@ -81,6 +95,7 @@ def indice(request, pk):
 
 
 @require_POST
+@login_required
 def reponse(request, pk):
     m = _manche(request, pk)
     if m.fin is not None:
@@ -111,6 +126,7 @@ def reponse(request, pk):
 
 
 @require_GET
+@login_required
 def resultat(request, pk):
     m = _manche(request, pk)
     if m.fin is None:
@@ -121,6 +137,7 @@ def resultat(request, pk):
 
 
 @require_POST
+@login_required
 def demarrer_examen(request):
     graine = services.nouvelle_graine()
     ex = Examen.objects.create(graine=graine, ordre=ordre_examen(graine, donnees.regles()["nb_manches_examen"]),
@@ -130,6 +147,7 @@ def demarrer_examen(request):
 
 
 @require_GET
+@login_required
 def bilan(request, pk):
     ex = _examen(request, pk)
     if ex.fin is None:
@@ -139,9 +157,10 @@ def bilan(request, pk):
 
 
 @require_GET
+@login_required
 def csv(request, pk):
     ex = _examen(request, pk)
-    profil = request.user.get_username() if request.user.is_authenticated else "anonyme"
+    profil = request.user.get_username()
     texte = exporter_csv(services.manches_passees(ex), ex.debut.date().isoformat(), profil)
     r = HttpResponse(texte, content_type="text/csv; charset=utf-8")
     r["Content-Disposition"] = f'attachment; filename="examen_{ex.debut.date().isoformat()}.csv"'
@@ -149,6 +168,7 @@ def csv(request, pk):
 
 
 @require_POST
+@login_required
 def effacer(request):
     services.effacer_progression(request)
     return redirect("carte")

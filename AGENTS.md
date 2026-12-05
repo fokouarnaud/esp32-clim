@@ -142,7 +142,8 @@ SMS reçu ≤ 2 min après confirmation.
   version qui évolue. `jeu_web/` : Django 5.2 + SQLite + gabarits côté serveur + **htmx** (servi en local,
   aucun CDN), i18n Django (msgid français, `locale/en/`), comptes élèves (identifiant, adresse e‑mail **obligatoire et vérifiée** par lien — G18 —, mot de passe ;
   aucun nom réel ; clés UUID ; verrouillage après 5 échecs ; limite d'inscriptions par empreinte HMAC d'IP)
-  et progression sauvegardée (session pour un visiteur, fusionnée dans le compte à la connexion).
+  et progression sauvegardée **en base SQLite uniquement** (G19 : accueil public avec catalogue des jeux ;
+  jouer et gagner des étoiles exige un compte connecté ; aucun `localStorage`, aucune progression en session).
   Hébergé sur **PythonAnywhere** (`https://fokouelectronic.pythonanywhere.com/`, compte gratuit de
   l'utilisateur, déployé par `jeu_web/deploy.sh`) ; `SECRET_KEY` et réglages dans un `.env` du serveur,
   jamais dans git. Logique portée de `jeu/src/logique` (même graine = même manche que la version TS),
@@ -700,6 +701,7 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | G15 | Place dans le rapport ? | Section au Ch4 + annexe des fiches + essai élèves au Ch5 |
 | G17 | Réécriture serveur (04/12/2026, demande de l'utilisateur) ? | **Python + SQLite** : Django 5.2, htmx, i18n Django, comptes et progression sauvegardée, hébergé sur PythonAnywhere (ancien site du compte sauvegardé puis remplacé) ; la version GitHub Pages reste en ligne comme **sauvegarde figée**, on n'évolue plus que la version Python. Révise G9 et G13 ; lève le hors‑scope « serveur, base de données, comptes » |
 | G18 | Comptes (04/12/2026, demande de l'utilisateur) ? | **Adresse e‑mail obligatoire**, unique, vérifiée par lien (compte inactif avant) ; mot de passe oublié par e‑mail ; envoi Gmail SMTP comme electroschool (`EMAIL_*` dans le `.env` du serveur, mot de passe d'application saisi par l'utilisateur, jamais dans git) ; identifiants **UUID** (utilisateurs, manches, examens). Évaporateur : titre de vapeur à l'entrée (NORMAL 20 % vapeur / 80 % liquide) évaporé progressivement jusqu'au front, variable selon le défaut. Révise NJ7 |
+| G19 | Stockage de la progression (05/12/2026, demande de l'utilisateur) ? | Ne pas charger le `localStorage` du navigateur : **accueil public** avec **catalogue des jeux** (`/`, un jeu aujourd'hui : `/jeux/capillaire/`) ; **inscription et connexion obligatoires avant de jouer** ; manches, examens et étoiles (« 3 / 51 étoiles ») uniquement en **SQLite**, rattachés au compte ; plus de joueur visiteur (champ supprimé, parties de visiteurs effacées à la migration) ; repère « aide vue » dans la session Django (en base). Révise G17 (progression du visiteur fusionnée) |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site
