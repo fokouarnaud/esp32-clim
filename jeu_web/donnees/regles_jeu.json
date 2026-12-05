@@ -6,5 +6,6 @@
  "nb_manches_examen": 11,
  "temps_cible_s": 180,
  "atelier": { "tolerance_tsat_c": 1.0, "tolerance_ecart_c": 1.0, "tolerance_pression_bar": 0.05,
-   "tournee_toucher": ["CMP", "CDS", "FDS", "ASP"], "tournee_regarder": ["EVA", "VCD", "VEV"] }
+   "tournee_toucher": ["CMP", "CDS", "FDS", "ASP"], "tournee_regarder": ["EVA", "VCD", "VEV"],
+    "niveaux_tournee": ["N0", "N1"], "comparer": ["BP", "HP", "SH", "SC", "I_CMP"] }
 }

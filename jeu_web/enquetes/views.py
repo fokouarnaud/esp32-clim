@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from . import donnees, presentation, services
-from .logique.atelier import COTES, RELEVES, lire_nombre
+from .logique.atelier import COTES, RELEVES_PANNE, lire_nombre
 from .logique.examen import bilan_examen, exporter_csv, ordre_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
 from .logique.notation import Indice, noter_manche, ouvrir_indice
@@ -24,7 +24,7 @@ from .textes import COURBES
 
 CIBLES = {"mesure": GRANDEURS, "courbe": COURBES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
 # atelier N0 (G23) : l'onglet Mesures donne les relevés bruts, pas de courbes
-CIBLES_ATELIER = {"mesure": RELEVES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
+CIBLES_ATELIER = {"mesure": RELEVES_PANNE, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
 
 
 def _manche(request, pk) -> Manche:
@@ -82,6 +82,8 @@ def indice(request, pk):
     cibles = CIBLES_ATELIER if atelier else CIBLES
     if famille not in cibles or cible not in cibles[famille]:
         return HttpResponseBadRequest()
+    if atelier and famille == "mesure" and cible not in services.releves(m):  # pince ampèremétrique : N1 (G24)
+        return HttpResponseBadRequest()
     if m.fin is not None:
         return HttpResponse(status=409)
     e = services.enquete(m)
@@ -117,7 +119,7 @@ def reponse(request, pk):
     m.defaut_choisi, m.action_choisie = defaut, action[:200]
     m.etoiles, m.points, m.action_ok = note.etoiles, note.points, note.action_ok
     if services.est_atelier(m):
-        m.calculs = {**(m.calculs or {}), "saisies": services.saisies_atelier(request.POST)}
+        m.calculs = {**(m.calculs or {}), "saisies": services.saisies_atelier(request.POST, m)}
         m.etoiles = services.etoiles_de_l_atelier(e, note.defaut_ok, note.action_ok)
     m.save()
     if m.examen_id is None:

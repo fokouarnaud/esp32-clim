@@ -10,8 +10,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from .modele import VOIES_DE_GRANDEUR
+
 QUESTIONS = ("tsat_evap", "tsat_cond", "sh", "sc")
 RELEVES = ("P_BP", "P_HP", "T_ASP", "T_LIQ")  # ce que donne l'onglet Mesures en atelier
+RELEVES_PANNE = (*RELEVES, "I_CMP")  # tournée sur panne (G24) : plus la pince ampèremétrique sur le compresseur
+TENDANCES_SAISIES = ("H", "N", "B")
 GRANDEUR_DE = {"tsat_evap": "BP", "tsat_cond": "HP", "sh": "SH", "sc": "SC"}
 VOIE_DE = {"tsat_evap": "P_BP", "tsat_cond": "P_HP", "sh": "T_ASP", "sc": "T_LIQ"}
 COTE_DE = {"tsat_evap": "rosee", "tsat_cond": "bulle"}
@@ -119,8 +123,19 @@ def corriger_terrain(saisies: dict, touches: set[str], vus: set[str], attendu: d
     return res
 
 
-def etoiles_atelier(nb_justes: int, defaut_ok: bool) -> int:
-    """6 compétences (4 calculs, toucher, regarder) : 6 → 3 étoiles, 4–5 → 2, 1–3 → 1, 0 → 0 ;
-    au plus 1 si le cycle est mal jugé."""
-    etoiles = 3 if nb_justes >= 6 else 2 if nb_justes >= 4 else 1 if nb_justes >= 1 else 0
+def corriger_comparaison(saisies: dict, attendu: dict[str, str], mesurees: set[str]) -> CorrectionTerrain:
+    """Comparer au sain (G24) : chaque tendance ↑ / = / ↓ doit être celle du moteur, et toutes les voies dont dépend
+    la grandeur doivent avoir été mesurées (on ne compare pas ce qu'on n'a pas relevé)."""
+    points = []
+    for g, v in attendu.items():
+        fait = set(VOIES_DE_GRANDEUR[g]) <= mesurees
+        s = saisies.get(f"comparer_{g}") or None
+        points.append(PointTerrain(g, s, v, fait, fait and s == v))
+    return CorrectionTerrain(tuple(points), all(p.juste for p in points))
+
+
+def etoiles_atelier(nb_justes: int, defaut_ok: bool, total: int = 6) -> int:
+    """Toutes les compétences → 3 étoiles, jusqu'à 2 manquées → 2, au moins une → 1, aucune → 0 ;
+    au plus 1 si le défaut ou l'action est faux. N0 : 6 compétences (G23) ; N1 : 7, avec « comparer » (G24)."""
+    etoiles = 3 if nb_justes >= total else 2 if nb_justes >= total - 2 else 1 if nb_justes >= 1 else 0
     return etoiles if defaut_ok else min(etoiles, 1)

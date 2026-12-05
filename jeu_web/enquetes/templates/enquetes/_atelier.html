@@ -1,5 +1,15 @@
 {% load i18n %}<section class="atelier" aria-labelledby="titre-atelier">
   <h2 id="titre-atelier" class="atelier-titre">{% translate "Tournée du technicien" %}</h2>
   <p class="atelier-consigne">{% translate "Mesurez, touchez et regardez comme sur le terrain : rien ne coûte de points. Lisez les températures de saturation dans l'appli P/T, reportez votre relevé, calculez, puis jugez le cycle." %}</p>
+  {% if atelier.mise_en_service %}
+  <section class="mise-en-service" aria-labelledby="titre-mise-en-service">
+    <h3 id="titre-mise-en-service">{% translate "Fiche de mise en service de l'armoire" %}</h3>
+    <p class="champ-aide">{% translate "Valeurs relevées quand l'armoire fonctionnait bien. Au-delà de l'écart toléré, une grandeur monte (↑) ou baisse (↓)." %}</p>
+    <table class="mise-en-service-table">
+      <thead><tr><th scope="col">{% translate "Grandeur" %}</th><th scope="col">{% translate "Valeur saine" %}</th><th scope="col">{% translate "Écart toléré" %}</th></tr></thead>
+      <tbody>{% for l in atelier.mise_en_service %}<tr><th scope="row">{{ l.libelle }}</th><td>{{ l.valeur }}</td><td>{{ l.ecart }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  {% endif %}
   {% include "enquetes/_appli.html" with fluides=atelier.fluides cotes=atelier.cotes lecture=None %}
 </section>

@@ -46,8 +46,19 @@
           {% endfor %}
         </div>
         <p class="champ-aide">{% translate "Un nombre par case, la virgule est acceptée (exemple : -12,5)." %}</p>
+        {% if atelier.comparer %}
+        <h2 class="conclusion-titre">{% translate "Comparez à la mise en service" %}</h2>
+        <fieldset class="tournee">
+          <legend class="champ-label">{% translate "Par rapport à l'armoire saine" %}</legend>
+          {% for c in atelier.comparer %}
+          <label class="champ"><span class="champ-label">{{ c.libelle }}</span>
+            <select name="{{ c.nom }}" required><option value="">{% translate "Choisir…" %}</option>{% for v, lib in c.choix %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select>
+          </label>
+          {% endfor %}
+        </fieldset>
         {% endif %}
-        <h2 class="conclusion-titre">{% if atelier %}{% translate "Ce cycle est-il sain ?" %}{% else %}{% translate "Votre diagnostic" %}{% endif %}</h2>
+        {% endif %}
+        <h2 class="conclusion-titre">{% if atelier and not atelier.comparer %}{% translate "Ce cycle est-il sain ?" %}{% else %}{% translate "Votre diagnostic" %}{% endif %}</h2>
         <label class="champ">
           <span class="champ-label">{% translate "Défaut" %}</span>
           <select name="defaut" required>

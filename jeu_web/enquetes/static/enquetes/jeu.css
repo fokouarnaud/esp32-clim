@@ -517,3 +517,10 @@ form.langues, form.compte { margin: 0; }
 .cycle-liste p { margin: .25rem 0 0; }
 .fiche-notions h4 { margin: .75rem 0 .25rem; font-size: 1rem; }
 .fiche-notions p { margin: 0; }
+
+/* Fiche de mise en service (tournée sur panne, N1) */
+.mise-en-service { display: grid; gap: 6px; }
+.mise-en-service h3 { font-size: 1rem; margin: 0; }
+.mise-en-service-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+.mise-en-service-table th, .mise-en-service-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--anatomy-line, currentColor); }
+.mise-en-service-table thead th { font-weight: 600; }

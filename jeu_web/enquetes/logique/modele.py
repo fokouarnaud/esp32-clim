@@ -85,6 +85,12 @@ def valider_regles(r: dict) -> list[str]:
         t = a.get(cle)
         if not (isinstance(t, list) and t and set(t) <= set(ORGANES_TERRAIN)):
             e.append(f"atelier.{cle} : liste non vide d'organes de la figure exigée")
+    n = a.get("niveaux_tournee")
+    if not (isinstance(n, list) and n and set(n) <= set(_PAR_CODE)):
+        e.append("atelier.niveaux_tournee : liste non vide de niveaux exigée")
+    c = a.get("comparer")
+    if not (isinstance(c, list) and c and set(c) <= set(GRANDEURS)):
+        e.append("atelier.comparer : liste non vide de grandeurs exigée")
     return e
 
 

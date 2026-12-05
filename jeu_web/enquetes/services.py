@@ -11,8 +11,8 @@ from dataclasses import dataclass, replace
 from django.utils import timezone
 
 from . import donnees
-from .logique.atelier import (QUESTIONS, Correction, CorrectionTerrain, corriger, corriger_terrain,
-                              etoiles_atelier, releve_attendu, tsat_appli)
+from .logique.atelier import (QUESTIONS, RELEVES, RELEVES_PANNE, Correction, CorrectionTerrain, corriger,
+                              corriger_comparaison, corriger_terrain, etoiles_atelier, releve_attendu, tsat_appli)
 from .logique.examen import ManchePassee
 from .logique.manche import MancheTiree, tirer_manche
 from .logique.modele import Niveau, niveau
@@ -86,8 +86,21 @@ def enquete(manche: Manche) -> Enquete:
 
 
 def est_atelier(manche: Manche) -> bool:
-    """N0 hors examen (G22, G23) : tournée du technicien, gestes gratuits, note sur les compétences."""
-    return manche.examen_id is None and niveau_de(manche).type == "bases"
+    """Tournée du technicien hors examen (N0 G22/G23, N1 G24) : gestes gratuits, note sur les compétences."""
+    return manche.examen_id is None and manche.niveau_code in donnees.regles()["atelier"]["niveaux_tournee"]
+
+
+def compare_au_sain(manche: Manche) -> bool:
+    """Tournée sur panne (G24) : en plus de N0, la pince ampèremétrique et la comparaison à la mise en service."""
+    return est_atelier(manche) and niveau_de(manche).type != "bases"
+
+
+def releves(manche: Manche) -> tuple[str, ...]:
+    return RELEVES_PANNE if compare_au_sain(manche) else RELEVES
+
+
+def champs_comparer(manche: Manche) -> list[str]:
+    return [f"comparer_{g}" for g in donnees.regles()["atelier"]["comparer"]] if compare_au_sain(manche) else []
 
 
 FLUIDE_INSTALLATION = "R404A"  # fluide de l'armoire (Installation, PRD-4) ; extraire_catalogue.FLUIDE_JEU
@@ -102,8 +115,8 @@ def champs_tournee() -> list[str]:
     return [f"toucher_{o}" for o in a["tournee_toucher"]] + [f"regarder_{o}" for o in a["tournee_regarder"]]
 
 
-def saisies_atelier(post) -> dict:
-    return {k: (post.get(k) or "").strip()[:20] for k in (*QUESTIONS, *champs_tournee())}
+def saisies_atelier(post, manche: Manche) -> dict:
+    return {k: (post.get(k) or "").strip()[:20] for k in (*QUESTIONS, *champs_tournee(), *champs_comparer(manche))}
 
 
 def consulter_appli(m: Manche, fluide: str, cote: str, p_rel: float) -> float | None:
@@ -131,9 +144,39 @@ def corriger_tournee(e: Enquete) -> dict[str, CorrectionTerrain]:
     return corriger_terrain(_calculs(e.manche)["saisies"], _gestes(e, "toucher"), _gestes(e, "visuel"), attendu)
 
 
+def corriger_comparer(e: Enquete) -> CorrectionTerrain | None:
+    """Comparer au sain (G24) : tendances attendues = codage du moteur (coderSymptome) sur la série tirée."""
+    if not compare_au_sain(e.manche):
+        return None
+    attendu = {g: e.tendances[g] for g in donnees.regles()["atelier"]["comparer"]}
+    return corriger_comparaison(_calculs(e.manche)["saisies"], attendu, _gestes(e, "mesure"))
+
+
+def mise_en_service() -> dict:
+    """Fiche de mise en service de l'armoire : valeurs saines (référence des séries) et écart toléré du moteur."""
+    _, reference = donnees.series()
+    moteur = donnees.catalogue()["moteur"]
+    fiche = {}
+    for g in donnees.regles()["atelier"]["comparer"]:
+        ref = reference[g]
+        ecart = max(moteur["k_sigma"] * ref["ecart_type"], moteur["planchers"][g])
+        echelle = moteur["courant_nominal_a"] if g == "I_CMP" else 1.0  # I_CMP du moteur = courant / nominal
+        fiche[g] = {"moyenne": ref["moyenne"] * echelle, "ecart": ecart * echelle}
+    return fiche
+
+
+def competences(e: Enquete) -> tuple[int, int]:
+    """(compétences justes, total) : 4 calculs, toucher, regarder (+ comparer en tournée sur panne)."""
+    parts = [c.juste for c in corriger_atelier(e).values()] + [c.juste for c in corriger_tournee(e).values()]
+    comparer = corriger_comparer(e)
+    if comparer is not None:
+        parts.append(comparer.juste)
+    return sum(parts), len(parts)
+
+
 def etoiles_de_l_atelier(e: Enquete, defaut_ok: bool, action_ok: bool) -> int:
-    n = sum(c.juste for c in corriger_atelier(e).values()) + sum(c.juste for c in corriger_tournee(e).values())
-    return etoiles_atelier(n, defaut_ok and action_ok)
+    n, total = competences(e)
+    return etoiles_atelier(n, defaut_ok and action_ok, total)
 
 
 def nouvelle_manche(request, code: str) -> Manche:

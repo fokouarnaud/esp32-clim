@@ -150,9 +150,16 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     client_en.post(reverse("jouer", args=["N0"]))
     pages.append(client_en.get(reverse("manche", args=[Manche.objects.latest("debut").pk])))  # atelier N0
     from enquetes.models import ResultatNiveau
-    ResultatNiveau.objects.create(utilisateur=Manche.objects.latest("debut").utilisateur, niveau_code="N0",
-                                  meilleures_etoiles=3, tentatives=1, derniere_date="2026-12-05")
+    for code in ("N0", "N1"):  # tournées N0 et N1 (G23, G24) supposées réussies
+        ResultatNiveau.objects.create(utilisateur=Manche.objects.latest("debut").utilisateur, niveau_code=code,
+                                      meilleures_etoiles=3, tentatives=1, derniere_date="2026-12-05")
     client_en.post(reverse("jouer", args=["N1"]))
+    n1 = Manche.objects.latest("debut")
+    pages.append(client_en.get(reverse("manche", args=[n1.pk])))  # tournée N1
+    client_en.post(reverse("indice", args=[n1.pk]), {"famille": "mesure", "cible": "I_CMP"}, HTTP_HX_REQUEST="true")
+    client_en.post(reverse("reponse", args=[n1.pk]), {"defaut": "F1", "action": ACTION_AUCUNE, "comparer_I_CMP": "B", "comparer_SH": "N"})
+    pages.append(client_en.get(reverse("resultat", args=[n1.pk])))  # correction avec « comparer »
+    client_en.post(reverse("jouer", args=["N2"]))
     m = Manche.objects.latest("debut")
     for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA"), ("courbe", "SH")):
         pages.append(client_en.post(reverse("indice", args=[m.pk]), {"famille": famille, "cible": cible}, HTTP_HX_REQUEST="true"))

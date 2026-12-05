@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from . import donnees, services, textes
-from .logique.atelier import QUESTIONS, RELEVES, SENSATIONS
+from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
 from .logique.notation import ACTION_AUCUNE
@@ -101,7 +101,7 @@ def carte(request) -> dict:
 
 # ------------------------------------------------------------------ enquête
 def _resume(e: services.Enquete, famille: str, cible: str) -> str:
-    if famille == "mesure" and cible in RELEVES:
+    if famille == "mesure" and services.est_atelier(e.manche):
         return _("%(libelle)s : %(valeur)s") % {"libelle": _releves_atelier()[cible][0], "valeur": _valeur_releve(e, cible)}
     if famille == "mesure":
         v, info = e.tiree.grandeurs[cible], textes.INFO_GRANDEUR[cible]
@@ -162,7 +162,7 @@ def courbe_svg(e: services.Enquete, g: str) -> dict:
 def _journal(e: services.Enquete) -> list[dict]:
     lignes = []
     for i in e.etat.indices:
-        if i.famille == "mesure" and i.cible in RELEVES:  # atelier : relevé brut, sans tendance (rien n'est encore jugé)
+        if i.famille == "mesure" and services.est_atelier(e.manche):  # atelier : relevé brut, sans tendance (rien n'est encore jugé)
             lignes.append({"famille": "releve", "quoi": _releves_atelier()[i.cible][0], "code": i.cible,
                            "valeur": _valeur_releve(e, i.cible)})
         elif i.famille == "mesure":
@@ -198,7 +198,8 @@ def _releves_atelier() -> dict:
     return {"P_BP": (_("BP au manifold"), _("bar relatif"), 2),
             "P_HP": (_("HP au manifold"), _("bar relatif"), 2),
             "T_ASP": (_("Pince en sortie d'évaporateur (aspiration)"), "°C", 1),
-            "T_LIQ": (_("Pince sur la ligne liquide (sortie du filtre)"), "°C", 1)}
+            "T_LIQ": (_("Pince sur la ligne liquide (sortie du filtre)"), "°C", 1),
+            "I_CMP": (_("Pince ampèremétrique sur le compresseur"), "A", 2)}
 
 
 def _questions_atelier() -> dict:
@@ -243,7 +244,32 @@ def atelier(e: services.Enquete) -> dict:
                [{"nom": f"regarder_{o}", "libelle": textes.ORGANES[o], "choix": list(_choix_regarder(o).items())}
                 for o in a["tournee_regarder"]])
     return {**appli(e.manche), "toucher": tournee[0], "regarder": tournee[1],
-            "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()]}
+            "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()],
+            **(_comparer(e) if services.compare_au_sain(e.manche) else {})}
+
+
+def _libelle_comparer(g: str) -> str:
+    return str(_questions_atelier().get({"BP": "tsat_evap", "HP": "tsat_cond", "SH": "sh", "SC": "sc"}.get(g, ""),
+                                         textes.GRANDEURS[g]))
+
+
+def _unite_comparer(g: str) -> tuple[str, int]:
+    return ("A", 2) if g == "I_CMP" else ("°C", 1)
+
+
+def _comparer(e: services.Enquete) -> dict:
+    """Tournée sur panne (G24) : fiche de mise en service (valeurs saines, écart toléré) et choix ↑ / = / ↓.
+    Aucune tendance de la manche n'est donnée : c'est à l'élève de comparer."""
+    f = textes.formater
+    fiche = []
+    for g, v in services.mise_en_service().items():
+        unite, dec = _unite_comparer(g)
+        fiche.append({"libelle": _libelle_comparer(g), "valeur": f"{f(v['moyenne'], dec)} {unite}",
+                      "ecart": f"± {f(v['ecart'], dec)} {unite}"})
+    choix = [(k, textes.SYMBOLE[k]) for k in TENDANCES_SAISIES]
+    return {"mise_en_service": fiche,
+            "comparer": [{"nom": f"comparer_{g}", "libelle": _libelle_comparer(g), "choix": choix}
+                         for g in donnees.regles()["atelier"]["comparer"]]}
 
 
 def _demarche_tsat(q: str, c, e: services.Enquete) -> str:
@@ -281,10 +307,10 @@ def correction_atelier(e: services.Enquete) -> dict:
     demarches = {
         "tsat_evap": _demarche_tsat("tsat_evap", c["tsat_evap"], e),
         "tsat_cond": _demarche_tsat("tsat_cond", c["tsat_cond"], e),
-        "sh": _("SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C. Quelques °C : tout le liquide a bouilli juste avant la sortie de l'évaporateur.") % {
-            "a": f(v.get("T_ASP"), 1), "b": f(g["BP"], 1), "r": f(g["SH"], 1)},
-        "sc": _("SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C. Quelques °C : il reste une réserve de liquide au bas du condenseur.") % {
-            "a": f(g["HP"], 1), "b": f(v.get("T_LIQ"), 1), "r": f(g["SC"], 1)},
+        "sh": " ".join([_("SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C.") % {
+            "a": f(v.get("T_ASP"), 1), "b": f(g["BP"], 1), "r": f(g["SH"], 1)}, _sens("SH", e.tendances["SH"])]).strip(),
+        "sc": " ".join([_("SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C.") % {
+            "a": f(g["HP"], 1), "b": f(v.get("T_LIQ"), 1), "r": f(g["SC"], 1)}, _sens("SC", e.tendances["SC"])]).strip(),
     }
     for q, voie in (("sh", "T_ASP"), ("sc", "T_LIQ")):
         if not c[q].mesure:
@@ -310,8 +336,38 @@ def correction_atelier(e: services.Enquete) -> dict:
         lignes.append({"nom": famille, "libelle": titres[famille], "juste": ct.juste,
                        "verdict": _("Juste") if ct.juste else _("Faux"), "points": points,
                        "demarche": _("Un relevé ne compte que si l'organe a été touché ou regardé sur la figure.")})
-    n = sum(l["juste"] for l in lignes)
-    return {"lignes": lignes, "cycle": cycle_atelier(e), "bilan": ngettext("%(n)s compétence sur 6.", "%(n)s compétences sur 6.", n) % {"n": n}}
+    comparer = services.corriger_comparer(e)
+    if comparer is not None:
+        lignes.append(_ligne_comparer(e, comparer))
+    n, total = services.competences(e)
+    return {"lignes": lignes, "cycle": cycle_atelier(e),
+            "bilan": ngettext("%(n)s compétence sur %(total)s.", "%(n)s compétences sur %(total)s.", n) % {"n": n, "total": total}}
+
+
+def _sens(g: str, tendance: str) -> str:
+    """Ce que dit la surchauffe ou le sous-refroidissement de la manche, selon sa tendance (G24)."""
+    return {("SH", "N"): _("Quelques °C : tout le liquide a bouilli juste avant la sortie de l'évaporateur."),
+            ("SH", "H"): _("SH élevé : le liquide a fini de bouillir tôt, le reste de l'évaporateur ne voit plus que de la vapeur qui se réchauffe."),
+            ("SH", "B"): _("SH faible : du liquide bout jusqu'à la sortie de l'évaporateur, risque de retour de liquide au compresseur."),
+            ("SC", "N"): _("Quelques °C : il reste une réserve de liquide au bas du condenseur."),
+            ("SC", "B"): _("SC faible : plus de réserve de liquide au bas du condenseur, des bulles peuvent entrer dans le capillaire."),
+            ("SC", "H"): _("SC élevé : le liquide s'accumule dans le condenseur.")}.get((g, tendance), "")
+
+
+def _ligne_comparer(e: services.Enquete, c) -> dict:
+    f, fiche = textes.formater, services.mise_en_service()
+    points = []
+    for p in c.points:
+        unite, dec = _unite_comparer(p.organe)
+        valeur = e.tiree.voies.get("I_CMP") if p.organe == "I_CMP" else e.tiree.grandeurs[p.organe]
+        etat = _("pas mesuré") if not p.fait else _("juste") if p.juste else _("faux")
+        points.append(_("%(grandeur)s : %(valeur)s contre %(sain)s → %(attendu)s (vous : %(saisie)s, %(etat)s)") % {
+            "grandeur": _libelle_comparer(p.organe), "valeur": f"{f(valeur, dec)} {unite}",
+            "sain": f"{f(fiche[p.organe]['moyenne'], dec)} {unite}", "attendu": textes.SYMBOLE[p.attendu],
+            "saisie": textes.SYMBOLE[p.saisie] if p.saisie in TENDANCES_SAISIES else _("non renseigné"), "etat": etat})
+    return {"nom": "comparer", "libelle": _("Comparer à la mise en service"), "juste": c.juste,
+            "verdict": _("Juste") if c.juste else _("Faux"), "points": points,
+            "demarche": _("Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise en service dépasse l'écart toléré ; sinon elle est normale (=). On ne compare que ce qu'on a mesuré.")}
 
 
 def enquete(request, e: services.Enquete, onglet: str) -> dict:
@@ -319,7 +375,7 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     en_atelier = services.est_atelier(e.manche)
     familles = ("mesure", "toucher", "visuel") if en_atelier else FAMILLES_INDICE
     onglet = onglet if onglet in familles else "mesure"
-    cibles = {"mesure": ([(c, _releves_atelier()[c][0]) for c in RELEVES] if en_atelier
+    cibles = {"mesure": ([(c, _releves_atelier()[c][0]) for c in services.releves(e.manche)] if en_atelier
                          else [(g, textes.GRANDEURS[g]) for g in GRANDEURS]),
               "courbe": [(g, textes.GRANDEURS[g]) for g in textes.COURBES],
               "toucher": [(o, textes.ORGANES[o]) for o in ORGANES_TERRAIN],
