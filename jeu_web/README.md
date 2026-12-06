@@ -53,6 +53,9 @@ page anglaise contient une phrase française.
   **tournée de contrôle** (`intervention.controle` de `regles_jeu.json`) : l'élève mesure chaque grandeur sur la série
   NORMAL au même instant, la compare à la fiche de mise en service et la juge ↑ / = / ↓ ; une conclusion fausse ou
   incomplète coûte une étoile, seule une conclusion juste clôt l'intervention. Procédures livrées : F1 à F10 (F10 : écran du CF-DDF, circuit jamais ouvert, G26).
+- **Fichiers statiques versionnés** : `base.html` les charge par `{% static_v %}` (`enquetes/templatetags/version.py`),
+  qui ajoute `?v=` + 12 caractères du SHA-256 du contenu : après un déploiement qui change `jeu.css` ou `jeu.js`,
+  le navigateur recharge le fichier au lieu de garder l'ancienne copie (adresses `/static/` fixes sur PythonAnywhere).
 - Bandeau « contenu en cours de validation » (US-H3.9) tant qu'une fiche, un indice terrain
   (`donnees/indices_terrain.json`) ou un geste rédigé n'est pas relu par l'encadreur.
 - L'examen (`POST /examen/`) est ouvert sans prérequis : le formateur peut l'utiliser comme examen
