@@ -73,6 +73,25 @@ Ordre de priorité = ordre de livraison.
   5) idée reçue corrigée (ex. « filtre tiède en F1 parce que SC élevé » → faux, SC ↓).
 - **Rapport** : section « Outil pédagogique » au Ch4, fiches des 10 défauts en annexe (prolonge
   US‑H2), essai auprès d'élèves au Ch5.
+- **Évolutions inspirées de FrigoBase (Kotza), G27, 05/12/2026** : on reprend les **fonctionnalités**
+  du didacticiel FrigoBase 4.6 (démo de tifi2006.free.fr, installée en local), jamais son contenu.
+  Toutes les évolutions sont priorité S ou C et passent après les US‑H3.1 à .10 :
+  1. **Intervention après le diagnostic (S)** : la manche ne s'arrête plus au choix d'une action.
+     L'élève exécute la procédure du catalogue, geste par geste et dans l'ordre, sur la figure. Pour F1 :
+     raccorder le manifold aux vannes Schrader, récupérer le fluide, rechercher la fuite (détecteur, eau
+     savonneuse, mise sous azote), réparer, tirer au vide, recharger en R404A à la masse. Pour F6 :
+     remplacer le filtre déshydrateur, souffler ou remplacer le capillaire, tirer au vide, recharger.
+     Puis F3 et F5 (gestes sans circuit ouvert). La remise en service se vérifie par une nouvelle
+     tournée, dont les grandeurs reviennent dans les écarts de la mise en service.
+  2. **Trois difficultés par panne (C)** : guidée (consigne à chaque étape), aidée (rappels seulement si
+     l'élève bloque), autonome (aucune aide). Le niveau suivant se débloque toujours à 2 étoiles.
+  3. **Instruments réalistes (C)** : manifold à deux manomètres, pinces et multimètre dessinés comme de
+     vrais appareils génériques (skill `anatomy`), aucune marque ; la valeur lue reste celle de la série.
+  4. **Suivi par le formateur (C, à trancher)** : un compte formateur voit la progression de **son**
+     groupe (étoiles, temps, confusions de l'examen). Aucun classement entre élèves, aucun nom réel
+     (hors‑scope maintenu). Pas de code tant que l'encadreur n'a pas validé ce rôle.
+  - **Non retenu** : choix de fluide ou de détendeur à la FrigoBase (R407C, R410A, détendeur) : le jeu
+    reste sur l'armoire à capillaire et les fluides de `tables_fluides.h`.
 
 **P2 — Phase 2 : IA embarquée + cloud de support (release `v2.0.0`)**
 10. Dataset **hybride** : réel étiqueté (sain + F3/F5/F8/F9/F10), simulé calibré (F1/F2/F6/F7),
@@ -190,6 +209,8 @@ SMS reçu ≤ 2 min après confirmation.
   copie manuelle de la matrice ou du catalogue (toujours générés depuis le C++) ; modification de la
   matrice firmware pour coller au jeu ; niveaux « ↑↑ / ↓↓ » ; deuxième modèle R404A en JavaScript ;
   détendeur thermostatique, froid positif ou climatisation dans le jeu ; IA dans le jeu.
+- **FrigoBase (Kotza)** : reprendre ses textes, images, sons, écrans, exercices ou scénarios rédigés ;
+  décoder ses fichiers chiffrés ; citer son nom autrement que comme référence de l'état de l'art.
 
 ---
 
@@ -335,7 +356,7 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
     Playwright dans `docs/preuves/US-H3/`.
   - CA3 : accessibilité (pas de couleur seule, clavier, animations réduites).
   - CA4 : indices terrain et fiches relus par l'encadreur ; essai avec des élèves cité au Ch5.
-  - Découpée en US‑H3.1 à US‑H3.10 : voir **PRD‑8**.
+  - Découpée en US‑H3.1 à US‑H3.10 : voir **PRD‑8** ; évolutions inspirées de FrigoBase US‑H3.11 à .14 : voir **PRD‑8.8** (G27).
 
 #### EPIC I — IA embarquée et cloud de support [P2]
 
@@ -637,6 +658,94 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 7. Essai avec ≥ 5 élèves (examen avant / après entraînement), résultats et limites au Ch5 ;
    à défaut, le dire explicitement : US‑H3 n'est pas Done.
 
+#### PRD‑8.8 Évolutions inspirées de FrigoBase (US‑H3.11 à US‑H3.14), ajouté le 05/12/2026 (G27)
+
+**Problème et valeur.** Le jeu apprend à **diagnostiquer** (tournée, comparaison au sain, défaut,
+action), mais l'élève choisit l'action dans une liste et ne la réalise jamais. Sur le terrain, l'erreur
+coûteuse vient souvent après le diagnostic : charge sans tirage au vide, fuite non retrouvée, filtre non
+remplacé. Indicateur clé : **taux de procédures complètes dans le bon ordre** en mode autonome.
+
+**Personas** : ceux de PRD‑8.2, plus le **formateur** pour US‑H3.14.
+
+**User Stories**
+
+- **US‑H3.11 (S) Intervention après le diagnostic** — En tant qu'élève, je veux exécuter la procédure
+  de dépannage geste par geste après un bon diagnostic, afin d'apprendre à réparer et pas seulement à
+  reconnaître la panne.
+  - CA1 : les gestes et leur ordre sont **lus dans `actions_depannage` du catalogue généré** (jamais
+    recopiés) ; seuls les gestes intermédiaires absents du catalogue (raccorder le manifold, récupérer le
+    fluide) vivent dans `jeu_web/donnees/interventions.json`, sourcés, « à valider par l'encadreur ».
+  - CA2 : prérequis : l'extracteur ne coupe plus une action sur une virgule placée entre parenthèses
+    (aujourd'hui F1 donne « Rechercher la fuite (detecteur » et « Eau savonneuse) ») ; test de non‑régression.
+  - CA3 : un geste hors ordre est refusé et expliqué (ex. recharger avant de tirer au vide : humidité et
+    incondensables) ; chaque erreur coûte une étoile de l'intervention, notée à part du diagnostic.
+  - CA4 : la remise en service se prouve par une tournée de contrôle sur la série NORMAL : les grandeurs
+    comparées reviennent dans max(k·σ, plancher) ; aucun nouveau modèle physique.
+  - CA5 : ordre de livraison F1, F6, F3, F5 ; F2, F4, F7, F8, F9 ensuite ; F10 : remplacer le
+    transmetteur du CF‑DDF (le circuit n'est pas ouvert, G26).
+- **US‑H3.12 (C) Trois difficultés par panne** — En tant qu'élève, je veux rejouer une panne en mode
+  guidé, aidé puis autonome, afin de progresser sans être bloqué.
+  - CA1 : `difficulte` ∈ {guidee, aidee, autonome} ; aides et barème par difficulté dans `regles_jeu.json`.
+  - CA2 : en guidé, au plus 2 étoiles ; seule l'autonomie donne 3 étoiles ; le déblocage reste à 2 étoiles.
+  - CA3 : les attendus (diagnostic, tendances, gestes) ne changent pas avec la difficulté.
+- **US‑H3.13 (C) Instruments réalistes** — En tant qu'élève, je veux lire les mesures sur un manifold,
+  des pinces et un multimètre dessinés, afin de reconnaître les appareils du terrain.
+  - CA1 : figure `anatomy` d'appareils génériques, sans marque ni visuel de fabricant ou de FrigoBase.
+  - CA2 : la valeur affichée est celle du relevé (même arrondi et même unité que le texte) ; le texte
+    reste disponible pour les lecteurs d'écran.
+  - CA3 : manomètres en bar relatif, double échelle de température marquée « à titre indicatif » ;
+    seule l'appli P/T fait foi pour la Tsat (G23).
+- **US‑H3.14 (C, à trancher) Suivi par le formateur** — En tant que formateur, je veux voir la
+  progression de mon groupe, afin de cibler les pannes mal comprises.
+  - CA1 : rôle `formateur` créé par l'administrateur ; un élève rejoint un groupe par un code.
+  - CA2 : le formateur voit, pour son seul groupe : étoiles par niveau, temps, matrice de confusion de
+    l'examen ; export CSV (`;`, décimale `.`).
+  - CA3 : aucun classement entre élèves, aucun nom réel (identifiant seulement) ; un élève ne voit
+    jamais les résultats d'un autre.
+  - CA4 : **ne pas coder avant la validation de l'encadreur** (rôle nouveau, données d'élèves).
+
+**Modélisation logique des données** (SQLite, vocabulaire PRD‑4 et PRD‑8.4)
+
+```
+Defaut 1──* GesteIntervention (ordre lu dans actions_depannage)
+Manche 1──0..1 Intervention 1──* GesteJoue
+Groupe 1──* Utilisateur (eleve) ; Groupe *──1 Utilisateur (formateur)
+```
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **GesteIntervention** | (`defaut_code`, ordre) PK, code, libelle (du catalogue), organe_code FK, explication_erreur, source, valide_encadreur | Libellé et ordre générés ; seuls les gestes intermédiaires sont rédigés |
+| **Intervention** | `id` UUID PK, `manche_id` FK, difficulte, debut, fin, etoiles, remise_en_service_ok | Une par manche bien diagnostiquée |
+| **GesteJoue** | (`intervention_id`, rang) PK, geste_code, accepte (bool), ts | Rejouable, aucune donnée personnelle |
+| **Groupe** | `id` UUID PK, nom (classe), code_adhesion, `formateur_id` FK | US‑H3.14 seulement, après validation |
+| **ReglesJeu** (ajouts) | difficultes{aides, plafond_etoiles}, intervention{cout_erreur, ordre_strict} | Aucune valeur magique dans le code |
+
+**Exigences non fonctionnelles** : NJ1 à NJ7 s'appliquent, plus :
+
+| Code | Exigence |
+|------|----------|
+| NJ8 | Propriété intellectuelle : aucun texte, image, son ou exercice de FrigoBase ; seules ses fonctionnalités inspirent le jeu, citées au Ch2 |
+| NJ9 | Une intervention se joue au clavier et au toucher (cibles ≥ 44 px), sans glisser‑déposer obligatoire |
+| NJ10 | Suivi formateur : un formateur ne lit que son groupe (test d'autorisation) ; aucun export de données d'un autre groupe |
+
+**Jalons** (après JJ4, jamais devant une US **M** de `v1.0.0`)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JJ5 | Extracteur corrigé + intervention F1 et F6 + tournée de contrôle | US‑H3.11 (F1, F6) ; tests `pytest` verts |
+| JJ6 | Interventions F3, F5 puis les autres + trois difficultés | US‑H3.11 complète, US‑H3.12 |
+| JJ7 | Instruments réalistes | US‑H3.13 ; captures 360 px et bureau |
+| JJ8 | Suivi formateur, **si l'encadreur le valide** | US‑H3.14 |
+
+**Definition of Done** : celle de US‑H3.x (PRD‑8.7) s'applique, plus :
+1. Chaque geste et son ordre tracés jusqu'à `actions_depannage` (test de fraîcheur) ; gestes rédigés sourcés.
+2. Test de l'ordre : pour chaque défaut livré, la procédure correcte donne 3 étoiles en autonome et
+   chaque inversion de deux gestes critiques est refusée.
+3. Remise en service démontrée : la tournée de contrôle passe sur la série NORMAL.
+4. Captures Playwright d'une intervention complète en 360×740 et 1366×768 dans `docs/preuves/US-H3/`.
+5. Relecture des gestes par l'encadreur datée ; à défaut, bandeau « contenu en cours de validation ».
+6. US‑H3.14 : validation écrite de l'encadreur avant tout code, puis test d'autorisation par groupe.
+
 ---
 
 ## Registre des questions du grill (Q1–Q28)
@@ -702,6 +811,8 @@ Profil 1──* ResultatNiveau *──1 Niveau ; Profil 1──* ResultatExamen
 | G24 | N1 apprend-il à diagnostiquer F1 sur le terrain (05/12/2026, demande de l'utilisateur : « niveaux liés aux compétences avec mesures, toucher, regarder ») ? | **N1 devient une tournée sur panne**, sur le modèle de N0 (G23) : onglets Mesures, Toucher, Regarder gratuits, relevés bruts (`P_BP`, `P_HP`, `T_ASP`, `T_LIQ`) plus la **pince ampèremétrique** sur le compresseur (`I_CMP` en A), appli P/T, relevé de tournée, 4 calculs ; aucun coût, chronomètre ni graine affichés, aucune tendance ni grandeur calculée avant la réponse. Nouvelle compétence **comparer au sain** : une **fiche de mise en service** de l'armoire donne les valeurs saines (moyennes de la référence saine des séries pour Tsat évap, Tsat cond, SH, SC ; courant nominal `courant_nominal_a` du firmware) et l'écart toléré (max(k·σ, plancher) du firmware) ; l'élève coche ↑ / = / ↓ pour Tsat évap, Tsat cond, SH, SC et I_CMP ; attendu = codage du moteur (`coderSymptome`) sur la série ; juste si les 5 sont justes et les voies nécessaires mesurées. Puis défaut (tous les cas proposés) et action. Note sur 7 compétences : 7 → 3 ★, 5–6 → 2, 1–4 → 1, 0 → 0, au plus 1 si le défaut ou l'action est faux. Niveaux en tournée et grandeurs à comparer dans `regles_jeu.json` (`atelier.niveaux_tournee`, `atelier.comparer`). La correction explique chaque calcul selon la tendance (SH élevé : le liquide a fini de bouillir tôt ; SC faible : plus de réserve de liquide). N2–N10, paires et examen inchangés |
 | G25 | Tournée sur N2–N10 (05/12/2026, demande de l'utilisateur : « même modèle de tournée à N2–N10, avec les gestes propres à chaque défaut ») ? | **N1–N10 sont tous des tournées sur panne** (G24 généralisée), N0 inchangé. **Trousse commune**, gratuite : manifold (`P_BP`, `P_HP`), pinces thermométriques (`T_ASP`, `T_LIQ`, `T_REF` au refoulement), thermomètres (`T_ACO` air d'entrée du condenseur, `T_AMB` enceinte), pinces ampèremétriques (`I_CMP`, `I_VEV`), multimètre (`U_SEC`). **Gestes propres au niveau** (`regles_jeu.json`, `atelier.comparer` et `atelier.gestes_niveau`) : grandeurs à comparer à la mise en service — N1 et N2 : Tsat évap, Tsat cond, SH, SC, I_CMP ; N3 : Tsat évap, Tsat cond, approche condenseur (Tsat cond − T_ACO), écart refoulement (T_REF − Tsat cond), I_CMP, et regarder le condenseur (propre / encrassé) ; N4 et N5 : Tsat évap, SH, I_VEV, T_AMB (l'I_VEV tranche F4 / F5) ; N6 : Tsat évap, SH, SC, I_CMP, et toucher le capillaire ; N7 : Tsat évap, Tsat cond, SC, écart refoulement, I_CMP ; N8 : Tsat évap, SH, T_AMB, et regarder la porte (plaquée / mal fermée) ; N9 : U_SEC, I_CMP ; N10 : Tsat évap, Tsat cond, SH, SC. Choix « ✕ voie invalide » en plus de ↑ / = / ↓ ; un calcul dont une voie est invalide attend la réponse « invalide », sans consultation de l'appli ; en F10 (US‑H3.6 CA2), ne pas avoir relevé la voie invalide coûte toutes les étoiles. Attendus : codage du moteur sur la série (jamais la matrice recopiée), états de la figure. Barème de G24 (7 compétences). Révise G24 (liste `comparer` par niveau). Paires et examen inchangés |
 | G26 | Tournée : instruments du technicien ou CF‑DDF ? Titres qui donnent le défaut (05/12/2026, demande de l'utilisateur : « les défauts sur le terrain ne concernent pas CF‑DDF mais le circuit frigorigène ») ? | **Les instruments de la tournée mesurent le circuit**, jamais les transmetteurs du CF‑DDF : en F10 le circuit est sain (`scenario.cpp` : aucune dérive, seul le transmetteur BP devient invalide ; série F10 identique à la série NORMAL hors `P_BP`), le manifold lit donc la pression de la série NORMAL au même instant et calculs et comparaisons portent sur ce circuit sain. **Nouvel instrument de la trousse N1–N10 : l'écran du CF‑DDF** (voies muettes : « toutes les voies répondent » ou « transmetteur BP (P_BP) : invalide ») ; en F10, ne pas l'avoir consulté coûte toutes les étoiles (US‑H3.6 CA2). Retirés : choix « ✕ voie invalide » et réponse « invalide » aux calculs (G25). **Titres** : pendant une manche de N1–N10, « Nk · Panne à identifier » ; sur la carte, « Panne n° k » tant que le niveau n'a pas d'étoile, le défaut seulement ensuite ; résultat et fiche nomment le défaut. Paires (le titre annonce les deux défauts confusables) et examen inchangés. Révise G25 |
+| G27 | S'inspirer de FrigoBase (Kotza) (05/12/2026, demande de l'utilisateur : « peut‑on s'inspirer de ses fonctionnalités et scénarios ? », puis « enregistre ses goals dans AGENTS.md puis transforme en PRD ») ? | **Fonctionnalités oui, contenu non** : démo FrigoBase 4.6 installée en local (hors dépôt) et analysée par ses noms de fichiers ; ses textes sont chiffrés et ne sont pas décodés. Objectifs retenus (GOALS §1 P1‑bis, PRD‑8.8) : **intervention après le diagnostic** (S, US‑H3.11, gestes lus dans `actions_depannage`), **trois difficultés par panne** (C, US‑H3.12), **instruments réalistes** (C, US‑H3.13), **suivi par le formateur** (C, US‑H3.14, à trancher avec l'encadreur, sans classement entre élèves). Non retenu : fluides et détendeur de FrigoBase. Prérequis relevé : l'extracteur coupe l'action F1 sur la virgule entre parenthèses. FrigoBase cité au Ch2 comme outil pédagogique comparable |
+| G28 | Livrer US‑H3.11 et US‑H3.12 en TDD (06/12/2026, objectif de l'utilisateur : « TDD pour chaque User Story backend ») ? | **Fait côté serveur** : l'extracteur ne coupe plus une action entre parenthèses (F1 : « Rechercher la fuite (detecteur, eau savonneuse) », le firmware garde son découpage) ; procédure = gestes du catalogue **référencés par rang** + gestes rédigés de `jeu_web/donnees/interventions.json` (F1, F6 : raccorder le manifold, récupérer le fluide ; F3, F5 : consigner, déconsigner — ordre « à valider par l'encadreur ») ; tables `Intervention` / `GesteJoue` ; ordre strict, 1 erreur = 1 étoile ; remise en service sur la série NORMAL ; difficultés dans `regles_jeu.json` (`intervention`, `difficultes`). US‑H3.9 : registre `jeu_web/donnees/indices_terrain.json` (source et relecture par cas et famille) et bandeau du pied de page affiché seulement tant qu'un contenu n'est pas relu. US‑H3.14 non codée (attend l'encadreur) |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site
