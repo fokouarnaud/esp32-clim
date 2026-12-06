@@ -3,32 +3,70 @@
 <section class="intervention" aria-labelledby="titre-intervention">
   <h1 id="titre-intervention">{{ titre }}</h1>
   <p class="intervention-difficulte">{{ difficulte }}</p>
-  {% if intervention.fin %}
-  <div class="intervention-bilan" role="status">
-    <p class="etoiles" aria-label="{{ etoiles.aria }}"><span>{{ etoiles.pleines }}</span><span class="vide">{{ etoiles.vides }}</span></p>
-    <h2>{% translate "Intervention terminée" %}</h2>
-    {% if intervention.remise_en_service_ok %}
-    <p><span aria-hidden="true">✓</span> {% translate "Remise en service réussie : la tournée de contrôle revient aux valeurs de la mise en service." %}</p>
-    {% else %}
-    <p><span aria-hidden="true">✗</span> {% translate "Remise en service à reprendre : la tournée de contrôle s'écarte encore de la mise en service." %}</p>
-    {% endif %}
-    <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
-  </div>
-  {% else %}
-  {% if explication %}<p class="intervention-refus" role="alert"><span aria-hidden="true">✗</span> {% translate "Geste refusé :" %} {{ explication }}</p>{% endif %}
-  {% if prochain %}<p class="intervention-aide"><span aria-hidden="true">💡</span> {% translate "Prochain geste :" %} {{ prochain }}</p>{% endif %}
-  <form method="post" action="{% url 'geste' intervention.pk %}" class="intervention-gestes">{% csrf_token %}
-    <fieldset>
-      <legend>{% translate "Choisissez le geste suivant" %}</legend>
-      {% for g in gestes %}
-      <button class="bouton" type="submit" name="geste" value="{{ g.code }}">{{ g.libelle }}</button>
+  {% for message in messages %}<p class="intervention-refus" role="alert"><span aria-hidden="true">✗</span> {{ message }}</p>{% endfor %}
+  <div class="intervention-corps">
+    <figure class="scene" data-intervention>
+      {% include "enquetes/_figure.html" %}
+      <figcaption class="scene-legende">{% if phase == "gestes" %}{% translate "Touchez un organe de l'armoire pour voir les gestes qui s'y font." %}{% else %}{% translate "L'armoire après la réparation." %}{% endif %}</figcaption>
+    </figure>
+    <div class="intervention-colonne">
+    {% if phase == "terminee" %}
+    <div class="intervention-bilan" role="status">
+      <p class="etoiles" aria-label="{{ etoiles.aria }}"><span>{{ etoiles.pleines }}</span><span class="vide">{{ etoiles.vides }}</span></p>
+      <h2>{% translate "Intervention terminée" %}</h2>
+      <p><span aria-hidden="true">✓</span> {% translate "Remise en service réussie : la tournée de contrôle revient aux valeurs de la mise en service." %}</p>
+      <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
+    </div>
+    {% elif phase == "gestes" %}
+    {% if explication %}<p class="intervention-refus" role="alert"><span aria-hidden="true">✗</span> {% translate "Geste refusé :" %} {{ explication }}</p>{% endif %}
+    {% if prochain %}<p class="intervention-aide"><span aria-hidden="true">💡</span> {% translate "Prochain geste :" %} {{ prochain }}</p>{% endif %}
+    <form method="post" action="{% url 'geste' intervention.pk %}" class="intervention-gestes">{% csrf_token %}
+      <h2>{% translate "Choisissez le geste suivant" %}</h2>
+      {% for groupe in groupes %}
+      <fieldset id="gestes-{{ groupe.organe }}" data-organe="{{ groupe.organe }}" tabindex="-1">
+        <legend>{{ groupe.libelle }}</legend>
+        {% for g in groupe.gestes %}<button class="bouton" type="submit" name="geste" value="{{ g.code }}">{{ g.libelle }}</button>{% endfor %}
+      </fieldset>
       {% endfor %}
-    </fieldset>
-  </form>
-  {% endif %}
-  {% if faits %}
-  <h2>{% translate "Gestes réalisés" %}</h2>
-  <ol class="intervention-faits">{% for f in faits %}<li><span aria-hidden="true">✓</span> {{ f }}</li>{% endfor %}</ol>
-  {% endif %}
+    </form>
+    {% endif %}
+    {% if phase == "controle" %}
+    <section id="controle" class="intervention-controle" aria-labelledby="titre-controle">
+      <h2 id="titre-controle">{% translate "Tournée de contrôle" %}</h2>
+      <p>{% translate "Mesurez chaque grandeur sur l'armoire réparée, comparez-la à la fiche de mise en service, puis jugez-la." %}</p>
+      <table class="controle-table">
+        <thead><tr><th scope="col">{% translate "Grandeur" %}</th><th scope="col">{% translate "Relevé" %}</th><th scope="col">{% translate "Mise en service" %}</th></tr></thead>
+        <tbody>
+        {% for l in controle %}
+        <tr>
+          <th scope="row">{{ l.libelle }}</th>
+          <td>{% if l.mesuree %}<span data-mesure="{{ l.code }}">{{ l.valeur }}</span>{% else %}
+            <form method="post" action="{% url 'controle_mesure' intervention.pk %}">{% csrf_token %}
+              <button class="bouton" type="submit" name="grandeur" value="{{ l.code }}">{% translate "Mesurer" %}</button>
+            </form>{% endif %}</td>
+          <td>{{ l.sain }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <form method="post" action="{% url 'controle_conclure' intervention.pk %}" class="controle-conclure">{% csrf_token %}
+        {% for l in controle %}
+        <label class="champ">{{ l.libelle }}
+          <select name="jugement_{{ l.code }}" required>
+            <option value="">—</option>
+            {% for valeur, libelle in tendances.items %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+        <button class="bouton bouton-principal" type="submit">{% translate "Valider la remise en service" %}</button>
+      </form>
+    </section>
+    {% endif %}
+    {% if faits %}
+    <h2>{% translate "Gestes réalisés" %}</h2>
+    <ol class="intervention-faits">{% for f in faits %}<li><span aria-hidden="true">✓</span> {{ f }}</li>{% endfor %}</ol>
+    {% endif %}
+    </div>
+  </div>
 </section>
 {% endblock %}

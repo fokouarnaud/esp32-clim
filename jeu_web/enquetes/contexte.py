@@ -11,7 +11,8 @@ def jeu(request):
         "couts": donnees.regles()["cout_par_famille"],  # aide : coûts des indices lus dans regles_jeu.json
         "textes_js": {
             "mdp_afficher": _("Afficher"), "mdp_masquer": _("Masquer"), "envoi": _("Envoi en cours…"),
-            "zoom": _("Zoom évaporateur"), "ensemble": _("Vue d'ensemble"),
+            "zoom": _("Zoom évaporateur"),
+            "aucun_geste": _("Aucun geste à faire sur cet organe."), "ensemble": _("Vue d'ensemble"),
             "animer": _("Animer la figure"), "arreter": _("Arrêter l'animation"),
             "organes": _("Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter"),
             "inspecter": _("%(organe)s : Entrée pour l'inspecter"),

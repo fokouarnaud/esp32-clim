@@ -112,6 +112,8 @@
   const etat = donnees.etat;
   const scene = conteneur.closest("figure");
   const urlIndice = scene?.dataset.urlIndice;
+  // page d'intervention (US-H3.11) : un organe mène à ses gestes, le manifold compris
+  const enIntervention = scene?.dataset.intervention !== undefined;
 
   /** Organes déjà touchés ou regardés : lus dans le panneau d'indices (boutons marqués « vu »). */
   const revele = () => {
@@ -297,6 +299,15 @@
 
   /** Ouvre l'indice « toucher » (ou « regarder » si cet onglet est actif) d'un organe, via htmx. */
   function inspecter(code) {
+    if (enIntervention) {
+      const groupe = document.getElementById(`gestes-${code}`);
+      if (!groupe) { annoncer(T.aucun_geste || ""); return; }
+      groupe.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      groupe.focus({ preventScroll: true });
+      groupe.toggleAttribute("data-surligne", true);
+      setTimeout(() => groupe.removeAttribute("data-surligne"), 1500);
+      return;
+    }
     if (!urlIndice || !window.htmx) return;
     const famille = ongletActif() === "visuel" ? "visuel" : "toucher";
     const jeton = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
@@ -313,7 +324,7 @@
         const a = (k % 8) * (Math.PI / 4), r = k < 8 ? 7 : 14;
         code = organeA(ev.clientX + r * Math.cos(a), ev.clientY + r * Math.sin(a));
       }
-      if (code && code !== "MANIFOLD") inspecter(code);
+      if (code && (code !== "MANIFOLD" || enIntervention)) inspecter(code);
     });
     svg.addEventListener("pointerover", (ev) => {
       const code = ev.target.closest("[data-organe]")?.dataset.organe;
@@ -351,7 +362,7 @@
       const calque = document.createElementNS(ns, "g");
       calque.setAttribute("class", "jeu-cibles");
       for (const code of Object.keys(T.organe || {})) {
-        if (code === "MANIFOLD") continue;
+        if (code === "MANIFOLD" && !enIntervention) continue;
         const b = enveloppe(code);
         if (!b) continue;
         const r = document.createElementNS(ns, "rect");

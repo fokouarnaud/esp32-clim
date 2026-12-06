@@ -106,13 +106,81 @@ def test_un_geste_hors_ordre_est_refuse_et_explique(client, eleve):
     assert i.gestes.get().accepte is False
 
 
-def test_la_procedure_complete_affiche_les_etoiles_et_la_remise_en_service(client, eleve):
-    i = _demarrer(client, eleve)
+CONTROLE = donnees.regles()["intervention"]["controle"]
+
+
+def _reparer(client, i):
+    r = None
     for g in _proc("F6"):
         r = client.post(reverse("geste", args=[i.pk]), {"geste": g.code}, follow=True)
+    return r.content.decode()
+
+
+def _mesurer_tout(client, i):
+    r = None
+    for g in CONTROLE:
+        r = client.post(reverse("controle_mesure", args=[i.pk]), {"grandeur": g}, follow=True)
+    return r.content.decode()
+
+
+def test_la_procedure_finie_ouvre_la_tournee_de_controle(client, eleve):
+    i = _demarrer(client, eleve)
+    html = _reparer(client, i)
+    assert "Tournée de contrôle" in html and "Intervention terminée" not in html
+    for g in CONTROLE:
+        assert f'name="grandeur" value="{g}"' in html
+
+
+def test_une_mesure_de_controle_affiche_la_valeur_et_la_fiche_de_mise_en_service(client, eleve):
+    i = _demarrer(client, eleve)
+    _reparer(client, i)
+    html = client.post(reverse("controle_mesure", args=[i.pk]), {"grandeur": "SH"}, follow=True).content.decode()
+    assert 'data-mesure="SH"' in html and "Mise en service" in html
+
+
+def test_conclure_juste_affiche_les_etoiles_et_la_remise_en_service(client, eleve):
+    i = _demarrer(client, eleve)
+    _reparer(client, i)
+    _mesurer_tout(client, i)
+    r = client.post(reverse("controle_conclure", args=[i.pk]), {f"jugement_{g}": "N" for g in CONTROLE}, follow=True)
     html = r.content.decode()
     assert "Intervention terminée" in html and "Remise en service réussie" in html
     assert 'aria-label="3 étoiles sur 3"' in html
+
+
+def test_conclure_sans_tout_mesurer_est_refuse_et_explique(client, eleve):
+    i = _demarrer(client, eleve)
+    _reparer(client, i)
+    r = client.post(reverse("controle_conclure", args=[i.pk]), {f"jugement_{g}": "N" for g in CONTROLE}, follow=True)
+    html = r.content.decode()
+    assert "Mesurez d&#x27;abord" in html or "Mesurez d'abord" in html
+    assert "Intervention terminée" not in html
+
+
+def test_une_mesure_hors_de_la_tournee_est_refusee(client, eleve):
+    i = _demarrer(client, eleve)
+    _reparer(client, i)
+    assert client.post(reverse("controle_mesure", args=[i.pk]), {"grandeur": "U_SEC"}).status_code == 400
+
+
+# ------------------------------------------------------------------ gestes sur la figure
+def test_la_page_montre_la_figure_et_range_les_gestes_par_organe(client, eleve):
+    i = _demarrer(client, eleve)
+    r = client.get(reverse("intervention", args=[i.pk]))
+    html = r.content.decode()
+    assert "data-figure" in html and 'data-intervention' in html
+    for organe in ("MANIFOLD", "FDS", "CAP"):
+        assert f'id="gestes-{organe}"' in html
+    from enquetes.logique.etat_figure import etat_figure
+    assert r.context["figure"]["donnees"]["etat"] == etat_figure("F6")
+
+
+def test_la_figure_redevient_saine_quand_la_procedure_est_finie(client, eleve):
+    i = _demarrer(client, eleve)
+    _reparer(client, i)
+    from enquetes.logique.etat_figure import etat_figure
+    r = client.get(reverse("intervention", args=[i.pk]))
+    assert r.context["figure"]["donnees"]["etat"] == etat_figure("NORMAL")
 
 
 def test_en_guide_la_consigne_du_prochain_geste_est_affichee(client, eleve):

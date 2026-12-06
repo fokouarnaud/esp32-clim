@@ -72,6 +72,7 @@ class Intervention(models.Model):
     fin = models.DateTimeField(null=True, blank=True)
     etoiles = models.PositiveSmallIntegerField(null=True, blank=True)
     remise_en_service_ok = models.BooleanField(null=True)
+    mesures_controle = models.JSONField(default=list, blank=True)  # tournée de contrôle : grandeurs mesurées
 
 
 class GesteJoue(models.Model):
