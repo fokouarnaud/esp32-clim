@@ -1,4 +1,4 @@
-{% load static i18n %}{% get_current_language as LANGUE %}<!DOCTYPE html>
+{% load static i18n version %}{% get_current_language as LANGUE %}<!DOCTYPE html>
 <html lang="{{ LANGUE|slice:':2' }}">
 <head>
 <meta charset="utf-8">
@@ -9,10 +9,10 @@
 {% block meta %}{% endblock %}
 <title>{% block titre %}{% translate "Enquêtes au capillaire : dépannage F1 à F10" %}{% endblock %}</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="{% static 'enquetes/kit.css' %}">
-<link rel="stylesheet" href="{% static 'enquetes/jeu.css' %}">
-<script src="{% static 'enquetes/htmx-2.0.11.min.js' %}" defer></script>
-<script src="{% static 'enquetes/jeu.js' %}" defer></script>
+<link rel="stylesheet" href="{% static_v 'enquetes/kit.css' %}">
+<link rel="stylesheet" href="{% static_v 'enquetes/jeu.css' %}">
+<script src="{% static_v 'enquetes/htmx-2.0.11.min.js' %}" defer></script>
+<script src="{% static_v 'enquetes/jeu.js' %}" defer></script>
 </head>
 <body class="iso" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if aide_auto %} data-aide-auto{% endif %}>
 <a class="lien-evitement" href="#principal">{% translate "Aller au contenu" %}</a>
