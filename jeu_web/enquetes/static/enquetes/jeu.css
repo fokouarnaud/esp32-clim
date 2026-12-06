@@ -560,3 +560,45 @@ form.langues, form.compte { margin: 0; }
 /* la légende d'un groupe reste dans le cadre surligné (une legend se dessine sinon sur le bord du fieldset) */
 .intervention-gestes fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; }
 .intervention-gestes > h2 { margin-bottom: 10px; }
+/* US-H3.13 : instruments du technicien, vue de face, tons du kit anatomy (aucune marque) */
+.journal-instrument { grid-column: 1 / -1; display: flex; justify-content: center; }
+.instrument { width: min(170px, 60%); height: auto; display: block; overflow: visible; }
+.instrument line, .instrument path, .instrument circle, .instrument rect { vector-effect: non-scaling-stroke; }
+.instr-halo { fill: var(--anatomy-halo); opacity: calc(var(--anatomy-halo-opacity) * .5); }
+.instr-ombre { fill: var(--anatomy-shade-0); }
+.instr-corps { fill: var(--anatomy-face); stroke: var(--anatomy-mid); stroke-width: 1; }
+.instr-corps-fonce { fill: var(--anatomy-shade-1); stroke: var(--anatomy-mid); stroke-width: 1; }
+.instr-bord { fill: var(--anatomy-shade-3); stroke: var(--anatomy-lo); stroke-width: .8; }
+.instr-filet { stroke: var(--anatomy-lo); stroke-width: .8; }
+.instr-vis { fill: var(--anatomy-dot); }
+.instr-lunette { fill: var(--anatomy-shade-2); stroke: var(--anatomy-mid); stroke-width: 1; }
+.instr-lunette-manometre_bp { stroke: var(--anatomy-blue); stroke-width: 5; }
+.instr-lunette-manometre_hp { stroke: var(--anatomy-red); stroke-width: 5; }
+.instr-cadran { fill: var(--anatomy-paper); stroke: var(--anatomy-lo); stroke-width: .8; }
+.instr-arc { fill: none; stroke: var(--anatomy-mid); stroke-width: 1; }
+.instr-grad { stroke: var(--anatomy-lo); stroke-width: 1; }
+.instr-grad-majeure { stroke: var(--anatomy-hi); stroke-width: 1.6; }
+.instr-chiffre { fill: var(--anatomy-strong); font: 600 10px var(--police); text-anchor: middle; dominant-baseline: central; }
+.instr-arc-t { fill: none; stroke-width: 2; opacity: .7; }
+.instr-arc-t-manometre_bp { stroke: var(--anatomy-blue); }
+.instr-arc-t-manometre_hp { stroke: var(--anatomy-red); }
+.instr-grad-t { stroke: var(--anatomy-mid); stroke-width: 1; }
+.instr-chiffre-t { fill: var(--sourdine); font: 500 7.5px var(--police); text-anchor: middle; dominant-baseline: central; }
+.instr-unite-cadran { fill: var(--anatomy-strong); font: 700 11px var(--police); text-anchor: middle; }
+.instr-legende { fill: var(--sourdine); font: 500 7px var(--police); text-anchor: middle; }
+.instr-aiguille line { stroke: var(--anatomy-lit); stroke-width: 2.4; stroke-linecap: round; }
+.instr-moyeu { fill: var(--anatomy-hi); }
+.instr-machoire { fill: none; stroke: var(--anatomy-mid); stroke-width: 12; stroke-linecap: round; }
+.instr-machoire-int { fill: none; stroke: var(--anatomy-lo); stroke-width: 1; }
+.instr-machoire-fine { fill: none; stroke: var(--anatomy-mid); stroke-width: 5; stroke-linecap: round; }
+.instr-tube-long { fill: var(--t-tiede); opacity: .55; stroke: var(--anatomy-mid); stroke-width: .8; }
+.instr-cable { fill: none; stroke: var(--anatomy-hi); stroke-width: 3; stroke-linecap: round; }
+.instr-sonde { fill: var(--anatomy-shade-2); stroke: var(--anatomy-mid); stroke-width: 1; }
+.instr-ecran { fill: #c9d4c2; stroke: var(--anatomy-lo); stroke-width: 1; }
+.instr-lcd { fill: #17201a; font: 700 24px var(--mono); text-anchor: end; }
+.instr-unite { fill: #17201a; font: 700 9px var(--police); text-anchor: end; }
+.instr-selecteur { fill: var(--anatomy-shade-2); stroke: var(--anatomy-mid); stroke-width: 1; stroke-dasharray: 2 2; }
+.instr-repere { stroke: var(--anatomy-hi); stroke-width: 2.4; stroke-linecap: round; }
+.instr-touche { fill: var(--anatomy-shade-1); stroke: var(--anatomy-lo); stroke-width: .8; }
+.instr-douille { fill: var(--anatomy-shade-0); stroke: var(--anatomy-hi); stroke-width: 1.4; }
+.instr-douille-rouge { stroke: var(--anatomy-red); }

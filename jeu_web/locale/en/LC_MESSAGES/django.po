@@ -1643,3 +1643,12 @@ msgstr "Comparison to review: %(liste)s."
 
 msgid "Aucun geste à faire sur cet organe."
 msgstr "No step to do on this part."
+
+msgid "à titre indicatif"
+msgstr "for reference only"
+
+msgid "rosée"
+msgstr "dew"
+
+msgid "bulle"
+msgstr "bubble"

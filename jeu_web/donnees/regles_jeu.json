@@ -26,5 +26,10 @@
     "guidee": {"plafond_etoiles": 2, "aide": "consigne"},
     "aidee": {"plafond_etoiles": 2, "aide": "rappel", "rappel_apres_erreurs": 2},
     "autonome": {"plafond_etoiles": 3, "aide": "aucune"}
+  },
+  "instruments": {
+    "balayage_deg": 270, "fluide_echelle": "R404A", "pas_temperature_c": 10,
+    "manometre_bp": {"min_bar": -1, "max_bar": 10, "pas_majeur_bar": 1, "pas_mineur_bar": 0.5},
+    "manometre_hp": {"min_bar": -1, "max_bar": 35, "pas_majeur_bar": 5, "pas_mineur_bar": 1}
   }
 }
