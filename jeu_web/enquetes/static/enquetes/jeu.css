@@ -545,3 +545,18 @@ form.langues, form.compte { margin: 0; }
 .intervention-aide { margin: 0; padding: 10px 12px; border-left: 4px solid var(--accent); }
 .intervention-faits { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
 .intervention-bilan { display: grid; gap: 8px; justify-items: start; }
+/* point 2 : figure à côté des gestes, groupe d'organe surligné, tournée de contrôle */
+.intervention { max-width: 1240px; }
+.intervention-corps { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .intervention-corps { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+.intervention-colonne { display: grid; gap: 12px; }
+.intervention-gestes fieldset { scroll-margin: 80px; border-radius: var(--rayon-ctrl); padding: 6px; transition: box-shadow .3s; }
+.intervention-gestes fieldset[data-surligne], .intervention-gestes fieldset:focus { outline: none; box-shadow: 0 0 0 3px var(--accent); }
+.intervention-controle { display: grid; gap: 10px; scroll-margin: 80px; }
+.controle-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.controle-table th, .controle-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--anatomy-faint); vertical-align: middle; }
+.controle-table form { margin: 0; }
+.controle-conclure { display: grid; gap: 8px; }
+/* la légende d'un groupe reste dans le cadre surligné (une legend se dessine sinon sur le bord du fieldset) */
+.intervention-gestes fieldset > legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; }
+.intervention-gestes > h2 { margin-bottom: 10px; }

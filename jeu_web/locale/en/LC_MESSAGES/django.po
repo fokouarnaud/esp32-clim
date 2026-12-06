@@ -1571,8 +1571,6 @@ msgstr "Repair finished"
 msgid "Remise en service réussie : la tournée de contrôle revient aux valeurs de la mise en service."
 msgstr "Back in service: the check round returns to the commissioning values."
 
-msgid "Remise en service à reprendre : la tournée de contrôle s'écarte encore de la mise en service."
-msgstr "Back in service to be redone: the check round still differs from commissioning."
 
 msgid "Geste refusé :"
 msgstr "Step refused:"
@@ -1607,3 +1605,41 @@ msgstr "Repair: %(cas)s"
 
 msgid "Ce geste est déjà fait."
 msgstr "This step is already done."
+
+msgid "Touchez un organe de l'armoire pour voir les gestes qui s'y font."
+msgstr "Touch a part of the cabinet to see the steps done on it."
+
+msgid "L'armoire après la réparation."
+msgstr "The cabinet after the repair."
+
+msgid "Tournée de contrôle"
+msgstr "Check round"
+
+msgid "Mesurez chaque grandeur sur l'armoire réparée, comparez-la à la fiche de mise en service, puis jugez-la."
+msgstr "Measure each quantity on the repaired cabinet, compare it with the commissioning sheet, then judge it."
+
+msgid "Relevé"
+msgstr "Reading"
+
+msgid "Mise en service"
+msgstr "Commissioning"
+
+msgid "Mesurer"
+msgstr "Measure"
+
+msgid "Valider la remise en service"
+msgstr "Confirm the return to service"
+
+msgid "Armoire et tableau électrique"
+msgstr "Cabinet and switchboard"
+
+#, python-format
+msgid "Mesurez d'abord : %(liste)s."
+msgstr "Measure first: %(liste)s."
+
+#, python-format
+msgid "Comparaison à revoir : %(liste)s."
+msgstr "Comparison to review: %(liste)s."
+
+msgid "Aucun geste à faire sur cet organe."
+msgstr "No step to do on this part."

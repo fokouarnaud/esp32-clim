@@ -6,6 +6,7 @@ manche ou un examen n'est visible que par son joueur (404 sinon, sans révéler 
 """
 from __future__ import annotations
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
@@ -240,6 +241,30 @@ def geste(request, pk):
     code = request.POST.get("geste", "")
     if code not in {g.code for g in service_intervention.procedure_de(i.manche)}:
         return HttpResponseBadRequest()
-    if i.fin is None:
+    if service_intervention.phase(i) == "gestes":
         service_intervention.jouer(i, code)
     return redirect("intervention", i.pk)
+
+
+@require_POST
+@login_required
+def controle_mesure(request, pk):
+    i = _intervention(request, pk)
+    grandeur = request.POST.get("grandeur", "")
+    if grandeur not in service_intervention.grandeurs_controle():
+        return HttpResponseBadRequest()
+    if service_intervention.phase(i) == "controle":
+        service_intervention.mesurer_controle(i, grandeur)
+    return redirect(f"{reverse('intervention', args=[i.pk])}#controle")
+
+
+@require_POST
+@login_required
+def controle_conclure(request, pk):
+    i = _intervention(request, pk)
+    if service_intervention.phase(i) == "controle":
+        jugements = {g: request.POST.get(f"jugement_{g}", "") for g in service_intervention.grandeurs_controle()}
+        c = service_intervention.conclure_controle(i, jugements)
+        if not c.juste:
+            messages.error(request, presentation.refus_controle(c))
+    return redirect(f"{reverse('intervention', args=[i.pk])}#controle")

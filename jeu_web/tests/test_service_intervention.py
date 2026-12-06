@@ -6,7 +6,7 @@ from django.utils import timezone
 from enquetes import donnees
 from enquetes.logique.intervention import procedure
 from enquetes.models import GesteJoue, Manche
-from enquetes.service_intervention import demarrer_intervention, jouer
+from enquetes.service_intervention import conclure_controle, demarrer_intervention, jouer, mesurer_controle, phase
 
 pytestmark = pytest.mark.django_db
 
@@ -19,6 +19,22 @@ def _manche(niveau="N1", defaut="F1", fin=True):
 
 def _proc(code):
     return procedure(code, donnees.catalogue(), donnees.interventions())
+
+
+CONTROLE = donnees.regles()["intervention"]["controle"]
+
+
+def _reparer(i, code):
+    r = None
+    for g in _proc(code):
+        r = jouer(i, g.code)
+    return r
+
+
+def _controler(i, jugement="N"):
+    for g in CONTROLE:
+        mesurer_controle(i, g)
+    return conclure_controle(i, {g: jugement for g in CONTROLE})
 
 
 # ------------------------------------------------------------------ démarrage
@@ -65,23 +81,63 @@ def test_chaque_geste_est_enregistre_avec_son_rang_accepte_ou_non():
         (1, p[1].code, False), (2, p[0].code, True)]
 
 
-def test_la_procedure_complete_clot_l_intervention_avec_trois_etoiles_et_remise_en_service():
+def test_finir_les_gestes_ouvre_la_tournee_de_controle_sans_clore():
     i = demarrer_intervention(_manche("N6", "F6"))
-    resultat = None
-    for g in _proc("F6"):
-        resultat = jouer(i, g.code)
+    r = _reparer(i, "F6")
     i.refresh_from_db()
-    assert resultat.terminee and resultat.etoiles == 3
+    assert r.terminee is False and phase(i) == "controle" and i.fin is None
+
+
+def test_la_tournee_juste_clot_avec_trois_etoiles_et_remise_en_service():
+    i = demarrer_intervention(_manche("N6", "F6"))
+    _reparer(i, "F6")
+    c = _controler(i)
+    i.refresh_from_db()
+    assert c.juste and phase(i) == "terminee"
     assert i.fin is not None and i.etoiles == 3 and i.remise_en_service_ok is True
+    assert sorted(i.mesures_controle) == sorted(CONTROLE)
 
 
-def test_les_erreurs_coutent_des_etoiles_a_la_cloture():
+def test_conclure_sans_avoir_tout_mesure_est_refuse_et_coute_une_etoile():
+    i = demarrer_intervention(_manche("N6", "F6"))
+    _reparer(i, "F6")
+    mesurer_controle(i, CONTROLE[0])
+    c = conclure_controle(i, {g: "N" for g in CONTROLE})
+    assert not c.juste and set(c.manquantes) == set(CONTROLE[1:])
+    assert phase(i) == "controle"
+    assert i.gestes.last().geste_code == "CONTROLE" and i.gestes.last().accepte is False
+    _controler(i)
+    i.refresh_from_db()
+    assert i.etoiles == 2
+
+
+def test_un_jugement_faux_est_refuse():
+    i = demarrer_intervention(_manche("N6", "F6"))
+    _reparer(i, "F6")
+    c = _controler(i, "H")
+    assert not c.juste and set(c.fausses) == set(CONTROLE) and phase(i) == "controle"
+
+
+def test_pas_de_mesure_de_controle_avant_la_fin_des_gestes():
+    i = demarrer_intervention(_manche("N6", "F6"))
+    with pytest.raises(ValueError):
+        mesurer_controle(i, CONTROLE[0])
+
+
+def test_une_grandeur_hors_de_la_tournee_est_refusee():
+    i = demarrer_intervention(_manche("N6", "F6"))
+    _reparer(i, "F6")
+    with pytest.raises(ValueError):
+        mesurer_controle(i, "U_SEC")
+
+
+def test_les_erreurs_de_gestes_coutent_des_etoiles_a_la_cloture():
     i = demarrer_intervention(_manche("N3", "F3"))
-    p = _proc("F3")
-    jouer(i, p[-1].code)  # déconsigner d'emblée : refusé
-    for g in p:
-        r = jouer(i, g.code)
-    assert r.etoiles == 2
+    jouer(i, _proc("F3")[-1].code)  # déconsigner d'emblée : refusé
+    _reparer(i, "F3")
+    _controler(i)
+    i.refresh_from_db()
+    assert i.etoiles == 2
 
 
 def test_en_guide_l_etoile_est_plafonnee_et_la_consigne_suit():
@@ -90,7 +146,10 @@ def test_en_guide_l_etoile_est_plafonnee_et_la_consigne_suit():
     assert jouer(i, p[0].code).aide == p[1].libelle
     for g in p[1:]:
         r = jouer(i, g.code)
-    assert r.etoiles == 2 and r.aide is None
+    assert r.aide is None
+    _controler(i)
+    i.refresh_from_db()
+    assert i.etoiles == 2
 
 
 def test_en_aide_le_rappel_arrive_apres_les_erreurs_consecutives():
@@ -103,10 +162,12 @@ def test_en_aide_le_rappel_arrive_apres_les_erreurs_consecutives():
     assert jouer(i, p[0].code).aide is None  # un geste juste remet le compteur à zéro
 
 
-def test_on_ne_joue_plus_apres_la_cloture():
+def test_on_ne_joue_plus_de_geste_une_fois_la_procedure_finie():
     i = demarrer_intervention(_manche("N6", "F6"))
-    for g in _proc("F6"):
-        jouer(i, g.code)
+    _reparer(i, "F6")
     with pytest.raises(ValueError):
         jouer(i, "RACCORDER_MANIFOLD")
+    _controler(i)
+    with pytest.raises(ValueError):
+        conclure_controle(i, {g: "N" for g in CONTROLE})
     assert GesteJoue.objects.filter(intervention=i).count() == len(_proc("F6"))

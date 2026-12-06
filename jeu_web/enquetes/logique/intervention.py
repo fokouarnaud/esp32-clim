@@ -7,10 +7,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .etat_figure import etat_figure
+from .modele import CODES_ORGANES
 from .symptomes import coder_symptome
 
 GESTE_INCONNU = "Ce geste ne fait pas partie de la procédure."
 GESTE_DEJA_FAIT = "Ce geste est déjà fait."
+ARMOIRE = "ARMOIRE"  # gestes sans organe de la figure : tableau électrique, écran du CF-DDF, armoire entière
 
 
 @dataclass(frozen=True)
@@ -91,7 +94,39 @@ def aide(difficulte: str, proc: tuple[Geste, ...], faits: tuple[str, ...], erreu
 
 def remise_en_service_ok(valeurs: dict, reference: dict, moteur: dict, grandeurs) -> bool:
     """Tournée de contrôle : chaque grandeur revient dans max(k·σ, plancher) de la référence saine (codage « = »)."""
-    return all(
-        coder_symptome(valeurs.get(g), reference[g], moteur["k_sigma"], moteur["planchers"][g]) == "N"
-        for g in grandeurs
-    )
+    return all(t == "N" for t in attendus_controle(valeurs, reference, moteur, grandeurs).values())
+
+
+# ------------------------------------------------------------------ point 2 : figure et tournée de contrôle
+def etat_figure_intervention(code: str, proc: tuple[Geste, ...], faits: tuple[str, ...]) -> dict:
+    """La figure montre la panne jusqu'au dernier geste, puis l'armoire saine (aucun nouveau modèle physique)."""
+    return etat_figure("NORMAL" if intervention_terminee(proc, faits) else code)
+
+
+def gestes_par_organe(proc: tuple[Geste, ...]) -> list[tuple[str, list[Geste]]]:
+    """Gestes rangés par organe, dans l'ordre des organes de la figure ; ARMOIRE en dernier (l'ordre des gestes
+    dans un groupe reste celui de la procédure : c'est l'affichage qui le mélange)."""
+    rang = {o: i for i, o in enumerate(CODES_ORGANES + (ARMOIRE,))}
+    groupes: dict[str, list[Geste]] = {}
+    for g in proc:
+        groupes.setdefault(g.organe or ARMOIRE, []).append(g)
+    return sorted(groupes.items(), key=lambda kv: rang[kv[0]])
+
+
+@dataclass(frozen=True)
+class CorrectionControle:
+    juste: bool
+    manquantes: tuple
+    fausses: tuple
+
+
+def attendus_controle(valeurs: dict, reference: dict, moteur: dict, grandeurs) -> dict[str, str]:
+    """Tendance attendue de chaque grandeur contrôlée (codage du moteur, ↑ H, = N, ↓ B)."""
+    return {g: coder_symptome(valeurs.get(g), reference[g], moteur["k_sigma"], moteur["planchers"][g]) for g in grandeurs}
+
+
+def corriger_controle(mesurees: set, jugements: dict, attendus: dict) -> CorrectionControle:
+    """Juste si chaque grandeur a été mesurée et jugée comme le moteur ; un jugement absent compte comme faux."""
+    manquantes = tuple(g for g in attendus if g not in mesurees)
+    fausses = tuple(g for g in attendus if g in mesurees and jugements.get(g) != attendus[g])
+    return CorrectionControle(not manquantes and not fausses, manquantes, fausses)

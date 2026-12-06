@@ -10,10 +10,13 @@ from dataclasses import dataclass
 from django.utils import timezone
 
 from . import donnees
-from .logique.intervention import aide, intervention_terminee, jouer_geste, noter_intervention, procedure, \
-    remise_en_service_ok
+from .logique.intervention import CorrectionControle, aide, attendus_controle, corriger_controle, \
+    intervention_terminee, jouer_geste, noter_intervention, procedure
 from .models import Intervention
 from .services import enquete
+
+
+CODE_CONTROLE = "CONTROLE"  # conclusion fausse de la tournée de contrôle, enregistrée comme une erreur
 
 
 @dataclass(frozen=True)
@@ -67,20 +70,62 @@ def demarrer_intervention(manche, difficulte: str = "autonome") -> Intervention:
     return intervention
 
 
-def _remise_en_service(manche) -> bool:
-    """Tournée de contrôle sur la série NORMAL, au même instant que la manche."""
-    series, reference = donnees.series()
+def echantillon_controle(manche):
+    """Ce que mesure la tournée de contrôle : la série NORMAL au même instant que la manche (circuit réparé)."""
+    series, _ = donnees.series()
     normal = next(s for s in series if s.scenario_code == "NORMAL")
     t = enquete(manche).tiree.instant_t
-    e = next((x for x in normal.echantillons if x.t == t), normal.echantillons[0])
-    regles = donnees.regles()
-    return remise_en_service_ok(e.g, reference, donnees.catalogue()["moteur"], regles["intervention"]["controle"])
+    return next((x for x in normal.echantillons if x.t == t), normal.echantillons[0])
+
+
+def grandeurs_controle() -> list[str]:
+    return list(donnees.regles()["intervention"]["controle"])
+
+
+def _faits(intervention: Intervention) -> tuple:
+    return tuple(g.geste_code for g in intervention.gestes.all() if g.accepte and g.geste_code != CODE_CONTROLE)
+
+
+def phase(intervention: Intervention) -> str:
+    """gestes → controle (procédure finie, tournée à faire) → terminee."""
+    if intervention.fin is not None:
+        return "terminee"
+    return "controle" if intervention_terminee(procedure_de(intervention.manche), _faits(intervention)) else "gestes"
+
+
+def mesurer_controle(intervention: Intervention, grandeur: str) -> None:
+    if phase(intervention) != "controle":
+        raise ValueError("la tournée de contrôle suit la fin de la procédure")
+    if grandeur not in grandeurs_controle():
+        raise ValueError(f"grandeur hors de la tournée : {grandeur}")
+    if grandeur not in intervention.mesures_controle:
+        intervention.mesures_controle = [*intervention.mesures_controle, grandeur]
+        intervention.save(update_fields=["mesures_controle"])
+
+
+def conclure_controle(intervention: Intervention, jugements: dict) -> CorrectionControle:
+    """Juge la remise en service ; juste : l'intervention se clôt, faux : une erreur de plus (une étoile)."""
+    if phase(intervention) != "controle":
+        raise ValueError("pas de tournée de contrôle à conclure")
+    _, reference = donnees.series()
+    attendus = attendus_controle(echantillon_controle(intervention.manche).g, reference,
+                                 donnees.catalogue()["moteur"], grandeurs_controle())
+    c = corriger_controle(set(intervention.mesures_controle), jugements, attendus)
+    if not c.juste:
+        intervention.gestes.create(rang=intervention.gestes.count() + 1, geste_code=CODE_CONTROLE, accepte=False)
+        return c
+    erreurs = intervention.gestes.filter(accepte=False).count()
+    intervention.fin = timezone.now()
+    intervention.etoiles = noter_intervention(erreurs, donnees.regles(), intervention.difficulte)
+    intervention.remise_en_service_ok = True
+    intervention.save(update_fields=["fin", "etoiles", "remise_en_service_ok"])
+    return c
 
 
 def jouer(intervention: Intervention, code: str) -> ResultatGeste:
     """Joue un geste, l'enregistre (accepté ou non) et clôt l'intervention quand la procédure est complète."""
-    if intervention.fin is not None:
-        raise ValueError("intervention terminée")
+    if phase(intervention) != "gestes":
+        raise ValueError("procédure déjà terminée")
     regles = donnees.regles()
     proc = procedure_de(intervention.manche)
     joues = list(intervention.gestes.all())
@@ -90,11 +135,6 @@ def jouer(intervention: Intervention, code: str) -> ResultatGeste:
     joues = list(intervention.gestes.all())
     faits += (code,) if accepte else ()
     consecutives = _erreurs_consecutives(joues)
-    terminee = intervention_terminee(proc, faits)
-    if terminee:
-        intervention.fin = timezone.now()
-        intervention.etoiles = noter_intervention(sum(not g.accepte for g in joues), regles, intervention.difficulte)
-        intervention.remise_en_service_ok = _remise_en_service(intervention.manche)
-        intervention.save(update_fields=["fin", "etoiles", "remise_en_service_ok"])
+    # procédure finie : place à la tournée de contrôle, qui seule clôt l'intervention (CA4)
     return ResultatGeste(accepte, explication, aide(intervention.difficulte, proc, faits, consecutives, regles),
-                         terminee, intervention.etoiles)
+                         False, intervention.etoiles)

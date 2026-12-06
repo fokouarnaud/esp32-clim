@@ -74,3 +74,11 @@ def test_la_sonde_ignore_la_chauffe_du_chargement_et_confirme_avant_de_figer():
     echecs = re.search(r"const ECHECS_MAX = (\d+);", JS)
     assert chauffe and int(chauffe.group(1)) >= 1500
     assert echecs and int(echecs.group(1)) >= 2
+
+
+def test_sur_la_page_d_intervention_un_organe_mene_a_ses_gestes():
+    """US-H3.11 point 2 : le clic ou Entrée sur un organe de la figure amène au groupe de gestes de cet organe
+    (#gestes-<organe>) au lieu d'ouvrir un indice ; le manifold y est cliquable."""
+    assert "dataset.intervention" in JS
+    assert "#gestes-" in JS or "gestes-${" in JS
+    assert 'code === "MANIFOLD" && !enIntervention' in JS or "enIntervention" in JS

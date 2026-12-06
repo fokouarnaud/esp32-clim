@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy, ngettext
 
 from . import donnees, service_intervention, services, textes
 from .logique.alea import creer_alea, entier
+from .logique.intervention import ARMOIRE, etat_figure_intervention, gestes_par_organe
 from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES, organes_tournee
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
@@ -512,23 +513,65 @@ def _melanger(lignes: list, graine: int) -> list:
     return sortie
 
 
-def intervention(i, resultat_geste=None) -> dict:
+def _libelle_groupe(organe: str) -> str:
+    return _("Armoire et tableau électrique") if organe == ARMOIRE else str(textes.ORGANES[organe])
+
+
+def _fiche_controle(i) -> list[dict]:
+    """Tournée de contrôle : pour chaque grandeur, valeur relevée (si mesurée) et fiche de mise en service."""
+    _, reference = donnees.series()
+    moteur = donnees.catalogue()["moteur"]
+    valeurs = service_intervention.echantillon_controle(i.manche).g
+    lignes = []
+    for g in service_intervention.grandeurs_controle():
+        info, ref = textes.INFO_GRANDEUR[g], reference[g]
+        echelle = moteur["courant_nominal_a"] if g == "I_CMP" else 1.0  # I_CMP du moteur = courant / nominal
+        ecart = max(moteur["k_sigma"] * ref["ecart_type"], moteur["planchers"][g]) * echelle
+        mesuree = g in i.mesures_controle
+        x = valeurs.get(g)
+        lignes.append({
+            "code": g, "libelle": textes.GRANDEURS[g], "mesuree": mesuree,
+            "valeur": f"{textes.formater(x * echelle if x is not None else None, info.decimales)} {info.unite}" if mesuree else "",
+            "sain": f"{textes.formater(ref['moyenne'] * echelle, info.decimales)} ± {textes.formater(ecart, info.decimales)} {info.unite}",
+        })
+    return lignes
+
+
+def refus_controle(c) -> str:
+    morceaux = []
+    if c.manquantes:
+        morceaux.append(_("Mesurez d'abord : %(liste)s.") % {"liste": ", ".join(str(textes.GRANDEURS[g]) for g in c.manquantes)})
+    if c.fausses:
+        morceaux.append(_("Comparaison à revoir : %(liste)s.") % {"liste": ", ".join(str(textes.GRANDEURS[g]) for g in c.fausses)})
+    return " ".join(morceaux)
+
+
+def intervention(i) -> dict:
     m = i.manche
     proc = service_intervention.procedure_de(m)
     code = service_intervention.defaut_de(m)
     lignes = textes.procedure_affichee(code, proc)
     par_code = {l["code"]: l for l in lignes}
-    faits = [par_code[g.geste_code]["libelle"] for g in i.gestes.all() if g.accepte]
-    dernier = i.gestes.last()
-    explication = par_code[dernier.geste_code]["explication"] if dernier and not dernier.accepte and dernier.geste_code in par_code else ""
-    if dernier and not dernier.accepte and not explication:
+    joues = list(i.gestes.all())
+    faits_codes = tuple(g.geste_code for g in joues if g.accepte)
+    faits = [par_code[c]["libelle"] for c in faits_codes if c in par_code]
+    dernier = joues[-1] if joues else None
+    explication = ""
+    if dernier and not dernier.accepte and dernier.geste_code in par_code:
+        explication = par_code[dernier.geste_code]["explication"]
+    elif dernier and not dernier.accepte and dernier.geste_code != service_intervention.CODE_CONTROLE:
         explication = _("Ce geste est déjà fait.")
     prochain = service_intervention.aide_courante(i)
+    groupes = [{"organe": o, "libelle": _libelle_groupe(o),
+                "gestes": _melanger([par_code[g.code] for g in gs], m.graine + k)}
+               for k, (o, gs) in enumerate(gestes_par_organe(proc))]
+    phase = service_intervention.phase(i)
     return {"intervention": i, "manche": m, "titre": _("Intervention : %(cas)s") % {"cas": textes.libelle_cas(code)},
-            "gestes": _melanger(lignes, m.graine), "faits": faits, "explication": explication,
+            "groupes": groupes, "faits": faits, "explication": explication, "phase": phase,
             "prochain": par_code[prochain.code]["libelle"] if prochain else "",
-            "etoiles": etoiles(i.etoiles or 0),
-            "difficulte": dict(DIFFICULTES)[i.difficulte]}
+            "etoiles": etoiles(i.etoiles or 0), "difficulte": dict(DIFFICULTES)[i.difficulte],
+            "figure": _figure(etat_figure_intervention(code, proc, faits_codes), interactif=True, tout_visible=True),
+            "controle": _fiche_controle(i) if phase != "gestes" else [], "tendances": _tendances_saisies()}
 
 
 # ------------------------------------------------------------------ bilan d'examen
