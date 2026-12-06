@@ -48,7 +48,7 @@ page anglaise contient une phrase française.
   `rappel_apres_erreurs` erreurs, 2 ★ au plus) ou autonome (seul à donner 3 ★). Gestes et ordre lus dans
   `actions_depannage` du catalogue ; seuls les gestes intermédiaires sont rédigés dans `donnees/interventions.json`
   (traduction `interventions_en.json`, empreinte vérifiée). Ordre strict, chaque erreur coûte une étoile, remise en
-  service contrôlée sur la série NORMAL. Procédures livrées : F1, F6, F3, F5.
+  service contrôlée sur la série NORMAL. Procédures livrées : F1 à F10 (F10 : écran du CF-DDF, circuit jamais ouvert, G26).
 - Bandeau « contenu en cours de validation » (US-H3.9) tant qu'une fiche, un indice terrain
   (`donnees/indices_terrain.json`) ou un geste rédigé n'est pas relu par l'encadreur.
 - L'examen (`POST /examen/`) est ouvert sans prérequis : le formateur peut l'utiliser comme examen

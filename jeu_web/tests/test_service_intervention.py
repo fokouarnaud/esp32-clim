@@ -38,9 +38,14 @@ def test_pas_d_intervention_sur_un_mauvais_diagnostic_ou_une_manche_en_cours(kwa
         demarrer_intervention(_manche(**kwargs))
 
 
-def test_pas_d_intervention_sans_procedure_redigee():
-    with pytest.raises(ValueError):
-        demarrer_intervention(_manche("N2", "F2"))
+def test_pas_d_intervention_sur_un_cycle_sain():
+    with pytest.raises(ValueError):  # NORMAL : rien à réparer
+        demarrer_intervention(_manche("N0", "NORMAL"))
+
+
+def test_chaque_panne_des_niveaux_n1_a_n10_s_ouvre_a_l_intervention():
+    for k in range(1, 11):
+        assert demarrer_intervention(_manche(f"N{k}", f"F{k}")).fin is None
 
 
 def test_une_difficulte_inconnue_est_refusee():

@@ -11,7 +11,7 @@ from enquetes.logique.intervention import (
 )
 from enquetes.logique.modele import CODES_ORGANES
 
-LIVRES = ("F1", "F6", "F3", "F5")
+LIVRES = ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10")  # US-H3.11 CA5 : les 10 défauts
 
 
 @pytest.fixture(scope="module")
@@ -165,3 +165,39 @@ def test_rejouer_un_geste_deja_fait_est_refuse(catalogue, interventions):
     from enquetes.logique.intervention import GESTE_DEJA_FAIT
     p = _proc("F1", catalogue, interventions)
     assert jouer_geste(p, (p[0].code,), p[0].code) == (False, GESTE_DEJA_FAIT)
+
+
+# ------------------------------------------------------------------ CA5 : F2, F4, F7, F8, F9, F10
+def _codes(code, catalogue, interventions):
+    return [g.code for g in _proc(code, catalogue, interventions)]
+
+
+def test_f7_remplace_le_compresseur_circuit_vide_puis_tire_au_vide_avant_de_recharger(catalogue, interventions):
+    c = _codes("F7", catalogue, interventions)
+    assert c.index("CATALOGUE_0") < c.index("CONSIGNER") < c.index("RECUPERER_FLUIDE") < c.index("CATALOGUE_1")
+    assert c.index("CATALOGUE_1") < c.index("TIRER_AU_VIDE") < c.index("RECHARGER_MASSE") < c.index("DECONSIGNER")
+
+
+def test_f10_commence_par_l_ecran_du_cfddf_et_n_ouvre_jamais_le_circuit(catalogue, interventions):
+    # G26 : en F10 le circuit est sain, seul le transmetteur du CF-DDF est en cause.
+    c = _codes("F10", catalogue, interventions)
+    assert c[0] == "LIRE_ECRAN_CFDDF"
+    assert not {"RECUPERER_FLUIDE", "TIRER_AU_VIDE", "RECHARGER_MASSE"} & set(c)
+
+
+def test_f4_degivre_sous_tension_puis_consigne_avant_de_toucher_a_la_resistance(catalogue, interventions):
+    c = _codes("F4", catalogue, interventions)
+    assert c.index("CATALOGUE_0") < c.index("CONSIGNER") < c.index("CATALOGUE_1") < c.index("DECONSIGNER")
+
+
+def test_f9_mesure_la_tension_sous_tension_puis_consigne_pour_poser_la_protection(catalogue, interventions):
+    c = _codes("F9", catalogue, interventions)
+    assert c.index("CATALOGUE_0") < c.index("CONSIGNER") < c.index("CATALOGUE_1") < c.index("DECONSIGNER")
+
+
+def test_f2_raccorde_le_manifold_avant_d_ajuster_la_charge(catalogue, interventions):
+    assert _codes("F2", catalogue, interventions) == ["RACCORDER_MANIFOLD", "CATALOGUE_0"]
+
+
+def test_f8_ne_demande_ni_manifold_ni_consignation(catalogue, interventions):
+    assert _codes("F8", catalogue, interventions) == ["CATALOGUE_0", "CATALOGUE_1", "CATALOGUE_2"]

@@ -3,35 +3,219 @@
  "source": "English translation of interventions.json (written intermediate steps and error explanations). « empreinte » = FNV-1a of the translated French procedure: tests/test_i18n.py fails if the French changes.",
  "valide_encadreur": false,
  "procedures": {
-  "F1": {"gestes": [
-   {"libelle": "Connect the manifold to the HP and LP Schrader valves", "explication_erreur": "Without a connected manifold, neither the pressure nor the charge can be read: no work on the circuit is possible."},
-   {"libelle": "Recover the remaining refrigerant into a recovery cylinder", "explication_erreur": "The refrigerant is recovered before opening the circuit: venting it is forbidden (F-gas regulation) and dangerous."},
-   {"explication_erreur": "The leak is searched on the emptied circuit, pressurised again with dry nitrogen, after the refrigerant has been recovered."},
-   {"explication_erreur": "Only a located leak can be repaired: repairing at random leaves the leak in place."},
-   {"explication_erreur": "Pulling a vacuum on a circuit that still leaks or is not repaired does not hold: the vacuum rises again."},
-   {"explication_erreur": "Recharging without pulling a vacuum leaves moisture and non-condensables in the circuit: HP too high, acid, ice in the capillary."}
-  ], "empreinte": "c8359468"},
-  "F6": {"gestes": [
-   {"libelle": "Connect the manifold to the HP and LP Schrader valves", "explication_erreur": "Without a connected manifold, neither the pressure nor the charge can be read: no work on the circuit is possible."},
-   {"libelle": "Recover the remaining refrigerant into a recovery cylinder", "explication_erreur": "The refrigerant is recovered before opening the circuit: venting it is forbidden (F-gas regulation) and dangerous."},
-   {"explication_erreur": "The filter is unbrazed only once the refrigerant has been recovered: otherwise the circuit is under pressure and refrigerant escapes."},
-   {"explication_erreur": "The capillary is blown out with the filter removed: otherwise the debris goes back into the new filter."},
-   {"explication_erreur": "The vacuum is pulled on a closed circuit: new filter fitted and capillary cleared."},
-   {"explication_erreur": "Recharging without pulling a vacuum leaves moisture and non-condensables in the circuit: the new filter saturates and the capillary clogs again."}
-  ], "empreinte": "8cf0fd90"},
-  "F3": {"gestes": [
-   {"libelle": "Switch the cabinet off and lock it out", "explication_erreur": "Do not approach the condenser or its fan while powered: electrical hazard and rotating blades."},
-   {"explication_erreur": "The condenser is cleaned with the power off and the cabinet locked out."},
-   {"explication_erreur": "The fan is checked once the condenser is clean: a clogged condenser distorts the diagnosis of the fan."},
-   {"explication_erreur": "The airflow is cleared after checking the fan, which drives it."},
-   {"libelle": "Remove the lockout and switch the cabinet back on", "explication_erreur": "Power is restored only once every step is finished and the tools are removed."}
-  ], "empreinte": "e3e3a1b1"},
-  "F5": {"gestes": [
-   {"libelle": "Switch the cabinet off and lock it out", "explication_erreur": "Do not approach the fan motor while powered: electrical hazard and a blade that may restart."},
-   {"explication_erreur": "The winding is checked with an ohmmeter, power off and cabinet locked out."},
-   {"explication_erreur": "The blade is freed after checking the motor: a seized blade may have burnt the winding."},
-   {"explication_erreur": "The motor is replaced only after checking it and freeing the blade."},
-   {"libelle": "Remove the lockout and switch the cabinet back on", "explication_erreur": "Power is restored only once every step is finished and the tools are removed."}
-  ], "empreinte": "1258c854"}
+  "F1": {
+   "gestes": [
+    {
+     "libelle": "Connect the manifold to the HP and LP Schrader valves",
+     "explication_erreur": "Without a connected manifold, neither the pressure nor the charge can be read: no work on the circuit is possible."
+    },
+    {
+     "libelle": "Recover the remaining refrigerant into a recovery cylinder",
+     "explication_erreur": "The refrigerant is recovered before opening the circuit: venting it is forbidden (F-gas regulation) and dangerous."
+    },
+    {
+     "explication_erreur": "The leak is searched on the emptied circuit, pressurised again with dry nitrogen, after the refrigerant has been recovered."
+    },
+    {
+     "explication_erreur": "Only a located leak can be repaired: repairing at random leaves the leak in place."
+    },
+    {
+     "explication_erreur": "Pulling a vacuum on a circuit that still leaks or is not repaired does not hold: the vacuum rises again."
+    },
+    {
+     "explication_erreur": "Recharging without pulling a vacuum leaves moisture and non-condensables in the circuit: HP too high, acid, ice in the capillary."
+    }
+   ],
+   "empreinte": "c8359468"
+  },
+  "F2": {
+   "gestes": [
+    {
+     "libelle": "Connect the manifold to the HP and LP Schrader valves",
+     "explication_erreur": "Without a connected manifold, neither the pressure nor the charge can be read: no work on the circuit is possible."
+    },
+    {
+     "explication_erreur": "The charge is adjusted with the manifold connected: without it, you know neither how much to remove nor where to stop."
+    }
+   ],
+   "empreinte": "dc477574"
+  },
+  "F3": {
+   "gestes": [
+    {
+     "libelle": "Switch the cabinet off and lock it out",
+     "explication_erreur": "Do not approach the condenser or its fan while powered: electrical hazard and rotating blades."
+    },
+    {
+     "explication_erreur": "The condenser is cleaned with the power off and the cabinet locked out."
+    },
+    {
+     "explication_erreur": "The fan is checked once the condenser is clean: a clogged condenser distorts the diagnosis of the fan."
+    },
+    {
+     "explication_erreur": "The airflow is cleared after checking the fan, which drives it."
+    },
+    {
+     "libelle": "Remove the lockout and switch the cabinet back on",
+     "explication_erreur": "Power is restored only once every step is finished and the tools are removed."
+    }
+   ],
+   "empreinte": "e3e3a1b1"
+  },
+  "F4": {
+   "gestes": [
+    {
+     "explication_erreur": "The manual defrost is started with the cabinet powered, before any lockout: without power, the heater does not heat."
+    },
+    {
+     "libelle": "Switch the cabinet off and lock it out",
+     "explication_erreur": "Do not touch the defrost heater or the timer while powered: electrical hazard."
+    },
+    {
+     "explication_erreur": "The heater and the timer are checked with an ohmmeter, power off and cabinet locked out, once the ice has melted."
+    },
+    {
+     "explication_erreur": "The evaporator is cleaned once defrosted and the cause of the frost checked, cabinet locked out."
+    },
+    {
+     "libelle": "Remove the lockout and switch the cabinet back on",
+     "explication_erreur": "Power is restored only once every step is finished and the tools are removed."
+    }
+   ],
+   "empreinte": "7480983b"
+  },
+  "F5": {
+   "gestes": [
+    {
+     "libelle": "Switch the cabinet off and lock it out",
+     "explication_erreur": "Do not approach the fan motor while powered: electrical hazard and a blade that may restart."
+    },
+    {
+     "explication_erreur": "The winding is checked with an ohmmeter, power off and cabinet locked out."
+    },
+    {
+     "explication_erreur": "The blade is freed after checking the motor: a seized blade may have burnt the winding."
+    },
+    {
+     "explication_erreur": "The motor is replaced only after checking it and freeing the blade."
+    },
+    {
+     "libelle": "Remove the lockout and switch the cabinet back on",
+     "explication_erreur": "Power is restored only once every step is finished and the tools are removed."
+    }
+   ],
+   "empreinte": "1258c854"
+  },
+  "F6": {
+   "gestes": [
+    {
+     "libelle": "Connect the manifold to the HP and LP Schrader valves",
+     "explication_erreur": "Without a connected manifold, neither the pressure nor the charge can be read: no work on the circuit is possible."
+    },
+    {
+     "libelle": "Recover the remaining refrigerant into a recovery cylinder",
+     "explication_erreur": "The refrigerant is recovered before opening the circuit: venting it is forbidden (F-gas regulation) and dangerous."
+    },
+    {
+     "explication_erreur": "The filter is unbrazed only once the refrigerant has been recovered: otherwise the circuit is under pressure and refrigerant escapes."
+    },
+    {
+     "explication_erreur": "The capillary is blown out with the filter removed: otherwise the debris goes back into the new filter."
+    },
+    {
+     "explication_erreur": "The vacuum is pulled on a closed circuit: new filter fitted and capillary cleared."
+    },
+    {
+     "explication_erreur": "Recharging without pulling a vacuum leaves moisture and non-condensables in the circuit: the new filter saturates and the capillary clogs again."
+    }
+   ],
+   "empreinte": "8cf0fd90"
+  },
+  "F7": {
+   "gestes": [
+    {
+     "libelle": "Connect the manifold to the HP and LP Schrader valves",
+     "explication_erreur": "Without a connected manifold, neither the pressure nor the charge can be read: no work on the circuit is possible."
+    },
+    {
+     "explication_erreur": "The compression ratio and the current are measured with the compressor running, manifold connected and clamp on the compressor."
+    },
+    {
+     "libelle": "Switch the cabinet off and lock it out",
+     "explication_erreur": "Do not touch the compressor while powered: electrical hazard."
+    },
+    {
+     "libelle": "Recover the remaining refrigerant into a recovery cylinder",
+     "explication_erreur": "The refrigerant is recovered before opening the circuit: venting it is forbidden (F-gas regulation) and dangerous."
+    },
+    {
+     "explication_erreur": "The compressor is replaced only after the check that confirms it, cabinet locked out and refrigerant recovered."
+    },
+    {
+     "libelle": "Pull a vacuum on the circuit with the vacuum pump",
+     "explication_erreur": "The vacuum is pulled on a closed circuit, with the new compressor brazed in place."
+    },
+    {
+     "libelle": "Recharge the refrigerant to the weight on the rating plate",
+     "explication_erreur": "Recharging without pulling a vacuum leaves moisture and non-condensables: the new compressor wears out quickly."
+    },
+    {
+     "libelle": "Remove the lockout and switch the cabinet back on",
+     "explication_erreur": "Power is restored only once every step is finished and the tools are removed."
+    }
+   ],
+   "empreinte": "60c7d7bb"
+  },
+  "F8": {
+   "gestes": [
+    {
+     "explication_erreur": "Close the door first: while it stays open, the gasket cannot be judged."
+    },
+    {
+     "explication_erreur": "The gasket is checked with the door closed (a sheet of paper trapped in it) before being replaced."
+    },
+    {
+     "explication_erreur": "The insulation is inspected once the door and the gasket are ruled out."
+    }
+   ],
+   "empreinte": "d7b8b032"
+  },
+  "F9": {
+   "gestes": [
+    {
+     "explication_erreur": "The voltage is measured with a multimeter, cabinet powered, before any lockout."
+    },
+    {
+     "libelle": "Switch the cabinet off and lock it out",
+     "explication_erreur": "Do not touch the switchboard or the supply terminals while powered: electrical hazard."
+    },
+    {
+     "explication_erreur": "The regulator or the protection is fitted with the power off, cabinet locked out, after the measurement that justifies it."
+    },
+    {
+     "libelle": "Remove the lockout and switch the cabinet back on",
+     "explication_erreur": "Power is restored only once every step is finished and the tools are removed."
+    },
+    {
+     "explication_erreur": "The backup is planned once the cabinet is protected and back in service."
+    }
+   ],
+   "empreinte": "046673b9"
+  },
+  "F10": {
+   "gestes": [
+    {
+     "libelle": "Read on the CF-DDF display which channel is reported invalid",
+     "explication_erreur": "Start with the CF-DDF display: it tells which probe is silent. The refrigeration circuit itself is sound."
+    },
+    {
+     "explication_erreur": "Check the wiring of the probe reported by the display, not another one."
+    },
+    {
+     "explication_erreur": "Replace the probe only after checking its wiring: an unplugged wire does not justify a replacement."
+    }
+   ],
+   "empreinte": "51952cd8"
+  }
  }
 }
