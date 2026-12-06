@@ -62,7 +62,7 @@ def _positif(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0
 
 
-def valider_regles(r: dict) -> list[str]:
+def valider_regles(r: dict, fluides=None) -> list[str]:
     e = [f"cout_par_famille.{f} doit être un nombre ≥ 0" for f in FAMILLES_INDICE if not _positif(r.get("cout_par_famille", {}).get(f))]
     if not r.get("budget_points", 0) > 0:
         e.append("budget_points doit être > 0")
@@ -114,6 +114,25 @@ def valider_regles(r: dict) -> list[str]:
                 or not (isinstance(d.get("aidee", {}).get("rappel_apres_erreurs"), int)
                         and d["aidee"]["rappel_apres_erreurs"] >= 1):
             e.append("difficultes : aides consigne / rappel (rappel_apres_erreurs ≥ 1) / aucune exigées")
+    if "instruments" in r:  # US-H3.13
+        e += _valider_instruments(r["instruments"], fluides)
+    return e
+
+
+def _valider_instruments(i: dict, fluides) -> list[str]:
+    e = []
+    if not (isinstance(i.get("balayage_deg"), (int, float)) and 90 <= i["balayage_deg"] <= 330):
+        e.append("instruments.balayage_deg : de 90 à 330 degrés")
+    if not (isinstance(i.get("pas_temperature_c"), (int, float)) and i["pas_temperature_c"] > 0):
+        e.append("instruments.pas_temperature_c doit être > 0")
+    if not isinstance(i.get("fluide_echelle"), str) or (fluides is not None and i["fluide_echelle"] not in fluides):
+        e.append("instruments.fluide_echelle : fluide de tables_fluides.h exigé")
+    for m in ("manometre_bp", "manometre_hp"):
+        g = i.get(m, {})
+        valeurs = [g.get(k) for k in ("min_bar", "max_bar", "pas_majeur_bar", "pas_mineur_bar")]
+        if not (all(isinstance(v, (int, float)) for v in valeurs) and valeurs[0] < valeurs[1]
+                and 0 < valeurs[3] <= valeurs[2] <= valeurs[1] - valeurs[0]):
+            e.append(f"instruments.{m} : min_bar < max_bar et 0 < pas_mineur_bar ≤ pas_majeur_bar exigés")
     return e
 
 

@@ -53,6 +53,11 @@ page anglaise contient une phrase française.
   **tournée de contrôle** (`intervention.controle` de `regles_jeu.json`) : l'élève mesure chaque grandeur sur la série
   NORMAL au même instant, la compare à la fiche de mise en service et la juge ↑ / = / ↓ ; une conclusion fausse ou
   incomplète coûte une étoile, seule une conclusion juste clôt l'intervention. Procédures livrées : F1 à F10 (F10 : écran du CF-DDF, circuit jamais ouvert, G26).
+- **Instruments réalistes** (US-H3.13) : en tournée (N0–N10), chaque relevé se lit aussi sur un instrument
+  générique dessiné de face aux tons du kit anatomy (`enquetes/dessin_instruments.py`, `_instrument.html`) : manomètres
+  BP (bleu) et HP (rouge) en bar relatif, double échelle de température « à titre indicatif » lue dans la table du
+  firmware (rosée côté BP, bulle côté HP ; seule l'appli P/T fait foi), pinces thermométrique et ampèremétrique,
+  thermomètre, multimètre. L'afficheur porte le texte exact du relevé ; réglages dans `regles_jeu.json` (`instruments`).
 - **Fichiers statiques versionnés** : `base.html` les charge par `{% static_v %}` (`enquetes/templatetags/version.py`),
   qui ajoute `?v=` + 12 caractères du SHA-256 du contenu : après un déploiement qui change `jeu.css` ou `jeu.js`,
   le navigateur recharge le fichier au lieu de garder l'ancienne copie (adresses `/static/` fixes sur PythonAnywhere).

@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
-from . import donnees, service_intervention, services, textes
+from . import dessin_instruments, donnees, service_intervention, services, textes
 from .logique.alea import creer_alea, entier
 from .logique.intervention import ARMOIRE, etat_figure_intervention, gestes_par_organe
 from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES, organes_tournee
@@ -172,8 +172,9 @@ def _journal(e: services.Enquete) -> list[dict]:
     lignes = []
     for i in e.etat.indices:
         if i.famille == "mesure" and services.est_atelier(e.manche):  # atelier : relevé brut, sans tendance (rien n'est encore jugé)
-            lignes.append({"famille": "releve", "quoi": _releves_atelier()[i.cible][0], "code": i.cible,
-                           "valeur": _valeur_releve(e, i.cible)})
+            quoi, valeur = _releves_atelier()[i.cible][0], _valeur_releve(e, i.cible)
+            lignes.append({"famille": "releve", "quoi": quoi, "code": i.cible, "valeur": valeur,
+                           "instrument": _instrument_releve(e, i.cible, quoi, valeur)})
         elif i.famille == "mesure":
             g, info, t = i.cible, textes.INFO_GRANDEUR[i.cible], e.tendances[i.cible]
             brut = e.tiree.grandeurs[g]
@@ -235,6 +236,14 @@ def _choix_regarder(organe: str) -> dict:
     if organe == "PORTE":
         return {"plaquee": _("Porte fermée, joint plaqué"), "ouverte": _("Porte mal fermée, le joint laisse passer l'air")}
     return {"marche": _("L'hélice tourne"), "arret": _("L'hélice est arrêtée")}
+
+
+def _instrument_releve(e: services.Enquete, code: str, quoi, valeur: str) -> dict | None:
+    """US-H3.13 : l'instrument dessiné montre le même relevé que le texte (même arrondi, même unité, CA2)."""
+    if code == "CFDDF":
+        return None
+    _lib, unite, dec = _releves_atelier()[code]
+    return dessin_instruments.instrument(code, str(quoi), valeur, e.tiree.voies.get(code), dec, str(unite))
 
 
 def _valeur_releve(e: services.Enquete, code: str) -> str:
