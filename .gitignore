@@ -125,3 +125,7 @@ docs/etiquette/_build/
 
 # Jeu de dépannage (US-H3) : fichier unique construit, jamais versionné
 jeu/dist/
+
+# Gabarit tex_export_src : PDF compilé et présentation générée (outils/build_presentation.py) régénérables
+tex_export_src/*.pdf
+tex_export_src/presentation.pptx
