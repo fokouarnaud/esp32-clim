@@ -105,8 +105,21 @@ def _nettoyer(s: str) -> str:
 
 
 def decouper_actions(action: str) -> list[str]:
-    """Découpe l'action en étapes, exactement comme etapes() de diagnostic/depannage.cpp."""
-    return [e for e in (_nettoyer(m) for m in re.split(r"[,.]", action)) if len(e) > 3]
+    """Découpe l'action en étapes sur « , » et « . », sauf entre parenthèses (US-H3.11 CA2).
+
+    Diffère volontairement d'etapes() de diagnostic/depannage.cpp, qui coupe aussi entre parenthèses
+    (« Rechercher la fuite (detecteur » / « Eau savonneuse) ») ; le firmware n'est pas modifié pour le jeu.
+    """
+    morceaux, courant, profondeur = [], "", 0
+    for c in action:
+        profondeur += (c == "(") - (c == ")")
+        if c in ",." and profondeur <= 0:
+            morceaux.append(courant)
+            courant = ""
+        else:
+            courant += c
+    morceaux.append(courant)
+    return [e for e in (_nettoyer(m) for m in morceaux) if len(e) > 3]
 
 
 def _nombre(texte: str) -> float | None:

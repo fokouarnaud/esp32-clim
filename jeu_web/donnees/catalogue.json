@@ -45,8 +45,7 @@
    "causes": "Fuite sur raccord, brasure, vanne Schrader ou echangeur ; charge initiale insuffisante.",
    "consequences": "Froid insuffisant, remontee de temperature des produits, surchauffe et usure du compresseur, perte de marchandise.",
    "actions_depannage": [
-    "Rechercher la fuite (detecteur",
-    "Eau savonneuse)",
+    "Rechercher la fuite (detecteur, eau savonneuse)",
     "Reparer",
     "Tirer au vide",
     "Recharger en R404A a la masse"

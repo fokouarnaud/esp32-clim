@@ -8,13 +8,12 @@
    "causes": "Leak at a fitting, brazed joint, Schrader valve or heat exchanger; insufficient initial charge.",
    "consequences": "Not enough cooling, product temperature rising, compressor overheating and wear, loss of stock.",
    "actions_depannage": [
-    "Find the leak (electronic detector",
-    "Soapy water)",
+    "Find the leak (electronic detector, soapy water)",
     "Repair",
     "Pull a vacuum",
     "Recharge with R404A by weight"
    ],
-   "empreinte": "37f9c4d4"
+   "empreinte": "0f758db4"
   },
   "F2": {
    "libelle": "Refrigerant overcharge",

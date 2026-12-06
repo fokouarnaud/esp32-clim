@@ -89,7 +89,12 @@ class TestCatalogue(unittest.TestCase):
     def test_decoupe_l_action_en_etapes_comme_depannage_cpp(self):
         self.assertEqual(
             ex.decouper_actions("Rechercher la fuite (detecteur, eau savonneuse), reparer, tirer au vide."),
-            ["Rechercher la fuite (detecteur", "Eau savonneuse)", "Reparer", "Tirer au vide"])
+            ["Rechercher la fuite (detecteur, eau savonneuse)", "Reparer", "Tirer au vide"])
+
+    def test_ne_coupe_pas_un_point_entre_parentheses(self):
+        # US-H3.11 CA2 : la ponctuation entre parenthèses appartient à l'étape.
+        self.assertEqual(ex.decouper_actions("Mesurer (env. 2 bar), recharger."),
+                         ["Mesurer (env. 2 bar)", "Recharger"])
 
     def test_ecarte_les_morceaux_de_3_caracteres_ou_moins(self):
         self.assertEqual(ex.decouper_actions("Ok, verifier la tension."), ["Verifier la tension"])
