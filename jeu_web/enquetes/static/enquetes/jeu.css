@@ -529,3 +529,19 @@ form.langues, form.compte { margin: 0; }
 .mise-en-service-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
 .mise-en-service-table th, .mise-en-service-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--anatomy-line, currentColor); }
 .mise-en-service-table thead th { font-weight: 600; }
+
+/* ------------------------------------------------------------------ intervention (US-H3.11, US-H3.12)
+   États toujours doublés d'un pictogramme et d'un texte (✓ / ✗ / 💡 / ⚠), jamais la couleur seule. */
+.intervenir { margin-top: 14px; display: grid; gap: 10px; }
+.intervenir fieldset, .intervention-gestes fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.intervenir legend, .intervention-gestes legend { font-weight: 650; margin-bottom: 6px; }
+.intervenir label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.intervenir input[type="radio"] { width: 20px; height: 20px; accent-color: var(--accent); }
+.intervention { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+.intervention-difficulte { margin: 0; color: var(--sourdine); }
+/* gestes : libellés longs, ils passent à la ligne au lieu de déborder à 360 px */
+.intervention-gestes .bouton { white-space: normal; justify-content: flex-start; text-align: left; padding: 10px 14px; width: 100%; }
+.intervention-refus { margin: 0; padding: 10px 12px; border-left: 4px solid var(--danger); color: var(--danger); font-weight: 600; }
+.intervention-aide { margin: 0; padding: 10px 12px; border-left: 4px solid var(--accent); }
+.intervention-faits { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
+.intervention-bilan { display: grid; gap: 8px; justify-items: start; }

@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="intervention" aria-labelledby="titre-intervention">
+  <h1 id="titre-intervention">{{ titre }}</h1>
+  <p class="intervention-difficulte">{{ difficulte }}</p>
+  {% if intervention.fin %}
+  <div class="intervention-bilan" role="status">
+    <p class="etoiles" aria-label="{{ etoiles.aria }}"><span>{{ etoiles.pleines }}</span><span class="vide">{{ etoiles.vides }}</span></p>
+    <h2>{% translate "Intervention terminée" %}</h2>
+    {% if intervention.remise_en_service_ok %}
+    <p><span aria-hidden="true">✓</span> {% translate "Remise en service réussie : la tournée de contrôle revient aux valeurs de la mise en service." %}</p>
+    {% else %}
+    <p><span aria-hidden="true">✗</span> {% translate "Remise en service à reprendre : la tournée de contrôle s'écarte encore de la mise en service." %}</p>
+    {% endif %}
+    <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
+  </div>
+  {% else %}
+  {% if explication %}<p class="intervention-refus" role="alert"><span aria-hidden="true">✗</span> {% translate "Geste refusé :" %} {{ explication }}</p>{% endif %}
+  {% if prochain %}<p class="intervention-aide"><span aria-hidden="true">💡</span> {% translate "Prochain geste :" %} {{ prochain }}</p>{% endif %}
+  <form method="post" action="{% url 'geste' intervention.pk %}" class="intervention-gestes">{% csrf_token %}
+    <fieldset>
+      <legend>{% translate "Choisissez le geste suivant" %}</legend>
+      {% for g in gestes %}
+      <button class="bouton" type="submit" name="geste" value="{{ g.code }}">{{ g.libelle }}</button>
+      {% endfor %}
+    </fieldset>
+  </form>
+  {% endif %}
+  {% if faits %}
+  <h2>{% translate "Gestes réalisés" %}</h2>
+  <ol class="intervention-faits">{% for f in faits %}<li><span aria-hidden="true">✓</span> {{ f }}</li>{% endfor %}</ol>
+  {% endif %}
+</section>
+{% endblock %}

@@ -41,7 +41,7 @@
   </div>
 </header>
 <main id="principal" class="principal" tabindex="-1">{% block contenu %}{% endblock %}</main>
-<p class="bandeau-validation" role="note">{% translate "Contenu pédagogique en cours de validation par l'encadreur." %}</p>
+{% if a_valider %}<p class="bandeau-validation" role="note"><span aria-hidden="true">⚠</span> {% translate "Contenu pédagogique en cours de validation par l'encadreur." %}</p>{% endif %}
 
 <dialog class="aide" id="aide" aria-labelledby="titre-aide">
   <div class="aide-tete">

@@ -13,13 +13,13 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from . import donnees, presentation, services
+from . import donnees, presentation, service_intervention, services
 from .logique.atelier import COTES, RELEVES_PANNE, lire_nombre
 from .logique.examen import bilan_examen, exporter_csv, ordre_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
 from .logique.notation import Indice, noter_manche, ouvrir_indice
 from .logique.progression import niveau_debloque
-from .models import Examen, IndiceOuvert, Manche
+from .models import Examen, IndiceOuvert, Intervention, Manche
 from .textes import COURBES
 
 CIBLES = {"mesure": GRANDEURS, "courbe": COURBES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
@@ -207,3 +207,39 @@ def appli_pt(request, pk):
     if not request.headers.get("HX-Request"):
         return redirect("manche", m.pk)
     return render(request, "enquetes/_appli.html", contexte)
+
+
+# ------------------------------------------------------------------ intervention (US-H3.11, US-H3.12)
+def _intervention(request, pk) -> Intervention:
+    return get_object_or_404(Intervention.objects.select_related("manche"), pk=pk,
+                             manche__utilisateur=request.user)
+
+
+@require_POST
+@login_required
+def intervenir(request, pk):
+    m = _manche(request, pk)
+    try:
+        i = service_intervention.demarrer_intervention(m, request.POST.get("difficulte", "autonome"))
+    except ValueError:
+        return HttpResponseBadRequest()
+    return redirect("intervention", i.pk)
+
+
+@require_GET
+@login_required
+def intervention(request, pk):
+    i = _intervention(request, pk)
+    return render(request, "enquetes/intervention.html", presentation.intervention(i))
+
+
+@require_POST
+@login_required
+def geste(request, pk):
+    i = _intervention(request, pk)
+    code = request.POST.get("geste", "")
+    if code not in {g.code for g in service_intervention.procedure_de(i.manche)}:
+        return HttpResponseBadRequest()
+    if i.fin is None:
+        service_intervention.jouer(i, code)
+    return redirect("intervention", i.pk)

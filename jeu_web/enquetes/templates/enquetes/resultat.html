@@ -11,6 +11,17 @@
       </form>
       <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
     </div>
+    {% if intervenir %}
+    <form method="post" action="{% url 'intervenir' manche.pk %}" class="intervenir">{% csrf_token %}
+      <fieldset>
+        <legend>{% translate "Réparer la panne : choisissez la difficulté" %}</legend>
+        {% for valeur, libelle in difficultes %}
+        <label><input type="radio" name="difficulte" value="{{ valeur }}"{% if forloop.last %} checked{% endif %}> {{ libelle }}</label>
+        {% endfor %}
+      </fieldset>
+      <button class="bouton bouton-principal" type="submit">{% translate "Intervenir" %}</button>
+    </form>
+    {% endif %}
   </div>
   <div class="resultat-corps">
     <figure class="scene scene-revelee">

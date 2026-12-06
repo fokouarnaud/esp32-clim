@@ -20,5 +20,11 @@
       "N9": ["U_SEC", "I_CMP"],
       "N10": ["BP", "HP", "SH", "SC"]
     },
-    "gestes_niveau": {"N3": {"regarder": ["CDS"]}, "N6": {"toucher": ["CAP"]}, "N8": {"regarder": ["PORTE"]}} }
+    "gestes_niveau": {"N3": {"regarder": ["CDS"]}, "N6": {"toucher": ["CAP"]}, "N8": {"regarder": ["PORTE"]}} },
+  "intervention": {"etoiles_max": 3, "cout_erreur": 1, "ordre_strict": true, "controle": ["BP", "HP", "SH", "SC", "I_CMP"]},
+  "difficultes": {
+    "guidee": {"plafond_etoiles": 2, "aide": "consigne"},
+    "aidee": {"plafond_etoiles": 2, "aide": "rappel", "rappel_apres_erreurs": 2},
+    "autonome": {"plafond_etoiles": 3, "aide": "aucune"}
+  }
 }

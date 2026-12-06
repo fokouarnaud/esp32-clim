@@ -97,6 +97,23 @@ def valider_regles(r: dict) -> list[str]:
             isinstance(g, dict) and set(g) <= {"toucher", "regarder"}
             and all(isinstance(o, list) and set(o) <= set(ORGANES_TERRAIN) for o in g.values()) for g in gn.values())):
         e.append("atelier.gestes_niveau : organes à toucher / regarder par niveau exigés")
+    if "intervention" in r:  # US-H3.11
+        i = r["intervention"]
+        if not (isinstance(i.get("etoiles_max"), int) and i["etoiles_max"] in (1, 2, 3) and _positif(i.get("cout_erreur"))):
+            e.append("intervention : etoiles_max de 1 à 3 et cout_erreur ≥ 0 exigés")
+        c = i.get("controle")
+        if not (isinstance(c, list) and c and set(c) <= set(GRANDEURS)):
+            e.append("intervention.controle : liste non vide de grandeurs exigée")
+    if "difficultes" in r:  # US-H3.12 : seule l'autonomie peut donner 3 étoiles
+        d = r["difficultes"]
+        plafonds = {k: d.get(k, {}).get("plafond_etoiles") for k in ("guidee", "aidee", "autonome")}
+        if not (all(p in (1, 2, 3) for p in plafonds.values()) and plafonds["autonome"] == 3
+                and plafonds["guidee"] <= 2 and plafonds["aidee"] <= 2):
+            e.append("difficultes : plafonds de 1 à 3, 3 étoiles en autonome seulement")
+        if [d.get(k, {}).get("aide") for k in ("guidee", "aidee", "autonome")] != ["consigne", "rappel", "aucune"] \
+                or not (isinstance(d.get("aidee", {}).get("rappel_apres_erreurs"), int)
+                        and d["aidee"]["rappel_apres_erreurs"] >= 1):
+            e.append("difficultes : aides consigne / rappel (rappel_apres_erreurs ≥ 1) / aucune exigées")
     return e
 
 

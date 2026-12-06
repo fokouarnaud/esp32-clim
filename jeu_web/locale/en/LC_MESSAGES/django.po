@@ -1563,3 +1563,47 @@ msgstr "<strong>Keep your stars.</strong> They are saved in your account and fol
 #: templates/base.html:60
 msgid "C'est parti"
 msgstr "Let's go"
+
+
+msgid "Intervention terminée"
+msgstr "Repair finished"
+
+msgid "Remise en service réussie : la tournée de contrôle revient aux valeurs de la mise en service."
+msgstr "Back in service: the check round returns to the commissioning values."
+
+msgid "Remise en service à reprendre : la tournée de contrôle s'écarte encore de la mise en service."
+msgstr "Back in service to be redone: the check round still differs from commissioning."
+
+msgid "Geste refusé :"
+msgstr "Step refused:"
+
+msgid "Prochain geste :"
+msgstr "Next step:"
+
+msgid "Choisissez le geste suivant"
+msgstr "Choose the next step"
+
+msgid "Gestes réalisés"
+msgstr "Steps done"
+
+msgid "Réparer la panne : choisissez la difficulté"
+msgstr "Repair the fault: choose the difficulty"
+
+msgid "Intervenir"
+msgstr "Repair"
+
+msgid "Guidée : la consigne de chaque geste est donnée"
+msgstr "Guided: each step is given"
+
+msgid "Aidée : un rappel si vous bloquez"
+msgstr "Assisted: a reminder if you get stuck"
+
+msgid "Autonome : aucune aide, seule à donner 3 étoiles"
+msgstr "Independent: no help, the only way to earn 3 stars"
+
+#, python-format
+msgid "Intervention : %(cas)s"
+msgstr "Repair: %(cas)s"
+
+msgid "Ce geste est déjà fait."
+msgstr "This step is already done."

@@ -204,3 +204,14 @@ def test_chaque_traduction_porte_l_empreinte_du_francais_du_firmware():
 
 def test_les_fiches_anglaises_couvrent_les_onze_cas():
     assert sorted(donnees.fiches("en")) == sorted(donnees.fiches("fr"))
+
+
+def test_chaque_procedure_anglaise_porte_l_empreinte_du_francais():
+    """US-H3.11 : gestes rédigés traduits ; un changement du français sans retraduction fait échouer ce test."""
+    from enquetes import donnees, textes
+    fr, en = donnees.interventions()["procedures"], donnees.interventions_en()["procedures"]
+    assert set(en) == set(fr)
+    perimes = [c for c in fr if en[c]["empreinte"] != textes.empreinte_procedure(fr[c])
+               or len(en[c]["gestes"]) != len(fr[c])
+               or any(("libelle" in g) != ("libelle" in t) for g, t in zip(fr[c], en[c]["gestes"]))]
+    assert perimes == []

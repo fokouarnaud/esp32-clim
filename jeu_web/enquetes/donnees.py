@@ -44,3 +44,25 @@ def fiches(langue: str) -> dict:
 
 def defaut(code: str) -> dict | None:
     return next((d for d in catalogue()["defauts"] if d["code"] == code), None)
+
+
+@cache
+def interventions() -> dict:
+    """Gestes intermédiaires rédigés (US-H3.11) ; les gestes du catalogue y sont référencés, jamais recopiés."""
+    return _lire("interventions.json")
+
+
+@cache
+def interventions_en() -> dict:
+    return _lire("interventions_en.json")
+
+
+def fiches_meta(langue: str) -> dict:
+    """En-tête d'un fichier de fiches (source, valide_encadreur) sans les fiches."""
+    return {k: v for k, v in _lire("fiches_en.json" if langue == "en" else "fiches.json").items() if k != "fiches"}
+
+
+@cache
+def indices_terrain() -> dict:
+    """Registre des indices terrain (US-H3.9) : source et relecture par cas et par famille (toucher, visuel)."""
+    return _lire("indices_terrain.json")

@@ -92,8 +92,17 @@ def formater(x: float | None, decimales: int) -> str:
 # ------------------------------------------------------------------ catalogue dans la langue active
 def empreinte_defaut(d: dict) -> str:
     """FNV-1a 32 bits des textes français d'un défaut (identique à la version TypeScript : unités UTF-16)."""
-    s = json.dumps([d["libelle"], d["causes"], d["consequences"], d["actions_depannage"]], ensure_ascii=False,
-                   separators=(",", ":"))
+    return _fnv1a(json.dumps([d["libelle"], d["causes"], d["consequences"], d["actions_depannage"]],
+                             ensure_ascii=False, separators=(",", ":")))
+
+
+def empreinte_procedure(redige: list) -> str:
+    """Empreinte des textes français rédigés d'une procédure (libellés intermédiaires, explications), US-H3.11."""
+    return _fnv1a(json.dumps([[g.get("libelle"), g["explication_erreur"]] for g in redige], ensure_ascii=False,
+                             separators=(",", ":")))
+
+
+def _fnv1a(s: str) -> str:
     h = 0x811C9DC5
     octets = s.encode("utf-16-le")
     for i in range(0, len(octets), 2):
@@ -128,6 +137,23 @@ def titre_niveau(n) -> str:
 def fiche(code: str) -> dict:
     fiches = donnees.fiches(langue())
     return fiches.get(code) or donnees.fiches("fr")[code]
+
+
+def procedure_affichee(code: str, proc) -> list[dict]:
+    """Gestes de la procédure dans la langue active : catalogue_en pour les gestes du catalogue,
+    interventions_en.json pour les gestes rédigés et les explications (le français reste la référence)."""
+    lignes = [{"code": g.code, "libelle": g.libelle, "explication": g.explication_erreur} for g in proc]
+    if langue() != "en":
+        return lignes
+    actions = actions_affichees(code)
+    traduits = donnees.interventions_en()["procedures"].get(code, {}).get("gestes", [])
+    for ligne, g, t in zip(lignes, proc, traduits):
+        ligne["explication"] = t["explication_erreur"]
+        if g.du_catalogue:
+            ligne["libelle"] = actions[int(g.code.split("_")[1])]
+        else:
+            ligne["libelle"] = t["libelle"]
+    return lignes
 
 
 def actions_affichees(code: str) -> list[str]:

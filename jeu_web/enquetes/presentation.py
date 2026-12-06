@@ -7,9 +7,10 @@ from pathlib import Path
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
+from django.utils.translation import gettext_lazy, ngettext
 
-from . import donnees, services, textes
+from . import donnees, service_intervention, services, textes
+from .logique.alea import creer_alea, entier
 from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES, organes_tournee
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
@@ -485,7 +486,49 @@ def resultat(request, e: services.Enquete) -> dict:
     if correction:
         raisons.insert(0, correction["bilan"])
     return {"manche": m, "etoiles": etoiles(m.etoiles or 0), "titre": titre, "detail": " ".join(raisons),
-            "fiche": fiche(cas), "figure": _figure(e.figure), "correction": correction}
+            "fiche": fiche(cas), "figure": _figure(e.figure), "correction": correction,
+            "intervenir": m.examen_id is None and note.defaut_ok and bool(service_intervention.procedure_de(m)),
+            "difficultes": DIFFICULTES}
+
+
+# ------------------------------------------------------------------ intervention (US-H3.11, US-H3.12)
+DIFFICULTES = (("guidee", gettext_lazy("Guidée : la consigne de chaque geste est donnée")),
+               ("aidee", gettext_lazy("Aidée : un rappel si vous bloquez")),
+               ("autonome", gettext_lazy("Autonome : aucune aide, seule à donner 3 étoiles")))
+
+
+def contenu_a_valider() -> bool:
+    """US-H3.9 : vrai tant que fiches, indices terrain, gestes rédigés ou leurs traductions n'ont pas été relus par l'encadreur."""
+    fichiers = (donnees.interventions(), donnees.interventions_en(), donnees.fiches_meta("fr"), donnees.fiches_meta("en"))
+    indices = [i for familles in donnees.indices_terrain()["indices"].values() for i in familles.values()]
+    return not all(f.get("valide_encadreur") for f in (*fichiers, *indices))
+
+
+def _melanger(lignes: list, graine: int) -> list:
+    """Gestes proposés dans un ordre tiré de la graine de la manche : l'ordre de la procédure n'est pas révélé."""
+    alea, reste, sortie = creer_alea(graine), list(lignes), []
+    while reste:
+        sortie.append(reste.pop(entier(alea, len(reste))))
+    return sortie
+
+
+def intervention(i, resultat_geste=None) -> dict:
+    m = i.manche
+    proc = service_intervention.procedure_de(m)
+    code = service_intervention.defaut_de(m)
+    lignes = textes.procedure_affichee(code, proc)
+    par_code = {l["code"]: l for l in lignes}
+    faits = [par_code[g.geste_code]["libelle"] for g in i.gestes.all() if g.accepte]
+    dernier = i.gestes.last()
+    explication = par_code[dernier.geste_code]["explication"] if dernier and not dernier.accepte and dernier.geste_code in par_code else ""
+    if dernier and not dernier.accepte and not explication:
+        explication = _("Ce geste est déjà fait.")
+    prochain = service_intervention.aide_courante(i)
+    return {"intervention": i, "manche": m, "titre": _("Intervention : %(cas)s") % {"cas": textes.libelle_cas(code)},
+            "gestes": _melanger(lignes, m.graine), "faits": faits, "explication": explication,
+            "prochain": par_code[prochain.code]["libelle"] if prochain else "",
+            "etoiles": etoiles(i.etoiles or 0),
+            "difficulte": dict(DIFFICULTES)[i.difficulte]}
 
 
 # ------------------------------------------------------------------ bilan d'examen

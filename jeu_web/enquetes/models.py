@@ -58,3 +58,29 @@ class IndiceOuvert(models.Model):
     class Meta:
         ordering = ["ordre"]
         constraints = [models.UniqueConstraint(fields=["manche", "famille", "cible"], name="indice_unique")]
+
+
+class Intervention(models.Model):
+    """Procédure de dépannage jouée après un bon diagnostic (US-H3.11), notée à part de la manche."""
+
+    DIFFICULTES = [("guidee", "guidée"), ("aidee", "aidée"), ("autonome", "autonome")]  # US-H3.12
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    manche = models.OneToOneField(Manche, on_delete=models.CASCADE, related_name="intervention")
+    difficulte = models.CharField(max_length=8, choices=DIFFICULTES, default="autonome")
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    etoiles = models.PositiveSmallIntegerField(null=True, blank=True)
+    remise_en_service_ok = models.BooleanField(null=True)
+
+
+class GesteJoue(models.Model):
+    intervention = models.ForeignKey(Intervention, on_delete=models.CASCADE, related_name="gestes")
+    rang = models.PositiveSmallIntegerField()
+    geste_code = models.CharField(max_length=32)
+    accepte = models.BooleanField()
+    ts = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["rang"]
+        constraints = [models.UniqueConstraint(fields=["intervention", "rang"], name="un_geste_par_rang")]

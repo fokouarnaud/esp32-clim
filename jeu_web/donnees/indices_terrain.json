@@ -1,0 +1,116 @@
+{
+ "version": 1,
+ "source": "Registre des indices terrain (US-H3.9, G4b) : le contenu est calculé par enquetes/logique/etat_figure.py, ce fichier en déclare la source et la relecture.",
+ "indices": {
+  "NORMAL": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F1": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F2": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F3": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F4": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F5": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F6": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F7": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F8": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F9": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  },
+  "F10": {
+   "toucher": {
+    "source": "Teintes au toucher de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) et sensations de textes.py ; à relire par l'encadreur",
+    "valide_encadreur": false
+   },
+   "visuel": {
+    "source": "Givre, ventilateurs, huile, encrassement et porte de etat_figure.py (brief F1/F6 du 04/12/2026, catalogue du firmware) ; à relire par l'encadreur",
+    "valide_encadreur": false
+   }
+  }
+ }
+}
