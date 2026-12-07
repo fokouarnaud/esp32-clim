@@ -58,6 +58,9 @@ def catalogue_jeux() -> list[dict]:
     regles = donnees.regles()
     return [{
         "cle": "capillaire", "url": reverse("carte"),
+        # aperçu = capture réelle de la carte des niveaux (thèmes clair et sombre), servie en local
+        "apercu_clair": "enquetes/apercus/capillaire-clair.jpg", "apercu_sombre": "enquetes/apercus/capillaire-sombre.jpg",
+        "apercu_alt": _("Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une à une."),
         "titre": _("Enquêtes au capillaire"),
         "resume": _("Armoire frigorifique négative à tube capillaire, en R404A : reconnaître le fonctionnement "
                     "normal et les défauts F1 à F10, puis choisir l'action de dépannage."),

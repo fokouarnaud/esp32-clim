@@ -15,7 +15,8 @@ from .models import EchecConnexion, InscriptionRecente, Utilisateur
 
 class Inscription(UserCreationForm):
     # Champ piège : masqué par la feuille de style, seuls les robots le remplissent.
-    site_web = forms.CharField(required=False, label=_("Site web"))
+    site_web = forms.CharField(required=False, label=_("Site web"),
+                               widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
 
     class Meta:
         model = Utilisateur

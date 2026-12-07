@@ -82,3 +82,49 @@ def test_sur_la_page_d_intervention_un_organe_mene_a_ses_gestes():
     assert "dataset.intervention" in JS
     assert "#gestes-" in JS or "gestes-${" in JS
     assert 'code === "MANIFOLD" && !enIntervention' in JS or "enIntervention" in JS
+
+
+CSS = (STATIQUE / "jeu.css").read_text(encoding="utf-8")
+
+
+def test_les_conteneurs_du_jeu_peuvent_retrecir_sous_leur_contenu():
+    """360 px avec barre de défilement (345 px utiles) : un conteneur flex ou grille garde sinon la largeur de son
+    plus long contenu (min-width: auto) et le relevé du journal sort de l'écran, coupé à droite."""
+    import re
+    regle = re.search(r"([^{}]*)\{\s*min-width:\s*0;?\s*\}", CSS.split("/* 360 px : conteneurs rétrécissables */")[-1])
+    assert regle, "règle min-width: 0 absente"
+    selecteurs = {s.strip() for s in regle.group(1).split(",")}
+    assert {".principal", ".enquete-corps", ".panneau", ".panneau-indices", ".journal", ".journal-liste li"} <= selecteurs
+
+
+def _regle(selecteur):
+    m = re.search(rf"(?m)^{re.escape(selecteur)}\s*\{{([^}}]*)\}}", CSS)
+    assert m, selecteur
+    return m.group(1)
+
+
+def _px(decl, prop):
+    m = re.search(rf"(?<![-\w]){prop}:\s*(\d+)px", decl)
+    return int(m.group(1)) if m else 0
+
+
+def test_les_cibles_de_l_entete_font_au_moins_44_px():
+    """NJ3 : FR / EN, Aide et le logo seul (téléphone) sont des cibles tactiles d'au moins 44 px."""
+    assert _px(_regle(".langue"), "min-height") >= 44 and _px(_regle(".langue"), "min-width") >= 44
+    assert _px(_regle(".bouton-aide"), "min-height") >= 44
+    marque = _regle(".marque")
+    assert _px(marque, "min-height") >= 44 and _px(marque, "min-width") >= 44
+
+
+def test_l_entete_du_visiteur_passe_sur_deux_lignes_au_telephone():
+    """À 360 px, logo + FR/EN + Connexion + Aide ne tiennent pas sur une ligne : l'en-tête se replie au lieu de déborder."""
+    bloc = re.search(r"@media \(max-width: 420px\)\s*\{\s*\.entete \{[^}]*flex-wrap:\s*wrap[^}]*height:\s*auto", CSS)
+    assert bloc
+
+
+def test_les_autres_cibles_font_au_moins_44_px():
+    """Audit 360 px : étoiles de l'en-tête, onglets de la manche, Afficher le mot de passe, Mot de passe oublié."""
+    assert _px(_regle(".entete-progres"), "min-height") >= 44
+    assert _px(_regle(".onglet"), "min-height") >= 44
+    assert _px(re.search(r"\.mdp-voir \{([^}]*)\}", CSS).group(1), "min-height") >= 44
+    assert _px(_regle(".champ-lien"), "min-height") >= 44
