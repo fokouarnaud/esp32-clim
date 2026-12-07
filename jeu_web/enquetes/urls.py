@@ -4,11 +4,13 @@ from . import views
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
+    path("figure/<str:empreinte>.svg", views.figure, name="figure"),
     path("jeux/capillaire/", views.carte, name="carte"),
     path("niveau/<str:code>/jouer/", views.jouer, name="jouer"),
     path("manche/<uuid:pk>/", views.manche, name="manche"),
     path("manche/<uuid:pk>/indice/", views.indice, name="indice"),
     path("manche/<uuid:pk>/appli/", views.appli_pt, name="appli_pt"),
+    path("manche/<uuid:pk>/etape/", views.etape, name="etape"),
     path("manche/<uuid:pk>/reponse/", views.reponse, name="reponse"),
     path("manche/<uuid:pk>/resultat/", views.resultat, name="resultat"),
     path("manche/<uuid:pk>/intervenir/", views.intervenir, name="intervenir"),

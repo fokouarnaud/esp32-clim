@@ -874,7 +874,7 @@ avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P�
 
 | Entité | Attributs principaux | Règles |
 |--------|----------------------|--------|
-| **EtapeTournee** | (`manche_id`, rang) PK, etape (regarder/toucher/mesurer/calculer/comparer/conclure), juste, ts | Note identique à G24 |
+| **EtapeTournee** | dans `Manche.calculs["etapes"]` (JSON) : étape → {juste, points [code, état]} ; saisies dans `calculs["saisies"]` | Livré le 07/12/2026 sans nouvelle table ; étape validée verrouillée ; note identique à G24 |
 | **QuestionEclair** | `id` UUID PK, type, graine, cible, choix[], reponse_attendue, source | Générée ; jamais de matrice recopiée |
 | **Revision** | (`utilisateur_id`, `cas_code`) PK, prochaine_date, intervalle_j, ratees | Intervalles dans `regles_jeu.json` |
 | **TestApprentissage** | `id` UUID PK, utilisateur_id, type (pre/post), date, score, duree_s | Identifiant seulement |

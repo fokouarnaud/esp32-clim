@@ -1618,3 +1618,92 @@ msgstr "Replay the level of each missed fault, then retake the exam."
 #, python-format
 msgid "Rejouer %(code)s"
 msgstr "Replay %(code)s"
+
+msgid "Armoire frigorifique à tube capillaire"
+msgstr "Capillary-tube refrigerated cabinet"
+
+msgid "Calculer"
+msgstr "Calculate"
+
+msgid "Comparer"
+msgstr "Compare"
+
+msgid "Conclure"
+msgstr "Conclude"
+
+msgid "Regardez l'armoire : onglet Regarder ou touchez un organe sur la figure, puis reportez ce que vous voyez."
+msgstr "Look at the cabinet: Look tab, or tap a component on the drawing, then record what you see."
+
+msgid "Touchez les tubes et les organes (onglet Toucher), puis reportez ce que sent la main."
+msgstr "Touch the pipes and components (Touch tab), then record what your hand feels."
+
+msgid "Raccordez le manifold et posez les pinces (onglet Mesures). Relevez ce qu'il faut pour vos calculs."
+msgstr "Connect the gauge manifold and clamp the probes (Readings tab). Take what your calculations need."
+
+msgid "Lisez les températures de saturation dans l'appli P/T, puis calculez."
+msgstr "Read the saturation temperatures in the P/T app, then calculate."
+
+msgid "Comparez vos valeurs à la fiche de mise en service de l'armoire."
+msgstr "Compare your values with the cabinet's commissioning sheet."
+
+msgid "Concluez : le défaut et la première chose à faire sur place."
+msgstr "Conclude: the fault and the first thing to do on site."
+
+msgid "Un relevé ne compte que si l'organe a été regardé : ouvrez-le dans l'onglet Regarder ou sur la figure."
+msgstr "A reading only counts if the component was looked at: open it in the Look tab or on the drawing."
+
+msgid "Un relevé ne compte que si l'organe a été touché : ouvrez-le dans l'onglet Toucher ou sur la figure."
+msgstr "A reading only counts if the component was touched: open it in the Touch tab or on the drawing."
+
+msgid "Les calculs demandent les deux pressions au manifold (P_BP, P_HP), T_ASP et T_LIQ."
+msgstr "The calculations need both manifold pressures (P_BP, P_HP), T_ASP and T_LIQ."
+
+msgid "Tsat : appli P/T à la pression mesurée (rosée côté BP, bulle côté HP). SH = T_ASP − Tsat évaporation ; SC = Tsat condensation − T_LIQ."
+msgstr "Tsat: P/T app at the measured pressure (dew on the low side, bubble on the high side). SH = T_ASP − evaporating Tsat; SC = condensing Tsat − T_LIQ."
+
+msgid "Une grandeur ne monte (↑) ou ne baisse (↓) que si elle sort de l'écart toléré de la fiche."
+msgstr "A value is only up (↑) or down (↓) if it leaves the tolerance on the sheet."
+
+msgid "À revoir : organe pas regardé"
+msgstr "To review: component not looked at"
+
+msgid "À revoir : organe pas touché"
+msgstr "To review: component not touched"
+
+msgid "Pas encore mesuré"
+msgstr "Not measured yet"
+
+msgid "À revoir : grandeur pas mesurée"
+msgstr "To review: value not measured"
+
+msgid "À revoir : relevez d'abord la mesure nécessaire"
+msgstr "To review: take the reading it needs first"
+
+msgid "À revoir : consultez l'appli P/T au bon point"
+msgstr "To review: read the P/T app at the right point"
+
+msgid "Étape réussie"
+msgstr "Step passed"
+
+msgid "Étape à revoir"
+msgstr "Step to review"
+
+msgid "Mes mesures sont faites"
+msgstr "My readings are done"
+
+msgid "Valider cette étape"
+msgstr "Confirm this step"
+
+#, python-format
+msgid "Étape %(rang)s sur %(total)s"
+msgstr "Step %(rang)s of %(total)s"
+
+msgid "À revoir : mesure manquante"
+msgstr "To review: reading missing"
+
+msgid "À revoir : appli P/T, mauvais point"
+msgstr "To review: P/T app, wrong point"
+
+#, python-format
+msgid "sain %(sain)s %(ecart)s"
+msgstr "healthy %(sain)s %(ecart)s"

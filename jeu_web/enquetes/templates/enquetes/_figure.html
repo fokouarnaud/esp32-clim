@@ -1,2 +1,2 @@
-<div class="scene-figure" data-figure>{{ figure.svg }}</div>
+{% load i18n %}<div class="scene-figure" data-figure data-src="{% url 'figure' figure.empreinte %}" style="aspect-ratio: {{ figure.proportion }}"></div><noscript><img class="scene-figure-img" src="{% url 'figure' figure.empreinte %}" width="760" height="520" alt="{% translate "Armoire frigorifique à tube capillaire" %}"></noscript>
 {{ figure.donnees|json_script:"etat-figure" }}

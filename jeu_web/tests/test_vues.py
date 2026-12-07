@@ -81,7 +81,9 @@ def test_jouer_cree_une_manche_et_affiche_l_enquete(client):
     m = jouer(client, "P1")
     r = client.get(reverse("manche", args=[m.pk]))
     html = r.content.decode()
-    assert r.status_code == 200 and "100 / 100" in html and 'data-organe="EVA"' in html
+    assert r.status_code == 200 and "100 / 100" in html and "data-figure" in html
+    from enquetes.presentation import figure_empreinte  # US-H3.32 : la figure est servie à part, une fois
+    assert 'data-organe="EVA"' in client.get(reverse("figure", args=[figure_empreinte()])).content.decode()
     assert f"graine {m.graine}" in html
 
 

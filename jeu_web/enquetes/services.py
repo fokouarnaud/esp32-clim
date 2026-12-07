@@ -124,7 +124,71 @@ def champs_tournee(manche: Manche) -> list[str]:
 
 
 def saisies_atelier(post, manche: Manche) -> dict:
-    return {k: (post.get(k) or "").strip()[:20] for k in (*QUESTIONS, *champs_tournee(manche), *champs_comparer(manche))}
+    """Saisies de la tournée : celles du formulaire envoyé, sinon celles déjà validées étape par étape (US-H3.15)."""
+    deja = _calculs(manche)["saisies"]
+    return {k: ((post.get(k) if k in post else deja.get(k)) or "").strip()[:20]
+            for k in (*QUESTIONS, *champs_tournee(manche), *champs_comparer(manche))}
+
+
+# ---------------------------------------------------------------- tournée en étapes (US-H3.15)
+ETAPES = ("regarder", "toucher", "mesurer", "calculer", "comparer", "conclure")
+# relevés sans lesquels les calculs ne peuvent pas être justes (Tsat : pressions ; SH : T_ASP ; SC : T_LIQ)
+RELEVES_CALCULS = ("P_BP", "P_HP", "T_ASP", "T_LIQ")
+
+
+def etapes_tournee(niveau_code: str) -> list[str]:
+    """Ordre du terrain (G30). « comparer » n'existe qu'en tournée sur panne (N1–N10, G24)."""
+    sur_panne = niveau_code in donnees.regles()["atelier"].get("comparer", {})
+    return [e for e in ETAPES if e != "comparer" or sur_panne]
+
+
+def etapes_validees(manche: Manche) -> dict:
+    return _calculs(manche).get("etapes", {})
+
+
+def etape_courante(manche: Manche) -> str:
+    faites = etapes_validees(manche)
+    return next(e for e in etapes_tournee(manche.niveau_code) if e not in faites or e == "conclure")
+
+
+def champs_etape(manche: Manche, etape: str) -> list[str]:
+    if etape in ("regarder", "toucher"):
+        return [c for c in champs_tournee(manche) if c.startswith(f"{etape}_")]
+    return {"calculer": list(QUESTIONS), "comparer": champs_comparer(manche)}.get(etape, [])
+
+
+def valider_etape(manche: Manche, etape: str, post) -> bool:
+    """Enregistre les réponses de l'étape courante seulement, la verrouille et fige son verdict (points codés :
+    le texte est produit à l'affichage, dans la langue de l'élève). Faux si l'étape n'est pas l'étape courante."""
+    if manche.fin is not None or etape == "conclure" or etape != etape_courante(manche):
+        return False
+    c = _calculs(manche)
+    c["saisies"] = {**c["saisies"], **{k: (post.get(k) or "").strip()[:20] for k in champs_etape(manche, etape)}}
+    manche.calculs = c
+    e = enquete(manche)
+    c["etapes"] = {**c.get("etapes", {}), etape: _verdict(e, etape)}
+    manche.calculs = c
+    manche.save(update_fields=["calculs"])
+    return True
+
+
+def _verdict(e: Enquete, etape: str) -> dict:
+    if etape in ("regarder", "toucher"):
+        ct = corriger_tournee(e)[etape]
+        points = [[p.organe, "juste" if p.juste else "pas_fait" if not p.fait else "faux"] for p in ct.points]
+        return {"juste": ct.juste, "points": points}
+    if etape == "mesurer":
+        faites = _gestes(e, "mesure")
+        points = [[v, "juste" if v in faites else "pas_fait"] for v in RELEVES_CALCULS]
+        return {"juste": all(p[1] == "juste" for p in points), "points": points}
+    if etape == "calculer":
+        cs = corriger_atelier(e)
+        points = [[q, "juste" if cs[q].juste else "non_mesure" if not cs[q].mesure
+                   else "appli" if cs[q].consultation is False else "faux"] for q in QUESTIONS]
+        return {"juste": all(cs[q].juste for q in QUESTIONS), "points": points}
+    cc = corriger_comparer(e)
+    points = [[p.organe, "juste" if p.juste else "pas_fait" if not p.fait else "faux"] for p in cc.points] if cc else []
+    return {"juste": bool(cc and cc.juste), "points": points}
 
 
 def consulter_appli(m: Manche, fluide: str, cote: str, p_rel: float) -> float | None:

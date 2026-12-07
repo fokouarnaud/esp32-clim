@@ -36,6 +36,17 @@ def _examen(request, pk) -> Examen:
 
 
 @require_GET
+def figure(request, empreinte: str):
+    """US-H3.32 : la figure de l'armoire, servie une fois puis gardée un an par le navigateur (adresse versionnée)."""
+    actuelle = presentation.figure_empreinte()
+    if empreinte != actuelle:  # page en cache plus ancienne que la figure : on renvoie vers la version actuelle
+        return redirect("figure", empreinte=actuelle, permanent=True)
+    r = HttpResponse(presentation.figure_svg(), content_type="image/svg+xml; charset=utf-8")
+    r["Cache-Control"] = "public, max-age=31536000, immutable"
+    return r
+
+
+@require_GET
 def accueil(request):
     return render(request, "enquetes/accueil.html", presentation.accueil(request))
 
@@ -69,7 +80,7 @@ def manche(request, pk):
     m = _manche(request, pk)
     if m.fin is not None:
         return redirect("resultat", m.pk)
-    onglet = request.GET.get("onglet", "visuel")
+    onglet = request.GET.get("onglet")
     return render(request, "enquetes/enquete.html", presentation.enquete(request, services.enquete(m), onglet))
 
 
@@ -101,6 +112,27 @@ def indice(request, pk):
     contexte = presentation.enquete(request, services.enquete(m), onglet)
     contexte["annonce"] = presentation.annonce(contexte, i, ok, deja)
     return render(request, "enquetes/_indice_reponse.html", contexte)
+
+
+@require_POST
+@login_required
+def etape(request, pk):
+    """US-H3.15 : valide l'étape courante de la tournée (une étape validée est verrouillée)."""
+    m = _manche(request, pk)
+    if not services.est_atelier(m):
+        raise Http404
+    if m.fin is not None:
+        return HttpResponse(status=409)
+    nom = request.POST.get("etape", "")
+    deja = nom in services.etapes_validees(m) and nom != "conclure"
+    if not deja and not services.valider_etape(m, nom, request.POST):
+        return HttpResponseBadRequest()
+    if not request.headers.get("HX-Request"):
+        return redirect("manche", m.pk)
+    e = services.enquete(m)
+    contexte = presentation.enquete(request, e, None)
+    contexte["panneau_oob"] = True
+    return render(request, "enquetes/_etape_reponse.html", contexte)
 
 
 @require_POST

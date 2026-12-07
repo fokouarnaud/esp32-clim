@@ -7,6 +7,7 @@ terrain (aucun enregistreur dans la trousse) : la famille d'indices est retirée
 import json
 import re
 
+from tests.aide_tournee import formulaires_tournee, pages_tournee, tournee_entiere  # US-H3.15
 import pytest
 from django.urls import reverse
 
@@ -54,8 +55,7 @@ def test_les_regles_n_ont_plus_de_cout_de_courbe():
 
 def test_le_releve_de_tournee_commence_par_l_oeil(client):
     m = jouer(client, "N1")
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
-    conclusion = re.search(r'<form class="conclusion".*?</form>', html, re.S).group(0)
+    conclusion = formulaires_tournee(client, m)  # US-H3.15 : une étape par écran, dans l'ordre
     assert conclusion.index("À l'œil") < conclusion.index("Au toucher")
 
 
@@ -89,7 +89,7 @@ def test_une_paire_ne_propose_que_ses_deux_defauts_en_un_appui(client):
 def test_hors_paire_tous_les_cas_restent_proposes(client):
     from enquetes.logique.modele import CODES_CAS
     m = jouer(client, "N3")
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
+    html = pages_tournee(client, m)["conclure"]
     assert re.findall(r'<option value="(NORMAL|F\d+)">', html)[:len(CODES_CAS)] == list(CODES_CAS)
 
 
@@ -129,8 +129,7 @@ def test_chaque_organe_du_releve_n_apparait_qu_une_fois(client, code):
     """Régression : l'échange des blocs « À l'œil » / « Au toucher » avait mis le toucher dans la boucle du regard."""
     from enquetes.services import champs_tournee
     m = jouer(client, code)
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
-    conclusion = re.search(r'<form class="conclusion".*?</form>', html, re.S).group(0)
+    conclusion = formulaires_tournee(client, m)
     assert conclusion.count("Au toucher") == 1 and conclusion.count("À l'œil") == 1
     for nom in champs_tournee(m):
         legendes = re.findall(rf'<input type="radio" name="{nom}" value="([^"]+)"', conclusion)
@@ -140,8 +139,7 @@ def test_chaque_organe_du_releve_n_apparait_qu_une_fois(client, code):
 
 def test_la_comparaison_au_sain_se_fait_d_un_appui(client):
     m = jouer(client, "N3")
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
-    conclusion = re.search(r'<form class="conclusion".*?</form>', html, re.S).group(0)
+    conclusion = formulaires_tournee(client, m)
     assert '<select name="comparer_' not in conclusion
     noms = set(re.findall(r'<input type="radio" name="(comparer_[A-Z_]+)" value="[^"]+" required>', conclusion))
     assert len(noms) >= 2

@@ -7,6 +7,7 @@
 3. Le relevé de tournée se remplit d'un seul appui par organe (choix visibles), pas par des listes déroulantes."""
 import re
 
+from tests.aide_tournee import formulaires_tournee, pages_tournee, tournee_entiere  # US-H3.15
 import pytest
 from django.urls import reverse
 
@@ -69,8 +70,7 @@ def test_la_carte_ne_dit_plus_que_les_indices_coutent_en_tournee(client):
 
 def test_le_releve_de_tournee_se_remplit_d_un_seul_appui(client):
     m = jouer(client, "N0")
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
-    conclusion = re.search(r'<form class="conclusion".*?</form>', html, re.S).group(0)
+    conclusion = formulaires_tournee(client, m)  # US-H3.15
     assert not re.search(r'<select name="(toucher|regarder)_', conclusion)
     for nom in ("toucher_CMP", "toucher_FDS", "regarder_EVA", "regarder_VEV"):
         boutons = re.findall(rf'<input type="radio" name="{nom}" value="[^"]+" required>', conclusion)

@@ -16,76 +16,14 @@
     </figure>
     <div class="panneau">
       {% include "enquetes/_panneau.html" %}
-      {% if atelier %}{% include "enquetes/_atelier.html" %}{% endif %}
+      {% if tournee %}
+      {% include "enquetes/_tournee.html" %}
+      {% else %}
       <form class="conclusion" method="post" action="{% url 'reponse' manche.pk %}">{% csrf_token %}
-        {% if atelier %}
-        <h2 class="conclusion-titre">{% translate "Votre relevé de tournée" %}</h2>
-        <fieldset class="tournee">
-          <legend class="champ-label">{% translate "À l'œil" %}</legend>
-          {% for t in atelier.regarder %}
-          <fieldset class="choix-organe">
-            <legend class="champ-label">{{ t.libelle }}</legend>
-            <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
-          </fieldset>
-          {% endfor %}
-        </fieldset>
-        <fieldset class="tournee">
-          <legend class="champ-label">{% translate "Au toucher" %}</legend>
-          {% for t in atelier.toucher %}
-          <fieldset class="choix-organe choix-court">
-            <legend class="champ-label">{{ t.libelle }}</legend>
-            <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
-          </fieldset>
-          {% endfor %}
-        </fieldset>
-        <h2 class="conclusion-titre">{% translate "Vos calculs" %}</h2>
-        <div class="atelier-calculs">
-          {% for q in atelier.questions %}
-          <label class="champ">
-            <span class="champ-label">{{ q.libelle }} <span class="champ-unite">(°C)</span></span>
-            <input class="champ-nombre" type="text" name="{{ q.nom }}" inputmode="decimal" autocomplete="off" spellcheck="false" required>
-          </label>
-          {% endfor %}
-        </div>
-        <p class="champ-aide">{% translate "Un nombre par case, la virgule est acceptée (exemple : -12,5)." %}</p>
-        {% if atelier.comparer %}
-        <h2 class="conclusion-titre">{% translate "Comparez à la mise en service" %}</h2>
-        <fieldset class="tournee">
-          <legend class="champ-label">{% translate "Par rapport à l'armoire saine" %}</legend>
-          {% for c in atelier.comparer %}
-          <fieldset class="choix-organe choix-court">
-            <legend class="champ-label">{{ c.libelle }}</legend>
-            <div class="choix-options">{% for v, lib in c.choix %}<label class="bascule"><input type="radio" name="{{ c.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
-          </fieldset>
-          {% endfor %}
-        </fieldset>
-        {% endif %}
-        {% endif %}
-        <h2 class="conclusion-titre">{% if atelier and not atelier.comparer %}{% translate "Ce cycle est-il sain ?" %}{% else %}{% translate "Votre diagnostic" %}{% endif %}</h2>
-        {% if paire %}
-        <fieldset class="choix-organe choix-paire">
-          <legend class="champ-label">{% translate "Défaut" %}</legend>
-          <div class="choix-options">{% for code, libelle in paire %}<label class="bascule"><input type="radio" name="defaut" value="{{ code }}" required> {{ libelle }}</label>{% endfor %}</div>
-        </fieldset>
-        {% else %}
-        <label class="champ">
-          <span class="champ-label">{% translate "Défaut" %}</span>
-          <select name="defaut" required>
-            <option value="">{% translate "Choisir…" %}</option>
-            {% for code, libelle in cas %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
-          </select>
-        </label>
-        {% endif %}
-        <label class="champ">
-          <span class="champ-label">{% translate "Action de dépannage" %}</span>
-          <select name="action" required>
-            <option value="">{% translate "Choisir…" %}</option>
-            {% for valeur, libelle in actions %}<option value="{{ valeur }}">{{ libelle }}</option>{% endfor %}
-          </select>
-          <span class="champ-aide">{% translate "Choisissez la première chose à faire sur place." %}</span>
-        </label>
+        {% include "enquetes/_conclure.html" %}
         <button class="bouton bouton-principal" type="submit">{% translate "Valider" %}</button>
       </form>
+      {% endif %}
     </div>
   </div>
 </section>

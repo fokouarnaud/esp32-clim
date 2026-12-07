@@ -1,6 +1,8 @@
 """Contextes des gabarits : transforme l'état d'une partie en données prêtes à afficher (aucun calcul de jeu ici)."""
 from __future__ import annotations
 
+import hashlib
+
 from functools import cache
 from pathlib import Path
 
@@ -28,10 +30,27 @@ def figure_svg() -> str:
     return (Path(__file__).parent / "templates" / "enquetes" / "_figure.svg").read_text(encoding="utf-8")
 
 
+@cache
+def figure_empreinte() -> str:
+    """Empreinte du SVG de la figure : son adresse change quand la figure change (cache d'un an côté navigateur)."""
+    return hashlib.sha256(figure_svg().encode("utf-8")).hexdigest()[:12]
+
+
+@cache
+def figure_proportion() -> str:
+    """Largeur / hauteur du cadrage réel du SVG (viewBox) : la place de la figure est réservée avant son arrivée."""
+    import re
+    _x, _y, l, h = re.search(r'viewBox="([^"]+)"', figure_svg()).group(1).split()
+    return f"{l} / {h}"
+
+
 def _figure(etat: dict, revele: dict | None = None, interactif: bool = False, tout_visible: bool = False) -> dict:
-    """tout_visible : figure entière d'emblée (N0, cycle sain) ; sinon, en manche, un organe se voit une fois regardé."""
-    return {"svg": mark_safe(figure_svg()), "donnees": {"etat": etat, "titre": profil_titre(etat), "revele": revele,
-                                                        "interactif": interactif, "tout_visible": tout_visible}}
+    """tout_visible : figure entière d'emblée (N0, cycle sain) ; sinon, en manche, un organe se voit une fois regardé.
+
+    US-H3.32 : la page ne porte que l'adresse de la figure (téléchargée une fois puis gardée en cache) et son état."""
+    return {"empreinte": figure_empreinte(), "proportion": figure_proportion(),
+            "donnees": {"etat": etat, "titre": profil_titre(etat), "revele": revele,
+                        "interactif": interactif, "tout_visible": tout_visible}}
 
 
 def figure_reference() -> dict:
@@ -257,6 +276,78 @@ def atelier(e: services.Enquete) -> dict:
             **(_comparer(e) if services.compare_au_sain(e.manche) else {})}
 
 
+def _libelles_etapes() -> dict:
+    return {"regarder": _("Regarder"), "toucher": _("Toucher"), "mesurer": _("Mesurer"), "calculer": _("Calculer"),
+            "comparer": _("Comparer"), "conclure": _("Conclure")}
+
+
+def _consignes_etapes() -> dict:
+    return {
+        "regarder": _("Regardez l'armoire : onglet Regarder ou touchez un organe sur la figure, puis reportez ce que vous voyez."),
+        "toucher": _("Touchez les tubes et les organes (onglet Toucher), puis reportez ce que sent la main."),
+        "mesurer": _("Raccordez le manifold et posez les pinces (onglet Mesures). Relevez ce qu'il faut pour vos calculs."),
+        "calculer": _("Lisez les températures de saturation dans l'appli P/T, puis calculez."),
+        "comparer": _("Comparez vos valeurs à la fiche de mise en service de l'armoire."),
+        "conclure": _("Concluez : le défaut et la première chose à faire sur place."),
+    }
+
+
+def _conseils_etapes() -> dict:
+    """La méthode, jamais la valeur attendue (elle soufflerait les étapes suivantes et le diagnostic)."""
+    return {
+        "regarder": _("Un relevé ne compte que si l'organe a été regardé : ouvrez-le dans l'onglet Regarder ou sur la figure."),
+        "toucher": _("Un relevé ne compte que si l'organe a été touché : ouvrez-le dans l'onglet Toucher ou sur la figure."),
+        "mesurer": _("Les calculs demandent les deux pressions au manifold (P_BP, P_HP), T_ASP et T_LIQ."),
+        "calculer": _("Tsat : appli P/T à la pression mesurée (rosée côté BP, bulle côté HP). SH = T_ASP − Tsat évaporation ; SC = Tsat condensation − T_LIQ."),
+        "comparer": _("Une grandeur ne monte (↑) ou ne baisse (↓) que si elle sort de l'écart toléré de la fiche."),
+    }
+
+
+def _message_point(etape: str, etat: str) -> str:
+    if etat == "juste":
+        return _("Juste")
+    if etat == "pas_fait":
+        return {"regarder": _("À revoir : organe pas regardé"), "toucher": _("À revoir : organe pas touché"),
+                "mesurer": _("Pas encore mesuré"), "comparer": _("À revoir : grandeur pas mesurée")}.get(etape, _("À revoir"))
+    if etat == "non_mesure":
+        return _("À revoir : mesure manquante")
+    if etat == "appli":
+        return _("À revoir : appli P/T, mauvais point")
+    return _("À revoir")
+
+
+def _libelle_point(etape: str, code: str) -> str:
+    if etape in ("regarder", "toucher"):
+        return str(textes.ORGANES[code])
+    if etape == "mesurer":
+        return f"{_releves_atelier()[code][0]} ({code})"
+    if etape == "calculer":
+        return str(_questions_atelier()[code])
+    return _libelle_comparer(code)
+
+
+def tournee_etapes(e: services.Enquete) -> dict:
+    """US-H3.15 : une étape à la fois, barre d'avancement et retour de la dernière étape validée."""
+    m = e.manche
+    liste, faites, courante = services.etapes_tournee(m.niveau_code), services.etapes_validees(m), services.etape_courante(m)
+    libelles = _libelles_etapes()
+    etapes = [{"nom": n, "libelle": libelles[n],
+               "etat": "courante" if n == courante else ("juste" if faites[n]["juste"] else "a_revoir") if n in faites
+               else "a_venir"} for n in liste]
+    retour = None
+    validees = [n for n in liste if n in faites]
+    if validees:
+        n = validees[-1]
+        v = faites[n]
+        retour = {"nom": n, "titre": libelles[n], "juste": v["juste"],
+                  "verdict": _("Étape réussie") if v["juste"] else _("Étape à revoir"),
+                  "points": [{"libelle": _libelle_point(n, code), "juste": etat == "juste",
+                              "message": _message_point(n, etat)} for code, etat in v["points"]],
+                  "conseil": "" if v["juste"] else _conseils_etapes()[n]}
+    return {"etapes": etapes, "courante": courante, "rang": liste.index(courante) + 1, "total": len(liste),
+            "retour": retour, "consigne": _consignes_etapes()[courante]}
+
+
 def _libelle_comparer(g: str) -> str:
     return str(_questions_atelier().get({"BP": "tsat_evap", "HP": "tsat_cond", "SH": "sh", "SC": "sc"}.get(g, ""),
                                          textes.GRANDEURS[g]))
@@ -274,14 +365,15 @@ def _comparer(e: services.Enquete) -> dict:
     """Tournée sur panne (G24) : fiche de mise en service (valeurs saines, écart toléré) et choix ↑ / = / ↓.
     Aucune tendance de la manche n'est donnée : c'est à l'élève de comparer."""
     f = textes.formater
-    fiche = []
+    fiche, sains = [], {}
     for g, v in services.mise_en_service(e.manche).items():
         unite, dec = _unite_comparer(g)
-        fiche.append({"libelle": _libelle_comparer(g), "valeur": f"{f(v['moyenne'], dec)} {unite}",
-                      "ecart": f"± {f(v['ecart'], dec)} {unite}"})
+        sains[g] = (f"{f(v['moyenne'], dec)} {unite}", f"± {f(v['ecart'], dec)} {unite}")
+        fiche.append({"libelle": _libelle_comparer(g), "valeur": sains[g][0], "ecart": sains[g][1]})
     choix = list(_tendances_saisies().items())
-    return {"mise_en_service": fiche,
-            "comparer": [{"nom": f"comparer_{g}", "libelle": _libelle_comparer(g), "choix": choix}
+    return {"mise_en_service": fiche,  # US-H3.15 : chaque question porte sa valeur saine et son écart toléré
+            "comparer": [{"nom": f"comparer_{g}", "libelle": _libelle_comparer(g), "choix": choix,
+                          "sain": sains[g][0], "ecart": sains[g][1]}
                          for g in services.grandeurs_a_comparer(e.manche)]}
 
 
@@ -399,7 +491,9 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     regles = donnees.regles()
     en_atelier = services.est_atelier(e.manche)
     familles = FAMILLES_INDICE  # regarder, toucher, mesurer (G30)
-    onglet = onglet if onglet in familles else familles[0]
+    if onglet not in familles:  # en tournée, l'onglet ouvert suit l'étape (US-H3.15)
+        etape = services.etape_courante(e.manche) if en_atelier else None
+        onglet = {"regarder": "visuel", "toucher": "toucher"}.get(etape, "mesure") if en_atelier else familles[0]
     cibles = {"mesure": ([(c, _releves_atelier()[c][0]) for c in services.releves(e.manche)] if en_atelier
                          else [(g, textes.GRANDEURS[g]) for g in GRANDEURS]),
               "toucher": [(o, textes.ORGANES[o]) for o in ORGANES_TERRAIN],
@@ -431,6 +525,7 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
                   if e.niveau.type == "paire" and not examen else None),
         "figure": _figure(e.figure, revele, interactif=True),  # G23 : plus de figure révélée d'emblée en N0
         "atelier": atelier(e) if en_atelier else None,
+        "tournee": tournee_etapes(e) if en_atelier else None,
     }
 
 
