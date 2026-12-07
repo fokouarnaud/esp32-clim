@@ -108,345 +108,353 @@
   const conteneur = document.querySelector("[data-figure]");
   const donnees = JSON.parse(document.getElementById("etat-figure")?.textContent || "null");
   if (!conteneur || !donnees) return;
-  const svg = conteneur.querySelector("svg");
-  const etat = donnees.etat;
-  const scene = conteneur.closest("figure");
-  const urlIndice = scene?.dataset.urlIndice;
-  // page d'intervention (US-H3.11) : un organe mène à ses gestes, le manifold compris
-  const enIntervention = scene?.dataset.intervention !== undefined;
+  // US-H3.32 : la figure n'est plus recopiée dans la page ; elle est téléchargée une fois puis gardée en cache
+  const chargee = conteneur.querySelector("svg") ? Promise.resolve()
+    : fetch(conteneur.dataset.src, { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+      .then((texte) => { conteneur.innerHTML = texte; });
+  chargee.then(() => figure(conteneur.querySelector("svg"))).catch(() => conteneur.setAttribute("data-indisponible", ""));
 
-  /** Organes déjà touchés ou regardés : lus dans le panneau d'indices (boutons marqués « vu »). */
-  const revele = () => {
-    if (!donnees.interactif || donnees.tout_visible) return null;  // N0 : l'armoire saine se voit en entier
-    const lire = (fam) => new Set([...document.querySelectorAll(`#contenu-${fam} [data-ouvert]`)].map((b) => b.dataset.cible));
-    return { toucher: lire("toucher"), visuel: lire("visuel") };
-  };
-  let vus = revele();
-  const voit = (code) => !vus || vus.visuel.has(code);
-  const touche = (code) => !vus || vus.toucher.has(code);
+  function figure(svg) {
+    const etat = donnees.etat;
+    const scene = conteneur.closest("figure");
+    const urlIndice = scene?.dataset.urlIndice;
+    // page d'intervention (US-H3.11) : un organe mène à ses gestes, le manifold compris
+    const enIntervention = scene?.dataset.intervention !== undefined;
 
-  /** Remplace le tracé d'un chemin par sa portion [de, a] (fractions de la longueur du tracé complet). */
-  function couper(p, de, a) {
-    if (!p.dataset.complet) p.dataset.complet = p.getAttribute("d") || "";
-    p.setAttribute("d", p.dataset.complet);
-    const l = p.getTotalLength();
-    if (!l || a <= de) { p.setAttribute("d", ""); return; }
-    const pts = [];
-    for (let d = de * l; d < a * l; d += 1.5) { const q = p.getPointAtLength(d); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`); }
-    const q = p.getPointAtLength(a * l); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
-    p.setAttribute("d", "M" + pts.join("L"));
-  }
-
-  /** Liquide dans le serpentin : un segment par pas du profil de titre de vapeur, d'autant plus épais qu'il
-   *  reste de liquide (1 − x). NORMAL : 80 % de liquide à l'entrée, plus rien au front d'évaporation. */
-  function liquide(montrer) {
-    const base = svg.querySelector(".jeu-flux-serpentin");
-    if (!base) return;
-    let g = svg.querySelector(".jeu-liquide");
-    if (!g) { g = document.createElementNS(ns, "g"); g.setAttribute("class", "jeu-liquide"); base.before(g); }
-    g.replaceChildren();
-    const profil = donnees.titre || [];
-    if (!montrer || profil.length < 2) return;
-    const trace = document.createElementNS(ns, "path");
-    trace.setAttribute("d", base.dataset.complet || base.getAttribute("d"));
-    g.append(trace);
-    trace.setAttribute("visibility", "hidden");
-    const l = trace.getTotalLength();
-    const n = profil.length - 1;
-    for (let k = 0; k < n; k++) {
-      const part = 1 - (profil[k] + profil[k + 1]) / 2;  // fraction de liquide au milieu du segment
-      if (part <= 0.005) continue;
-      const pts = [];
-      for (let d = (k / n) * l; d <= ((k + 1) / n) * l + 0.01; d += 1.5) {
-        const q = trace.getPointAtLength(Math.min(d, l)); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
-      }
-      const seg = document.createElementNS(ns, "path");
-      seg.setAttribute("class", "jeu-liquide-seg");
-      seg.setAttribute("d", "M" + pts.join("L"));
-      seg.style.strokeWidth = (0.3 + 6.2 * part).toFixed(2);  // 80 % de liquide : 5,3 ; front : 0,3
-      g.append(seg);
-    }
-    trace.remove();
-  }
-
-  function maj() {
-    flux = null;
-    svg.querySelectorAll("[data-organe]").forEach((g) => {
-      const code = g.dataset.organe;
-      if (touche(code)) g.dataset.teinte = etat.teintes[code]; else delete g.dataset.teinte;
-    });
-    svg.querySelectorAll("[data-organe-givre]").forEach((g) => {
-      const code = g.dataset.organeGivre;
-      // givre de l'évaporateur : partie de la zone liquide / vapeur, toujours dessiné (filtre, aspiration : indices)
-      g.dataset.niveau = code === "EVA" || voit(code) ? etat.givre[code] || "aucun" : "aucun";
-    });
-    svg.querySelectorAll("[data-organe-huile]").forEach((g) => {
-      g.toggleAttribute("data-visible", voit(g.dataset.organeHuile) && etat.huile.includes(g.dataset.organeHuile));
-    });
-    if (voit("CDS") && etat.encrasse) svg.dataset.encrasse = etat.encrasse; else delete svg.dataset.encrasse;
-    if (voit("ASP") && etat.sondes_debranchees.length) svg.dataset.sondeDebranchee = etat.sondes_debranchees[0]; else delete svg.dataset.sondeDebranchee;
-    // zone liquide / vapeur du serpentin : toujours dessinée, à tous les niveaux (trait épais à l'entrée côté
-    // capillaire, de plus en plus fin vers l'aspiration, puis vapeur surchauffée après le front d'évaporation).
-    // Le givre et les teintes au toucher restent des indices à ouvrir.
-    const ebullition = svg.querySelector(".jeu-flux-serpentin");
-    const surchauffe = svg.querySelector(".jeu-flux-surchauffe");
-    if (!svg.hasAttribute("data-front-visible")) {  // tracés calculés une fois : ils ne dépendent que du cas joué
-      svg.toggleAttribute("data-front-visible", true);
-      svg.querySelectorAll(".jeu-front, .jeu-serpentin-givre").forEach((p) => { p.removeAttribute("pathLength"); couper(p, 0, etat.front_evaporation); });
-    }
-    if (ebullition && surchauffe && !ebullition.dataset.dessine) {
-      ebullition.dataset.dessine = "";
-      ebullition.dataset.phase = "evaporation";
-      couper(ebullition, 0, etat.front_evaporation);
-      if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
-      couper(surchauffe, etat.front_evaporation, 1);
-      surchauffe.dataset.phase = "vapeur-surchauffee";  // après le front : vapeur sèche qui se réchauffe
-      liquide(true);
-    }
-    svg.dataset.alimentation = voit("CMP") ? etat.alimentation : "normale";
-    const porte = svg.querySelector("[data-porte]");
-    if (porte) porte.style.transform = voit("PORTE") && etat.porte_ouverte ? "translate(10px, 6px)" : "";
-  }
-
-  // ---------------------------------------------------------------- horloge de la figure
-  // Flux pointillés et hélices avancent ensemble, ~12 fois par seconde : la figure (≈ 800 tracés) n'est
-  // redessinée qu'une fois par pas. Une animation CSS continue la redessinait 60 fois par seconde et
-  // occupait tout le fil principal d'un téléphone d'entrée de gamme : le défilement ne suivait plus le doigt.
-  // Pause pendant un geste (toucher, défilement), hors de l'écran, onglet caché ou animations réduites.
-  // Gouverneur, comme dans un moteur de jeu : au premier démarrage, la cadence réelle est mesurée pendant
-  // SONDE_MS ; sous FPS_MIN, l'appareil ne tient pas le budget (sur un Infinix X6525D, chaque pas fait
-  // re-rastériser la figure par le GPU en ~700 ms et le geste du doigt attend) : la figure reste fixe.
-  // Le bouton « Animer la figure » permet de forcer l'animation, « Arrêter l'animation » de la couper.
-  const IMAGE_MS = 80;
-  const SONDE_MS = 1000;
-  const CHAUFFE_MS = 2000;
-  const ECHECS_MAX = 2;
-  const FPS_MIN = 40;
-  const PERIODE_FLUX_MS = 1200;  // un motif de pointillés parcouru en 1,2 s (3,6 s en sous-tension)
-  const CALME_MS = 250;          // reprise 250 ms après la fin du geste
-  const ventilos = [...svg.querySelectorAll("[data-ventilateur]")].map((el) => ({ el, vue: 0 }));
-  const pasDe = new WeakMap();
-  const pas = (el) => {  // longueur d'un motif (--pas du CSS), relue seulement si la phase change
-    const phase = el.dataset.phase || "";
-    let c = pasDe.get(el);
-    if (!c || c.phase !== phase) { c = { phase, v: parseFloat(getComputedStyle(el).getPropertyValue("--pas")) || 9 }; pasDe.set(el, c); }
-    return c.v;
-  };
-  // flux de la figure et de la légende : liste mise en cache (aucune recherche ni allocation à chaque pas),
-  // vidée quand la figure ou la légende change
-  let flux = null;
-  const listeFlux = () => flux ??= [...document.querySelectorAll(".jeu-flux")].map((el) => ({ el, figure: svg.contains(el) }));
-  let visible = false, doigt = false, geste = false, attente = 0, finGeste = 0;
-  let anime = true, sondee = false, choixManuel = false;
-  const actif = () => anime && visible && !doigt && !geste && !document.hidden && !reduit();
-  let majBouton = () => {};
-  /** Sonde : compte les images réellement produites pendant que la figure s'anime.
-   *  Mesure après la chauffe du chargement (premier affichage de la page, rastérisation initiale), et
-   *  ECHECS_MAX mesures lentes de suite avant de figer : un accroc isolé ne coupe pas l'animation. */
-  let echecs = 0;
-  const sonder = () => {
-    if (sondee || choixManuel) return;
-    sondee = true;
-    setTimeout(() => {
-      let n = 0, t0 = 0;
-      const compter = (t) => {
-        if (!actif()) { sondee = false; return; }  // geste, onglet caché… : mesure à refaire plus tard
-        if (!t0) t0 = t;
-        n++;
-        if (t - t0 < SONDE_MS) { requestAnimationFrame(compter); return; }
-        if ((n - 1) * 1000 / (t - t0) >= FPS_MIN || choixManuel) return;  // l'appareil tient le budget
-        if (++echecs < ECHECS_MAX) { sondee = false; sonder(); return; }  // nouvelle mesure
-        anime = false; majBouton();
-      };
-      if (actif()) requestAnimationFrame(compter); else sondee = false;
-    }, echecs ? 0 : CHAUFFE_MS);
-  };
-  const image = (temps) => {
-    attente = 0;
-    if (!actif()) return;
-    const lent = svg.dataset.alimentation === "sous_tension" ? 3 : 1;
-    for (const f of listeFlux()) {
-      f.el.style.strokeDashoffset = (-((temps / (PERIODE_FLUX_MS * (f.figure ? lent : 1))) % 1) * pas(f.el)).toFixed(2);
-    }
-    for (const v of ventilos) {
-      const code = v.el.dataset.ventilateur;
-      if (voit(code) && etat.ventilateurs[code] === "arret") continue;
-      const vues = v.el.children;
-      vues[v.vue].setAttribute("hidden", "");
-      v.vue = (v.vue + 1) % vues.length;
-      vues[v.vue].removeAttribute("hidden");
-    }
-    attente = setTimeout(() => requestAnimationFrame(image), IMAGE_MS);
-  };
-  const relancer = () => { if (!attente && actif()) { attente = setTimeout(() => requestAnimationFrame(image), 0); sonder(); } };
-  const pendantGeste = () => {
-    geste = true;
-    clearTimeout(finGeste);
-    finGeste = setTimeout(() => { geste = false; relancer(); }, CALME_MS);
-  };
-  // doigt posé : pause jusqu'à ce qu'il se lève, même immobile (le glissé peut commencer à tout instant)
-  addEventListener("touchstart", () => { doigt = true; }, { passive: true });
-  const leve = (ev) => { if (!ev.touches.length) { doigt = false; pendantGeste(); } };
-  addEventListener("touchend", leve, { passive: true });
-  addEventListener("touchcancel", leve, { passive: true });
-  addEventListener("scroll", pendantGeste, { passive: true });
-  document.addEventListener("visibilitychange", relancer);
-  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", relancer);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; relancer(); }).observe(svg);
-
-  const legende = scene?.querySelector(".scene-legende");
-  const annoncer = (txt) => { const l = document.getElementById("annonce"); if (l) l.textContent = txt; };
-
-  /** Ouvre l'indice « toucher » (ou « regarder » si cet onglet est actif) d'un organe, via htmx. */
-  function inspecter(code) {
-    if (enIntervention) {
-      const groupe = document.getElementById(`gestes-${code}`);
-      if (!groupe) { annoncer(T.aucun_geste || ""); return; }
-      groupe.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-      groupe.focus({ preventScroll: true });
-      groupe.toggleAttribute("data-surligne", true);
-      setTimeout(() => groupe.removeAttribute("data-surligne"), 1500);
-      return;
-    }
-    if (!urlIndice || !window.htmx) return;
-    const famille = ongletActif() === "visuel" ? "visuel" : "toucher";
-    const jeton = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
-    htmx.ajax("POST", urlIndice, { target: "#panneau-indices", swap: "outerHTML", values: { famille, cible: code, onglet: famille },
-      headers: { "X-CSRFToken": jeton } });
-  }
-
-  if (donnees.interactif) {
-    // au doigt : un toucher à côté d'une pièce fine (capillaire, filtre) cherche l'organe le plus proche (14 px)
-    const organeA = (x, y) => document.elementsFromPoint(x, y).map((e) => e.closest?.("[data-organe]")?.dataset.organe).find(Boolean);
-    svg.addEventListener("click", (ev) => {
-      let code = ev.target.closest("[data-organe]")?.dataset.organe;
-      for (let k = 0; !code && k < 16; k++) {
-        const a = (k % 8) * (Math.PI / 4), r = k < 8 ? 7 : 14;
-        code = organeA(ev.clientX + r * Math.cos(a), ev.clientY + r * Math.sin(a));
-      }
-      if (code && (code !== "MANIFOLD" || enIntervention)) inspecter(code);
-    });
-    svg.addEventListener("pointerover", (ev) => {
-      const code = ev.target.closest("[data-organe]")?.dataset.organe;
-      svg.querySelectorAll("[data-organe]").forEach((g) => g.toggleAttribute("data-survol", g.dataset.organe === code));
-      if (code && T.organe) annoncer(T.organe[code]);
-    });
-    // après chaque indice ouvert : la figure révèle ce qui a été touché ou regardé
-    document.body.addEventListener("htmx:afterSettle", () => { vus = revele(); maj(); });
-  }
-
-  // Une fois la figure affichée : recadrage, cibles clavier par organe, zoom évaporateur, légende.
-  requestAnimationFrame(() => {
-    maj();
-    svg.removeAttribute("role");
-    svg.setAttribute("aria-hidden", "true");
-    let vueComplete = svg.getAttribute("viewBox");
-    const tout = svg.getBBox();
-    if (tout.width && tout.height) {
-      vueComplete = [tout.x - 6, tout.y - 6, tout.width + 12, tout.height + 12].map((v) => v.toFixed(1)).join(" ");
-      svg.setAttribute("viewBox", vueComplete);
-    }
-    const enveloppe = (code) => {
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      svg.querySelectorAll(`[data-organe="${code}"]`).forEach((g) => {
-        const b = g.getBBox();
-        if (!b.width && !b.height) return;
-        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
-      });
-      return Number.isFinite(x0) ? { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } : null;
+    /** Organes déjà touchés ou regardés : lus dans le panneau d'indices (boutons marqués « vu »). */
+    const revele = () => {
+      if (!donnees.interactif || donnees.tout_visible) return null;  // N0 : l'armoire saine se voit en entier
+      const lire = (fam) => new Set([...document.querySelectorAll(`#contenu-${fam} [data-ouvert]`)].map((b) => b.dataset.cible));
+      return { toucher: lire("toucher"), visuel: lire("visuel") };
     };
-    if (donnees.interactif) {
-      svg.removeAttribute("aria-hidden");
-      svg.setAttribute("role", "group");
-      svg.setAttribute("aria-label", T.organes || "");
-      const calque = document.createElementNS(ns, "g");
-      calque.setAttribute("class", "jeu-cibles");
-      for (const code of Object.keys(T.organe || {})) {
-        if (code === "MANIFOLD" && !enIntervention) continue;
-        const b = enveloppe(code);
-        if (!b) continue;
-        const r = document.createElementNS(ns, "rect");
-        for (const [k, v] of Object.entries({ x: b.x - 3, y: b.y - 3, width: b.width + 6, height: b.height + 6, rx: 6, tabindex: 0, role: "button" })) r.setAttribute(k, String(v));
-        r.setAttribute("aria-label", T.organe[code]);
-        r.dataset.cible = code;
-        r.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); inspecter(code); } });
-        r.addEventListener("focus", () => annoncer(fmt(T.inspecter, { organe: T.organe[code] })));
-        calque.append(r);
-      }
-      svg.append(calque);
-    }
-    const eva = enveloppe("EVA");
-    if (eva && legende) {
-      const bouton = document.createElement("button");
-      bouton.className = "bouton bouton-zoom";
-      bouton.type = "button";
-      bouton.setAttribute("aria-pressed", "false");
-      bouton.textContent = T.zoom;
-      const [fx, fy, fw, fh] = vueComplete.split(" ").map(Number);
-      const cible = [eva.x - 40, eva.y - 30, eva.width + 80, (eva.width + 80) * (fh / fw)];
-      let zoomId = 0;
-      bouton.addEventListener("click", () => {
-        const zoome = bouton.getAttribute("aria-pressed") !== "true";
-        bouton.setAttribute("aria-pressed", String(zoome));
-        bouton.textContent = zoome ? T.ensemble : T.zoom;
-        const de = svg.getAttribute("viewBox").split(" ").map(Number);
-        const vers = zoome ? cible : [fx, fy, fw, fh];
-        cancelAnimationFrame(zoomId);
-        const t0 = performance.now(), duree = reduit() ? 0 : 450;
-        const pas = (temps) => {
-          const k = duree ? Math.min(1, (temps - t0) / duree) : 1;
-          const e = 1 - Math.pow(1 - k, 3);
-          svg.setAttribute("viewBox", de.map((v, i) => (v + (vers[i] - v) * e).toFixed(1)).join(" "));
-          if (k < 1) zoomId = requestAnimationFrame(pas);
-        };
-        zoomId = requestAnimationFrame(pas);
-      });
-      legende.after(bouton);
-    }
-    if (legende) {
-      const bouton = document.createElement("button");
-      bouton.className = "bouton bouton-animation";
-      bouton.type = "button";
-      majBouton = () => { bouton.textContent = anime ? T.arreter : T.animer; bouton.hidden = reduit(); };
-      bouton.addEventListener("click", () => { choixManuel = true; anime = !anime; majBouton(); relancer(); });
-      matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", majBouton);
-      majBouton();
-      (scene.querySelector(".bouton-zoom") || legende).after(bouton);
-    }
-    if (scene) scene.append(legendeFlux());
-    flux = null;
-  });
+    let vus = revele();
+    const voit = (code) => !vus || vus.visuel.has(code);
+    const touche = (code) => !vus || vus.toucher.has(code);
 
-  /** Légende : forme du flux par état du fluide, teintes au toucher. */
-  function legendeFlux() {
-    const boite = document.createElement("details");
-    boite.className = "legende-boite";
-    boite.open = matchMedia("(min-width: 960px)").matches;
-    const resume = document.createElement("summary");
-    resume.textContent = T.legende_titre;
-    const liste = document.createElement("ul");
-    liste.className = "legende-figure";
-    liste.setAttribute("aria-label", T.legende_aria);
-    boite.append(resume, liste);
-    for (const [phase, texte] of Object.entries(T.phase || {})) {
-      const li = document.createElement("li");
-      const s = document.createElementNS(ns, "svg");
-      s.setAttribute("viewBox", "0 0 36 8"); s.setAttribute("class", "legende-trait"); s.setAttribute("aria-hidden", "true");
-      const p = document.createElementNS(ns, "path");
-      p.setAttribute("class", phase === "liquide-evap" ? "jeu-liquide-seg" : "jeu-flux");
-      p.setAttribute("data-phase", phase);
-      p.setAttribute("d", phase === "liquide-evap" ? "M2 4L34 4" : "M2 4H34");
-      s.append(p);
-      li.append(s, document.createTextNode(texte));
-      liste.append(li);
+    /** Remplace le tracé d'un chemin par sa portion [de, a] (fractions de la longueur du tracé complet). */
+    function couper(p, de, a) {
+      if (!p.dataset.complet) p.dataset.complet = p.getAttribute("d") || "";
+      p.setAttribute("d", p.dataset.complet);
+      const l = p.getTotalLength();
+      if (!l || a <= de) { p.setAttribute("d", ""); return; }
+      const pts = [];
+      for (let d = de * l; d < a * l; d += 1.5) { const q = p.getPointAtLength(d); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`); }
+      const q = p.getPointAtLength(a * l); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
+      p.setAttribute("d", "M" + pts.join("L"));
     }
-    for (const [teinte, texte] of Object.entries(T.teinte || {})) {
-      const li = document.createElement("li");
-      const pastille = document.createElement("span");
-      pastille.className = "pastille"; pastille.dataset.teinte = teinte; pastille.setAttribute("aria-hidden", "true");
-      li.append(pastille, document.createTextNode(fmt(T.legende_toucher, { teinte: texte })));
-      liste.append(li);
+
+    /** Liquide dans le serpentin : un segment par pas du profil de titre de vapeur, d'autant plus épais qu'il
+     *  reste de liquide (1 − x). NORMAL : 80 % de liquide à l'entrée, plus rien au front d'évaporation. */
+    function liquide(montrer) {
+      const base = svg.querySelector(".jeu-flux-serpentin");
+      if (!base) return;
+      let g = svg.querySelector(".jeu-liquide");
+      if (!g) { g = document.createElementNS(ns, "g"); g.setAttribute("class", "jeu-liquide"); base.before(g); }
+      g.replaceChildren();
+      const profil = donnees.titre || [];
+      if (!montrer || profil.length < 2) return;
+      const trace = document.createElementNS(ns, "path");
+      trace.setAttribute("d", base.dataset.complet || base.getAttribute("d"));
+      g.append(trace);
+      trace.setAttribute("visibility", "hidden");
+      const l = trace.getTotalLength();
+      const n = profil.length - 1;
+      for (let k = 0; k < n; k++) {
+        const part = 1 - (profil[k] + profil[k + 1]) / 2;  // fraction de liquide au milieu du segment
+        if (part <= 0.005) continue;
+        const pts = [];
+        for (let d = (k / n) * l; d <= ((k + 1) / n) * l + 0.01; d += 1.5) {
+          const q = trace.getPointAtLength(Math.min(d, l)); pts.push(`${q.x.toFixed(1)} ${q.y.toFixed(1)}`);
+        }
+        const seg = document.createElementNS(ns, "path");
+        seg.setAttribute("class", "jeu-liquide-seg");
+        seg.setAttribute("d", "M" + pts.join("L"));
+        seg.style.strokeWidth = (0.3 + 6.2 * part).toFixed(2);  // 80 % de liquide : 5,3 ; front : 0,3
+        g.append(seg);
+      }
+      trace.remove();
     }
-    return boite;
+
+    function maj() {
+      flux = null;
+      svg.querySelectorAll("[data-organe]").forEach((g) => {
+        const code = g.dataset.organe;
+        if (touche(code)) g.dataset.teinte = etat.teintes[code]; else delete g.dataset.teinte;
+      });
+      svg.querySelectorAll("[data-organe-givre]").forEach((g) => {
+        const code = g.dataset.organeGivre;
+        // givre de l'évaporateur : partie de la zone liquide / vapeur, toujours dessiné (filtre, aspiration : indices)
+        g.dataset.niveau = code === "EVA" || voit(code) ? etat.givre[code] || "aucun" : "aucun";
+      });
+      svg.querySelectorAll("[data-organe-huile]").forEach((g) => {
+        g.toggleAttribute("data-visible", voit(g.dataset.organeHuile) && etat.huile.includes(g.dataset.organeHuile));
+      });
+      if (voit("CDS") && etat.encrasse) svg.dataset.encrasse = etat.encrasse; else delete svg.dataset.encrasse;
+      if (voit("ASP") && etat.sondes_debranchees.length) svg.dataset.sondeDebranchee = etat.sondes_debranchees[0]; else delete svg.dataset.sondeDebranchee;
+      // zone liquide / vapeur du serpentin : toujours dessinée, à tous les niveaux (trait épais à l'entrée côté
+      // capillaire, de plus en plus fin vers l'aspiration, puis vapeur surchauffée après le front d'évaporation).
+      // Le givre et les teintes au toucher restent des indices à ouvrir.
+      const ebullition = svg.querySelector(".jeu-flux-serpentin");
+      const surchauffe = svg.querySelector(".jeu-flux-surchauffe");
+      if (!svg.hasAttribute("data-front-visible")) {  // tracés calculés une fois : ils ne dépendent que du cas joué
+        svg.toggleAttribute("data-front-visible", true);
+        svg.querySelectorAll(".jeu-front, .jeu-serpentin-givre").forEach((p) => { p.removeAttribute("pathLength"); couper(p, 0, etat.front_evaporation); });
+      }
+      if (ebullition && surchauffe && !ebullition.dataset.dessine) {
+        ebullition.dataset.dessine = "";
+        ebullition.dataset.phase = "evaporation";
+        couper(ebullition, 0, etat.front_evaporation);
+        if (!surchauffe.dataset.complet) surchauffe.dataset.complet = ebullition.dataset.complet;
+        couper(surchauffe, etat.front_evaporation, 1);
+        surchauffe.dataset.phase = "vapeur-surchauffee";  // après le front : vapeur sèche qui se réchauffe
+        liquide(true);
+      }
+      svg.dataset.alimentation = voit("CMP") ? etat.alimentation : "normale";
+      const porte = svg.querySelector("[data-porte]");
+      if (porte) porte.style.transform = voit("PORTE") && etat.porte_ouverte ? "translate(10px, 6px)" : "";
+    }
+
+    // ---------------------------------------------------------------- horloge de la figure
+    // Flux pointillés et hélices avancent ensemble, ~12 fois par seconde : la figure (≈ 800 tracés) n'est
+    // redessinée qu'une fois par pas. Une animation CSS continue la redessinait 60 fois par seconde et
+    // occupait tout le fil principal d'un téléphone d'entrée de gamme : le défilement ne suivait plus le doigt.
+    // Pause pendant un geste (toucher, défilement), hors de l'écran, onglet caché ou animations réduites.
+    // Gouverneur, comme dans un moteur de jeu : au premier démarrage, la cadence réelle est mesurée pendant
+    // SONDE_MS ; sous FPS_MIN, l'appareil ne tient pas le budget (sur un Infinix X6525D, chaque pas fait
+    // re-rastériser la figure par le GPU en ~700 ms et le geste du doigt attend) : la figure reste fixe.
+    // Le bouton « Animer la figure » permet de forcer l'animation, « Arrêter l'animation » de la couper.
+    const IMAGE_MS = 80;
+    const SONDE_MS = 1000;
+    const CHAUFFE_MS = 2000;
+    const ECHECS_MAX = 2;
+    const FPS_MIN = 40;
+    const PERIODE_FLUX_MS = 1200;  // un motif de pointillés parcouru en 1,2 s (3,6 s en sous-tension)
+    const CALME_MS = 250;          // reprise 250 ms après la fin du geste
+    const ventilos = [...svg.querySelectorAll("[data-ventilateur]")].map((el) => ({ el, vue: 0 }));
+    const pasDe = new WeakMap();
+    const pas = (el) => {  // longueur d'un motif (--pas du CSS), relue seulement si la phase change
+      const phase = el.dataset.phase || "";
+      let c = pasDe.get(el);
+      if (!c || c.phase !== phase) { c = { phase, v: parseFloat(getComputedStyle(el).getPropertyValue("--pas")) || 9 }; pasDe.set(el, c); }
+      return c.v;
+    };
+    // flux de la figure et de la légende : liste mise en cache (aucune recherche ni allocation à chaque pas),
+    // vidée quand la figure ou la légende change
+    let flux = null;
+    const listeFlux = () => flux ??= [...document.querySelectorAll(".jeu-flux")].map((el) => ({ el, figure: svg.contains(el) }));
+    let visible = false, doigt = false, geste = false, attente = 0, finGeste = 0;
+    let anime = true, sondee = false, choixManuel = false;
+    const actif = () => anime && visible && !doigt && !geste && !document.hidden && !reduit();
+    let majBouton = () => {};
+    /** Sonde : compte les images réellement produites pendant que la figure s'anime.
+     *  Mesure après la chauffe du chargement (premier affichage de la page, rastérisation initiale), et
+     *  ECHECS_MAX mesures lentes de suite avant de figer : un accroc isolé ne coupe pas l'animation. */
+    let echecs = 0;
+    const sonder = () => {
+      if (sondee || choixManuel) return;
+      sondee = true;
+      setTimeout(() => {
+        let n = 0, t0 = 0;
+        const compter = (t) => {
+          if (!actif()) { sondee = false; return; }  // geste, onglet caché… : mesure à refaire plus tard
+          if (!t0) t0 = t;
+          n++;
+          if (t - t0 < SONDE_MS) { requestAnimationFrame(compter); return; }
+          if ((n - 1) * 1000 / (t - t0) >= FPS_MIN || choixManuel) return;  // l'appareil tient le budget
+          if (++echecs < ECHECS_MAX) { sondee = false; sonder(); return; }  // nouvelle mesure
+          anime = false; majBouton();
+        };
+        if (actif()) requestAnimationFrame(compter); else sondee = false;
+      }, echecs ? 0 : CHAUFFE_MS);
+    };
+    const image = (temps) => {
+      attente = 0;
+      if (!actif()) return;
+      const lent = svg.dataset.alimentation === "sous_tension" ? 3 : 1;
+      for (const f of listeFlux()) {
+        f.el.style.strokeDashoffset = (-((temps / (PERIODE_FLUX_MS * (f.figure ? lent : 1))) % 1) * pas(f.el)).toFixed(2);
+      }
+      for (const v of ventilos) {
+        const code = v.el.dataset.ventilateur;
+        if (voit(code) && etat.ventilateurs[code] === "arret") continue;
+        const vues = v.el.children;
+        vues[v.vue].setAttribute("hidden", "");
+        v.vue = (v.vue + 1) % vues.length;
+        vues[v.vue].removeAttribute("hidden");
+      }
+      attente = setTimeout(() => requestAnimationFrame(image), IMAGE_MS);
+    };
+    const relancer = () => { if (!attente && actif()) { attente = setTimeout(() => requestAnimationFrame(image), 0); sonder(); } };
+    const pendantGeste = () => {
+      geste = true;
+      clearTimeout(finGeste);
+      finGeste = setTimeout(() => { geste = false; relancer(); }, CALME_MS);
+    };
+    // doigt posé : pause jusqu'à ce qu'il se lève, même immobile (le glissé peut commencer à tout instant)
+    addEventListener("touchstart", () => { doigt = true; }, { passive: true });
+    const leve = (ev) => { if (!ev.touches.length) { doigt = false; pendantGeste(); } };
+    addEventListener("touchend", leve, { passive: true });
+    addEventListener("touchcancel", leve, { passive: true });
+    addEventListener("scroll", pendantGeste, { passive: true });
+    document.addEventListener("visibilitychange", relancer);
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", relancer);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; relancer(); }).observe(svg);
+
+    const legende = scene?.querySelector(".scene-legende");
+    const annoncer = (txt) => { const l = document.getElementById("annonce"); if (l) l.textContent = txt; };
+
+    /** Ouvre l'indice « toucher » (ou « regarder » si cet onglet est actif) d'un organe, via htmx. */
+    function inspecter(code) {
+      if (enIntervention) {
+        const groupe = document.getElementById(`gestes-${code}`);
+        if (!groupe) { annoncer(T.aucun_geste || ""); return; }
+        groupe.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+        groupe.focus({ preventScroll: true });
+        groupe.toggleAttribute("data-surligne", true);
+        setTimeout(() => groupe.removeAttribute("data-surligne"), 1500);
+        return;
+      }
+      if (!urlIndice || !window.htmx) return;
+      const famille = ongletActif() === "visuel" ? "visuel" : "toucher";
+      const jeton = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
+      htmx.ajax("POST", urlIndice, { target: "#panneau-indices", swap: "outerHTML", values: { famille, cible: code, onglet: famille },
+        headers: { "X-CSRFToken": jeton } });
+    }
+
+    if (donnees.interactif) {
+      // au doigt : un toucher à côté d'une pièce fine (capillaire, filtre) cherche l'organe le plus proche (14 px)
+      const organeA = (x, y) => document.elementsFromPoint(x, y).map((e) => e.closest?.("[data-organe]")?.dataset.organe).find(Boolean);
+      svg.addEventListener("click", (ev) => {
+        let code = ev.target.closest("[data-organe]")?.dataset.organe;
+        for (let k = 0; !code && k < 16; k++) {
+          const a = (k % 8) * (Math.PI / 4), r = k < 8 ? 7 : 14;
+          code = organeA(ev.clientX + r * Math.cos(a), ev.clientY + r * Math.sin(a));
+        }
+        if (code && (code !== "MANIFOLD" || enIntervention)) inspecter(code);
+      });
+      svg.addEventListener("pointerover", (ev) => {
+        const code = ev.target.closest("[data-organe]")?.dataset.organe;
+        svg.querySelectorAll("[data-organe]").forEach((g) => g.toggleAttribute("data-survol", g.dataset.organe === code));
+        if (code && T.organe) annoncer(T.organe[code]);
+      });
+      // après chaque indice ouvert : la figure révèle ce qui a été touché ou regardé
+      document.body.addEventListener("htmx:afterSettle", () => { vus = revele(); maj(); });
+    }
+
+    // Une fois la figure affichée : recadrage, cibles clavier par organe, zoom évaporateur, légende.
+    requestAnimationFrame(() => {
+      maj();
+      svg.removeAttribute("role");
+      svg.setAttribute("aria-hidden", "true");
+      let vueComplete = svg.getAttribute("viewBox");
+      const tout = svg.getBBox();
+      if (tout.width && tout.height) {
+        vueComplete = [tout.x - 6, tout.y - 6, tout.width + 12, tout.height + 12].map((v) => v.toFixed(1)).join(" ");
+        svg.setAttribute("viewBox", vueComplete);
+      }
+      const enveloppe = (code) => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        svg.querySelectorAll(`[data-organe="${code}"]`).forEach((g) => {
+          const b = g.getBBox();
+          if (!b.width && !b.height) return;
+          x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+        });
+        return Number.isFinite(x0) ? { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } : null;
+      };
+      if (donnees.interactif) {
+        svg.removeAttribute("aria-hidden");
+        svg.setAttribute("role", "group");
+        svg.setAttribute("aria-label", T.organes || "");
+        const calque = document.createElementNS(ns, "g");
+        calque.setAttribute("class", "jeu-cibles");
+        for (const code of Object.keys(T.organe || {})) {
+          if (code === "MANIFOLD" && !enIntervention) continue;
+          const b = enveloppe(code);
+          if (!b) continue;
+          const r = document.createElementNS(ns, "rect");
+          for (const [k, v] of Object.entries({ x: b.x - 3, y: b.y - 3, width: b.width + 6, height: b.height + 6, rx: 6, tabindex: 0, role: "button" })) r.setAttribute(k, String(v));
+          r.setAttribute("aria-label", T.organe[code]);
+          r.dataset.cible = code;
+          r.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); inspecter(code); } });
+          r.addEventListener("focus", () => annoncer(fmt(T.inspecter, { organe: T.organe[code] })));
+          calque.append(r);
+        }
+        svg.append(calque);
+      }
+      const eva = enveloppe("EVA");
+      if (eva && legende) {
+        const bouton = document.createElement("button");
+        bouton.className = "bouton bouton-zoom";
+        bouton.type = "button";
+        bouton.setAttribute("aria-pressed", "false");
+        bouton.textContent = T.zoom;
+        const [fx, fy, fw, fh] = vueComplete.split(" ").map(Number);
+        const cible = [eva.x - 40, eva.y - 30, eva.width + 80, (eva.width + 80) * (fh / fw)];
+        let zoomId = 0;
+        bouton.addEventListener("click", () => {
+          const zoome = bouton.getAttribute("aria-pressed") !== "true";
+          bouton.setAttribute("aria-pressed", String(zoome));
+          bouton.textContent = zoome ? T.ensemble : T.zoom;
+          const de = svg.getAttribute("viewBox").split(" ").map(Number);
+          const vers = zoome ? cible : [fx, fy, fw, fh];
+          cancelAnimationFrame(zoomId);
+          const t0 = performance.now(), duree = reduit() ? 0 : 450;
+          const pas = (temps) => {
+            const k = duree ? Math.min(1, (temps - t0) / duree) : 1;
+            const e = 1 - Math.pow(1 - k, 3);
+            svg.setAttribute("viewBox", de.map((v, i) => (v + (vers[i] - v) * e).toFixed(1)).join(" "));
+            if (k < 1) zoomId = requestAnimationFrame(pas);
+          };
+          zoomId = requestAnimationFrame(pas);
+        });
+        legende.after(bouton);
+      }
+      if (legende) {
+        const bouton = document.createElement("button");
+        bouton.className = "bouton bouton-animation";
+        bouton.type = "button";
+        majBouton = () => { bouton.textContent = anime ? T.arreter : T.animer; bouton.hidden = reduit(); };
+        bouton.addEventListener("click", () => { choixManuel = true; anime = !anime; majBouton(); relancer(); });
+        matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", majBouton);
+        majBouton();
+        (scene.querySelector(".bouton-zoom") || legende).after(bouton);
+      }
+      if (scene) scene.append(legendeFlux());
+      flux = null;
+    });
+
+    /** Légende : forme du flux par état du fluide, teintes au toucher. */
+    function legendeFlux() {
+      const boite = document.createElement("details");
+      boite.className = "legende-boite";
+      boite.open = matchMedia("(min-width: 960px)").matches;
+      const resume = document.createElement("summary");
+      resume.textContent = T.legende_titre;
+      const liste = document.createElement("ul");
+      liste.className = "legende-figure";
+      liste.setAttribute("aria-label", T.legende_aria);
+      boite.append(resume, liste);
+      for (const [phase, texte] of Object.entries(T.phase || {})) {
+        const li = document.createElement("li");
+        const s = document.createElementNS(ns, "svg");
+        s.setAttribute("viewBox", "0 0 36 8"); s.setAttribute("class", "legende-trait"); s.setAttribute("aria-hidden", "true");
+        const p = document.createElementNS(ns, "path");
+        p.setAttribute("class", phase === "liquide-evap" ? "jeu-liquide-seg" : "jeu-flux");
+        p.setAttribute("data-phase", phase);
+        p.setAttribute("d", phase === "liquide-evap" ? "M2 4L34 4" : "M2 4H34");
+        s.append(p);
+        li.append(s, document.createTextNode(texte));
+        liste.append(li);
+      }
+      for (const [teinte, texte] of Object.entries(T.teinte || {})) {
+        const li = document.createElement("li");
+        const pastille = document.createElement("span");
+        pastille.className = "pastille"; pastille.dataset.teinte = teinte; pastille.setAttribute("aria-hidden", "true");
+        li.append(pastille, document.createTextNode(fmt(T.legende_toucher, { teinte: texte })));
+        liste.append(li);
+      }
+      return boite;
+    }
   }
 })();

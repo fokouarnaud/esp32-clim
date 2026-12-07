@@ -158,6 +158,18 @@ Déjà en place et conservé : figure animée de l'armoire (flux, givre, teintes
 dessinés (US-H3.13), correction pas à pas des calculs, « Le cycle de cette manche », étoiles et carte de progression.
 Captures : `docs/preuves/US-H3/ux_*.png`.
 
+## Fluidité et tournée en étapes (JJ9, 07/12/2026)
+
+- **US-H3.32 Fluidité** (priorité absolue, NJ14) : la figure (285 Ko de SVG) n'est plus recopiée dans chaque page ;
+  elle est servie une fois à `/figure/<empreinte>.svg` avec un cache d'un an, et sa place est réservée à sa vraie
+  proportion (aucun saut de mise en page). HTML d'une page : ≈ 65 Ko → 4 Ko compressés. SQLite en
+  `journal_mode=TRUNCATE`. Mesures : `docs/preuves/US-H3/fluidite_US-H3.32.md` ; tests `tests/test_fluidite_pages.py`.
+- **US-H3.15 Tournée en étapes** (N0–N10) : regarder → toucher → mesurer → calculer → comparer (N1–N10) → conclure,
+  une étape par écran (htmx, `/manche/<id>/etape/`), étape validée verrouillée, retour « juste / à revoir » point par
+  point avec la méthode, **jamais la valeur attendue** ; même note qu'avant (G24). L'onglet ouvert suit l'étape ; la
+  fiche de mise en service est intégrée à chaque question de l'étape « comparer ». Tests `tests/test_tournee_etapes.py`
+  (aide `tests/aide_tournee.py` pour lire une tournée entière).
+
 ## Déployer (PythonAnywhere)
 
 Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :

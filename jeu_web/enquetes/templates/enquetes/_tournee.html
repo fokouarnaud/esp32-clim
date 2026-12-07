@@ -1,0 +1,69 @@
+{% load i18n %}<section class="tournee-etapes" id="tournee" aria-labelledby="titre-tournee">
+  <h2 id="titre-tournee" class="atelier-titre">{% translate "Tournée du technicien" %}</h2>
+  <ol class="etapes" aria-label="{% blocktranslate with rang=tournee.rang total=tournee.total %}Étape {{ rang }} sur {{ total }}{% endblocktranslate %}">
+    {% for et in tournee.etapes %}<li class="etape-puce" data-etat="{{ et.etat }}"{% if et.etat == "courante" %} aria-current="step"{% endif %}><span class="etape-marque" aria-hidden="true">{% if et.etat == "juste" %}✓{% elif et.etat == "a_revoir" %}✗{% else %}{{ forloop.counter }}{% endif %}</span><span class="etape-nom">{{ et.libelle }}</span></li>{% endfor %}
+  </ol>
+  <p class="etape-avancement">{% blocktranslate with rang=tournee.rang total=tournee.total %}Étape {{ rang }} sur {{ total }}{% endblocktranslate %}</p>
+  {% if tournee.retour %}
+  <section class="etape-retour" data-retour="{{ tournee.retour.nom }}" data-juste="{% if tournee.retour.juste %}oui{% else %}non{% endif %}" aria-live="polite">
+    <h3 class="etape-retour-titre"><span aria-hidden="true">{% if tournee.retour.juste %}✓{% else %}✗{% endif %}</span> {{ tournee.retour.titre }} · {{ tournee.retour.verdict }}</h3>
+    {% if tournee.retour.points %}<ul class="etape-points">{% for p in tournee.retour.points %}<li data-juste="{% if p.juste %}oui{% else %}non{% endif %}"><span class="etape-point-nom">{{ p.libelle }}</span> <span class="etape-point-etat">{{ p.message }}</span></li>{% endfor %}</ul>{% endif %}
+    {% if tournee.retour.conseil %}<p class="etape-conseil">{{ tournee.retour.conseil }}</p>{% endif %}
+  </section>
+  {% endif %}
+  <p class="atelier-consigne">{{ tournee.consigne }}</p>
+  {% if tournee.courante == "calculer" %}{% include "enquetes/_appli.html" with fluides=atelier.fluides cotes=atelier.cotes lecture=None %}{% endif %}
+  {% if tournee.courante == "conclure" %}
+  <form class="conclusion" method="post" action="{% url 'reponse' manche.pk %}" data-etape="conclure">{% csrf_token %}
+    {% include "enquetes/_conclure.html" %}
+    <button class="bouton bouton-principal" type="submit">{% translate "Valider" %}</button>
+  </form>
+  {% else %}
+  <form class="conclusion etape-formulaire" method="post" action="{% url 'etape' manche.pk %}" hx-post="{% url 'etape' manche.pk %}" hx-target="#tournee" hx-swap="outerHTML show:#tournee:top" data-etape="{{ tournee.courante }}">{% csrf_token %}
+    <input type="hidden" name="etape" value="{{ tournee.courante }}">
+    {% if tournee.courante == "regarder" %}
+    <fieldset class="tournee">
+      <legend class="champ-label">{% translate "À l'œil" %}</legend>
+      {% for t in atelier.regarder %}
+      <fieldset class="choix-organe">
+        <legend class="champ-label">{{ t.libelle }}</legend>
+        <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+      </fieldset>
+      {% endfor %}
+    </fieldset>
+    {% elif tournee.courante == "toucher" %}
+    <fieldset class="tournee">
+      <legend class="champ-label">{% translate "Au toucher" %}</legend>
+      {% for t in atelier.toucher %}
+      <fieldset class="choix-organe choix-court">
+        <legend class="champ-label">{{ t.libelle }}</legend>
+        <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+      </fieldset>
+      {% endfor %}
+    </fieldset>
+    {% elif tournee.courante == "calculer" %}
+    <div class="atelier-calculs">
+      {% for q in atelier.questions %}
+      <label class="champ">
+        <span class="champ-label">{{ q.libelle }} <span class="champ-unite">(°C)</span></span>
+        <input class="champ-nombre" type="text" name="{{ q.nom }}" inputmode="decimal" autocomplete="off" spellcheck="false" required>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="champ-aide">{% translate "Un nombre par case, la virgule est acceptée (exemple : -12,5)." %}</p>
+    {% elif tournee.courante == "comparer" %}
+    <section class="mise-en-service" aria-labelledby="titre-mise-en-service">
+      <h3 id="titre-mise-en-service">{% translate "Fiche de mise en service de l'armoire" %}</h3>
+      <p class="champ-aide">{% translate "Valeurs relevées quand l'armoire fonctionnait bien. Au-delà de l'écart toléré, une grandeur monte (↑) ou baisse (↓)." %}</p>
+      {% for c in atelier.comparer %}
+      <fieldset class="choix-organe choix-comparer">
+        <legend class="champ-label">{{ c.libelle }} <span class="comparer-sain">{% blocktranslate with sain=c.sain ecart=c.ecart %}sain {{ sain }} {{ ecart }}{% endblocktranslate %}</span></legend>
+        <div class="choix-options">{% for v, lib in c.choix %}<label class="bascule"><input type="radio" name="{{ c.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+      </fieldset>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <button class="bouton bouton-principal" type="submit">{% if tournee.courante == "mesurer" %}{% translate "Mes mesures sont faites" %}{% else %}{% translate "Valider cette étape" %}{% endif %}</button>
+  </form>
+  {% endif %}
+</section>

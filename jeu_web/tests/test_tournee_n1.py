@@ -5,6 +5,7 @@ chaque grandeur à la fiche de mise en service (↑ / = / ↓). Attendus : grand
 (coderSymptome) et état de la figure ; rien n'est donné avant la réponse."""
 import re
 
+from tests.aide_tournee import formulaires_tournee, pages_tournee, tournee_entiere  # US-H3.15
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -93,7 +94,7 @@ def test_comparer_exige_chaque_tendance_et_les_mesures_qui_la_fondent():
 @pytest.mark.django_db
 def test_n1_est_une_tournee_avec_fiche_de_mise_en_service_sans_rien_reveler(client, eleve):
     m = _n1(client)
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
+    html = tournee_entiere(client, m, jusqu_a="comparer")  # US-H3.15
     assert "Tournée du technicien" in html and "100 / 100" not in html and f"graine {m.graine}" not in html
     for code in ("P_BP", "P_HP", "T_ASP", "T_LIQ", "I_CMP"):
         assert f'data-cible="{code}"' in html

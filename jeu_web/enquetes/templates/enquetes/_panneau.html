@@ -1,4 +1,4 @@
-{% load i18n %}<div class="panneau-indices" id="panneau-indices">
+{% load i18n %}<div class="panneau-indices" id="panneau-indices"{% if panneau_oob %} hx-swap-oob="true"{% endif %}>
   <div class="onglets" role="tablist" aria-label="{% translate "Familles d'indices" %}">
     {% for p in panneaux %}
     <a class="onglet" role="tab" id="onglet-{{ p.famille }}" href="?onglet={{ p.famille }}" data-onglet="{{ p.famille }}" aria-controls="contenu-{{ p.famille }}" aria-selected="{% if p.actif %}true{% else %}false{% endif %}">{{ p.libelle }}{% if p.cout %}<span class="onglet-cout">{% blocktranslate with cout=p.cout %}{{ cout }} pts{% endblocktranslate %}</span>{% endif %}</a>

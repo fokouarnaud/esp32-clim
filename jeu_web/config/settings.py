@@ -62,6 +62,9 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.sqlite3",
     "NAME": Path(os.environ.get("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3")),
+    # US-H3.32 (fluidité) : le journal est tronqué au lieu d'être recréé à chaque commit ; synchronous reste FULL.
+    # Pas de WAL : il exige une mémoire partagée, peu sûre sur le disque réseau de PythonAnywhere.
+    "OPTIONS": {"init_command": "PRAGMA journal_mode=TRUNCATE; PRAGMA synchronous=FULL;"},
 }}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

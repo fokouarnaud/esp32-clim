@@ -5,6 +5,7 @@ regarde les organes, reporte son relevé, calcule SH et SC, puis juge le cycle. 
 dans la série tirée et état de la figure (jamais un second modèle) ; tolérances et tournée dans regles_jeu.json."""
 import re
 
+from tests.aide_tournee import formulaires_tournee, pages_tournee, tournee_entiere  # US-H3.15
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -226,7 +227,7 @@ def _tout_juste(client, m, **autres):
 @pytest.mark.django_db
 def test_la_page_n0_est_une_tournee_de_technicien(client, eleve):
     m = _n0(client)
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
+    html = tournee_entiere(client, m, jusqu_a="calculer")  # US-H3.15 : jusqu'aux calculs, avant toute réponse
     t = enquete(m).tiree
     # onglets habituels, gratuits ; en N0 l'onglet Mesures donne les relevés bruts (manifold, pinces)
     assert 'id="contenu-mesure"' in html and 'id="contenu-courbe"' not in html
@@ -334,8 +335,8 @@ def test_la_fiche_normal_explique_tsat_sh_et_sc(client, eleve):
 def test_l_atelier_parle_anglais(client, eleve):
     client.post(reverse("set_language"), {"language": "en", "next": "/"})
     m = _n0(client)
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
-    assert "P/T app" in html and "Dew" in html and "Bubble" in html and "Field readings" in html
+    html = tournee_entiere(client, m, jusqu_a="calculer")
+    assert "P/T app" in html and "Dew" in html and "Bubble" in html and "Technician's round" in html
     client.post(reverse("reponse", args=[m.pk]), _tout_juste(client, m))
     assert "Correct" in client.get(reverse("resultat", args=[m.pk])).content.decode()
 
@@ -352,7 +353,7 @@ def test_une_temperature_saisie_comme_pression_est_signalee(client, eleve):
 @pytest.mark.django_db
 def test_l_appli_rappelle_rosee_et_bulle_sans_dire_quel_cote_choisir(client, eleve):
     m = _n0(client)
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
+    html = pages_tournee(client, m, jusqu_a="calculer")["calculer"]
     assert "vapeur saturée" in html and "liquide saturé" in html
     assert "côté BP" not in html and "côté HP" not in html  # le choix du point reste la compétence évaluée
 

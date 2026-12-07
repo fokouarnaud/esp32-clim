@@ -2,6 +2,7 @@
 
 Attendus écrits ici à la main = ce que le joueur doit trouver (état de la figure, codage du moteur sur les séries) :
 si l'un change dans le firmware ou la figure, ces tests le signalent."""
+from tests.aide_tournee import formulaires_tournee, pages_tournee, tournee_entiere  # US-H3.15
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -115,7 +116,7 @@ def test_les_regles_listent_les_tournees_et_les_gestes_de_chaque_niveau():
 @pytest.mark.parametrize("code", PANNES)
 def test_chaque_niveau_est_une_tournee_avec_la_trousse_et_ses_comparaisons(client, eleve, code):
     m = _jouer(client, code)
-    html = client.get(reverse("manche", args=[m.pk])).content.decode()
+    html = tournee_entiere(client, m, jusqu_a="comparer")  # US-H3.15
     assert "Tournée du technicien" in html and "100 / 100" not in html and f"graine {m.graine}" not in html
     for v in TROUSSE:
         assert f'data-cible="{v}"' in html, v
@@ -136,9 +137,9 @@ def test_n0_garde_sa_tournee_sans_la_trousse_de_panne(client, eleve):
 
 @pytest.mark.django_db
 def test_la_fiche_de_mise_en_service_suit_le_niveau(client, eleve):
-    n3 = client.get(reverse("manche", args=[_jouer(client, "N3").pk])).content.decode()
+    n3 = tournee_entiere(client, _jouer(client, "N3"), jusqu_a="comparer")
     assert "Approche condenseur" in n3 and "12,0 °C" in n3 and "Écart refoulement" in n3 and "45,0 °C" in n3
-    n9 = client.get(reverse("manche", args=[_jouer(client, "N9").pk])).content.decode()
+    n9 = tournee_entiere(client, _jouer(client, "N9"), jusqu_a="comparer")
     assert "220 V" in n9 and "± 5 V" in n9
 
 
