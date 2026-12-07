@@ -169,7 +169,7 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     pages.append(client_en.get(reverse("resultat", args=[n10.pk])))
     client_en.post(reverse("jouer", args=["P1"]))  # indices payants : paires et examen
     m = Manche.objects.latest("debut")
-    for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA"), ("courbe", "SH")):
+    for famille, cible in (("mesure", "SC"), ("toucher", "FDS"), ("visuel", "EVA")):
         pages.append(client_en.post(reverse("indice", args=[m.pk]), {"famille": famille, "cible": cible}, HTTP_HX_REQUEST="true"))
     pages.append(client_en.get(reverse("manche", args=[m.pk])))
     client_en.post(reverse("reponse", args=[m.pk]), {"defaut": "NORMAL", "action": ACTION_AUCUNE})

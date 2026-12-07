@@ -11,8 +11,8 @@ ACTION_AUCUNE = "Aucune intervention : fonctionnement normal"
 
 @dataclass(frozen=True)
 class Indice:
-    famille: str  # mesure, toucher, visuel, courbe
-    cible: str  # grandeur ou voie (mesure, courbe), code d'organe (toucher, visuel)
+    famille: str  # visuel, toucher, mesure
+    cible: str  # grandeur ou voie (mesure), code d'organe (toucher, visuel)
 
 
 @dataclass(frozen=True)
@@ -49,11 +49,11 @@ def actions_correctes(cas: str, catalogue: dict) -> list[str]:
 
 
 def _voie_invalide_vue(etat: EtatEnquete) -> bool:
-    """Vrai si une mesure ou une courbe ouverte porte sur une voie invalide (directement ou via sa grandeur)."""
+    """Vrai si une mesure ouverte porte sur une voie invalide (directement ou via sa grandeur)."""
     if not etat.invalides:
         return True
     for i in etat.indices:
-        if i.famille in ("mesure", "courbe"):
+        if i.famille == "mesure":
             if any(v in etat.invalides for v in VOIES_DE_GRANDEUR.get(i.cible, (i.cible,))):
                 return True
     return False

@@ -13,7 +13,8 @@ VOIES_DE_GRANDEUR = {
     "T_AMB": ("T_AMB",), "U_SEC": ("U_SEC",),
 }
 TENDANCES = ("B", "N", "H", "X")
-FAMILLES_INDICE = ("mesure", "toucher", "visuel", "courbe")
+# Ordre du terrain (G30) : regarder, toucher, puis raccorder le manifold et mesurer.
+FAMILLES_INDICE = ("visuel", "toucher", "mesure")
 FAMILLES_TERRAIN = ("toucher", "visuel")
 ORGANES = (
     {"code": "CMP", "voies": ("T_REF", "I_CMP", "U_SEC")},

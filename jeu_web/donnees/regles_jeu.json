@@ -1,6 +1,6 @@
 {
  "budget_points": 100,
- "cout_par_famille": { "mesure": 5, "toucher": 8, "visuel": 8, "courbe": 12 },
+ "cout_par_famille": { "visuel": 8, "toucher": 8, "mesure": 5 },
  "bareme_etoiles": { "seuil_2": 60, "seuil_3": 85 },
  "etoiles_deblocage": 2,
  "nb_manches_examen": 11,

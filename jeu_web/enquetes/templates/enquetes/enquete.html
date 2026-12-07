@@ -21,18 +21,18 @@
         {% if atelier %}
         <h2 class="conclusion-titre">{% translate "Votre relevé de tournée" %}</h2>
         <fieldset class="tournee">
-          <legend class="champ-label">{% translate "Au toucher" %}</legend>
-          {% for t in atelier.toucher %}
-          <fieldset class="choix-organe choix-court">
+          <legend class="champ-label">{% translate "À l'œil" %}</legend>
+          {% for t in atelier.regarder %}
+          <fieldset class="choix-organe">
             <legend class="champ-label">{{ t.libelle }}</legend>
             <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
           </fieldset>
           {% endfor %}
         </fieldset>
         <fieldset class="tournee">
-          <legend class="champ-label">{% translate "À l'œil" %}</legend>
-          {% for t in atelier.regarder %}
-          <fieldset class="choix-organe">
+          <legend class="champ-label">{% translate "Au toucher" %}</legend>
+          {% for t in atelier.toucher %}
+          <fieldset class="choix-organe choix-court">
             <legend class="champ-label">{{ t.libelle }}</legend>
             <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
           </fieldset>
@@ -53,14 +53,21 @@
         <fieldset class="tournee">
           <legend class="champ-label">{% translate "Par rapport à l'armoire saine" %}</legend>
           {% for c in atelier.comparer %}
-          <label class="champ"><span class="champ-label">{{ c.libelle }}</span>
-            <select name="{{ c.nom }}" required><option value="">{% translate "Choisir…" %}</option>{% for v, lib in c.choix %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select>
-          </label>
+          <fieldset class="choix-organe choix-court">
+            <legend class="champ-label">{{ c.libelle }}</legend>
+            <div class="choix-options">{% for v, lib in c.choix %}<label class="bascule"><input type="radio" name="{{ c.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+          </fieldset>
           {% endfor %}
         </fieldset>
         {% endif %}
         {% endif %}
         <h2 class="conclusion-titre">{% if atelier and not atelier.comparer %}{% translate "Ce cycle est-il sain ?" %}{% else %}{% translate "Votre diagnostic" %}{% endif %}</h2>
+        {% if paire %}
+        <fieldset class="choix-organe choix-paire">
+          <legend class="champ-label">{% translate "Défaut" %}</legend>
+          <div class="choix-options">{% for code, libelle in paire %}<label class="bascule"><input type="radio" name="defaut" value="{{ code }}" required> {{ libelle }}</label>{% endfor %}</div>
+        </fieldset>
+        {% else %}
         <label class="champ">
           <span class="champ-label">{% translate "Défaut" %}</span>
           <select name="defaut" required>
@@ -68,6 +75,7 @@
             {% for code, libelle in cas %}<option value="{{ code }}">{{ libelle }}</option>{% endfor %}
           </select>
         </label>
+        {% endif %}
         <label class="champ">
           <span class="champ-label">{% translate "Action de dépannage" %}</span>
           <select name="action" required>

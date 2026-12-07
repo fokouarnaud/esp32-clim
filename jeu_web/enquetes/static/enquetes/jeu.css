@@ -218,10 +218,6 @@ a.entete-progres:hover { text-decoration: underline; }
 .tendance { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.8rem; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--anatomy-lo); margin-left: 6px; }
 .tendance[data-t="H"], .tendance[data-t="B"] { border-color: var(--accent); color: var(--accent); }
 .tendance[data-t="X"] { border-style: dashed; color: var(--danger); border-color: var(--danger); }
-.courbe { grid-column: 1 / -1; width: 100%; height: 56px; }
-.courbe .bande { fill: var(--accent-doux); }
-.courbe .trace { fill: none; stroke: var(--anatomy-hi); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.courbe .instant { fill: var(--accent); }
 .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; border: 1px solid var(--anatomy-lo); }
 .pastille[data-teinte="chaud"] { background: var(--t-chaud); }
 .pastille[data-teinte="tiede"] { background: var(--t-tiede); }
@@ -640,3 +636,11 @@ form.langues, form.compte { margin: 0; }
 .notion > summary h4 { margin: 0; font-size: 1rem; }
 .notion > p { margin: 0; padding: 0 14px 12px; }
 @media (min-width: 600px) { .notion > p { padding-left: 46px; } }
+.choix-paire .choix-options { grid-template-columns: 1fr; } /* deux défauts : libellés longs, une ligne chacun */
+.choix-paire .bascule { min-height: 52px; font-weight: 600; }
+/* Bilan d'examen : pannes à revoir */
+.a-revoir { margin-top: 24px; }
+.revoir-liste { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.revoir-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border: 1px solid var(--anatomy-faint); border-radius: var(--rayon-ctrl); background: var(--anatomy-card); }
+.revoir-quoi { display: grid; gap: 2px; min-width: 0; }
+.revoir-detail { font-size: .875rem; color: var(--sourdine); }

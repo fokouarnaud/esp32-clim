@@ -127,8 +127,6 @@ def _resume(e: services.Enquete, famille: str, cible: str) -> str:
         return _("%(libelle)s : %(valeur)s %(unite)s (%(tendance)s)") % {
             "libelle": textes.GRANDEURS[cible], "valeur": textes.formater(v, info.decimales),
             "unite": "" if v is None else info.unite, "tendance": textes.TENDANCE[e.tendances[cible]]}
-    if famille == "courbe":
-        return _("Courbe de %(libelle)s ajoutée au relevé.") % {"libelle": textes.GRANDEURS[cible]}
     nom = str(textes.ORGANES[cible])
     organe = nom[:1].lower() + nom[1:]  # « Toucher évaporateur : … »
     if famille == "toucher":
@@ -146,36 +144,6 @@ def annonce(contexte: dict, indice, ok: bool, deja: bool) -> str:
         return _resume(e, indice.famille, indice.cible)
     return _("−%(cout)s pts. %(resume)s") % {"cout": donnees.regles()["cout_par_famille"][indice.famille],
                                             "resume": _resume(e, indice.famille, indice.cible)}
-
-
-def courbe_svg(e: services.Enquete, g: str) -> dict:
-    """Les 10 dernières minutes de la série ; bande = plage normale ±max(kσ, plancher)."""
-    series, reference = donnees.series()
-    s = next(x for x in series if x.id == e.tiree.serie_id)
-    i_fin = next(i for i, x in enumerate(s.echantillons) if x.t == e.tiree.instant_t)
-    vals = [x.g[g] for x in s.echantillons[max(0, i_fin - 59): i_fin + 1]]
-    ref, moteur = reference[g], donnees.catalogue()["moteur"]
-    bande = max(moteur["k_sigma"] * ref["ecart_type"], moteur["planchers"][g])
-    finies = [v for v in vals if v is not None]
-    lo, hi = min([ref["moyenne"] - bande, *finies]), max([ref["moyenne"] + bande, *finies])
-    largeur, hauteur = 300, 56
-
-    def y(v: float) -> float:
-        return hauteur - 4 - ((v - lo) / ((hi - lo) or 1)) * (hauteur - 8)
-
-    d, stylo = "", "M"
-    for i, v in enumerate(vals):
-        if v is None:
-            stylo = "M"
-            continue
-        d += f"{stylo}{i / max(1, len(vals) - 1) * largeur:.1f} {y(v):.1f}"
-        stylo = "L"
-    dernier = vals[-1] if vals else None
-    return {"largeur": largeur, "hauteur": hauteur, "d": d, "bande_y": f"{y(ref['moyenne'] + bande):.1f}",
-            "bande_h": f"{y(ref['moyenne'] - bande) - y(ref['moyenne'] + bande):.1f}",
-            "point_y": None if dernier is None else f"{y(dernier):.1f}",
-            "aria": (_("Évolution de %(libelle)s, bande colorée = plage normale") % {"libelle": textes.GRANDEURS[g]}
-                     if finies else _("Aucune valeur : voie invalide"))}
 
 
 def _journal(e: services.Enquete) -> list[dict]:
@@ -198,14 +166,11 @@ def _journal(e: services.Enquete) -> list[dict]:
                     "voie": textes.VOIES_MANIFOLD[info.voie], "valeur": textes.formater(v, 2),
                     "unite": "" if v is None else " " + info.unite_voie, "code": info.voie}
             lignes.append(ligne)
-        elif i.famille == "courbe":
-            lignes.append({"famille": "courbe", "quoi": _("Courbe : %(libelle)s") % {"libelle": textes.GRANDEURS[i.cible]},
-                           "courbe": courbe_svg(e, i.cible)})
         elif i.famille == "toucher":
             teinte = e.figure["teintes"][i.cible]
             lignes.append({"famille": "toucher", "quoi": _("Toucher : %(organe)s") % {"organe": textes.ORGANES[i.cible]},
                            "teinte": teinte, "note": textes.sensation(i.cible, teinte)})
-        else:
+        elif i.famille == "visuel":  # une famille retirée (courbes, G30) n'est plus affichée
             lignes.append({"famille": "visuel", "quoi": _("Regarder : %(organe)s") % {"organe": textes.ORGANES[i.cible]},
                            "note": textes.observation(i.cible, e.figure)})
     lignes.reverse()  # le plus récent en haut
@@ -433,11 +398,10 @@ def _ligne_comparer(e: services.Enquete, c) -> dict:
 def enquete(request, e: services.Enquete, onglet: str) -> dict:
     regles = donnees.regles()
     en_atelier = services.est_atelier(e.manche)
-    familles = ("mesure", "toucher", "visuel") if en_atelier else FAMILLES_INDICE
-    onglet = onglet if onglet in familles else "mesure"
+    familles = FAMILLES_INDICE  # regarder, toucher, mesurer (G30)
+    onglet = onglet if onglet in familles else familles[0]
     cibles = {"mesure": ([(c, _releves_atelier()[c][0]) for c in services.releves(e.manche)] if en_atelier
                          else [(g, textes.GRANDEURS[g]) for g in GRANDEURS]),
-              "courbe": [(g, textes.GRANDEURS[g]) for g in textes.COURBES],
               "toucher": [(o, textes.ORGANES[o]) for o in ORGANES_TERRAIN],
               "visuel": [(o, textes.ORGANES[o]) for o in ORGANES_TERRAIN]}
     ouverts = {(i.famille, i.cible) for i in e.etat.indices}
@@ -462,6 +426,9 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
         "remplie": f"{e.etat.points / regles['budget_points']:.3f}", "panneaux": panneaux, "onglet": onglet,
         "journal": _journal(e), "debut": int((examen.debut if examen else m.debut).timestamp() * 1000),
         "cas": [(c, textes.libelle_cas(c)) for c in CODES_CAS], "actions": actions,
+        # paire « F1 ou F6 ? » : la réponse se prend entre les deux défauts annoncés, d'un appui
+        "paire": ([(c, textes.libelle_cas(c)) for c in e.niveau.cas_possibles]
+                  if e.niveau.type == "paire" and not examen else None),
         "figure": _figure(e.figure, revele, interactif=True),  # G23 : plus de figure révélée d'emblée en N0
         "atelier": atelier(e) if en_atelier else None,
     }
@@ -499,6 +466,13 @@ def resultat(request, e: services.Enquete) -> dict:
             raisons.append(_("Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."))
         if correction is None:  # en atelier, la note vient des calculs, pas des points
             raisons.append(_("Il vous reste %(pct)s %% des points.") % {"pct": note.pourcentage})
+            if note.etoiles == 2:  # dire ce qui manque pour la 3e étoile (donne envie de rejouer)
+                r = donnees.regles()
+                if note.pourcentage < r["bareme_etoiles"]["seuil_3"]:
+                    raisons.append(_("Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord l'indice qui tranche.")
+                                   % {"seuil": r["bareme_etoiles"]["seuil_3"]})
+                else:
+                    raisons.append(_("Pour 3 étoiles, répondez en moins de %(min)s min.") % {"min": r["temps_cible_s"] // 60})
         titre = _("Bien vu : %(cas)s") % {"cas": textes.libelle_cas(cas)}
     else:
         raisons = [_("Vous avez répondu %(cas)s.") % {"cas": textes.libelle_cas(m.defaut_choisi)}]
@@ -612,7 +586,15 @@ def bilan(request, ex) -> dict:
         cellules = [{"n": b["confusion"][r][c], "diag": r == c} for c in CODES_CAS]
         lignes.append({"code": r, "cellules": cellules})
     n = ex.etoiles or 0
-    return {"examen": ex, "bonnes": b["bonnes"], "total": b["total"], "score": b["score_pct"],
+    # rétention : chaque panne ratée renvoie à son niveau d'entraînement (NORMAL → N0, Fk → Nk)
+    revoir = []
+    for r in CODES_CAS:
+        if b["confusion"][r][r] < sum(b["confusion"][r].values()):
+            niv = next(x for x in NIVEAUX if x.type in ("bases", "defaut") and x.cas_possibles == (r,))
+            choisi = next(c for c in CODES_CAS if c != r and b["confusion"][r][c])
+            revoir.append({"code": r, "libelle": textes.libelle_cas(r), "niveau": niv.code,
+                           "detail": _("Vous avez répondu %(cas)s.") % {"cas": choisi}})
+    return {"examen": ex, "revoir": revoir, "bonnes": b["bonnes"], "total": b["total"], "score": b["score_pct"],
             "duree": _("%(min)s min %(s)s") % {"min": b["duree_s"] // 60, "s": f"{int(b['duree_s'] % 60):02d}"},
             "codes": CODES_CAS, "lignes": lignes,
             "note": ngettext("Examen noté %(n)s étoile sur 3 (%(etoiles)s)", "Examen noté %(n)s étoiles sur 3 (%(etoiles)s)", n)

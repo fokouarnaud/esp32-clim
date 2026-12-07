@@ -210,12 +210,12 @@ def test_l_aide_a_un_bouton_fermer_en_haut(client):
 def test_l_aide_prend_les_couts_des_indices_dans_les_regles(client, settings):
     from enquetes import donnees
     couts = donnees.regles()["cout_par_famille"]
-    regles = {**donnees.regles(), "cout_par_famille": {**couts, "courbe": 17}}
+    regles = {**donnees.regles(), "cout_par_famille": {**couts, "visuel": 17}}
     donnees.regles.cache_clear() if hasattr(donnees.regles, "cache_clear") else None
     import unittest.mock as mock
     with mock.patch.object(donnees, "regles", return_value=regles):
         aide = _aide(client.get(reverse("carte")).content.decode())
-    assert "courbes 17" in aide
+    assert "regarder 17" in aide
 
 
 def test_l_aide_s_ouvre_sur_son_titre(client):
