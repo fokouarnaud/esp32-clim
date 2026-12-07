@@ -75,6 +75,13 @@ def accueil(request) -> dict:
 
 
 # ------------------------------------------------------------------ carte
+def niveau_suivant(code: str):
+    """Niveau qui suit `code` sur la carte (None après l'examen)."""
+    codes = [n.code for n in NIVEAUX]
+    i = codes.index(code) + 1 if code in codes else len(codes)
+    return NIVEAUX[i] if i < len(codes) else None
+
+
 def _titre_tuile(n, resultat: dict | None) -> str:
     """G26 : une panne N1–N10 ne se nomme sur la carte qu'une fois le niveau étoilé ; avant, « Panne n° k »."""
     if n.type == "defaut" and not (resultat and resultat.get("meilleures_etoiles", 0) >= 1):
@@ -498,7 +505,18 @@ def resultat(request, e: services.Enquete) -> dict:
         titre = _("C'était %(cas)s") % {"cas": textes.libelle_cas(cas)}
     if correction:
         raisons.insert(0, correction["bilan"])
+    suivant, manque = None, ""
+    if m.examen_id is None and (n := niveau_suivant(m.niveau_code)) is not None:
+        p = services.progression(request)
+        seuil = donnees.regles()["etoiles_deblocage"]
+        reste = seuil - p.get(m.niveau_code, {}).get("meilleures_etoiles", 0)
+        if reste <= 0:  # le suivant est ouvert : c'est l'action principale (donne envie de continuer)
+            suivant = {"code": n.code, "titre": _titre_tuile(n, p.get(n.code))}
+        else:
+            manque = ngettext("Encore %(n)s étoile pour ouvrir %(code)s.", "Encore %(n)s étoiles pour ouvrir %(code)s.",
+                              reste) % {"n": reste, "code": n.code}
     return {"manche": m, "etoiles": etoiles(m.etoiles or 0), "titre": titre, "detail": " ".join(raisons),
+            "suivant": suivant, "manque": manque,
             "fiche": fiche(cas), "figure": _figure(e.figure), "correction": correction,
             "intervenir": m.examen_id is None and note.defaut_ok and bool(service_intervention.procedure_de(m)),
             "difficultes": DIFFICULTES}

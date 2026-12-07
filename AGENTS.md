@@ -702,7 +702,8 @@ remplacé. Indicateur clé : **taux de procédures complètes dans le bon ordre*
     l'examen ; export CSV (`;`, décimale `.`).
   - CA3 : aucun classement entre élèves, aucun nom réel (identifiant seulement) ; un élève ne voit
     jamais les résultats d'un autre.
-  - CA4 : **ne pas coder avant la validation de l'encadreur** (rôle nouveau, données d'élèves).
+  - CA4 : **ne pas coder avant la validation de l'encadreur** (rôle nouveau, données d'élèves) ; dossier à
+    faire valider : `docs/conception/US-H3.14_suivi_formateur.md` (06/12/2026).
 
 **Modélisation logique des données** (SQLite, vocabulaire PRD‑4 et PRD‑8.4)
 
