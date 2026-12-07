@@ -527,7 +527,7 @@ form.langues, form.compte { margin: 0; }
 .bascule { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: var(--rayon-ctrl);
   border: 1px solid var(--anatomy-lo); cursor: pointer; }
 .bascule:has(input:checked) { border-color: var(--accent); background: var(--accent-doux); font-weight: 600; }
-.bascule input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+.bascule input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; flex: none; }
 .appli .bouton { justify-self: start; }
 .appli-lecture { margin: 0; min-height: 1.4em; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--anatomy-strong); }
 .tournee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; border: 0; margin: 0; padding: 0; }
@@ -624,3 +624,19 @@ form.langues, form.compte { margin: 0; }
 .instr-douille-rouge { stroke: var(--anatomy-red); }
 /* 360 px : conteneurs rétrécissables */
 .principal, .enquete-corps, .panneau, .panneau-indices, .journal, .journal-liste li, .intervention-corps > *, .scene { min-width: 0; }
+
+/* Relevé de tournée : un appui par organe, choix visibles (revue UX 07/12/2026) */
+.choix-organe { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; grid-column: 1 / -1; container-type: inline-size; }
+.choix-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@container (min-width: 400px) { .choix-court .choix-options { grid-template-columns: repeat(4, minmax(0, 1fr)); } } /* toucher : libellés courts */
+.choix-options .bascule { padding: 6px 12px; line-height: 1.25; }
+.resultat-manque { margin: 4px 0 0; color: var(--sourdine); }
+/* Fiche : récupération active (notion fermée, on se la rappelle avant d'ouvrir) */
+.notion { border: 1px solid var(--anatomy-faint); border-radius: var(--rayon-ctrl); background: var(--anatomy-card); margin: 8px 0 0; }
+.notion > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px; cursor: pointer; list-style: none; font-weight: 600; }
+.notion > summary::-webkit-details-marker { display: none; }
+.notion > summary::before { content: "+"; flex: none; display: inline-grid; place-content: center; width: 22px; height: 22px; border-radius: 999px; border: 1px solid var(--anatomy-lo); color: var(--accent); font-weight: 700; }
+.notion[open] > summary::before { content: "−"; }
+.notion > summary h4 { margin: 0; font-size: 1rem; }
+.notion > p { margin: 0; padding: 0 14px 12px; }
+@media (min-width: 600px) { .notion > p { padding-left: 46px; } }

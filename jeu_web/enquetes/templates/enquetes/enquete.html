@@ -23,17 +23,19 @@
         <fieldset class="tournee">
           <legend class="champ-label">{% translate "Au toucher" %}</legend>
           {% for t in atelier.toucher %}
-          <label class="champ"><span class="champ-label">{{ t.libelle }}</span>
-            <select name="{{ t.nom }}" required><option value="">{% translate "Choisir…" %}</option>{% for v, lib in t.choix %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select>
-          </label>
+          <fieldset class="choix-organe choix-court">
+            <legend class="champ-label">{{ t.libelle }}</legend>
+            <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+          </fieldset>
           {% endfor %}
         </fieldset>
         <fieldset class="tournee">
           <legend class="champ-label">{% translate "À l'œil" %}</legend>
           {% for t in atelier.regarder %}
-          <label class="champ"><span class="champ-label">{{ t.libelle }}</span>
-            <select name="{{ t.nom }}" required><option value="">{% translate "Choisir…" %}</option>{% for v, lib in t.choix %}<option value="{{ v }}">{{ lib }}</option>{% endfor %}</select>
-          </label>
+          <fieldset class="choix-organe">
+            <legend class="champ-label">{{ t.libelle }}</legend>
+            <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+          </fieldset>
           {% endfor %}
         </fieldset>
         <h2 class="conclusion-titre">{% translate "Vos calculs" %}</h2>

@@ -66,6 +66,67 @@ page anglaise contient une phrase française.
 - L'examen (`POST /examen/`) est ouvert sans prérequis : le formateur peut l'utiliser comme examen
   « avant entraînement » (PRD-8.7). La tuile EX de la carte suit, elle, le déblocage normal.
 
+## Inspirations de FrigoBase (Kotza)
+
+FrigoBase 4.6 est un didacticiel de dépannage frigorifique. Sa **démo** est installée en local, hors dépôt
+(`Downloads/frigobase_kotza/`). Règle G27 / NJ8 : on reprend des **fonctionnalités**, jamais un contenu (texte,
+image, son, écran, exercice, scénario). Les fichiers de la démo sont chiffrés et ne sont **pas décodés** : chaque
+« expérience » ci-dessous est **déduite des seuls noms de fichiers et de `Frbase.ini`**, puis rapprochée de ce
+que fait le jeu. Le nom FrigoBase n'apparaît pas dans l'application (test `test_aucune_marque_sur_les_instruments`).
+
+**Limite** : la colonne de gauche est une **hypothèse** tirée d'un nom de fichier (ex. `SND/azote` → un geste de mise
+sous azote), jamais vérifiée dans le contenu. « Intégré » veut dire : le jeu offre une fonction **équivalente**
+conçue indépendamment, pas que FrigoBase fait exactement la même chose. Avant de citer ce tableau au Ch2, lancer la
+démo et confirmer chaque ligne à l'écran.
+
+| Expérience de FrigoBase (indice dans la démo) | Dans le jeu | État |
+|------|------|------|
+| Situations de panne en étapes et questions numérotées (`ctx/demo/S01Q07N1.CTX`…) | Carte N0 → N10, paires P1–P5, examen ; tournée puis diagnostic (G22–G26) | intégré |
+| Trois niveaux par étape (`MSG/demo/ETAP01N1` à `N3`, `Level=` de l'ini) | Guidé, aidé, autonome par intervention (US-H3.12) | intégré |
+| Relevés de mesures aux points du circuit : aspiration, ligne liquide, entrée détendeur, intérieur, extérieur, pressions (`LDE/demo/TASP`, `TLL`, `TED`, `TINT`, `TEXT`, `P0`, `PK`…) | Trousse de la tournée : manifold `P_BP`, `P_HP`, pinces `T_ASP`, `T_LIQ`, `T_REF`, thermomètres `T_AMB`, `T_ACO`, pinces ampèremétriques, multimètre (G25) | intégré (codes de voies PRD-4) |
+| Manomètres et afficheurs numériques dessinés (`BMP/MAN#`, `DGT0`…`DGT9`, `KIT9`) | Instruments génériques de face, aiguille et afficheur calculés (US-H3.13) | intégré, aucun visuel repris |
+| Zones cliquables sur le schéma (`BMP/MASK/…`), zoom (`SND/ZOOM`, `IMG#`) | Organes cliquables de la figure `anatomy`, zoom évaporateur (US-H3.4) | intégré |
+| Gestes d'intervention : vanne Schrader, mise sous azote, recherche de fuite trouvée / non trouvée (`SND/SCHRAED1`, `azote`, `BIGFUITE`, `NOFUITE`) | Intervention geste par geste dans l'ordre, sur la figure, puis tournée de contrôle (US-H3.11) | intégré |
+| Choix du fluide automatique ou imposé (`Gaz=auto`, `FLUID.DAT`, schémas `R22` / `R134`) | Appli P/T : fluides de `tables_fluides.h` ; l'armoire reste en R404A | partiel, voulu (le choix du fluide du circuit est **non retenu**, G27) |
+| Unités SI ou impériales (`Unit=SI`, dossiers `si/` et `ui/`) | Unités SI pratiques : °C, bar relatif, A, V (NJ6) | non retenu (public camerounais, SI seul) |
+| Interface bilingue (`Language=FR`, dossiers `FR` / `GB`) | Français et anglais, sélecteur FR / EN (G16) | intégré |
+| Tirage aléatoire (`Random=`) | Graine par manche, examen dans un ordre tiré (US-H3.3, US-H3.7) | intégré |
+| Comptes, mots de passe et groupes d'élèves (`frbase/USERS`, `GROUP`, `PASSWD.MSG`) | Comptes vérifiés par e-mail (G18) ; groupes du formateur : US-H3.14 | comptes intégrés ; groupes **en attente de l'encadreur** (`docs/conception/US-H3.14_suivi_formateur.md`) |
+| Poste formateur en réseau (`IPserv`, `IPport`) | Site web unique sur PythonAnywhere, progression en SQLite | intégré autrement |
+| Bloc-notes de l'élève (`Editor=Write.exe`, `BMP/WRITE`) | Relevé de tournée saisi par l'élève (G23) | intégré |
+| Aide en ligne (`HLP FRBASE.HLP`, `BMP/HELP`) | Dialogue « Aide », ouvert seul à la première visite | intégré |
+| Sons de réussite et d'erreur (`SND/APPLAUSE`, `TADA`, `ERROR`, `EXPLODE`, `LAUGH`) | Retour **visuel** seulement : étoiles, correction pas à pas, geste refusé expliqué | non retenu (jeu en classe, sur téléphone ; un son de moquerie ne motive pas) |
+
+## Revue UX du 07/12/2026 (Playwright, skill design-taste-frontend)
+
+Parcours joué par un élève neuf à 360 px et 1366 px (accueil, aide, carte, N0, résultat, N1, P1, intervention,
+examen). Critères : ne pas fatiguer, donner envie de continuer, apprendre les gestes du terrain avec un support
+visuel, faciliter la découverte et la mémorisation. Tests : `tests/test_ux_parcours.py`.
+
+| Constat | Correction |
+|---------|------------|
+| Après une manche réussie, seuls « Nouvelle manche » et « Retour à la carte » : rien n'invite au niveau débloqué | Bouton principal « Continuer : N1 · Panne n° 1 » (le titre de panne reste caché, G26) ; « Rejouer ce niveau » en second ; après un échec, « Encore 2 étoiles pour ouvrir N1. » |
+| L'accroche de la carte et l'aide disaient que chaque indice coûte des points, faux en tournée depuis G24–G25 | Textes alignés : tournée N0–N10 gratuite, points seulement dans les paires et l'examen |
+| Relevé de tournée : 7 listes déroulantes (2 appuis chacune, choix cachés), longue colonne à 360 px | Un appui par organe : choix visibles en boutons (`.bascule`), 2 colonnes au téléphone, 4 pour le toucher sur grand écran ; mêmes noms de champs, notation inchangée |
+| Fiche de résultat très longue (≈ 6 300 px à 360 px), notions à retenir lues passivement en fin de page | Récupération active : chaque notion est fermée sous son titre (« Rappelez-vous chaque notion avant de l'ouvrir »), l'idée reçue devient « Vrai ou faux ? » ; page ramenée à ≈ 4 900 px |
+| Écrans du compte et de la manche : cibles de 40 px, en-tête du visiteur qui débordait à 360 px | Corrigé le 06/12/2026 (cibles ≥ 44 px, en-tête sur deux lignes) |
+
+Mesures avant / après (Playwright, élève neuf, N0, 360 px) :
+
+| Mesure | Avant | Après |
+|--------|-------|-------|
+| Appuis pour remplir le relevé de tournée (7 organes) | 14 (ouvrir la liste, choisir) | 7 |
+| Hauteur de la manche N1 à 360 px | ≈ 4 800 px | ≈ 4 700 px |
+| Hauteur de l'écran de résultat N0 à 360 px | ≈ 6 300 px | ≈ 4 900 px |
+| Appuis entre « 3 étoiles en N0 » et la manche N1 | 3 (retour carte, faire défiler, N1) | 1 |
+
+« Moins fatigant » et « donne envie de continuer » restent des **hypothèses de conception** : seules ces mesures sont
+établies. À confirmer avec l'essai élèves du Ch5 (US-H3.10, PRD-8.7 point 7) : temps par manche, abandons, retours.
+
+Déjà en place et conservé : figure animée de l'armoire (flux, givre, teintes) révélée en fin de manche, instruments
+dessinés (US-H3.13), correction pas à pas des calculs, « Le cycle de cette manche », étoiles et carte de progression.
+Captures : `docs/preuves/US-H3/ux_*.png`.
+
 ## Déployer (PythonAnywhere)
 
 Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :

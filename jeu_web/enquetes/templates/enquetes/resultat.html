@@ -6,11 +6,21 @@
     <h1 id="titre-resultat">{{ titre }}</h1>
     <p class="resultat-detail">{{ detail }}</p>
     <div class="resultat-actions">
-      <form method="post" action="{% url 'jouer' manche.niveau_code %}">{% csrf_token %}
-        <button class="bouton bouton-principal" type="submit">{% translate "Nouvelle manche" %}</button>
+      {% if suivant %}
+      <form method="post" action="{% url 'jouer' suivant.code %}">{% csrf_token %}
+        <button class="bouton bouton-principal" type="submit">{% blocktranslate with code=suivant.code titre=suivant.titre %}Continuer : {{ code }} · {{ titre }}{% endblocktranslate %}</button>
       </form>
+      <form method="post" action="{% url 'jouer' manche.niveau_code %}">{% csrf_token %}
+        <button class="bouton" type="submit">{% translate "Rejouer ce niveau" %}</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'jouer' manche.niveau_code %}">{% csrf_token %}
+        <button class="bouton bouton-principal" type="submit">{% if manque %}{% translate "Rejouer ce niveau" %}{% else %}{% translate "Nouvelle manche" %}{% endif %}</button>
+      </form>
+      {% endif %}
       <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
     </div>
+    {% if manque %}<p class="resultat-manque">{{ manque }}</p>{% endif %}
     {% if intervenir %}
     <form method="post" action="{% url 'intervenir' manche.pk %}" class="intervenir">{% csrf_token %}
       <fieldset>

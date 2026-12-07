@@ -1030,8 +1030,8 @@ msgid "Trouvez la panne avant qu'elle coûte le stock."
 msgstr "Find the fault before it costs the stock."
 
 #: enquetes/templates/enquetes/carte.html:8
-msgid "Chaque niveau est une armoire à capillaire en R404A. Ouvrez des indices, ils coûtent des points, puis nommez le défaut et l'action."
-msgstr "Every level is an R404A capillary-tube cabinet. Open clues, they cost points, then name the fault and the action."
+msgid "Chaque niveau est une armoire à capillaire en R404A. Mesurez, touchez et regardez comme sur le terrain, puis nommez le défaut et l'action."
+msgstr "Every level is an R404A capillary-tube cabinet. Measure, touch and look as in the field, then name the fault and the action."
 
 #: enquetes/templates/enquetes/carte.html:10
 #, python-format
@@ -1534,8 +1534,8 @@ msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 star
 # | "l'armoire saine."
 #: templates/base.html:53
 #, python-format
-msgid "<strong>Enquêtez.</strong> Chaque indice coûte des points : mesures %(mesure)s, toucher %(toucher)s, regarder %(visuel)s, courbes %(courbe)s. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
-msgstr "<strong>Investigate.</strong> Every clue costs points: readings %(mesure)s, touch %(toucher)s, look %(visuel)s, trends %(courbe)s. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
+msgid "<strong>Enquêtez.</strong> De N0 à N10, la tournée est gratuite : mesurez, touchez, regardez, rien ne coûte de points. Dans les paires et l'examen, chaque indice coûte des points : mesures %(mesure)s, toucher %(toucher)s, regarder %(visuel)s, courbes %(courbe)s. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
+msgstr "<strong>Investigate.</strong> From N0 to N10 the round is free: measure, touch, look, nothing costs points. In the pairs and the exam, every clue costs points: readings %(mesure)s, touch %(toucher)s, look %(visuel)s, trends %(courbe)s. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
 
 #: templates/base.html:54
 msgid "<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée."
@@ -1655,3 +1655,22 @@ msgstr "bubble"
 
 msgid "Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une à une."
 msgstr "Preview of the level map: the basics, then ten faults to unlock one by one."
+
+#, python-format
+msgid "Continuer : %(code)s · %(titre)s"
+msgstr "Continue: %(code)s · %(titre)s"
+
+msgid "Rejouer ce niveau"
+msgstr "Replay this level"
+
+#, python-format
+msgid "Encore %(n)s étoile pour ouvrir %(code)s."
+msgid_plural "Encore %(n)s étoiles pour ouvrir %(code)s."
+msgstr[0] "%(n)s more star to unlock %(code)s."
+msgstr[1] "%(n)s more stars to unlock %(code)s."
+
+msgid "Rappelez-vous chaque notion avant de l'ouvrir : c'est ce qui la fait tenir."
+msgstr "Recall each idea before opening it: that is what makes it stick."
+
+msgid "Vrai ou faux ? Voir la réponse"
+msgstr "True or false? See the answer"

@@ -10,7 +10,8 @@
   <section class="fiche-bloc"><h3>{% translate "Comment trancher" %}</h3><p>{{ fiche.trancher }}</p></section>
   <section class="fiche-bloc"><h3>{% translate "Le dépannage" %}</h3><ol>{% for a in fiche.actions %}<li>{{ a }}</li>{% endfor %}</ol></section>
   {% if fiche.notions %}<section class="fiche-bloc fiche-notions"><h3>{% translate "Les notions à retenir" %}</h3>
-    {% for n in fiche.notions %}<h4>{{ n.titre }}</h4><p>{{ n.texte }}</p>{% endfor %}
+    <p class="champ-aide">{% translate "Rappelez-vous chaque notion avant de l'ouvrir : c'est ce qui la fait tenir." %}</p>
+    {% for n in fiche.notions %}<details class="notion"><summary><h4>{{ n.titre }}</h4></summary><p>{{ n.texte }}</p></details>{% endfor %}
   </section>{% endif %}
-  <section class="fiche-bloc fiche-idee"><h3>{% translate "Idée reçue" %}</h3><p class="idee-affirmation">{{ fiche.idee }}</p><p>{{ fiche.correction }}</p></section>
+  <section class="fiche-bloc fiche-idee"><h3>{% translate "Idée reçue" %}</h3><p class="idee-affirmation">{{ fiche.idee }}</p><details class="notion"><summary>{% translate "Vrai ou faux ? Voir la réponse" %}</summary><p>{{ fiche.correction }}</p></details></section>
 </article>
