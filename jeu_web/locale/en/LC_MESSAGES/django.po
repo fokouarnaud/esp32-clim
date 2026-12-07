@@ -1652,3 +1652,6 @@ msgstr "dew"
 
 msgid "bulle"
 msgstr "bubble"
+
+msgid "Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une à une."
+msgstr "Preview of the level map: the basics, then ten faults to unlock one by one."

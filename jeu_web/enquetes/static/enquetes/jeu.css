@@ -61,13 +61,13 @@ button, select { font: inherit; color: inherit; }
   height: 64px; padding: 0 clamp(16px, 4vw, 40px);
   border-bottom: 1px solid var(--anatomy-faint);
 }
-.marque { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.marque { display: flex; align-items: center; gap: 10px; min-width: 44px; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer; }
 .marque-logo {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
   background: var(--accent); color: var(--accent-texte); font-weight: 750; font-size: 15px;
 }
 .marque-nom { color: var(--anatomy-strong); font-weight: 620; white-space: nowrap; }
-.entete-progres { font-size: 0.9rem; color: var(--sourdine); white-space: nowrap; }
+.entete-progres { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; color: var(--sourdine); white-space: nowrap; }
 .principal { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(16px, 3vw, 32px) clamp(16px, 4vw, 40px) 48px; }
 .principal:focus { outline: none; }
 .bandeau-validation {
@@ -111,9 +111,28 @@ select, .champ-nombre {
 .accueil-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .carte-intro .accueil-actions .bouton { margin-top: 0; }
 .accueil-note { font-size: 0.95rem !important; color: var(--sourdine); }
-.catalogue-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-.jeu-fiche { display: grid; gap: 10px; align-content: start; height: 100%; padding: 18px 20px; border-radius: var(--rayon);
-  background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); box-shadow: var(--anatomy-lift); }
+.catalogue-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.catalogue-liste > li { container-type: inline-size; }
+.jeu-fiche { position: relative; display: grid; gap: 0; align-content: start; height: 100%; overflow: hidden; border-radius: var(--rayon);
+  background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); box-shadow: var(--anatomy-lift);
+  transition: border-color .2s ease, transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease; }
+.jeu-apercu { display: block; border-bottom: 1px solid var(--anatomy-faint); background: var(--anatomy-page); }
+.jeu-apercu img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: left top; } /* carte étroite : recadré, tuiles lisibles */
+.jeu-texte { display: grid; gap: 10px; align-content: start; padding: 18px 20px 20px; }
+@container (min-width: 720px) {
+  .jeu-fiche { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; }
+  .jeu-apercu { border-bottom: 0; border-right: 1px solid var(--anatomy-faint); }
+  .jeu-apercu img { height: 100%; aspect-ratio: auto; min-height: 240px; }
+  .jeu-texte { align-content: center; padding: 28px 32px; }
+}
+/* toute la carte mène au jeu : le lien principal s'étend sur la carte (un seul arrêt clavier) */
+.jeu-lien::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.jeu-apercu { pointer-events: none; }
+.jeu-fiche:focus-within { box-shadow: 0 0 0 3px var(--accent-doux), var(--anatomy-lift); border-color: var(--accent); }
+.jeu-fiche:active { transform: scale(.995); }
+.jeu-fiche .jeu-lien, .jeu-fiche .jeu-lien:hover, .jeu-fiche .jeu-lien:active { filter: none; transform: none; } /* aucun effet au survol ; garde ::after rattaché à la carte */
+.jeu-fiche .jeu-lien:focus-visible { outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .jeu-fiche, .jeu-fiche:active { transition: none; transform: none; } }
 .jeu-fiche h3 { margin: 0; font-size: 1.15rem; }
 .jeu-fiche p { margin: 0; }
 .jeu-faits { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -169,7 +188,7 @@ a.entete-progres:hover { text-decoration: underline; }
 .panneau { display: grid; gap: 16px; min-width: 0; }
 .onglet-contenu button, .tournee .champ-label, .mise-en-service-table th { overflow-wrap: anywhere; hyphens: auto; }
 .onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: var(--rayon); background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); }
-.onglet { min-height: 40px; border: 0; border-radius: var(--rayon-ctrl); background: transparent; color: var(--anatomy-text); font-weight: 560; cursor: pointer; font-size: 0.92rem; }
+.onglet { min-height: 44px; border: 0; border-radius: var(--rayon-ctrl); background: transparent; color: var(--anatomy-text); font-weight: 560; cursor: pointer; font-size: 0.92rem; }
 .onglet[aria-selected="true"] { background: var(--anatomy-page); color: var(--anatomy-strong); box-shadow: inset 0 0 0 1px var(--anatomy-lo); }
 .onglet-cout { display: block; font: 500 0.72rem var(--mono); color: var(--sourdine); }
 .onglet-contenu { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -297,12 +316,13 @@ svg[data-front-visible] .jeu-serpentin-givre { stroke-opacity: 0; } /* le givre 
 
 /* En-tête : progression + aide */
 .entete-droite { display: flex; align-items: center; gap: 12px; }
-.bouton-aide { min-height: 40px; padding: 0 14px; }
+.bouton-aide { min-height: 44px; padding: 0 14px; }
 .entete-progres { margin-left: auto; } /* étoiles du compte, collées aux boutons à droite */
 /* téléphone, élève connecté : 1re ligne logo + étoiles, 2e ligne langue, déconnexion, aide */
 @media (max-width: 420px) {
-  .entete:has(.entete-progres) { flex-wrap: wrap; height: auto; padding-block: 10px; row-gap: 8px; }
-  .entete:has(.entete-progres) .entete-droite { flex-basis: 100%; justify-content: flex-end; }
+  .entete { flex-wrap: wrap; height: auto; min-height: 64px; padding-block: 10px; row-gap: 8px; }
+  .entete-droite { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; row-gap: 8px; }
+  .entete:has(.entete-progres) .entete-droite { flex-basis: 100%; }
 }
 
 /* Aide « comment jouer » */
@@ -368,7 +388,7 @@ svg[data-sonde-debranchee="P_BP"] [data-sonde][data-etat="debranchee"] { display
 
 /* Sélecteur de langue FR/EN (état indiqué par aria-pressed : fond + gras, pas la couleur seule) */
 .langues { display: inline-flex; border: 1px solid var(--anatomy-lo); border-radius: 999px; padding: 2px; gap: 2px; }
-.langue { min-width: 44px; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--sourdine); font: inherit; font-size: 0.8rem; font-weight: 600; letter-spacing: .04em; cursor: pointer; }
+.langue { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--sourdine); font: inherit; font-size: 0.8rem; font-weight: 600; letter-spacing: .04em; cursor: pointer; }
 .langue[aria-pressed="true"] { background: var(--anatomy-strong); color: var(--anatomy-page); font-weight: 750; }
 .langue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 420px) { .marque-nom { display: none; } .entete-droite { gap: 8px; } }
@@ -405,7 +425,7 @@ form.langues, form.compte { margin: 0; }
 .formulaire { display: grid; gap: 18px; padding: 22px; background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); border-radius: var(--rayon); }
 .champ { display: grid; gap: 6px; }
 .champ-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.champ-lien { font-size: 0.85rem; }
+.champ-lien { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; }
 .formulaire input:not([type="hidden"]):not([type="checkbox"]) {
   box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; color: var(--anatomy-strong);
   background: var(--anatomy-page); border: 1px solid var(--anatomy-lo); border-radius: var(--rayon-ctrl);
@@ -425,7 +445,7 @@ form.langues, form.compte { margin: 0; }
 /* mot de passe : bouton Afficher dans le champ */
 .mdp { position: relative; }
 .mdp input { padding-right: 96px !important; }
-.mdp-voir { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 40px; padding: 0 12px;
+.mdp-voir { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 44px; padding: 0 12px;
   font: 600 0.82rem inherit; color: var(--accent); background: none; border: 0; border-radius: var(--rayon-ctrl); cursor: pointer; }
 .mdp-voir:focus-visible { outline: 2px solid var(--accent); }
 .bouton-large { width: 100%; min-height: 48px; }
@@ -602,3 +622,5 @@ form.langues, form.compte { margin: 0; }
 .instr-touche { fill: var(--anatomy-shade-1); stroke: var(--anatomy-lo); stroke-width: .8; }
 .instr-douille { fill: var(--anatomy-shade-0); stroke: var(--anatomy-hi); stroke-width: 1.4; }
 .instr-douille-rouge { stroke: var(--anatomy-red); }
+/* 360 px : conteneurs rétrécissables */
+.principal, .enquete-corps, .panneau, .panneau-indices, .journal, .journal-liste li, .intervention-corps > *, .scene { min-width: 0; }

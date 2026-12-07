@@ -167,3 +167,11 @@ def test_nouveau_mot_de_passe_aide_courte(client):
     lien = re.search(r"https?://\S+/compte/mot-de-passe/\S+/\S+/", mail.outbox[-1].body).group(0)
     html = client.get(lien, follow=True).content.decode()
     assert "<ul>" not in html and "8 caractères minimum" in html and 'class="mdp' not in html.split("<main", 1)[0]
+
+
+def test_le_champ_piege_n_est_pas_atteignable_au_clavier(client, db):
+    """Masqué et aria-hidden : il ne doit pas non plus recevoir le focus (Tab) ni être rempli par le navigateur."""
+    import re as _re
+    html = client.get("/compte/inscription/").content.decode()
+    champ = _re.search(r'<input[^>]*name="site_web"[^>]*>', html).group(0)
+    assert 'tabindex="-1"' in champ and 'autocomplete="off"' in champ

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n version %}
 {% block contenu %}
 <section class="carte accueil" aria-labelledby="titre-accueil">
   {% include "enquetes/_decor.html" %}
@@ -30,10 +30,16 @@
       {% for j in jeux %}
       <li>
         <article class="jeu-fiche" data-jeu="{{ j.cle }}" aria-labelledby="jeu-{{ j.cle }}">
+          <picture class="jeu-apercu">
+            <source media="(prefers-color-scheme: dark)" srcset="{% static_v j.apercu_sombre %}">
+            <img src="{% static_v j.apercu_clair %}" width="1040" height="520" loading="lazy" decoding="async" alt="{{ j.apercu_alt }}">
+          </picture>
+          <div class="jeu-texte">
           <h3 id="jeu-{{ j.cle }}">{{ j.titre }}</h3>
           <p>{{ j.resume }}</p>
           <ul class="jeu-faits">{% for f in j.faits %}<li>{{ f }}</li>{% endfor %}</ul>
-          <a class="bouton bouton-principal" href="{{ j.url }}">{% if user.is_authenticated %}{% translate "Jouer" %}{% else %}{% translate "Se connecter pour jouer" %}{% endif %}</a>
+          <a class="bouton bouton-principal jeu-lien" href="{{ j.url }}">{% if user.is_authenticated %}{% translate "Jouer" %}{% else %}{% translate "Se connecter pour jouer" %}{% endif %}</a>
+          </div>
         </article>
       </li>
       {% endfor %}
