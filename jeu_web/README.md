@@ -123,6 +123,33 @@ Mesures avant / après (Playwright, élève neuf, N0, 360 px) :
 « Moins fatigant » et « donne envie de continuer » restent des **hypothèses de conception** : seules ces mesures sont
 établies. À confirmer avec l'essai élèves du Ch5 (US-H3.10, PRD-8.7 point 7) : temps par manche, abandons, retours.
 
+Suite de la revue, paires et examen (G30, même jour) :
+
+| Constat | Correction |
+|---------|------------|
+| Onglets Mesures → Toucher → Regarder et courbes temporelles, loin du geste du technicien | Ordre du terrain **Regarder → Toucher → Mesures**, onglet Regarder ouvert d'abord, relevé « À l'œil » avant « Au toucher » ; courbes retirées (aucun enregistreur dans la trousse) |
+| Paire « F1 ou F6 ? » : liste déroulante de 11 défauts | Deux boutons, les deux défauts annoncés |
+| 2 étoiles sans dire pourquoi | « Pour 3 étoiles, gardez au moins 85 % des points : ouvrez d'abord l'indice qui tranche » (ou le temps) |
+| Bilan d'examen sans suite que « Retour à la carte » | Liste « À revoir » : chaque panne ratée, la réponse donnée et « Rejouer Nk » |
+
+Balayage de tous les niveaux (Playwright, élève neuf, 360 × 740 et 1366 × 768) : N0, N1, N2–N10, P1–P5 et EX
+joués ou ouverts. Partout : aucun débordement horizontal, 0 cible sous 44 px, onglets Regarder → Toucher → Mesures,
+plus aucune courbe ; paires en deux boutons. Le balayage a trouvé un défaut que la revue venait d'introduire : en
+plaçant « À l'œil » avant « Au toucher », le bloc du toucher s'était retrouvé dans la boucle du regard et se répétait
+trois fois (test de non-régression `test_chaque_organe_du_releve_n_apparait_qu_une_fois`). La comparaison à la mise en
+service passe aussi en boutons, d'un appui.
+
+| Hauteur de la manche à 360 px | Avant la correction | Après |
+|-------------------------------|---------------------|-------|
+| Tournées N2–N10 | 5 144 – 6 222 px | 4 160 – 4 840 px |
+| Paires P2–P5 | ≈ 1 650 px | ≈ 1 650 px |
+
+**Ce que cette revue ne prouve pas** : que le jeu soit « parfait », qu'il donne envie de continuer ou qu'il améliore
+la rétention. Les mesures portent sur l'interface (appuis, hauteur, cibles, débordement), pas sur l'apprentissage.
+Il faut l'essai élèves du Ch5 (≥ 5 élèves, examen avant / après, PRD-8.7 point 7). Les libellés du catalogue restent
+sans accents (« Evaporateur givre ou encrasse ») : ils viennent du firmware, qui fait foi ; les corriger demande une
+décision (accents dans `modele.cpp`, ou table d'affichage contrôlée par empreinte comme `catalogue_en.json`).
+
 Déjà en place et conservé : figure animée de l'armoire (flux, givre, teintes) révélée en fin de manche, instruments
 dessinés (US-H3.13), correction pas à pas des calculs, « Le cycle de cette manche », étoiles et carte de progression.
 Captures : `docs/preuves/US-H3/ux_*.png`.

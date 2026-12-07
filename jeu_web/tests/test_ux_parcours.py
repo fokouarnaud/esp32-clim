@@ -64,7 +64,7 @@ def test_la_carte_ne_dit_plus_que_les_indices_coutent_en_tournee(client):
     tete = re.search(r'<div class="carte-intro">.*?</div>', html, re.S).group(0)
     assert "coûtent des points" not in tete
     aide = _aide(html)
-    assert "rien ne coûte" in aide and "paires et l'examen" in aide
+    assert "la tournée est gratuite" in aide and "paires et l'examen" in aide
 
 
 def test_le_releve_de_tournee_se_remplit_d_un_seul_appui(client):

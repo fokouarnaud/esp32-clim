@@ -21,11 +21,10 @@ from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRA
 from .logique.notation import Indice, noter_manche, ouvrir_indice
 from .logique.progression import niveau_debloque
 from .models import Examen, IndiceOuvert, Intervention, Manche
-from .textes import COURBES
 
-CIBLES = {"mesure": GRANDEURS, "courbe": COURBES, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
-# atelier N0 (G23) : l'onglet Mesures donne les relevés bruts, pas de courbes
-CIBLES_ATELIER = {"mesure": RELEVES_PANNE, "toucher": ORGANES_TERRAIN, "visuel": ORGANES_TERRAIN}
+CIBLES = {"visuel": ORGANES_TERRAIN, "toucher": ORGANES_TERRAIN, "mesure": GRANDEURS}
+# tournée (G23) : l'onglet Mesures donne les relevés bruts
+CIBLES_ATELIER = {"visuel": ORGANES_TERRAIN, "toucher": ORGANES_TERRAIN, "mesure": RELEVES_PANNE}
 
 
 def _manche(request, pk) -> Manche:
@@ -70,7 +69,7 @@ def manche(request, pk):
     m = _manche(request, pk)
     if m.fin is not None:
         return redirect("resultat", m.pk)
-    onglet = request.GET.get("onglet", "mesure")
+    onglet = request.GET.get("onglet", "visuel")
     return render(request, "enquetes/enquete.html", presentation.enquete(request, services.enquete(m), onglet))
 
 

@@ -52,7 +52,7 @@ def sensation(organe: str, teinte: str):
 
 
 TEINTE_COURT = {"chaud": gettext_lazy("chaud"), "tiede": gettext_lazy("tiède"), "froid": gettext_lazy("froid"), "glace": gettext_lazy("glacé, givré")}
-FAMILLES = {"mesure": gettext_lazy("Mesures"), "toucher": gettext_lazy("Toucher"), "visuel": gettext_lazy("Regarder"), "courbe": gettext_lazy("Courbes")}
+FAMILLES = {"visuel": gettext_lazy("Regarder"), "toucher": gettext_lazy("Toucher"), "mesure": gettext_lazy("Mesures")}
 PHASES = {"vapeur-chaude": gettext_lazy("Vapeur chaude (refoulement)"), "liquide": gettext_lazy("Liquide (condenseur, filtre)"),
           "detente": gettext_lazy("Détente (capillaire)"), "evaporation": gettext_lazy("Ébullition (évaporateur)"),
           "liquide-evap": gettext_lazy("Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a de liquide)"),
@@ -75,7 +75,6 @@ INFO_GRANDEUR = {
     "DT_REF": InfoGrandeur("°C", 1), "I_CMP": InfoGrandeur("A", 2), "I_VEV": InfoGrandeur("A", 2),
     "T_AMB": InfoGrandeur("°C", 1), "U_SEC": InfoGrandeur("V", 0),
 }
-COURBES = ("BP", "HP", "SH", "SC", "T_AMB", "I_CMP")
 
 
 def langue() -> str:

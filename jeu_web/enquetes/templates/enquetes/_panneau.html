@@ -24,13 +24,6 @@
           <span class="journal-quoi">{{ j.quoi }}<span class="tendance" data-t="{{ j.tendance }}" title="{{ j.tendance_long }}">{{ j.fleche }} {{ j.tendance_court }}</span></span>
           <span class="journal-valeur">{{ j.valeur }}</span>
           {% if j.note %}<span class="journal-note">{{ j.note }}</span>{% endif %}
-        {% elif j.famille == "courbe" %}
-          <span class="journal-quoi">{{ j.quoi }}</span><span class="journal-valeur" translate="no">10 min</span>
-          <svg class="courbe" viewBox="0 0 {{ j.courbe.largeur }} {{ j.courbe.hauteur }}" preserveAspectRatio="none" role="img" aria-label="{{ j.courbe.aria }}">
-            <rect class="bande" x="0" width="{{ j.courbe.largeur }}" y="{{ j.courbe.bande_y }}" height="{{ j.courbe.bande_h }}"/>
-            <path class="trace" d="{{ j.courbe.d }}"/>
-            {% if j.courbe.point_y %}<circle class="instant" cx="{{ j.courbe.largeur|add:-3 }}" cy="{{ j.courbe.point_y }}" r="3"/>{% endif %}
-          </svg>
         {% elif j.famille == "releve" %}
           <span class="journal-quoi">{{ j.quoi }} <span class="releve-code" translate="no">{{ j.code }}</span></span>
           <span class="journal-valeur{% if j.code == "CFDDF" %} journal-valeur-texte{% endif %}">{{ j.valeur }}</span>
@@ -45,7 +38,7 @@
       {% endfor %}
     </ol>
     {% else %}
-    <p class="journal-vide">{% translate "Aucun indice pour l'instant. Commencez par une mesure ou un toucher." %}</p>
+    <p class="journal-vide">{% translate "Aucun indice pour l'instant. Commencez par regarder l'armoire, puis touchez les tubes." %}</p>
     {% endif %}
   </section>
 </div>
