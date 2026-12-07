@@ -1,0 +1,44 @@
+% Rapport : état de l'art, limites et feuille de route du jeu de dépannage (US-H3).
+% Source LaTeX du rapport : ce fichier (mise en page) et corps.tex (contenu).
+% corps.tex a été produit une fois par Pandoc depuis ETAT_DE_L_ART.md, puis il est édité ici directement.
+% Compilation : latexmk -xelatex etat_de_l_art.tex   (lualatex indisponible sur ce poste MiKTeX)
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Segoe UI}
+\setmonofont{Consolas}[Scale=0.92]
+\newfontfamily\symboles{Segoe UI Symbol}
+\usepackage[french]{babel}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{0F6B4F}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Jeu de dépannage CF-DDF (US-H3)}
+\rhead{\small État de l'art et feuille de route}
+\cfoot{\small\thepage}
+\setlength{\headheight}{14pt}
+\usepackage{enumitem}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\real}[1]{#1}
+\newcounter{none}
+\setcounter{secnumdepth}{0}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent}
+\title{\color{accent}\bfseries État de l'art, limites et feuille de route\\
+  du jeu de dépannage « armoire à capillaire » (US-H3)}
+\author{Projet CF-DDF -- CFP La Vocation, Froid et climatisation}
+\date{7 décembre 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\bigskip
+\input{corps}
+\end{document}
