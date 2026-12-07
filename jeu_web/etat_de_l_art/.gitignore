@@ -1,0 +1,10 @@
+# Fichiers de compilation LaTeX (le PDF final reste versionné)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+build.txt

@@ -68,6 +68,10 @@ page anglaise contient une phrase française.
 
 ## Inspirations de FrigoBase (Kotza)
 
+> Test des démos Kotza (FrigoBase, FrigoDep ; FrigoDiag et FrigoLec non lançables), état de l'art, limites du jeu et propositions (base des prochains GOALS / PRD) :
+> [`etat_de_l_art/etat_de_l_art.pdf`](etat_de_l_art/etat_de_l_art.pdf), source LaTeX [`etat_de_l_art/`](etat_de_l_art/)
+> (`latexmk -xelatex etat_de_l_art.tex`, 07/12/2026). Inclut FrigoDep, FrigoDiag et FrigoLec, et le choix moteur de jeu / Django.
+
 FrigoBase 4.6 est un didacticiel de dépannage frigorifique. Sa **démo** est installée en local, hors dépôt
 (`Downloads/frigobase_kotza/`). Règle G27 / NJ8 : on reprend des **fonctionnalités**, jamais un contenu (texte,
 image, son, écran, exercice, scénario). Les fichiers de la démo sont chiffrés et ne sont **pas décodés** : chaque

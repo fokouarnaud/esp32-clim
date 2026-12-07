@@ -1,0 +1,882 @@
+Rapport du 07/12/2026, complété le même jour par les autres démos Kotza
+(section 2 bis). Il sert de base aux prochains \textbf{GOALS} et au
+\textbf{PRD-8} d\textquotesingle{}\texttt{AGENTS.md} : chaque
+proposition de la section 6 porte un identifiant (\texttt{P-xx}), une
+priorité et la règle du projet qu\textquotesingle elle touche. Rien de
+ce rapport n\textquotesingle est encore décidé : les choix à trancher
+sont listés en section 8.
+
+\subsection{1. Méthode}\label{muxe9thode}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1747}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4336}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3917}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ce qui a été fait
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Limite
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Autres démos Kotza} (FrigoDep / RefRepair 4.5, FrigoDiag /
+RefriDiag 3.5, FrigoLec) & Téléchargées le 07/12/2026 depuis
+\href{http://tifi2006.free.fr/logiciels.html}{tifi2006.free.fr/logiciels.html},
+analysées par Windows Defender (aucune menace), extraites sans lancer
+d\textquotesingle installateur (\texttt{Downloads/kotza\_*}, hors
+dépôt). RefRepair joué ≈ 20 questions. & FrigoDiag se bloque après
+l\textquotesingle identification sous Windows 10 (ni le son, ni un
+fichier manquant, ni le mode XP n\textquotesingle en sont la cause) ;
+FrigoLec est \textbf{corrompu sur le site depuis 2006} (CRC faux sur
+\texttt{frlec.exe} et \texttt{FRLEC.INI}, même empreinte après un second
+téléchargement). Ces deux-là sont décrits par leurs noms de fichiers et
+par le manuel public, en hypothèses. \\
+\textbf{FrigoBase 4.6 (Kotza), démo} & Seule application Kotza présente
+sur le poste (installateur \texttt{Downloads/frigobase}, copie extraite
+\texttt{Downloads/frigobase\_kotza}, hors dépôt). Lancée le 07/12/2026
+depuis un lecteur virtuel (\texttt{subst\ K:}, car elle cherche
+\texttt{?:\textbackslash{}Program\ Files\textbackslash{}Kotza\ Demo}),
+jouée de bout en bout avec l\textquotesingle utilisateur de
+démonstration, menus \emph{Configurer} et \emph{Aide} ouverts. 110
+captures d\textquotesingle écran, conservées \textbf{hors dépôt}. & Démo
+: ≈ 10 questions sur « plus de 400 » annoncées, une seule langue, gaz «
+Auto » seulement. L\textquotesingle aide est un fichier WinHelp
+(\texttt{.HLP}) que Windows 10 n\textquotesingle ouvre plus. Les sons
+n\textquotesingle ont pas été écoutés. Aucun fichier n\textquotesingle a
+été décodé (G27, NJ8). \\
+\textbf{Jeu web CF-DDF} & Parcours complet N0--N10, P1--P5, EX, à 360 et
+1366 px (Playwright, 07/12/2026) ; voir le README, sections « Revue UX
+». & Aucun essai avec des élèves à ce jour. \\
+\textbf{Autres outils} & Recherche web : simulateurs de formation,
+applis de terrain, logiciels francophones. & Fonctions lues dans la
+documentation publique, pas testées. \\
+\end{longtable}
+}
+
+\subsection{2. FrigoBase observé à
+l\textquotesingle écran}\label{frigobase-observuxe9-uxe0-luxe9cran}
+
+FrigoBase se présente comme un didacticiel « pour maîtriser le
+fonctionnement, le montage et les dépannages de la petite clim ». Ce qui
+suit décrit ce que la démo \textbf{montre}, pas son contenu, qui
+n\textquotesingle est pas repris.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0868}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2238}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6894}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonction observée
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Détail
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+K1 & \textbf{Identification} & Arborescence \emph{groupe → utilisateur},
+confirmation « Êtes-vous bien l\textquotesingle utilisateur \ldots{} ?
+». Pas de mot de passe dans la démo. \\
+K2 & \textbf{Écran unique} & Fenêtre fixe (≈ 790 × 590 px). À gauche,
+une \textbf{scène} : photo de local (bureau, restaurant, chambre) côté
+intérieur, ville ou campagne côté extérieur, avec
+l\textquotesingle appareil en coupe dessiné dessus. À droite, la
+consigne et les réponses. En bas, une barre d\textquotesingle état :
+groupe, utilisateur, « ÉTAPE 01/3 », « Eff. : 1800 pts (74,9 \%) ». \\
+K3 & \textbf{Questions courtes à choix} & 2 à 5 réponses numérotées,
+cliquables ; formes variées : « la main clignotante désigne\ldots{} », «
+quelle serait la seule panne \textbf{impossible} ? », « les 3
+propositions sont fausses ». \\
+K4 & \textbf{Retour immédiat} & Bandeau vert « Bravo ! vous avez gagné
+200 points » ou rouge « Hélas, la réponse 2 est mauvaise » ; la réponse
+choisie passe en rouge ; un encadré explique en 2 à 4 lignes et renvoie
+au \textbf{manuel papier} (« Explications : manuel page 274 »). \\
+K5 & \textbf{Points en série} & 100, 200 puis 300 points pour des bonnes
+réponses consécutives ; une erreur remet la série à zéro.
+L\textquotesingle{}\textbf{efficacité} (points obtenus / maximum
+possible) s\textquotesingle affiche en permanence. \\
+K6 & \textbf{Difficulté adaptative} & Annoncée (« quand vous répondez
+bien, la question suivante sera plus difficile, et réciproquement ») et
+visible : après une erreur, l\textquotesingle étape recule (01/3 → 01/2)
+et la question suivante est plus simple. \\
+K7 & \textbf{Désignation sur la scène} & Une main clignotante montre
+l\textquotesingle organe ; un tube s\textquotesingle anime en rayures ;
+des \textbf{loupes} grossissent les raccords et les vannes. \\
+K8 & \textbf{Gestes du technicien mis en scène} & Des mains tiennent un
+ruban devant les échangeurs pour montrer le \textbf{sens de
+l\textquotesingle air} ; des mains tiennent des \textbf{thermomètres}
+aux points de mesure (air soufflé, air repris, ligne liquide,
+aspiration, extérieur, local). Les valeurs \textbf{fluctuent} légèrement
+d\textquotesingle un instant à l\textquotesingle autre, comme sur un
+vrai appareil. \\
+K9 & \textbf{Instruments} & Manifold numérique (bar et Tsat en °C),
+pompe à vide raccordée, \textbf{réglette P/T} du fluide (pression,
+rosée, bulle, glissement du R407C), plaque signalétique (puissance,
+tension, intensité, charge de fluide en g), \textbf{télécommande} et
+panneau de commande simulés. \\
+K10 & \textbf{Tableau des 4 symptômes} & HP, BP, surchauffe,
+sous-refroidissement, chacun avec une \textbf{flèche colorée} ({\symboles ↗} {\symboles ↘} →) ;
+la question demande la panne qui correspond « le mieux à ces 4 symptômes
+». \\
+K11 & \textbf{Règles de terrain} & Les explications donnent des ordres
+de grandeur : condensation 15--20 °C au-dessus de l\textquotesingle air
+extérieur, évaporation 15--20 °C au-dessous de l\textquotesingle air du
+local, surchauffe normale 4--10 °C, surchauffe d\textquotesingle un
+fluide à glissement prise par rapport à la rosée. \\
+K12 & \textbf{Progression par appareils} & Climatiseur \emph{window},
+puis split R410A (installation, raccordement, vide, mise sous pression,
+étanchéité), puis R407C, puis pompe à chaleur réversible. \\
+K13 & \textbf{Réglages} & Langue, gaz (« Auto »), unités (métriques /
+impériales), symboles. \\
+K14 & \textbf{Fichiers de la démo} (noms seulement) & 528 images, 31
+sons, 23 messages, aide \texttt{.HLP} FR et GB, scénarios
+\texttt{ctx/demo/S01Q..N1.CTX}, serveur réseau (\texttt{IPserv},
+\texttt{IPport} dans \texttt{Frbase.ini}). \\
+\end{longtable}
+}
+
+\textbf{Ce que FrigoBase fait mieux que notre jeu
+aujourd\textquotesingle hui} : un rythme court (une question tient sur
+un écran), un retour immédiat après \textbf{chaque} réponse, une
+difficulté qui s\textquotesingle adapte, une mise en scène des gestes
+(mains, thermomètres, ruban), des instruments variés, plusieurs
+appareils et fluides, et la \textbf{réglette P/T} liée au glissement.
+
+\textbf{Ce qu\textquotesingle il fait moins bien} : fenêtre fixe et non
+adaptable (aucun téléphone), Windows seulement, aide inutilisable sous
+Windows 10, contenu figé (≈ 400 questions écrites à la main), aucune
+donnée réelle derrière les valeurs, aucune accessibilité (couleur seule
+pour les flèches, pas de clavier visible), l\textquotesingle explication
+renvoie à un manuel papier, et un vocabulaire parfois ambigu : « filtre
+» désigne le filtre \textbf{à air} sans le dire (relevé pendant le test,
+où le testeur a compris \emph{filtre déshydrateur}).
+
+\subsection{2 bis. Les autres logiciels
+Kotza}\label{bis.-les-autres-logiciels-kotza}
+
+Kotza vendait une \textbf{gamme graduée} (manuel public des logiciels
+Kotza, FAQ) : FrigoBase « débutant » (10 étapes), FrigoDep «
+intermédiaire » (28 étapes, ≈ 430 situations de panne annoncées),
+FrigoDiag « confirmé » (46 pannes à diagnostiquer), plus FrigoLec
+(dépannage électrique) et FrigoGest (gestion par le formateur). Les
+versions anglaises s\textquotesingle appellent RefRepair, RefriDiag et
+Refrilec ; la démo de FrigoDep s\textquotesingle ouvre
+d\textquotesingle ailleurs sous le nom \textbf{REFREPAIR 4.5}, en
+anglais.
+
+\subsubsection{FrigoDep / RefRepair 4.5
+(joué)}\label{frigodep-refrepair-4.5-jouuxe9}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0904}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2388}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6708}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonction observée
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Détail
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+R1 & Même cadre que FrigoBase & Identification groupe → nom, scène à
+gauche, questions à droite, barre d\textquotesingle état ;
+l\textquotesingle indicateur s\textquotesingle appelle \textbf{« Pro. »}
+(professionnalisme) au lieu de « Eff. ». \\
+R2 & \textbf{Kit livre + logiciel} & Logiciel, manuel
+d\textquotesingle utilisation et manuel de dépannage de 626 pages ;
+chaque correction renvoie à sa page. \\
+R3 & \textbf{Montage pièce par pièce} & L\textquotesingle installation
+se construit sous les yeux : compresseur, condenseur à air, réservoir,
+ligne liquide, évaporateur, détendeur, électrovannes, pressostats ;
+chaque ajout amène une question (piège à huile sur 6 m de dénivelé,
+perte de charge d\textquotesingle une ligne liquide, voyant). \\
+R4 & \textbf{Explication à la demande} & Après chaque réponse, juste ou
+fausse, un lien « click here » ouvre une explication détaillée (WinHelp,
+inutilisable sous Windows 10 : le clic ouvre la page Microsoft
+d\textquotesingle abandon de WinHelp). \\
+R5 & \textbf{Questions pièges} & « Unfortunately you\textquotesingle ve
+fallen into the trap! » : distracteurs volontaires. \\
+R6 & \textbf{Points selon la difficulté} & 100, 150 ou 200 points selon
+la question ; « Pro. » en \% du maximum possible. \\
+R7 & \textbf{Types de questions variés} & Désigner (tube du
+compresseur), prévoir (que fait l\textquotesingle intensité si un clapet
+d\textquotesingle aspiration casse ?), calculer (I = P / U
+d\textquotesingle une bobine 24 V / 8 W), choisir un réglage (pressostat
+de ventilateur), \textbf{idée reçue} (« bulles au voyant → manque de
+fluide ? » réponse : on ne peut pas conclure), \textbf{question
+inversée} (la panne est donnée, l\textquotesingle élève complète les
+tendances marquées « ? »), \textbf{trouver les erreurs} dans un tableau
+de tendances déjà rempli, diagnostic à 6 choix. \\
+R8 & \textbf{Thermomètres le long d\textquotesingle une ligne} & Quatre
+mains tiennent quatre thermomètres sur la ligne liquide ; la chute de
+température localise la restriction (filtre déshydrateur bouché). \\
+R9 & \textbf{Réglette P/T à double échelle} & Pression relative, rosée
+(vapeur) et bulle (liquide) pour un « HCFC x » à glissement : calcul de
+surchauffe par rapport à la rosée. \\
+R10 & \textbf{Procédures} & Mise sous azote avec traceur et lampe
+haloïde (où chercher la fuite ?), tirage au vide (−0,9 bar), charge avec
+plusieurs fluides (R22, R134a, R404A, R407C, R410A). \\
+R11 & \textbf{Distracteurs serrés} & Surchauffe proposée : 1,5 / 7,1 /
+8,6 / 12,4 / 13,9 °C ; il faut vraiment lire le manifold et le
+thermomètre. \\
+R12 & Fin & « End » demande seulement « Are you sure you want to leave
+the test in progress? » ; aucun bilan observé dans la démo. \\
+\end{longtable}
+}
+
+\subsubsection{FrigoDiag / RefriDiag 3.5 (non jouable, décrit par
+sources)}\label{frigodiag-refridiag-3.5-non-jouable-duxe9crit-par-sources}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Simulateur de pannes} : l\textquotesingle élève dispose
+  d\textquotesingle une \textbf{trousse virtuelle} et choisit quelles
+  mesures faire pour trouver la panne (distributeur Coolit, cité par la
+  recherche).
+\item
+  \textbf{Temps virtuel} : chaque mesure ou contrôle ajoute un temps de
+  terrain (30 s pour une température) ; le formateur le lit dans
+  FrigoGest ; repère : un très bon dépanneur dépasse 80 \% en moins de 4
+  heures virtuelles (manuel public).
+\item
+  Noms des fichiers de scénarios (hypothèse de lecture, non vérifiée) :
+  contrôles par organe (\texttt{CONFUI*}, \texttt{FUIEVA*},
+  \texttt{DETFUI*}, \texttt{BOFUIT*} : recherche de fuite par organe ? ;
+  \texttt{QVCOND}, \texttt{QVEVA} : débit d\textquotesingle air ;
+  \texttt{IVC}, \texttt{IVE}, \texttt{IK} : intensités ; \texttt{PLAQ*}
+  : plaque signalétique ; \texttt{MANOS*} : manomètres), avec des issues
+  \texttt{OK}, \texttt{HK}, \texttt{HP}, \texttt{IN}, \texttt{KC}.
+\end{itemize}
+
+\subsubsection{FrigoLec (archive
+corrompue)}\label{frigolec-archive-corrompue}
+
+\begin{itemize}
+\tightlist
+\item
+  Annoncé comme le \textbf{dépannage électrique} d\textquotesingle un
+  climatiseur et d\textquotesingle une armoire (recherche) ; 693 images
+  \texttt{FL*}, 39 étapes de démo \texttt{DEM01xx}, icônes
+  d\textquotesingle outils (\texttt{WRITE}, \texttt{ERASE},
+  \texttt{COPY}, \texttt{TRASH}, \texttt{KEY}) : hypothèse
+  d\textquotesingle un exercice où l\textquotesingle on complète ou
+  corrige un schéma électrique.
+\end{itemize}
+
+\subsubsection{FrigoGest (non
+disponible)}\label{frigogest-non-disponible}
+
+\begin{itemize}
+\tightlist
+\item
+  Outil du formateur : groupes, noms, mots de passe, recopie de groupe,
+  consultation et \textbf{analyse des résultats} (manuel public). Clé
+  matérielle sur port parallèle, Windows 95 à XP.
+\end{itemize}
+
+\subsection{3. Autres références}\label{autres-ruxe9fuxe9rences}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2958}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3513}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3528}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Outil
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Type
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ce qu\textquotesingle on peut en retenir
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Interplay Learning, SkillMill} (prix AHR 2020) & Simulateurs 3D
+et VR, vidéos d\textquotesingle experts, tableaux de bord pour les
+responsables & Dépannage en 3D « comme sur le terrain » ; suivi de
+l\textquotesingle achèvement, des scores et des performances par
+responsable. \\
+\textbf{HVAC/R Simulations for Field Technicians} (cours en ligne de
+plusieurs universités américaines) & ≈ 200 scénarios sur 7 types
+d\textquotesingle appareils, dont la chambre froide négative & Volume de
+cas : c\textquotesingle est le nombre de scénarios qui fait la
+valeur. \\
+\textbf{Skillveri HVAC Simulator} & Réalité mixte : brasage, vide,
+charge R32, récupération du fluide, recherche de fuite & Les
+\textbf{gestes} (vide, charge, récupération) sont un produit à part
+entière. \\
+\textbf{Cengage / Delmar, simulation HVAC} & Liée à un manuel ;
+diagnostic guidé par des logigrammes & Le logigramme comme fil du
+diagnostic. \\
+\textbf{Danfoss Ref Tools} (Troubleshooter, Refrigerant Slider) & Appli
+de terrain : symptômes → causes → solutions ; P/T de plus de 80 fluides
+& Recherche \textbf{par symptôme} ; c\textquotesingle est
+l\textquotesingle outil que les élèves auront en poche. \\
+\textbf{ABC Clim, simulateur de charge} & Web : effet de la charge sur
+le cycle, tracé sur le diagramme P-h & Faire varier un paramètre et
+\textbf{voir} le cycle bouger sur le diagramme. \\
+\textbf{Didafrio 5} (F. Cabeza) & Autoformation : manuel « Les bases du
+froid » + logiciel & Référence francophone des centres de formation ;
+fonctions non documentées en ligne. \\
+\textbf{« Simulateur des pannes des installations frigorifiques »} (IIF,
+Bouzrara et al.) & Article : outil pédagogique de simulation de pannes &
+Référence académique à citer au Ch2. \\
+\textbf{Danfoss Cooling Champions} & Ressources pour apprentis et élèves
+& Contenu de cours, pas un simulateur. \\
+\end{longtable}
+}
+
+\textbf{Principes d\textquotesingle apprentissage} (à citer au Ch2) :
+récupération active (se rappeler avant de relire), répétition espacée
+(revoir une notion à intervalles croissants), entrelacement (mélanger
+les pannes au lieu de les enchaîner par type), exemples résolus avant
+les exercices, retour immédiat et explicatif, maîtrise avant passage au
+niveau suivant, difficulté ajustée au niveau de l\textquotesingle élève.
+
+\subsection{4. Où en est le jeu web
+(07/12/2026)}\label{ouxf9-en-est-le-jeu-web-07122026}
+
+Points forts, dont aucun outil ci-dessus n\textquotesingle a
+l\textquotesingle équivalent :
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Vérité physique traçable} : matrice, catalogue et constantes
+  \textbf{générés depuis le firmware} ; valeurs tirées de séries
+  simulées par le modèle R404A ; réponse attendue = diagnostic du moteur
+  DDF (US-H3.1).
+\item
+  \textbf{Tournée de terrain} N0--N10 : regarder, toucher, puis mesurer
+  (G30), appli P/T, relevé, calculs Tsat / SH / SC, comparaison à la
+  fiche de mise en service (G22--G26).
+\item
+  \textbf{Intervention} après le diagnostic, geste par geste, avec trois
+  difficultés (US-H3.11, .12) et instruments dessinés (US-H3.13).
+\item
+  \textbf{Figure isométrique} animée de l\textquotesingle armoire (flux,
+  front d\textquotesingle évaporation, givre, teintes), zoom
+  évaporateur.
+\item
+  Web, téléphone 360 px, bilingue FR/EN, accessible (pas de couleur
+  seule, clavier, animations réduites), comptes et progression en base,
+  examen avec matrice de confusion et liste « À revoir ».
+\end{itemize}
+
+\subsection{5. Limites du jeu web}\label{limites-du-jeu-web}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0839}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5116}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2628}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1417}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Limite
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comparaison
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Gravité
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+L1 & \textbf{Un seul appareil, un seul fluide} (armoire à capillaire
+R404A) ; 11 cas en tout. & FrigoBase : 4 appareils, plusieurs fluides, ≈
+400 questions ; cours en ligne : ≈ 200 scénarios. & Haute \\
+L2 & \textbf{Rythme long} : une tournée fait 4 200 à 4 800 px de haut à
+360 px et regroupe tous les relevés, les calculs et la conclusion en un
+seul formulaire ; le retour n\textquotesingle arrive
+qu\textquotesingle à la fin. & FrigoBase : une question, un retour, 10 à
+20 s. & Haute \\
+L3 & \textbf{Pas de difficulté adaptative} : la progression est linéaire
+(2 étoiles pour débloquer) ; une erreur ne propose pas de cas plus
+simple et une réussite ne propose pas de cas plus dur. & FrigoBase K6. &
+Moyenne \\
+L4 & \textbf{Pas de répétition espacée} : un niveau réussi
+n\textquotesingle est jamais reproposé ; l\textquotesingle examen est la
+seule révision. & Principes d\textquotesingle apprentissage (section 3).
+& Moyenne \\
+L5 & \textbf{Valeurs figées à l\textquotesingle instant tiré} : les
+instruments n\textquotesingle oscillent pas, rien ne bouge pendant la
+mesure. & FrigoBase K8 (fluctuations). & Basse \\
+L6 & \textbf{Ordres de grandeur de terrain absents} : les écarts usuels
+(condensation ≈ air extérieur + 15 à 20 °C, évaporation ≈ air intérieur
+− 15 à 20 °C, SH 4--10 °C) ne sont jamais enseignés comme repères. &
+FrigoBase K11. & Moyenne \\
+L7 & \textbf{Peu de types de questions} : enquête + défaut + action,
+calculs, intervention. Pas de question « quelle panne est
+\textbf{impossible} ? », pas de « désigner l\textquotesingle organe »,
+pas de questions éclair. & FrigoBase K3, K7. & Moyenne \\
+L8 & \textbf{Libellés du catalogue sans accents} (« Evaporateur givre ou
+encrasse ») : ils viennent du firmware. & Qualité perçue. & Moyenne \\
+L9 & \textbf{Pas de diagramme enthalpique} dans le jeu, alors que le
+rapport en a un (CoolProp). & ABC Clim. & Moyenne \\
+L10 & \textbf{Pas de suivi par le formateur} (US-H3.14 en attente de
+l\textquotesingle encadreur). & FrigoBase K1, Interplay. & Moyenne \\
+L11 & \textbf{Gestes de mise en service absents hors panne} : vide, mise
+sous azote, charge à la masse n\textquotesingle existent que dans
+l\textquotesingle intervention de F1/F6/F7. & FrigoBase K12, Skillveri.
+& Moyenne \\
+L12 & \textbf{Pas de recherche par symptôme} (« j\textquotesingle ai une
+BP basse, quelles pannes ? »). & Danfoss Troubleshooter. & Basse \\
+L13 & \textbf{Contenu non relu} : indices terrain et fiches « à valider
+par l\textquotesingle encadreur ». & --- & Haute (bloque US-H3 Done) \\
+L14 & \textbf{Aucune mesure d\textquotesingle apprentissage} : pas
+d\textquotesingle essai élèves, pas d\textquotesingle indicateur de
+rétention. & PRD-8.7, point 7. & Haute (bloque US-H3 Done) \\
+L15 & \textbf{Le catalogue de jeux n\textquotesingle a
+qu\textquotesingle un jeu} (\texttt{/jeux/capillaire/}). & Kotza : gamme
+débutant → intermédiaire → confirmé → électricité. & Moyenne \\
+L16 & \textbf{Points abstraits} : un indice coûte 5 ou 8 « points », qui
+ne parlent pas au terrain. & FrigoDiag : chaque mesure coûte du
+\textbf{temps virtuel} (30 s une température). & Moyenne \\
+L17 & \textbf{Un seul point de mesure par grandeur} : on ne peut pas
+suivre une ligne pour localiser une restriction (avant / après le
+filtre). & RefRepair R8. & Moyenne \\
+L18 & \textbf{Une seule forme de question en paire et examen}
+(diagnostic). Pas de question inversée ni de « trouver
+l\textquotesingle erreur ». & RefRepair R7. & Moyenne \\
+\end{longtable}
+}
+
+\subsection{6. Propositions}\label{propositions}
+
+Priorités : \textbf{M} indispensable pour rejoindre FrigoBase,
+\textbf{S} pour le dépasser, \textbf{C} confort. « Règle » cite ce que
+la proposition touche dans \texttt{AGENTS.md} ; {\symboles ⚠} = sort du périmètre
+actuel, à décider avant de coder.
+
+\subsubsection{6.1 UX : rythme, motivation,
+rétention}\label{ux-rythme-motivation-ruxe9tention}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0884}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.6118}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0766}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0766}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1466}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Proposition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Répond à
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Règle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P-01 & \textbf{Tournée en étapes} : regarder → toucher → mesurer →
+calculer → comparer → conclure, une étape par écran, avec retour
+immédiat à chaque étape (juste / à revoir, explication courte) et barre
+d\textquotesingle avancement. La note reste celle des 7 compétences
+(G24). & L2 & M & G23--G26 \\
+P-02 & \textbf{Questions éclair} (≤ 20 s, 2 à 5 choix) entre deux
+tournées : désigner l\textquotesingle organe, sens de
+l\textquotesingle air, Tsat d\textquotesingle une pression, « quelle
+panne est impossible ? ». Générées depuis le catalogue et les séries,
+jamais écrites à la main pour la matrice. & L2, L7 & M & US-H3.1, G3 \\
+P-03 & \textbf{Série et efficacité} : bonus de série (+1 étoile-bonus,
+ou multiplicateur affiché), efficacité \% sur la carte. Aucun classement
+entre élèves. & K5 & S & §3 (pas de classement) \\
+P-04 & \textbf{Difficulté adaptative} dans les paires et
+l\textquotesingle examen : après 2 erreurs, cas plus lisible (écarts
+plus nets dans la série) ; après 3 réussites, cas plus subtil (instant
+tiré près du seuil k·σ). Les attendus restent ceux du moteur. & L3 & S &
+G8, US-H3.1 \\
+P-05 & \textbf{Révision espacée} : file « À revoir
+aujourd\textquotesingle hui » sur la carte ; une panne ratée revient à
+J+1, J+3, J+7 sous forme de question éclair. Stocké en SQLite. & L4 & S
+& G19 \\
+P-06 & \textbf{Entrelacement} : après N10, un mode « tournée surprise »
+mélange les pannes déjà vues (c\textquotesingle est
+l\textquotesingle examen en continu, sans chrono). & L4 & C & --- \\
+P-07 & \textbf{Repères de terrain} affichés dans la correction et appris
+par questions éclair : air extérieur + 15--20 °C, air local − 15--20 °C,
+SH 4--10 °C, SC 4--8 °C (valeurs à sourcer et à valider pour une armoire
+négative). & L6 & M & US-H3.9 (relecture) \\
+\end{longtable}
+}
+
+\subsubsection{6.2 UI : figure, instruments, mise en
+scène}\label{ui-figure-instruments-mise-en-scuxe8ne}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0938}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5466}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0812}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0812}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1971}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Proposition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Répond à
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Règle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P-08 & \textbf{Mains et gestes sur la figure} (skill \texttt{anatomy}) :
+main qui touche l\textquotesingle organe choisi, ruban pour le sens de
+l\textquotesingle air, pince posée sur le tube ; dessin propre, jamais
+repris de FrigoBase. & K8 & S & NJ8 \\
+P-09 & \textbf{Instruments vivants} : valeur qui varie de ±1 digit
+autour de la valeur de la série (affichage seul, la note utilise la
+valeur de la série). & L5 & C & G8 (pas de bruit dans les données) \\
+P-10 & \textbf{Désigner sur la figure} : questions où
+l\textquotesingle organe clignote ; loupe sur les vannes Schrader, le
+filtre et le capillaire. & L7 & S & US-H3.4 \\
+P-11 & \textbf{Tableau des symptômes} en fin de tournée : HP, BP, SH,
+SC, I avec ↑ = ↓ \textbf{et} icône + texte (accessible), rempli par
+l\textquotesingle élève puis comparé à la matrice. & K10 & M & NJ3,
+G11 \\
+P-12 & \textbf{Diagramme enthalpique} du cycle tiré, sain contre panne,
+tracé côté serveur depuis les tables du firmware. & L9 & S & §3 (pas de
+2ᵉ modèle en JS) \\
+P-13 & \textbf{Libellés accentués} : table d\textquotesingle affichage
+avec empreinte du texte firmware (comme \texttt{catalogue\_en.json}), ou
+correction dans \texttt{modele.cpp}. & L8 & M & G3, « la matrice fait
+foi » \\
+\end{longtable}
+}
+
+\subsubsection{6.3 Fonctionnalités}\label{fonctionnalituxe9s}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1088}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5251}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1088}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0942}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1632}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Proposition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Répond à
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Règle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P-14 & \textbf{Suivi formateur} (US-H3.14) dès validation de
+l\textquotesingle encadreur. & L10 & S & US-H3.14 CA4 \\
+P-15 & \textbf{Recherche par symptôme} : « BP ↓ et SH ↑ » → pannes
+compatibles, lue dans la matrice générée, avec renvoi vers la fiche et
+le niveau. & L12 & C & G3 \\
+P-16 & \textbf{Fiches imprimables} (PDF) des 11 cas pour la classe,
+générées depuis les JSON. & US-H3.10 & C & NJ5 \\
+P-17 & \textbf{Mesure de l\textquotesingle apprentissage} : pré-test et
+post-test (examen court) enregistrés, export CSV pour le Ch5. & L14 & M
+& PRD-8.7 point 7 \\
+P-18 & \textbf{Mode hors-ligne} (application web installable, cache des
+pages déjà vues) pour les élèves sans data. & NJ1 & C & G17 (serveur) \\
+\end{longtable}
+}
+
+\subsubsection{6.3 bis Inspirées des autres logiciels
+Kotza}\label{bis-inspiruxe9es-des-autres-logiciels-kotza}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0862}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.5800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0764}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0746}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1828}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Proposition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Répond à
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Règle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P-25 & \textbf{Temps virtuel du technicien} dans les paires et
+l\textquotesingle examen : chaque geste a une durée de terrain (regarder
+15 s, toucher 20 s, raccorder le manifold 5 min, lire une pince 30 s) au
+lieu de points abstraits ; étoiles sur justesse + temps virtuel ; durées
+dans \texttt{regles\_jeu.json}, sourcées. & L16 & S & NJ (pas de valeur
+magique) \\
+P-26 & \textbf{Suivre une ligne au thermomètre} : en F6, mesurer avant
+et après le filtre / à l\textquotesingle entrée du capillaire ;
+l\textquotesingle écart localise la restriction. Valeurs issues des
+séries (T\_LIQ) et de la figure, jamais inventées. & L17 & S & G8,
+US-H3.1 \\
+P-27 & \textbf{Questions inversées et « trouver l\textquotesingle erreur
+»} générées depuis la matrice : la panne est donnée,
+l\textquotesingle élève remplit ↑ = ↓ ; ou un tableau contient 0 à 3
+erreurs à repérer. & L18 & M & G3 (généré, pas recopié) \\
+P-28 & \textbf{Idées reçues en question} : chaque « idée reçue » des
+fiches devient une question vrai / faux avant la tournée (« bulles au
+voyant → manque de fluide ? »). & L7 & S & US-H3.5 \\
+P-29 & \textbf{Explication à la demande à deux niveaux} : réponse courte
+immédiate, puis « Pourquoi ? » qui déplie la fiche (au lieu
+d\textquotesingle un renvoi au manuel). & K4, R4 & S & --- \\
+P-30 & \textbf{Gamme graduée affichée} sur l\textquotesingle accueil :
+\emph{Bases} (N0, P/T), \emph{Dépannage} (N1--N10), \emph{Diagnostic}
+(paires, examen, temps virtuel), \emph{Électricité} (P-21), \emph{Mise
+en service} (P-20). & L15 & S & G19 (catalogue) \\
+P-31 & \textbf{Montage de l\textquotesingle armoire} (jeu court) : poser
+les organes dans l\textquotesingle ordre du circuit et répondre à une
+question par organe (rôle, sens du fluide, position du filtre). & R3 & C
+& Dans le périmètre (armoire à capillaire) \\
+\end{longtable}
+}
+
+\subsubsection{6.4 Catalogue de jeux (nouveaux jeux sur
+l\textquotesingle accueil)}\label{catalogue-de-jeux-nouveaux-jeux-sur-laccueil}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0883}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2459}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.4281}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0765}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1612}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Jeu proposé
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Prio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Règle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+P-19 & \textbf{Appli P/T éclair} & Pression → Tsat (rosée / bulle),
+glissement, pour tous les fluides de \texttt{tables\_fluides.h}. & S &
+Dans le périmètre \\
+P-20 & \textbf{Mise en service de l\textquotesingle armoire} & Raccorder
+le manifold, tirer au vide, contrôler l\textquotesingle étanchéité,
+charger à la masse (plaque signalétique), tournée de contrôle. Réutilise
+US-H3.11. & S & Dans le périmètre \\
+P-21 & \textbf{Électricité du groupe} & Lire la plaque, mesurer U et I,
+relais de démarrage, protection thermique, contacteur ; F9 en
+profondeur. & S & À sourcer (\texttt{livre.pdf}) \\
+P-22 & \textbf{CF-DDF : lire le tableau de bord} & Interpréter
+l\textquotesingle écran du CF-DDF, une voie invalide, une alarme SMS ;
+lien direct avec le firmware. & S & Dans le périmètre \\
+P-23 & \textbf{Climatiseur split} (comme FrigoBase K12) & {\symboles ⚠}
+climatisation \textbf{hors périmètre du jeu} (§3) ; demande une révision
+de §3 et un modèle de séries propre. & C & {\symboles ⚠} §3 \\
+P-24 & \textbf{Chambre froide positive / détendeur thermostatique} & {\symboles ⚠}
+\textbf{hors périmètre du jeu} (§3). & C & {\symboles ⚠} §3 \\
+\end{longtable}
+}
+
+\subsection{7. Feuille de route
+proposée}\label{feuille-de-route-proposuxe9e}
+
+Toujours \textbf{après} les US \textbf{M} de \texttt{v1.0.0} (PRD-8.6).
+Les jalons JJ9 à JJ12 prolongent JJ8.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1135}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6609}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2255}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Jalon
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+US proposées
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+JJ9 & Rythme et repères : tournée en étapes (P-01), tableau des
+symptômes (P-11), repères de terrain (P-07), libellés accentués (P-13) &
+US-H3.15 à .17 \\
+JJ10 & Motivation et rétention : questions éclair (P-02), série et
+efficacité (P-03), révision espacée (P-05), mesure avant / après (P-17)
+& US-H3.18 à .20 \\
+JJ11 & Mise en scène : mains et gestes (P-08), désigner et loupes
+(P-10), diagramme enthalpique (P-12), difficulté adaptative (P-04) &
+US-H3.21 à .23 \\
+JJ12 & Catalogue : P/T éclair (P-19), mise en service (P-20), CF-DDF
+(P-22), électricité (P-21), gamme graduée (P-30) & nouvelles US « H4
+» \\
+JJ13 & Diagnostic avancé : temps virtuel (P-25), suivre une ligne
+(P-26), questions inversées et « trouver l\textquotesingle erreur »
+(P-27), idées reçues en question (P-28) & US-H3.24 à .27 \\
+\end{longtable}
+}
+
+\subsection{8. Décisions à prendre avant le
+PRD}\label{duxe9cisions-uxe0-prendre-avant-le-prd}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Périmètre} --- \emph{décidé le 07/12/2026 (G32)} : terminer
+  d\textquotesingle abord complètement le jeu actuel (armoire négative à
+  capillaire, R404A) ; ensuite, comme jeux distincts du catalogue :
+  réfrigérateur et congélateur à capillaire, détendeur thermostatique
+  (égalisation interne, externe), climatiseur split (P-23), chambre froide
+  positive (P-24), choix du fluide par catégorie (HFC, HFO, HC, CO₂).
+  \textbf{Fluidité} --- \emph{décidée le 07/12/2026} : priorité absolue
+  (US-H3.32, NJ14) ; la mise en scène cède en cas de conflit.
+\item
+  \textbf{Accents} (P-13) : corriger \texttt{modele.cpp} (le firmware
+  change, extraction à regénérer) ou table d\textquotesingle affichage ?
+\item
+  \textbf{Repères de terrain} (P-07) : valeurs pour une armoire
+  \textbf{négative} à sourcer (\texttt{livre.pdf}) et à faire valider
+  par l\textquotesingle encadreur ; celles de FrigoBase concernent la
+  climatisation.
+\item
+  \textbf{Suivi formateur} (P-14) : attend toujours la validation écrite
+  (\texttt{docs/conception/US-H3.14\_suivi\_formateur.md}).
+\item
+  \textbf{Essai élèves} (P-17) : date, classe, nombre
+  d\textquotesingle élèves (≥ 5).
+\item
+  \textbf{Moteur de jeu (Godot, Phaser\ldots) ou Django ?} Recommandation :
+  \textbf{rester avec Django + htmx}, et garder les animations en SVG côté
+  navigateur. Raisons :
+  \begin{itemize}
+  \tightlist
+  \item la vérité physique (catalogue, séries, diagnostic attendu, appli P/T)
+    est générée depuis le firmware et calculée en Python côté serveur ; un moteur
+    de jeu obligerait à la recopier dans un autre langage, ce que le périmètre
+    interdit (« deuxième modèle », « copie manuelle de la matrice ») ;
+  \item un export web Godot pèse plusieurs mégaoctets (moteur compilé en
+    WebAssembly), contre la cible de 2 Mo et de 3 s sur un Android d'entrée de
+    gamme avec une data coûteuse (NJ1, NJ2) ;
+  \item un rendu sur canvas perd l'accessibilité acquise (lecteur d'écran,
+    clavier, traduction FR/EN par Django, contraste) (NJ3, NJ6) ;
+  \item PythonAnywhere gratuit sert très bien des pages Django et des fichiers
+    statiques ; un moteur n'y apporte rien côté serveur, et les comptes, la
+    progression et l'examen restent en SQLite ;
+  \item le périmètre exclut les frameworks d'interface (§3) : adopter un moteur
+    serait une révision de périmètre à décider explicitement.
+  \end{itemize}
+  Ce qui optimise vraiment le jeu actuel : découper la tournée en étapes servies
+  par htmx (P-01), alléger les pages, mettre en cache les données générées
+  (catalogue, séries) et garder le gouverneur de cadence de la figure (G20).
+  Un moteur pourrait se justifier plus tard pour un mini-jeu de gestes très
+  physiques (brasage, montage P-31), servi comme page à part et chargé à la
+  demande ; c'est à décider au cas par cas.
+\end{enumerate}
+
+\subsection{9. Sources}\label{sources}
+
+\begin{itemize}
+\tightlist
+\item
+  FrigoBase 4.6, version de démonstration, Kotza International (testée
+  en local le 07/12/2026, hors dépôt).
+\item
+  Interplay Learning, SkillMill :
+  \href{https://www.ashrae.org/news/ahr-today/2020-ahr-expo-innovation-awards-winner-software}{prix
+  AHR Expo 2020},
+  \href{https://www.interplaylearning.com/industries/commercial-hvac/}{HVAC
+  commercial}.
+\item
+  \href{https://careertraining.georgiacenter.uga.edu/training-programs/hvacr-simulations-field-technicians}{HVAC/R
+  Simulations for Field Technicians}.
+\item
+  \href{https://www.achrnews.com/articles/123401-hvac-students-are-utilizing-simulation-software-training}{HVAC
+  students are utilizing simulation software training} (ACHR News).
+\item
+  Danfoss :
+  \href{https://www.danfoss.com/en/service-and-support/downloads/dcs/ref-tools/}{Ref
+  Tools},
+  \href{https://www.danfoss.com/en-us/service-and-support/downloads/dcs/troubleshooter/}{Troubleshooter},
+  \href{https://www.danfoss.com/fr-fr/campaigns/dcs/cooling-champions/}{Cooling
+  Champions}.
+\item
+  ABC Clim :
+  \href{https://www.abcclim.net/simulateur-charge/aide.html}{simulateur
+  de charge},
+  \href{https://www.abcclim.net/interview-didafrio-livres-logiciels.html}{entretien
+  Didafrio}.
+\item
+  Démos Kotza FrigoDep (RefRepair 4.5), FrigoDiag (RefriDiag 3.5),
+  FrigoLec :
+  \href{http://tifi2006.free.fr/logiciels.html}{tifi2006.free.fr/logiciels.html}
+  (téléchargées le 07/12/2026).
+\item
+  Manuel public des logiciels Kotza, FAQ (FrigoBase, FrigoDep,
+  FrigoDiag, FrigoGest) :
+  \href{https://archive.org/stream/manualzilla-id-6393157/6393157_djvu.txt}{archive.org}.
+\item
+  Gamme Kotza (FrigoDep, FrigoDiag, FrigoLec) :
+  \href{https://www.frigoristes.fr/viewtopic.php?topic=8427&forum=136}{frigoristes.fr},
+  \href{https://lefroidindustriel1.blogspot.com/2012/02/chaine-de-tous-les-programmes-du-kotza.html}{Le
+  froid industriel}, \href{http://www.coolit.co.za/refri/}{Coolit
+  (RefRepair, RefriDiag)}.
+\item
+  Goutier, « Le dépannage frigorifique : de
+  l\textquotesingle autoformation à l\textquotesingle habilitation »,
+  journées CIP, Université du Littoral, 2016 :
+  \href{https://cip.univ-littoral.fr/wp-content/uploads/2016/07/journ\%C3\%A9es-CIP-04072016-GOUTIER.pdf}{PDF}
+  (contenu non lu, à consulter pour le Ch2).
+\item
+  IIF :
+  \href{https://iifiir.org/fr/fridoc/simulateur-des-pannes-des-installations-frigorifiques-outil-31295}{Simulateur
+  des pannes des installations frigorifiques}.
+\end{itemize}

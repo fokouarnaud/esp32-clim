@@ -93,6 +93,32 @@ Ordre de priorité = ordre de livraison.
   - **Non retenu** : choix de fluide ou de détendeur à la FrigoBase (R407C, R410A, détendeur) : le jeu
     reste sur l'armoire à capillaire et les fluides de `tables_fluides.h`.
 
+- **Évolutions issues de l'état de l'art Kotza (G31, 07/12/2026)** : rapport
+  `jeu_web/etat_de_l_art/etat_de_l_art.pdf` (démos FrigoBase et FrigoDep jouées, FrigoDiag et FrigoLec décrits
+  par leurs sources). Toutes priorité S ou C, après les US‑H3.1 à .14 et jamais devant une US **M** de `v1.0.0` ;
+  **la fluidité est la priorité absolue** (demande de l'utilisateur, 07/12/2026) : mieux vaut des pages web
+  légères et fluides, avec une UI / UX parfaite et fidèle au terrain, qu'une mise en scène riche. En cas de
+  conflit, fluidité et réalisme de terrain passent avant tout effet visuel (US‑H3.32, NJ14) :
+  1. **Rythme court et retour immédiat** : tournée découpée en étapes (regarder, toucher, mesurer, calculer,
+     comparer, conclure), correction à chaque étape ; questions éclair générées depuis le catalogue et les séries.
+  2. **Motivation et mémorisation** : série de bonnes réponses, efficacité en %, difficulté adaptative, révision
+     espacée des pannes ratées, idées reçues posées en vrai / faux, mesure avant / après pour le Ch5.
+  3. **Terrain** : repères usuels (condensation ≈ air extérieur + 15 à 20 °C…) sourcés pour une armoire négative,
+     **temps virtuel du technicien** à la place des points abstraits, thermomètres le long de la ligne liquide,
+     tableau des symptômes à remplir, questions inversées et « trouver l'erreur ».
+  4. **Mise en scène** : mains et gestes sur la figure, désigner et loupes, instruments qui oscillent à l'affichage,
+     diagramme enthalpique sain / panne tracé côté serveur, libellés accentués.
+  5. **Catalogue de jeux gradué** : Bases, Dépannage, Diagnostic, puis nouveaux jeux P/T éclair, Mise en service,
+     Écran du CF‑DDF, Électricité du groupe, Montage de l'armoire.
+  - **Moteur de jeu (Godot…)** : non retenu ; on reste sur Django + htmx et SVG (vérité calculée en Python depuis le
+    firmware, poids et accessibilité). À reconsidérer seulement pour un mini‑jeu de gestes servi à part.
+  - **Ordre des jeux du catalogue** (G32, 07/12/2026, demande de l'utilisateur) : d'abord **terminer complètement**
+    le jeu actuel (armoire / chambre froide négative à capillaire, R404A) ; ensuite seulement, comme **jeux
+    distincts** du catalogue, chacun avec son modèle de séries et ses données : réfrigérateur et congélateur à
+    capillaire ; détendeur thermostatique à égalisation interne puis externe ; climatiseur split (P‑23) ;
+    chambre froide positive (P‑24) ; choix du fluide par catégorie (HFC, HFO, HC, CO₂…). Ces sujets restent
+    exclus du jeu actuel.
+
 **P2 — Phase 2 : IA embarquée + cloud de support (release `v2.0.0`)**
 10. Dataset **hybride** : réel étiqueté (sain + F3/F5/F8/F9/F10), simulé calibré (F1/F2/F6/F7),
     public si compatible ; validation finale sur données réelles uniquement.
@@ -208,7 +234,8 @@ SMS reçu ≤ 2 min après confirmation.
   service de la page par l'ESP32 ; hébergement en ligne autre que PythonAnywhere ; CDN ou ressource externe ; framework UI (React, Vue…) ;
   copie manuelle de la matrice ou du catalogue (toujours générés depuis le C++) ; modification de la
   matrice firmware pour coller au jeu ; niveaux « ↑↑ / ↓↓ » ; deuxième modèle R404A en JavaScript ;
-  détendeur thermostatique, froid positif ou climatisation dans le jeu ; IA dans le jeu.
+  détendeur thermostatique, froid positif ou climatisation **dans le jeu actuel** (ce seront des jeux distincts
+  du catalogue, après la fin du jeu actuel, G32) ; IA dans le jeu.
 - **FrigoBase (Kotza)** : reprendre ses textes, images, sons, écrans, exercices ou scénarios rédigés ;
   décoder ses fichiers chiffrés ; citer son nom autrement que comme référence de l'état de l'art.
 
@@ -747,6 +774,140 @@ Groupe 1──* Utilisateur (eleve) ; Groupe *──1 Utilisateur (formateur)
 5. Relecture des gestes par l'encadreur datée ; à défaut, bandeau « contenu en cours de validation ».
 6. US‑H3.14 : validation écrite de l'encadreur avant tout code, puis test d'autorisation par groupe.
 
+#### PRD‑8.9 Évolutions issues de l'état de l'art (US‑H3.15 à US‑H3.31), ajouté le 07/12/2026 (G31)
+
+**Problème et valeur.** Le jeu est juste physiquement (données du firmware) mais long et peu rythmé : une tournée
+fait 4 200 à 4 800 px à 360 px et la correction n'arrive qu'à la fin ; il n'a qu'un appareil, 11 cas, aucune
+difficulté adaptative ni révision espacée, et compte en points abstraits. FrigoBase et FrigoDep montrent un rythme
+d'une question par écran, un retour immédiat, une difficulté qui s'adapte et des gestes mis en scène.
+Indicateurs clés : **temps médian d'une manche**, **taux de retour le lendemain** (révision espacée) et **gain
+avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P‑01 à P‑31).
+
+**Personas** : ceux de PRD‑8.2.
+
+**User Stories**
+
+- **US‑H3.32 (S, priorité 1) Fluidité** — En tant qu'élève sur un Android d'entrée de gamme avec une data chère,
+  je veux des pages qui s'ouvrent vite et répondent sans attendre, afin de jouer sans me lasser.
+  - CA1 : budget par page mesuré (Playwright, profil 4G lent et processeur ralenti ×4) : premier affichage utile
+    ≤ 2,5 s, réponse à un appui ≤ 200 ms (htmx, pas de rechargement complet), aucun décalage de mise en page
+    visible (CLS < 0,1), HTML + CSS + JS d'une page ≤ 150 Ko compressés hors figure.
+  - CA2 : animations ≥ 40 images/s ou figure fixe (gouverneur G20) ; rien ne bloque la saisie pendant une animation.
+  - CA3 : test de non‑régression de la fluidité (poids des pages, nombre de requêtes) dans `pytest` ; mesures
+    Playwright archivées dans `docs/preuves/US-H3/`.
+  - CA4 : toute US de PRD‑8.9 qui dégrade ces seuils n'est pas Done ; la mise en scène (US‑H3.28) cède d'abord.
+- **US‑H3.15 (S) Tournée en étapes (P‑01)** — En tant qu'élève, je veux avancer étape par étape avec une
+  correction à chaque étape, afin de ne pas remplir une longue page avant de savoir si je me trompe.
+  - CA1 : étapes regarder → toucher → mesurer → calculer → comparer → conclure, une par écran (htmx), barre
+    d'avancement ; retour juste / à revoir + explication courte à chaque étape.
+  - CA2 : même note sur 7 compétences (G24) ; mêmes noms de champs ; aucune réponse attendue affichée avant
+    l'étape concernée.
+  - CA3 : hauteur d'une étape ≤ 2 écrans à 360 px (mesurée par Playwright).
+- **US‑H3.16 (S) Tableau des symptômes (P‑11)** — En tant qu'élève, je veux remplir HP, BP, SH, SC, I en ↑ / = / ↓
+  avant de conclure, afin de raisonner comme sur la grille de dépannage.
+  - CA : tendances attendues = codage du moteur sur la série ; chaque tendance a icône **et** texte (NJ3).
+- **US‑H3.17 (S) Repères de terrain (P‑07)** — En tant qu'élève, je veux connaître les écarts usuels d'une
+  armoire négative saine, afin de juger une mesure sans appareil de référence.
+  - CA1 : repères dans `jeu_web/donnees/reperes_terrain.json`, chacun avec source et « à valider par l'encadreur ».
+  - CA2 : cohérents avec la référence saine des séries (test) ; affichés dans la correction.
+- **US‑H3.18 (S) Libellés accentués (P‑13)** — En tant qu'élève, je veux des libellés français corrects.
+  - CA : solution à trancher (accents dans `modele.cpp` puis extraction, ou table d'affichage à empreinte comme
+    `catalogue_en.json`) ; test qui échoue si le texte firmware change.
+- **US‑H3.19 (S) Questions éclair (P‑02)** — En tant qu'élève, je veux des questions de 20 s entre deux tournées,
+  afin de réviser vite.
+  - CA1 : types : désigner l'organe, sens de l'air, Tsat d'une pression, « quelle panne est impossible ? » ;
+    générées depuis le catalogue, les séries et `tables_fluides.h`, jamais écrites à la main pour la matrice.
+  - CA2 : 2 à 5 choix, réponse en un appui, retour immédiat.
+- **US‑H3.20 (S) Série et efficacité (P‑03)** — En tant qu'élève, je veux voir ma série de bonnes réponses et mon
+  efficacité, afin d'avoir envie de continuer.
+  - CA : bonus de série et efficacité % dans `regles_jeu.json` ; **aucun classement entre élèves** (§3).
+- **US‑H3.21 (S) Révision espacée (P‑05) et entrelacement (P‑06)** — En tant qu'élève, je veux revoir une panne
+  ratée quelques jours plus tard, afin de la retenir.
+  - CA1 : file « À revoir aujourd'hui » sur la carte ; une panne ratée revient à J+1, J+3, J+7 (intervalles dans
+    `regles_jeu.json`), stockée en SQLite (G19).
+  - CA2 : après N10, mode « tournée surprise » mélangeant les pannes vues (C).
+- **US‑H3.22 (S) Mesure de l'apprentissage (P‑17)** — En tant que formateur, je veux un pré‑test et un post‑test,
+  afin de chiffrer l'effet du jeu au Ch5.
+  - CA : examen court daté, résultats par élève sous identifiant seulement ; export CSV (`;`, décimale `.`).
+- **US‑H3.23 (C) Difficulté adaptative (P‑04)** — En tant qu'élève, je veux des cas plus lisibles après des erreurs
+  et plus subtils après des réussites.
+  - CA : choix de l'instant de la série selon l'écart au seuil max(k·σ, plancher) ; les attendus restent ceux du
+    moteur (US‑H3.1).
+- **US‑H3.24 (S) Temps virtuel du technicien (P‑25)** — En tant qu'élève, je veux que chaque geste coûte le temps
+  qu'il prend sur le terrain, afin d'apprendre à choisir la mesure utile.
+  - CA : durées par geste dans `regles_jeu.json`, sourcées ; remplace les points dans les paires et l'examen ;
+    étoiles sur justesse + temps virtuel.
+- **US‑H3.25 (S) Suivre la ligne liquide (P‑26)** — En tant qu'élève, je veux mesurer avant et après le filtre,
+  afin de localiser une restriction (F6).
+  - CA : valeurs dérivées des séries (`T_LIQ`) et de la figure, jamais inventées ; écart documenté dans la fiche F6.
+- **US‑H3.26 (S) Questions inversées et « trouver l'erreur » (P‑27)** — En tant qu'élève, je veux compléter les
+  tendances d'une panne donnée, ou repérer les erreurs d'un tableau, afin de vérifier que je connais la matrice.
+  - CA : générées depuis la matrice du firmware (G3) ; 0 à 3 erreurs par tableau.
+- **US‑H3.27 (S) Idées reçues en question (P‑28) et explication à deux niveaux (P‑29)** — En tant qu'élève, je
+  veux être confronté aux idées reçues et pouvoir approfondir une correction.
+  - CA : chaque idée reçue des fiches devient un vrai / faux ; correction courte puis « Pourquoi ? » qui déplie la fiche.
+- **US‑H3.28 (C) Mise en scène (P‑08, P‑09, P‑10)** — En tant qu'élève, je veux voir la main qui touche, le ruban
+  du sens de l'air, la pince posée, désigner un organe et zoomer sur les vannes.
+  - CA : dessin `anatomy` propre, rien de FrigoBase (NJ8) ; oscillation d'affichage ±1 digit seulement, la note
+    utilise la valeur de la série (G8).
+- **US‑H3.29 (C) Diagramme enthalpique (P‑12)** — En tant qu'élève, je veux voir le cycle sain et le cycle en panne
+  sur le diagramme P‑h.
+  - CA : tracé côté serveur depuis les tables du firmware (§3 : aucun modèle en JavaScript).
+- **US‑H3.30 (C) Recherche par symptôme et fiches imprimables (P‑15, P‑16)** — En tant qu'élève ou formateur, je
+  veux retrouver les pannes compatibles avec un symptôme et imprimer les fiches.
+  - CA : lues dans la matrice générée ; PDF des 11 fiches générées depuis les JSON.
+- **US‑H3.31 (C) Mode hors‑ligne (P‑18)** — En tant qu'élève sans data, je veux revoir les pages déjà ouvertes
+  sans réseau.
+  - CA : application web installable, cache des pages vues ; aucune progression hors SQLite (G19).
+- **US‑H4.1 à US‑H4.6 (S/C) Catalogue de jeux gradué (P‑19 à P‑22, P‑30, P‑31)** — En tant qu'élève, je veux
+  choisir un jeu par compétence, afin de progresser des bases au diagnostic.
+  - H4.1 (S) accueil en gamme : Bases, Dépannage, Diagnostic, Électricité, Mise en service ;
+  - H4.2 (S) **P/T éclair** (tous les fluides de `tables_fluides.h`) ; H4.3 (S) **Mise en service** (manifold,
+    vide, étanchéité, charge à la masse, tournée de contrôle ; réutilise US‑H3.11) ;
+  - H4.4 (S) **Écran du CF‑DDF** (voies invalides, alarmes) ; H4.5 (S) **Électricité du groupe** (plaque, U, I,
+    relais, protection ; sources `livre.pdf`, validation encadreur) ; H4.6 (C) **Montage de l'armoire**.
+  - Jeux suivants du catalogue, **après** la fin complète du jeu actuel (G32) : réfrigérateur / congélateur à
+    capillaire, détendeur thermostatique (égalisation interne, externe), climatiseur split (P‑23), chambre froide
+    positive (P‑24), choix du fluide par catégorie (HFC, HFO, HC, CO₂) ; un PRD par jeu, le moment venu.
+
+**Modélisation logique des données** (SQLite, vocabulaire PRD‑4 et PRD‑8.4)
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **EtapeTournee** | (`manche_id`, rang) PK, etape (regarder/toucher/mesurer/calculer/comparer/conclure), juste, ts | Note identique à G24 |
+| **QuestionEclair** | `id` UUID PK, type, graine, cible, choix[], reponse_attendue, source | Générée ; jamais de matrice recopiée |
+| **Revision** | (`utilisateur_id`, `cas_code`) PK, prochaine_date, intervalle_j, ratees | Intervalles dans `regles_jeu.json` |
+| **TestApprentissage** | `id` UUID PK, utilisateur_id, type (pre/post), date, score, duree_s | Identifiant seulement |
+| **RepereTerrain** | `code` PK, grandeur, ecart_min, ecart_max, unite, source, valide_encadreur | JSON sourcé |
+| **ReglesJeu** (ajouts) | temps_geste_s{}, serie{bonus}, revision{intervalles_j}, eclair{duree_s} | Aucune valeur magique |
+
+**Exigences non fonctionnelles** : NJ1 à NJ10 s'appliquent, plus :
+
+| Code | Exigence |
+|------|----------|
+| NJ11 | Pile inchangée : Django + htmx + SVG ; aucun moteur de jeu ni framework d'interface (G31) |
+| NJ12 | Une étape ou une question éclair tient en ≤ 2 écrans à 360 px et répond en ≤ 300 ms côté serveur |
+| NJ13 | Toute question générée est traçable jusqu'au catalogue, aux séries ou aux tables du firmware (test) |
+| NJ14 | **Fluidité prioritaire** : seuils de US‑H3.32 tenus sur chaque page ; en cas de conflit, fluidité et réalisme de terrain l'emportent sur la mise en scène |
+
+**Jalons** (après JJ8, jamais devant une US **M** de `v1.0.0`)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JJ9 | **Fluidité d'abord**, puis rythme et repères | US‑H3.32, puis US‑H3.15 à .18 |
+| JJ10 | Motivation et rétention | US‑H3.19 à .22 |
+| JJ11 | Diagnostic de terrain | US‑H3.23 à .27 |
+| JJ12 | Mise en scène et outils | US‑H3.28 à .31 |
+| JJ13 | Catalogue gradué | US‑H4.1 à .6 |
+
+**Definition of Done** : celle de PRD‑8.7 (US‑H3.x) s'applique, plus :
+1. Tests `pytest` écrits avant le code (TDD) ; traçabilité des questions générées testée (NJ13).
+2. Parcours Playwright à 360×740 et 1366×768 : hauteur, cibles ≥ 44 px, aucun débordement ; captures dans
+   `docs/preuves/US-H3/`.
+3. Repères, gestes et indices rédigés : source et relecture par l'encadreur, ou bandeau « en cours de validation ».
+4. Effet mesuré : US‑H3.22 alimente le Ch5 ; sans essai élèves, le dire explicitement.
+5. Rapport `jeu_web/etat_de_l_art/` mis à jour quand une proposition est livrée ou abandonnée.
+
 ---
 
 ## Registre des questions du grill (Q1–Q28)
@@ -816,6 +977,8 @@ Groupe 1──* Utilisateur (eleve) ; Groupe *──1 Utilisateur (formateur)
 | G28 | Livrer US‑H3.11 et US‑H3.12 en TDD (06/12/2026, objectif de l'utilisateur : « TDD pour chaque User Story backend ») ? | **Fait côté serveur** : l'extracteur ne coupe plus une action entre parenthèses (F1 : « Rechercher la fuite (detecteur, eau savonneuse) », le firmware garde son découpage) ; procédure = gestes du catalogue **référencés par rang** + gestes rédigés de `jeu_web/donnees/interventions.json` (F1, F6, F7 : raccorder le manifold, récupérer le fluide ; F3, F4, F5, F7, F9 : consigner, déconsigner ; F7 : vide puis recharge à la masse ; F10 : écran du CF‑DDF d'abord, circuit jamais ouvert — ordre « à valider par l'encadreur ») ; tables `Intervention` / `GesteJoue` ; ordre strict, 1 erreur = 1 étoile ; remise en service sur la série NORMAL ; difficultés dans `regles_jeu.json` (`intervention`, `difficultes`). US‑H3.9 : registre `jeu_web/donnees/indices_terrain.json` (source et relecture par cas et famille) et bandeau du pied de page affiché seulement tant qu'un contenu n'est pas relu. US‑H3.14 non codée (attend l'encadreur) |
 | G29 | Instruments réalistes : quelle vue, quelle échelle (06/12/2026, objectif de l'utilisateur : « point 3, US‑H3.13 ») ? | **Livré côté serveur, en TDD** : en tournée (N0–N10), chaque relevé s'accompagne d'un instrument générique sans marque, **dessiné de face** (un cadran isométrique devient une ellipse illisible à 360 px) aux tons du kit `anatomy`, dans les deux thèmes : manomètres BP (lunette bleue) et HP (rouge) en bar relatif, aiguille calculée côté serveur, double échelle de température « à titre indicatif » prise aux points exacts de la table du firmware (rosée côté BP, bulle côté HP ; chiffres espacés d'au moins 14°, chaque repère garde son trait) ; pinces thermométrique et ampèremétrique, thermomètre, multimètre à afficheur portant le texte exact du relevé. Réglages dans `regles_jeu.json` (`instruments`). L'écran du CF‑DDF reste un texte |
 | G30 | Ordre des indices et courbes (07/12/2026, demande de l'utilisateur : « enlever courbes », « classer regarder, toucher et mesures dans cet ordre pour simuler le terrain ») ? | **Regarder → Toucher → Mesures** partout (onglets, onglet ouvert par défaut, relevé de tournée « À l'œil » avant « Au toucher », aide, consignes) : sur une armoire à capillaire la charge est faible, chaque raccordement du manifold perd du fluide et peut faire entrer de l'humidité, on le raccorde en dernier. **Courbes retirées** (aucun enregistreur dans la trousse du technicien) ; une courbe ouverte avant le retrait reste comptée mais n'est plus affichée. Revue des paires et de l'examen : en paire, la réponse se prend entre les **deux** défauts annoncés (boutons) ; à 2 étoiles, le résultat dit ce qui manque pour la 3e (points ou temps) ; le bilan d'examen liste les **pannes ratées à revoir** avec « Rejouer Nk ». La comparaison à la mise en service se coche aussi d'un appui (boutons). Révise G4 et US‑H3.3 CA1 |
+| G31 | Étendre le jeu au niveau des logiciels Kotza (07/12/2026, demande de l'utilisateur : « parcourir toutes les apps Kotza, faire un état de l'art, identifier les limites et proposer des fonctionnalités », puis « oui pour tout ») ? | Démos testées : FrigoBase 4.6 et FrigoDep (RefRepair 4.5) jouées ; FrigoDiag (RefriDiag 3.5) bloqué sous Windows 10 ; FrigoLec corrompu sur le site depuis 2006 ; rapport LaTeX `jeu_web/etat_de_l_art/`. Toutes les propositions P‑01 à P‑31 deviennent GOALS (§1 P1‑bis) et **PRD‑8.9** : US‑H3.15 à .31 et US‑H4.1 à .6, jalons JJ9 à JJ13. **Moteur de jeu (Godot) non retenu** : Django + htmx + SVG (NJ11). **Fluidité = priorité absolue** (US‑H3.32, NJ14). US‑H3.14 attend toujours l'encadreur |
+| G32 | Autres installations et fluides (07/12/2026, demande de l'utilisateur : « P‑23 et P‑24 seront d'autres jeux du catalogue ; finissons d'abord complètement la chambre froide négative ; plus tard congélateur / réfrigérateur à capillaire, détendeur thermostatique à égalisation externe, interne, choix des gaz comme CO₂ ou par catégorie HFC ») ? | **Jeu actuel d'abord**, jusqu'à US‑H3 Done (PRD‑8.7) ; puis **jeux distincts** du catalogue, chacun avec ses séries et son PRD : réfrigérateur / congélateur à capillaire, détendeur thermostatique (égalisation interne, externe), climatiseur split, chambre froide positive, choix du fluide par catégorie (HFC, HFO, HC, CO₂). Révise le hors‑scope §3 (exclus du jeu actuel, permis comme jeux futurs) et G31 |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site
