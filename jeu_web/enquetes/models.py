@@ -28,6 +28,7 @@ class Examen(models.Model):
     debut = models.DateTimeField(auto_now_add=True)
     fin = models.DateTimeField(null=True, blank=True)
     etoiles = models.PositiveSmallIntegerField(null=True, blank=True)
+    test = models.CharField(max_length=4, blank=True, default="")  # US-H3.22 : "" (examen), "pre" ou "post"
 
 
 class Manche(models.Model):
@@ -35,6 +36,7 @@ class Manche(models.Model):
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     niveau_code = models.CharField(max_length=4)
     graine = models.BigIntegerField()
+    lisibilite = models.CharField(max_length=8, blank=True, default="")  # US-H3.23 : "", "lisible" ou "subtil"
     examen = models.ForeignKey(Examen, null=True, blank=True, on_delete=models.CASCADE, related_name="manches")
     rang = models.PositiveSmallIntegerField(null=True, blank=True)
     debut = models.DateTimeField(auto_now_add=True)
@@ -85,3 +87,33 @@ class GesteJoue(models.Model):
     class Meta:
         ordering = ["rang"]
         constraints = [models.UniqueConstraint(fields=["intervention", "rang"], name="un_geste_par_rang")]
+
+
+class ReponseEclair(models.Model):
+    """Réponse à une question éclair (US-H3.19, US-H3.20) : une par élève et par question (graine), en base (G19).
+    La question se recalcule depuis la graine ; seuls le type, la justesse et le délai sont gardés."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reponses_eclair")
+    graine = models.BigIntegerField()
+    type = models.CharField(max_length=12)
+    juste = models.BooleanField()
+    tardif = models.BooleanField()
+    ts = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["ts"]
+        constraints = [models.UniqueConstraint(fields=["utilisateur", "graine"], name="une_reponse_eclair_par_question")]
+
+
+class Revision(models.Model):
+    """Panne ratée à revoir (US-H3.21) : une ligne par élève et par cas, en base (G19)."""
+
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="revisions")
+    cas_code = models.CharField(max_length=8)
+    rang = models.PositiveSmallIntegerField(default=0)  # intervalle courant (regles_jeu.json, revision.intervalles_j)
+    prochaine_date = models.DateField()
+    ratees = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["utilisateur", "cas_code"], name="une_revision_par_cas")]

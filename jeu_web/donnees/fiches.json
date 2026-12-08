@@ -39,7 +39,7 @@
    "idee_recue": { "affirmation": "Si l'évaporateur est glacé, la panne vient forcément du dégivrage.", "correction": "Pas forcément : un ventilateur à l'arrêt produit la même prise en glace. Vérifiez I_VEV avant de toucher au dégivrage." }
   },
   "F6": {
-   "physique": "Des impuretés, de l'huile altérée ou un bouchon d'humidité freinent le passage au filtre ou au capillaire. Le compresseur continue de refouler, le liquide s'accumule au condenseur (SC élevé). La détente commence à l'obstacle : le filtre devient très froid ou givre. L'évaporateur est sous-alimenté : BP très basse, surchauffe élevée.",
+   "physique": "Des impuretés, de l'huile altérée ou un bouchon d'humidité freinent le passage au filtre ou au capillaire. Le compresseur continue de refouler, le liquide s'accumule au condenseur (SC élevé). La détente commence à l'obstacle : le filtre devient très froid ou givré. L'évaporateur est sous-alimenté : BP très basse, surchauffe élevée.",
    "trancher": { "confusable": "F1", "critere": "Filtre très froid ou givré et SC élevé : bouchon. Filtre et condenseur tièdes, SC bas, traces d'huile : fuite." },
    "idee_recue": { "affirmation": "BP basse et surchauffe élevée veulent toujours dire manque de fluide.", "correction": "Faux : un capillaire ou un filtre bouché donne aussi ces deux symptômes. Le sous-refroidissement et le toucher du filtre font la différence." }
   },

@@ -66,3 +66,15 @@ def fiches_meta(langue: str) -> dict:
 def indices_terrain() -> dict:
     """Registre des indices terrain (US-H3.9) : source et relecture par cas et par famille (toucher, visuel)."""
     return _lire("indices_terrain.json")
+
+
+@cache
+def reperes_terrain() -> dict:
+    """Repères de terrain d'une armoire négative saine (US-H3.17), sourcés, à relire par l'encadreur."""
+    return _lire("reperes_terrain.json")
+
+
+@cache
+def catalogue_fr() -> dict:
+    """Affichage accentué du catalogue firmware (US-H3.18) : mêmes textes, accents en plus, vérifiés par empreinte."""
+    return _lire("catalogue_fr.json")["defauts"]

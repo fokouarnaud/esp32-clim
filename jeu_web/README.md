@@ -169,6 +169,44 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   point avec la méthode, **jamais la valeur attendue** ; même note qu'avant (G24). L'onglet ouvert suit l'étape ; la
   fiche de mise en service est intégrée à chaque question de l'étape « comparer ». Tests `tests/test_tournee_etapes.py`
   (aide `tests/aide_tournee.py` pour lire une tournée entière).
+- **US-H3.16 Grille de symptômes** : dans les paires, BP, HP, SH, SC et I_CMP se cochent ↑ / = / ↓ avant de conclure ;
+  au résultat des paires, la grille est mise en face des mesures et des symptômes de chaque panne (panne réelle,
+  panne choisie), avec les pannes compatibles ; en tournée, la ligne « Comparer à la mise en service » en tient lieu.
+  Sans effet sur les étoiles. Tests `tests/test_grille_symptomes.py`.
+- **US-H3.17 Repères de terrain** : `donnees/reperes_terrain.json` (enceinte − évaporation, approche condenseur, SH, SC,
+  tension) combine les grandeurs du moteur ; un test vérifie que la référence saine des séries tombe dans chaque plage.
+  Affichés au résultat avec la valeur de la manche (✓ / ⚠ / ✕ + texte) ; sourcés, « à valider par l'encadreur » (bandeau).
+  Tests `tests/test_reperes_terrain.py`.
+- **US-H3.18 Libellés accentués** : `donnees/catalogue_fr.json` donne l'affichage accentué du catalogue firmware (sans
+  modifier le firmware) ; empreinte du texte firmware et test « accents retirés = texte firmware ». Les réponses et la
+  notation gardent le texte firmware. Après une modification de `modele.cpp`, mettre ce fichier à jour (le test le signale).
+  Tests `tests/test_libelles_accentues.py`.
+- **US-H3.19 Questions éclair** : `/eclair/` (bouton de la carte) tire une graine ; `logique/eclair.py` génère une question
+  de 20 s (Tsat d'une pression, panne impossible, organe d'une voie, sens de l'air) depuis les tables du firmware, la
+  matrice, les voies PRD-4 et la référence saine ; réponse en un appui (htmx). Réglages `eclair` de `regles_jeu.json`.
+  Tests `tests/test_questions_eclair.py`.
+- **Revue UX du 08/12/2026** : aucun terme interne à l'écran (firmware, matrice, moteur, CF-DDF : « écran de
+  surveillance de l'armoire ») ; au résultat d'une tournée, plus de répétition (cycle, symptômes de la fiche et sources
+  des repères repliés, règle dite une fois). Tests `tests/test_ux_sobre.py`.
+- **US-H3.20 Série et efficacité** : chaque réponse éclair est gardée en base (`ReponseEclair`, une par question) ;
+  série en cours, meilleure série et efficacité % au retour et sur la carte, palier `eclair.palier_serie` salué ;
+  aucun classement. Tests `tests/test_serie_efficacite.py`.
+- **US-H3.21 Révision espacée** : une panne ratée (niveau ou examen) revient à J+1, J+3, J+7 (`revision.intervalles_j`),
+  table `Revision` ; la carte montre « À revoir aujourd'hui » (« Panne n° k », sans dévoiler le défaut).
+  Tests `tests/test_revision_espacee.py`. CA2 (tournée surprise, C) non codé.
+- **US-H3.22 Pré-test et post-test** : examen court (`apprentissage.nb_manches_test`) marqué `pre` / `post`, gain en
+  points sur la carte et au bilan, export CSV de ses seuls tests (`/tests.csv`) ; aucun export formateur (US-H3.14).
+  Tests `tests/test_pre_post_test.py`.
+- **US-H3.23 Difficulté adaptative** (C) : après une manche ratée, instant « lisible » (marges au seuil les plus fortes) ;
+  après 2 manches à 3 étoiles, instant « subtil » ; attendus inchangés, examen et tests jamais adaptés
+  (`adaptatif`, `Manche.lisibilite`). Tests `tests/test_difficulte_adaptative.py`.
+- **US-H3.26 Tableau des symptômes** : « Compléter la ligne » et « Trouver l'erreur » (`/symptomes/`), générés depuis la
+  matrice du catalogue (cases indifférentes exclues), 0 à 3 erreurs (`tableau`). Tests `tests/test_tableau_symptomes.py`.
+- **US-H3.27 Vrai / faux** : type de question éclair « vraifaux » (idées reçues des fiches mêlées à des affirmations de la
+  matrice) ; correction courte, puis « Pourquoi ? » replié (suite de la correction + physique). Tests `tests/test_vrai_faux.py`.
+- **US-H3.30 Recherche et fiches** (C) : `/recherche/` donne les pannes compatibles avec les tendances choisies
+  (`logique/recherche.py`, partagée avec la grille des paires) ; `/fiches/` affiche les 11 fiches dépliées, imprimables
+  en PDF par le navigateur. Tests `tests/test_recherche_fiches.py`.
 
 ## Déployer (PythonAnywhere)
 

@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% load i18n %}
 {% block contenu %}
 <section class="bilan" aria-labelledby="titre-bilan">
-  <h1 id="titre-bilan">{% translate "Bilan de l'examen" %}</h1>
+  <h1 id="titre-bilan">{% if test %}{{ test.titre }}{% else %}{% translate "Bilan de l'examen" %}{% endif %}</h1>
+  {% if test.gain is not None %}<p class="gain" data-gain="{{ test.gain }}">{% blocktranslate with pre=test.pre|stringformat:"d"|add:" %" g=test.gain|stringformat:"+d" %}Pré-test : {{ pre }}. Progrès : {{ g }} points.{% endblocktranslate %}</p>{% endif %}
   <dl class="bilan-chiffres">
     <div><dt>{% translate "Bons diagnostics" %}</dt><dd>{{ bonnes }} / {{ total }}</dd></div>
     <div><dt>{% translate "Score" %}</dt><dd>{{ score }} %</dd></div>
@@ -29,7 +30,7 @@
   </section>
   {% endif %}
   <div class="resultat-actions">
-    <a class="bouton{% if not revoir %} bouton-principal{% endif %}" href="{% url 'csv' examen.pk %}" download>{% translate "Exporter en CSV" %}</a>
+    <a class="bouton{% if not revoir %} bouton-principal{% endif %}" href="{% if test %}{% url 'tests_csv' %}{% else %}{% url 'csv' examen.pk %}{% endif %}" download>{% translate "Exporter en CSV" %}</a>
     <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a>
   </div>
 </section>

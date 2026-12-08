@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 from . import donnees, presentation, service_intervention, services
 from .logique.atelier import COTES, RELEVES_PANNE, lire_nombre
 from .logique.examen import bilan_examen, exporter_csv, ordre_examen
+from .logique.apprentissage import TYPES_TEST, exporter_tests_csv
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
 from .logique.notation import Indice, noter_manche, ouvrir_indice
 from .logique.progression import niveau_debloque
@@ -150,10 +151,15 @@ def reponse(request, pk):
     note = noter_manche(e.etat, defaut, action, m.duree_s, donnees.regles(), donnees.catalogue())
     m.defaut_choisi, m.action_choisie = defaut, action[:200]
     m.etoiles, m.points, m.action_ok = note.etoiles, note.points, note.action_ok
+    grille = {k.removeprefix("grille_"): v for k, v in request.POST.items()
+              if k.startswith("grille_") and k.removeprefix("grille_") in presentation.GRILLE and v in ("H", "N", "B")}
+    if grille:  # US-H3.16 : grille de symptômes des paires (raisonnement, sans effet sur les étoiles)
+        m.calculs = {**(m.calculs or {}), "grille": grille}
     if services.est_atelier(m):
         m.calculs = {**(m.calculs or {}), "saisies": services.saisies_atelier(request.POST, m)}
         m.etoiles = services.etoiles_de_l_atelier(e, note.defaut_ok, note.action_ok)
     m.save()
+    services.mettre_a_jour_revision(request.user, e.tiree.diagnostic_attendu, note.defaut_ok)  # US-H3.21
     if m.examen_id is None:
         services.enregistrer_resultat(request, m.niveau_code, m.etoiles)
         return redirect("resultat", m.pk)
@@ -165,7 +171,8 @@ def reponse(request, pk):
     ex.fin = timezone.now()
     ex.etoiles = services.etoiles_examen(bilan_examen(services.manches_passees(ex)))
     ex.save()
-    services.enregistrer_resultat(request, "EX", ex.etoiles)
+    if not ex.test:  # US-H3.22 : un pré-test ou un post-test ne compte pas comme l'examen
+        services.enregistrer_resultat(request, "EX", ex.etoiles)
     return redirect("bilan", ex.pk)
 
 
@@ -188,6 +195,36 @@ def demarrer_examen(request):
                                **services.proprietaire(request))
     m = Manche.objects.create(niveau_code="EX", graine=graine, examen=ex, rang=0, **services.proprietaire(request))
     return redirect("manche", m.pk)
+
+
+@require_POST
+@login_required
+def demarrer_test(request, type_):
+    """US-H3.22 : pré-test (une fois) puis post-test (après le pré-test), examen court ; un test en cours reprend."""
+    if type_ not in TYPES_TEST:
+        raise Http404
+    en_cours = Manche.objects.filter(utilisateur=request.user, examen__test=type_, examen__fin__isnull=True,
+                                     fin__isnull=True).order_by("-debut").first()
+    if en_cours:
+        return redirect("manche", en_cours.pk)
+    faits = services.tests_apprentissage(request.user)
+    if (type_ == "pre" and faits["pre"]) or (type_ == "post" and not faits["pre"]):
+        return redirect("carte")
+    graine = services.nouvelle_graine()
+    ex = Examen.objects.create(graine=graine, test=type_, **services.proprietaire(request),
+                               ordre=ordre_examen(graine, donnees.regles()["apprentissage"]["nb_manches_test"]))
+    m = Manche.objects.create(niveau_code="EX", graine=graine, examen=ex, rang=0, **services.proprietaire(request))
+    return redirect("manche", m.pk)
+
+
+@require_GET
+@login_required
+def tests_csv(request):
+    """US-H3.22 : l'élève exporte ses propres tests, sous son identifiant seulement."""
+    texte = exporter_tests_csv(services.lignes_tests(request.user), request.user.get_username())
+    r = HttpResponse(texte, content_type="text/csv; charset=utf-8")
+    r["Content-Disposition"] = 'attachment; filename="tests_apprentissage.csv"'
+    return r
 
 
 @require_GET
@@ -299,3 +336,84 @@ def controle_conclure(request, pk):
         if not c.juste:
             messages.error(request, presentation.refus_controle(c))
     return redirect(f"{reverse('intervention', args=[i.pk])}#controle")
+
+
+# ------------------------------------------------------------------ questions éclair (US-H3.19)
+def _question_eclair(graine: int):
+    from .logique.eclair import generer_question, idees_recues
+    _, reference = donnees.series()
+    return generer_question(graine, donnees.catalogue(), reference, donnees.regles()["eclair"], idees_recues())
+
+
+@require_GET
+@login_required
+def eclair(request):
+    """Nouvelle question : graine tirée au hasard, puis adresse rejouable (même graine = même question, NJ4)."""
+    import secrets
+    return redirect("eclair_question", graine=secrets.randbelow(2**31 - 1) + 1)
+
+
+@require_GET
+@login_required
+def recherche(request):
+    """US-H3.30 : pannes compatibles avec les tendances choisies (critères inconnus ignorés)."""
+    criteres = {g: request.GET[g] for g in GRANDEURS if request.GET.get(g) in ("H", "N", "B")}
+    return render(request, "enquetes/recherche.html", presentation.recherche(criteres))
+
+
+@require_GET
+@login_required
+def fiches(request):
+    """US-H3.30 : les 11 fiches dépliées, imprimables (PDF par le navigateur)."""
+    return render(request, "enquetes/fiches.html", {"fiches": [presentation.fiche(c) for c in CODES_CAS]})
+
+
+@require_GET
+@login_required
+def tableau(request):
+    """US-H3.26 : nouvel exercice de tableau des symptômes, adresse rejouable (même graine = même exercice)."""
+    import secrets
+    return redirect("tableau_exercice", graine=secrets.randbelow(2**31 - 1) + 1)
+
+
+@login_required
+def tableau_exercice(request, graine: int):
+    from .logique.tableau import TENDANCES, corriger, generer_tableau
+    t = generer_tableau(graine, donnees.catalogue(), donnees.regles()["tableau"])
+    if request.method == "GET":
+        return render(request, "enquetes/tableau.html", presentation.tableau(t))
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    grandeurs = {l["grandeur"] for l in t.lignes}
+    if t.type == "completer":
+        saisie = {g: request.POST.get(f"t_{g}", "") for g in grandeurs}
+        if any(v not in TENDANCES for v in saisie.values()):
+            return HttpResponseBadRequest()
+    else:
+        saisie = set(request.POST.getlist("fausses"))
+        if not saisie <= grandeurs:
+            return HttpResponseBadRequest()
+    return render(request, "enquetes/tableau.html", presentation.tableau(t, saisie, corriger(t, saisie)))
+
+
+@login_required
+def eclair_question(request, graine: int):
+    import time
+    q = _question_eclair(graine)
+    cle, duree = f"eclair_{graine}", donnees.regles()["eclair"]["duree_s"]
+    if request.method == "GET":
+        request.session[cle] = time.time()  # chrono côté serveur (session en base) : aucun état dans le navigateur
+        return render(request, "enquetes/eclair.html", presentation.question_eclair(q, duree))
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    choisi = request.POST.get("choix", "")
+    if choisi not in q.choix:
+        return HttpResponseBadRequest()
+    debut = request.session.get(cle)
+    tardif = debut is None or time.time() - debut > duree
+    compte = services.enregistrer_reponse_eclair(request.user, q, choisi == q.reponse, tardif)
+    contexte = {**presentation.retour_eclair(q, choisi, tardif), "bilan": services.bilan_eclair(request.user),
+                "compte": compte}
+    if request.headers.get("HX-Request"):
+        return render(request, "enquetes/_eclair_retour.html", contexte)
+    return render(request, "enquetes/eclair.html", {**presentation.question_eclair(q, duree), "retour": contexte})

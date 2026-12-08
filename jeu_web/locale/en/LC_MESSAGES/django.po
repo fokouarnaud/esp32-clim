@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 15:13+0100\n"
+"POT-Creation-Date: 2026-12-08 19:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,1561 +17,196 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: comptes/formulaires.py:18
 msgid "Site web"
 msgstr "Website"
 
-#: comptes/formulaires.py:26 comptes/formulaires.py:72
 msgid "Identifiant"
 msgstr "Username"
 
-#: comptes/formulaires.py:27
 msgid "Lettres, chiffres et @ . + - _ ; c'est ce que voit votre formateur."
 msgstr "Letters, digits and @ . + - _ ; this is what your trainer sees."
 
-#: comptes/formulaires.py:29 comptes/formulaires.py:96
 msgid "Adresse e-mail"
 msgstr "Email address"
 
-#: comptes/formulaires.py:30
 msgid "Un lien de confirmation vous y sera envoyé."
 msgstr "A confirmation link will be sent there."
 
-#: comptes/formulaires.py:33 comptes/formulaires.py:104
 msgid "8 caractères minimum, pas seulement des chiffres."
 msgstr "At least 8 characters, not only digits."
 
-#: comptes/formulaires.py:34 comptes/formulaires.py:105
 msgid "Confirmer le mot de passe"
 msgstr "Confirm password"
 
-#: comptes/formulaires.py:40
 msgid "Un compte utilise déjà cette adresse e-mail."
 msgstr "An account already uses this email address."
 
-#: comptes/formulaires.py:78
 msgid "Trop de tentatives de connexion. Réessayez dans quelques minutes."
 msgstr "Too many sign-in attempts. Try again in a few minutes."
 
-#: comptes/formulaires.py:103 comptes/templates/comptes/mdp_nouveau.html:4
 msgid "Nouveau mot de passe"
 msgstr "New password"
 
-#: comptes/templates/comptes/_formulaire.html:6
 msgid "Mot de passe oublié ?"
 msgstr "Forgot your password?"
 
-#: comptes/templates/comptes/connexion.html:6
-#: comptes/templates/comptes/inscription.html:6
-msgid "Vos étoiles et vos examens restent attachés à votre compte, sur tous vos appareils."
+msgid ""
+"Vos étoiles et vos examens restent attachés à votre compte, sur tous vos "
+"appareils."
 msgstr "Your stars and exams stay with your account, on all your devices."
 
-#: comptes/templates/comptes/connexion.html:9 templates/base.html:37
 msgid "Connexion"
 msgstr "Sign in"
 
-#: comptes/templates/comptes/connexion.html:10
-msgid "Connectez-vous pour jouer : vos étoiles sont enregistrées dans votre compte."
+msgid ""
+"Connectez-vous pour jouer : vos étoiles sont enregistrées dans votre "
+"compte."
 msgstr "Sign in to play: your stars are saved in your account."
 
-#: comptes/templates/comptes/connexion.html:14
-#: comptes/templates/comptes/inscription.html:15
-#: comptes/templates/comptes/mdp_fait.html:5
-#: enquetes/templates/enquetes/accueil.html:14
 msgid "Se connecter"
 msgstr "Sign in"
 
-#: comptes/templates/comptes/connexion.html:16
 msgid "Pas encore de compte ?"
 msgstr "No account yet?"
 
-#: comptes/templates/comptes/connexion.html:16
-#: comptes/templates/comptes/inscription.html:9
-#: enquetes/templates/enquetes/accueil.html:13 templates/base.html:38
 msgid "Créer un compte"
 msgstr "Create an account"
 
-#: comptes/templates/comptes/email/mot_de_passe.txt:1
-#: comptes/templates/comptes/email/verification.txt:1
 #, python-format
 msgid "Bonjour %(nom)s,"
 msgstr "Hello %(nom)s,"
 
-#: comptes/templates/comptes/email/mot_de_passe.txt:3
 msgid "Pour choisir un nouveau mot de passe, ouvrez ce lien :"
 msgstr "To choose a new password, open this link:"
 
-#: comptes/templates/comptes/email/mot_de_passe.txt:6
 msgid "Si vous n'avez rien demandé, ignorez ce message."
 msgstr "If you did not ask for anything, ignore this message."
 
-#: comptes/templates/comptes/email/mot_de_passe_sujet.txt:1
 msgid "Nouveau mot de passe : Enquêtes au capillaire"
 msgstr "New password: Capillary investigations"
 
-#: comptes/templates/comptes/email/verification.txt:3
 msgid "Pour activer votre compte des Enquêtes au capillaire, ouvrez ce lien :"
 msgstr "To activate your Capillary investigations account, open this link:"
 
-#: comptes/templates/comptes/email/verification.txt:6
 msgid "Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message."
 msgstr "If you did not sign up, ignore this message."
 
-#: comptes/templates/comptes/inscription.html:10
-msgid "Aucun nom réel n'est demandé. L'adresse e-mail sert seulement à confirmer le compte et à retrouver le mot de passe."
-msgstr "No real name is asked for. The email address is only used to confirm the account and to recover the password."
+msgid ""
+"Aucun nom réel n'est demandé. L'adresse e-mail sert seulement à confirmer"
+" le compte et à retrouver le mot de passe."
+msgstr ""
+"No real name is asked for. The email address is only used to confirm the "
+"account and to recover the password."
 
-#: comptes/templates/comptes/inscription.html:13
 msgid "Créer mon compte"
 msgstr "Create my account"
 
-#: comptes/templates/comptes/inscription.html:15
 msgid "Déjà un compte ?"
 msgstr "Already have an account?"
 
-#: comptes/templates/comptes/inscription_envoyee.html:4
-#: comptes/templates/comptes/mdp_envoye.html:4
 msgid "Vérifiez votre boîte mail"
 msgstr "Check your inbox"
 
 # ce navigateur pour activer votre compte : vos étoiles déjà gagnées y seront
 # ajoutées."
-#: comptes/templates/comptes/inscription_envoyee.html:5
-msgid "Un lien de confirmation vient de vous être envoyé. Ouvrez-le pour activer votre compte : vous pourrez alors jouer et gagner vos premières étoiles."
-msgstr "A confirmation link has just been sent to you. Open it to activate your account: you can then play and earn your first stars."
+msgid ""
+"Un lien de confirmation vient de vous être envoyé. Ouvrez-le pour activer"
+" votre compte : vous pourrez alors jouer et gagner vos premières étoiles."
+msgstr ""
+"A confirmation link has just been sent to you. Open it to activate your "
+"account: you can then play and earn your first stars."
 
-#: comptes/templates/comptes/inscription_envoyee.html:6
-#: comptes/templates/comptes/mdp_envoye.html:6
 msgid "Rien reçu ? Regardez dans les courriers indésirables."
 msgstr "Nothing received? Look in your spam folder."
 
-#: comptes/templates/comptes/mdp_demande.html:4
 msgid "Mot de passe oublié"
 msgstr "Forgotten password"
 
-#: comptes/templates/comptes/mdp_demande.html:5
-msgid "Indiquez l'adresse e-mail de votre compte : un lien pour choisir un nouveau mot de passe vous sera envoyé."
-msgstr "Enter your account's email address: a link to choose a new password will be sent to you."
+msgid ""
+"Indiquez l'adresse e-mail de votre compte : un lien pour choisir un "
+"nouveau mot de passe vous sera envoyé."
+msgstr ""
+"Enter your account's email address: a link to choose a new password will "
+"be sent to you."
 
-#: comptes/templates/comptes/mdp_demande.html:8
 msgid "Envoyer le lien"
 msgstr "Send the link"
 
-#: comptes/templates/comptes/mdp_demande.html:10
-#: comptes/templates/comptes/mdp_envoye.html:7
 msgid "Retour à la connexion"
 msgstr "Back to sign in"
 
-#: comptes/templates/comptes/mdp_envoye.html:5
 msgid "Si un compte utilise cette adresse, un lien vient de lui être envoyé."
 msgstr "If an account uses this address, a link has just been sent to it."
 
-#: comptes/templates/comptes/mdp_fait.html:4
 msgid "Mot de passe changé"
 msgstr "Password changed"
 
-#: comptes/templates/comptes/mdp_nouveau.html:7
 msgid "Enregistrer"
 msgstr "Save"
 
-#: comptes/templates/comptes/mdp_nouveau.html:8
 msgid "Ce lien est invalide ou a déjà servi."
 msgstr "This link is invalid or has already been used."
 
-#: comptes/templates/comptes/mdp_nouveau.html:9
 msgid "Demander un nouveau lien"
 msgstr "Request a new link"
 
-#: comptes/verification.py:25
 msgid "Confirmez votre inscription aux Enquêtes au capillaire"
 msgstr "Confirm your Capillary investigations sign-up"
 
-#: comptes/views.py:28
 msgid "Trop d'inscriptions depuis cette connexion. Réessayez dans une heure."
 msgstr "Too many sign-ups from this connection. Try again in an hour."
 
-#: comptes/views.py:49
 msgid "Ce lien de confirmation est invalide ou a déjà servi."
 msgstr "This confirmation link is invalid or has already been used."
 
-#: config/settings.py:98
 msgid "Français"
 msgstr "French"
 
-#: config/settings.py:98
 msgid "English"
 msgstr "English"
 
-#: enquetes/contexte.py:12
 msgid "Afficher"
 msgstr "Show"
 
-#: enquetes/contexte.py:12
 msgid "Masquer"
 msgstr "Hide"
 
-#: enquetes/contexte.py:12
 msgid "Envoi en cours…"
 msgstr "Sending…"
 
-#: enquetes/contexte.py:13
 msgid "Zoom évaporateur"
 msgstr "Zoom into evaporator"
-
-#: enquetes/contexte.py:13
-msgid "Vue d'ensemble"
-msgstr "Full view"
-
-#: enquetes/contexte.py:14
-msgid "Animer la figure"
-msgstr "Animate the figure"
-
-#: enquetes/contexte.py:14
-msgid "Arrêter l'animation"
-msgstr "Stop the animation"
-
-#: enquetes/contexte.py:15
-msgid "Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter"
-msgstr "Cabinet components: Tab to move from one to the next, Enter to inspect"
-
-#: enquetes/contexte.py:16
-#, python-format
-msgid "%(organe)s : Entrée pour l'inspecter"
-msgstr "%(organe)s: press Enter to inspect"
-
-#: enquetes/contexte.py:17
-msgid "Légende : flux et toucher"
-msgstr "Key: flow and touch"
-
-#: enquetes/contexte.py:17
-msgid "Légende de la figure"
-msgstr "Key to the drawing"
-
-#: enquetes/contexte.py:18
-#, python-format
-msgid "Au toucher : %(teinte)s"
-msgstr "To the touch: %(teinte)s"
-
-#: enquetes/presentation.py:42
-#, python-format
-msgid "%(n)s étoile sur 3"
-msgid_plural "%(n)s étoiles sur 3"
-msgstr[0] "%(n)s star out of 3"
-msgstr[1] "%(n)s stars out of 3"
-
-#: enquetes/presentation.py:59 templates/404.html:2 templates/base.html:22
-msgid "Enquêtes au capillaire"
-msgstr "Capillary investigations"
-
-#: enquetes/presentation.py:60
-msgid "Armoire frigorifique négative à tube capillaire, en R404A : reconnaître le fonctionnement normal et les défauts F1 à F10, puis choisir l'action de dépannage."
-msgstr "Low-temperature capillary-tube cabinet running on R404A: recognise normal operation and faults F1 to F10, then choose the repair action."
-
-#: enquetes/presentation.py:62
-#, python-format
-msgid "%(n)s niveau"
-msgid_plural "%(n)s niveaux"
-msgstr[0] "%(n)s level"
-msgstr[1] "%(n)s levels"
-
-#: enquetes/presentation.py:63
-msgid "11 cas : NORMAL et F1 à F10"
-msgstr "11 cases: NORMAL and F1 to F10"
-
-#: enquetes/presentation.py:64
-#, python-format
-msgid "Examen de %(n)s manches"
-msgstr "%(n)s-round exam"
-
-#: enquetes/presentation.py:76
-#, python-format
-msgid "Panne n° %(k)s"
-msgstr "Fault no. %(k)s"
-
-#: enquetes/presentation.py:87
-msgid "Les bases"
-msgstr "The basics"
-
-#: enquetes/presentation.py:87
-msgid "Un cycle sain : lire Tsat, la surchauffe et le sous-refroidissement."
-msgstr "A healthy cycle: read Tsat, superheat and subcooling."
-
-#: enquetes/presentation.py:88
-msgid "Un défaut par niveau"
-msgstr "One fault per level"
-
-#: enquetes/presentation.py:88
-msgid "Dix pannes, une à la fois. Gagnez 2 étoiles pour ouvrir la suivante."
-msgstr "Ten faults, one at a time. Earn 2 stars to open the next one."
-
-#: enquetes/presentation.py:89
-msgid "Les paires qui se ressemblent"
-msgstr "Look-alike pairs"
-
-#: enquetes/presentation.py:89
-msgid "Deux pannes aux symptômes voisins : trouvez l'indice qui tranche."
-msgstr "Two faults with similar symptoms: find the clue that settles it."
-
-#: enquetes/presentation.py:90
-msgid "L'examen"
-msgstr "The exam"
-
-#: enquetes/presentation.py:90
-#, python-format
-msgid "%(n)s manches tirées au hasard, NORMAL compris. Chronométré."
-msgstr "%(n)s rounds drawn at random, NORMAL included. Timed."
-
-#: enquetes/presentation.py:102
-#, python-format
-msgid "Verrouillé, %(n)s ★ en %(niveau)s"
-msgstr "Locked, %(n)s ★ in %(niveau)s"
-
-#: enquetes/presentation.py:112
-#, python-format
-msgid "%(libelle)s : %(valeur)s"
-msgstr "%(libelle)s: %(valeur)s"
-
-#: enquetes/presentation.py:115
-#, python-format
-msgid "%(libelle)s : %(valeur)s %(unite)s (%(tendance)s)"
-msgstr "%(libelle)s: %(valeur)s %(unite)s (%(tendance)s)"
-
-#: enquetes/presentation.py:123
-#, python-format
-msgid "Toucher %(organe)s : %(teinte)s"
-msgstr "Touch %(organe)s: %(teinte)s"
-
-#: enquetes/presentation.py:124
-#, python-format
-msgid "Regarder %(organe)s : %(obs)s"
-msgstr "Look at %(organe)s: %(obs)s"
-
-#: enquetes/presentation.py:130
-msgid "Plus assez de points pour cet indice."
-msgstr "Not enough points left for this clue."
-
-#: enquetes/presentation.py:132
-#, python-format
-msgid "Déjà relevé. %(resume)s"
-msgstr "Already noted. %(resume)s"
-
-#: enquetes/presentation.py:135
-#, python-format
-msgid "−%(cout)s pts. %(resume)s"
-msgstr "−%(cout)s pts. %(resume)s"
-
-#: enquetes/presentation.py:184
-#, python-format
-msgid "%(voie)s au manifold : %(valeur)s%(unite)s (%(code)s)"
-msgstr "%(voie)s on the gauges: %(valeur)s%(unite)s (%(code)s)"
-
-#: enquetes/presentation.py:193
-#, python-format
-msgid "Toucher : %(organe)s"
-msgstr "Touch: %(organe)s"
-
-#: enquetes/presentation.py:196
-#, python-format
-msgid "Regarder : %(organe)s"
-msgstr "Look: %(organe)s"
-
-#: enquetes/presentation.py:205
-msgid "BP au manifold"
-msgstr "Low side on the gauge manifold"
-
-#: enquetes/presentation.py:205 enquetes/presentation.py:206
-#: enquetes/templates/enquetes/_appli.html:12
-msgid "bar relatif"
-msgstr "bar gauge"
-
-#: enquetes/presentation.py:206
-msgid "HP au manifold"
-msgstr "High side on the gauge manifold"
-
-#: enquetes/presentation.py:207
-msgid "Pince en sortie d'évaporateur (aspiration)"
-msgstr "Clamp at the evaporator outlet (suction)"
-
-#: enquetes/presentation.py:208
-msgid "Pince sur la ligne liquide (sortie du filtre)"
-msgstr "Clamp on the liquid line (filter-drier outlet)"
-
-#: enquetes/presentation.py:209
-msgid "Pince sur le refoulement (sortie du compresseur)"
-msgstr "Clamp on the discharge line (compressor outlet)"
-
-#: enquetes/presentation.py:210
-msgid "Thermomètre à l'entrée d'air du condenseur"
-msgstr "Thermometer at the condenser air inlet"
-
-#: enquetes/presentation.py:211
-msgid "Thermomètre dans l'enceinte"
-msgstr "Thermometer inside the cabinet"
-
-#: enquetes/presentation.py:212
-msgid "Pince ampèremétrique sur le compresseur"
-msgstr "Clamp meter on the compressor"
-
-#: enquetes/presentation.py:213
-msgid "Pince ampèremétrique sur le ventilateur évaporateur"
-msgstr "Clamp meter on the evaporator fan"
-
-#: enquetes/presentation.py:214
-msgid "Multimètre sur l'alimentation (tension secteur)"
-msgstr "Multimeter on the power supply (mains voltage)"
-
-#: enquetes/presentation.py:215
-msgid "Écran du CF-DDF (voies de surveillance)"
-msgstr "CF-DDF screen (monitoring channels)"
-
-#: enquetes/presentation.py:219 enquetes/textes.py:27
-msgid "Tsat évaporation"
-msgstr "Evaporating Tsat"
-
-#: enquetes/presentation.py:219 enquetes/textes.py:27
-msgid "Tsat condensation"
-msgstr "Condensing Tsat"
-
-#: enquetes/presentation.py:220
-msgid "Surchauffe SH"
-msgstr "Superheat SH"
-
-#: enquetes/presentation.py:220
-msgid "Sous-refroidissement SC"
-msgstr "Subcooling SC"
-
-#: enquetes/presentation.py:224
-msgid "Point de rosée"
-msgstr "Dew point"
-
-#: enquetes/presentation.py:224
-msgid "Point de bulle"
-msgstr "Bubble point"
-
-#: enquetes/presentation.py:229
-msgid "Pas de givre"
-msgstr "No frost"
-
-#: enquetes/presentation.py:229
-msgid "Voile de givre léger et régulier"
-msgstr "Light, even film of frost"
-
-#: enquetes/presentation.py:230
-msgid "Givre au début du serpentin seulement"
-msgstr "Frost on the start of the coil only"
-
-#: enquetes/presentation.py:230
-msgid "Pris en glace"
-msgstr "Iced up"
-
-#: enquetes/presentation.py:232
-msgid "Ailettes propres"
-msgstr "Clean fins"
-
-#: enquetes/presentation.py:232
-msgid "Ailettes encrassées (poussière, peluches)"
-msgstr "Fins clogged (dust, lint)"
-
-#: enquetes/presentation.py:234
-msgid "Porte fermée, joint plaqué"
-msgstr "Door closed, gasket sealing"
-
-#: enquetes/presentation.py:234
-msgid "Porte mal fermée, le joint laisse passer l'air"
-msgstr "Door not closed properly, air leaks past the gasket"
-
-#: enquetes/presentation.py:235
-msgid "L'hélice tourne"
-msgstr "The fan is turning"
-
-#: enquetes/presentation.py:235
-msgid "L'hélice est arrêtée"
-msgstr "The fan is stopped"
-
-#: enquetes/presentation.py:241
-#, python-format
-msgid "Transmetteur %(nom)s (%(code)s) : invalide"
-msgstr "%(nom)s transmitter (%(code)s): invalid"
-
-#: enquetes/presentation.py:243
-msgid "Toutes les voies répondent"
-msgstr "All channels respond"
-
-#: enquetes/presentation.py:284 enquetes/textes.py:37
-msgid "↑ haut"
-msgstr "↑ high"
-
-#: enquetes/presentation.py:284 enquetes/textes.py:33
-msgid "= normal"
-msgstr "= normal"
-
-#: enquetes/presentation.py:284 enquetes/textes.py:37
-msgid "↓ bas"
-msgstr "↓ low"
-
-#: enquetes/presentation.py:306
-#, python-format
-msgid "Mesure %(voie)s au manifold : %(valeur)s. Appli P/T : %(fluide)s, %(cote)s, pression relative → %(nom)s = %(tsat)s °C."
-msgstr "%(voie)s reading on the gauge manifold: %(valeur)s. P/T app: %(fluide)s, %(cote)s, gauge pressure → %(nom)s = %(tsat)s °C."
-
-#: enquetes/presentation.py:311 enquetes/presentation.py:344
-#, python-format
-msgid "Vous n'avez pas relevé %(voie)s."
-msgstr "You did not take the %(voie)s reading."
-
-#: enquetes/presentation.py:313
-#, python-format
-msgid "L'appli n'a pas été consultée en %(fluide)s au %(cote)s à cette pression."
-msgstr "The app was not checked for %(fluide)s at the %(cote)s at this pressure."
-
-#: enquetes/presentation.py:322
-#, python-format
-msgid "Évaporateur, BP %(p)s bar"
-msgstr "Evaporator, low side %(p)s bar"
-
-#: enquetes/presentation.py:323
-#, python-format
-msgid "Point de rosée : la dernière goutte vient de s'évaporer, 100 %% vapeur à Tsat évaporation = %(t)s °C."
-msgstr "Dew point: the last drop has just evaporated, 100 %% vapour at evaporating Tsat = %(t)s °C."
-
-#: enquetes/presentation.py:324
-#, python-format
-msgid "Ensuite la vapeur se réchauffe : surchauffe SH = %(sh)s °C à l'aspiration."
-msgstr "Then the vapour warms up: superheat SH = %(sh)s °C at the suction line."
-
-#: enquetes/presentation.py:325
-#, python-format
-msgid "Condenseur, HP %(p)s bar"
-msgstr "Condenser, high side %(p)s bar"
-
-#: enquetes/presentation.py:326
-#, python-format
-msgid "Point de bulle : la dernière bulle vient de disparaître, 100 %% liquide à Tsat condensation = %(t)s °C."
-msgstr "Bubble point: the last bubble has just disappeared, 100 %% liquid at condensing Tsat = %(t)s °C."
-
-#: enquetes/presentation.py:327
-#, python-format
-msgid "Ensuite le liquide se refroidit : sous-refroidissement SC = %(sc)s °C sur la ligne liquide."
-msgstr "Then the liquid cools down: subcooling SC = %(sc)s °C on the liquid line."
-
-# Quelques °C : tout le liquide a bouilli juste avant la sortie de
-# l'évaporateur."
-#: enquetes/presentation.py:337
-#, python-format
-msgid "SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C."
-msgstr "SH = T_ASP − evaporating Tsat = %(a)s − (%(b)s) = %(r)s °C."
-
-# °C : il reste une réserve de liquide au bas du condenseur."
-#: enquetes/presentation.py:339
-#, python-format
-msgid "SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C."
-msgstr "SC = condensing Tsat − T_LIQ = %(a)s − %(b)s = %(r)s °C."
-
-#: enquetes/presentation.py:350 enquetes/presentation.py:368
-#: enquetes/presentation.py:401
-msgid "non renseigné"
-msgstr "left blank"
-
-#: enquetes/presentation.py:354 enquetes/presentation.py:371
-#: enquetes/presentation.py:408
-msgid "Juste"
-msgstr "Correct"
-
-#: enquetes/presentation.py:354 enquetes/presentation.py:371
-#: enquetes/presentation.py:408
-msgid "Faux"
-msgstr "Wrong"
-
-#: enquetes/presentation.py:355
-#, python-format
-msgid "Votre réponse : %(saisie)s · attendu : %(attendu)s"
-msgstr "Your answer: %(saisie)s · expected: %(attendu)s"
-
-#: enquetes/presentation.py:360
-msgid "Toucher : la tournée des mains"
-msgstr "Touch: the hand check"
-
-#: enquetes/presentation.py:360
-msgid "Regarder : givre et ventilateurs"
-msgstr "Look: frost and fans"
-
-#: enquetes/presentation.py:365
-msgid "pas fait"
-msgstr "not done"
-
-#: enquetes/presentation.py:365 enquetes/presentation.py:397
-msgid "juste"
-msgstr "correct"
-
-#: enquetes/presentation.py:365 enquetes/presentation.py:397
-msgid "faux"
-msgstr "wrong"
-
-#: enquetes/presentation.py:366
-#, python-format
-msgid "%(organe)s : %(attendu)s (vous : %(saisie)s, %(etat)s)"
-msgstr "%(organe)s: %(attendu)s (you: %(saisie)s, %(etat)s)"
-
-#: enquetes/presentation.py:372
-msgid "Un relevé ne compte que si l'organe a été touché ou regardé sur la figure."
-msgstr "A reading only counts if the part was touched or looked at on the figure."
-
-#: enquetes/presentation.py:378
-#, python-format
-msgid "%(n)s compétence sur %(total)s."
-msgid_plural "%(n)s compétences sur %(total)s."
-msgstr[0] "%(n)s skill out of %(total)s."
-msgstr[1] "%(n)s skills out of %(total)s."
-
-# Quelques °C : tout le liquide a bouilli juste avant la sortie de
-# l'évaporateur."
-#: enquetes/presentation.py:383
-msgid "Quelques °C : tout le liquide a bouilli juste avant la sortie de l'évaporateur."
-msgstr "A few °C: all the liquid has boiled just before the evaporator outlet."
-
-#: enquetes/presentation.py:384
-msgid "SH élevé : le liquide a fini de bouillir tôt, le reste de l'évaporateur ne voit plus que de la vapeur qui se réchauffe."
-msgstr "High SH: the liquid finished boiling early, the rest of the evaporator only carries vapour that warms up."
-
-#: enquetes/presentation.py:385
-msgid "SH faible : du liquide bout jusqu'à la sortie de l'évaporateur, risque de retour de liquide au compresseur."
-msgstr "Low SH: liquid is still boiling at the evaporator outlet, risk of liquid flooding back to the compressor."
-
-# °C : il reste une réserve de liquide au bas du condenseur."
-#: enquetes/presentation.py:386
-msgid "Quelques °C : il reste une réserve de liquide au bas du condenseur."
-msgstr "A few °C: there is still a reserve of liquid at the bottom of the condenser."
-
-#: enquetes/presentation.py:387
-msgid "SC faible : plus de réserve de liquide au bas du condenseur, des bulles peuvent entrer dans le capillaire."
-msgstr "Low SC: no more liquid reserve at the bottom of the condenser, bubbles can enter the capillary."
-
-#: enquetes/presentation.py:388
-msgid "SC élevé : le liquide s'accumule dans le condenseur."
-msgstr "High SC: liquid is building up in the condenser."
-
-#: enquetes/presentation.py:397
-msgid "pas mesuré"
-msgstr "not measured"
-
-#: enquetes/presentation.py:398
-#, python-format
-msgid "%(grandeur)s : %(valeur)s contre %(sain)s → %(attendu)s (vous : %(saisie)s, %(etat)s)"
-msgstr "%(grandeur)s: %(valeur)s versus %(sain)s → %(attendu)s (you: %(saisie)s, %(etat)s)"
-
-#: enquetes/presentation.py:402
-msgid "Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise en service dépasse l'écart toléré ; sinon elle est normale (=). On ne compare que ce qu'on a mesuré."
-msgstr "A quantity is up (↑) or down (↓) when its gap from the commissioning sheet exceeds the allowed gap; otherwise it is normal (=). Only what was measured can be compared."
-
-#: enquetes/presentation.py:404
-msgid "Approche condenseur = Tsat condensation − T_ACO (air qui entre dans le condenseur)."
-msgstr "Condenser approach = condensing Tsat − T_ACO (air entering the condenser)."
-
-#: enquetes/presentation.py:406
-msgid "Écart refoulement = T_REF − Tsat condensation (surchauffe des gaz de refoulement)."
-msgstr "Discharge gap = T_REF − condensing Tsat (superheat of the discharge gas)."
-
-#: enquetes/presentation.py:407
-msgid "Comparer à la mise en service"
-msgstr "Compare with commissioning"
-
-#: enquetes/presentation.py:431
-#, python-format
-msgid "Examen : manche %(i)s sur %(n)s"
-msgstr "Exam: round %(i)s of %(n)s"
-
-#: enquetes/presentation.py:432
-msgid "Panne à identifier"
-msgstr "Fault to identify"
-
-#: enquetes/presentation.py:434 enquetes/textes.py:135
-msgid "Aucune intervention : fonctionnement normal"
-msgstr "No work needed: normal operation"
-
-#: enquetes/presentation.py:459
-#, python-format
-msgid "Fiche : %(cas)s"
-msgstr "Fault sheet: %(cas)s"
-
-#: enquetes/presentation.py:461
-#, python-format
-msgid "Face à %(cas)s : %(critere)s"
-msgstr "Against %(cas)s: %(critere)s"
-
-#: enquetes/presentation.py:462
-#, python-format
-msgid "« %(affirmation)s »"
-msgstr "“%(affirmation)s”"
-
-#: enquetes/presentation.py:475
-msgid "Bonne action de dépannage."
-msgstr "Right repair action."
-
-#: enquetes/presentation.py:476
-msgid "Le défaut est juste mais l'action ne règle pas la panne."
-msgstr "Right fault, but that action does not fix it."
-
-#: enquetes/presentation.py:478
-msgid "Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."
-msgstr "A channel was invalid and you did not check it: always find the silent probe first."
-
-#: enquetes/presentation.py:480
-#, python-format
-msgid "Il vous reste %(pct)s %% des points."
-msgstr "You kept %(pct)s %% of your points."
-
-#: enquetes/presentation.py:481
-#, python-format
-msgid "Bien vu : %(cas)s"
-msgstr "Well spotted: %(cas)s"
-
-#: enquetes/presentation.py:483
-#, python-format
-msgid "Vous avez répondu %(cas)s."
-msgstr "You answered %(cas)s."
-
-#: enquetes/presentation.py:484
-#, python-format
-msgid "C'était %(cas)s"
-msgstr "It was %(cas)s"
-
-#: enquetes/presentation.py:500
-#, python-format
-msgid "%(min)s min %(s)s"
-msgstr "%(min)s min %(s)s"
-
-#: enquetes/presentation.py:502
-#, python-format
-msgid "Examen noté %(n)s étoile sur 3 (%(etoiles)s)"
-msgid_plural "Examen noté %(n)s étoiles sur 3 (%(etoiles)s)"
-msgstr[0] "Exam scored %(n)s star out of 3 (%(etoiles)s)"
-msgstr[1] "Exam scored %(n)s stars out of 3 (%(etoiles)s)"
-
-#: enquetes/templates/enquetes/_appli.html:2
-msgid "Appli P/T"
-msgstr "P/T app"
-
-#: enquetes/templates/enquetes/_appli.html:5
-msgid "Fluide"
-msgstr "Refrigerant"
-
-#: enquetes/templates/enquetes/_appli.html:7
-#: enquetes/templates/enquetes/enquete.html:27
-#: enquetes/templates/enquetes/enquete.html:35
-#: enquetes/templates/enquetes/enquete.html:55
-#: enquetes/templates/enquetes/enquete.html:65
-#: enquetes/templates/enquetes/enquete.html:72
-msgid "Choisir…"
-msgstr "Choose…"
-
-#: enquetes/templates/enquetes/_appli.html:12
-msgid "Pression"
-msgstr "Pressure"
-
-#: enquetes/templates/enquetes/_appli.html:17
-msgid "Point lu"
-msgstr "Point read"
-
-#: enquetes/templates/enquetes/_appli.html:19
-msgid "Rosée : vapeur saturée (la dernière goutte vient de s'évaporer). Bulle : liquide saturé (la première bulle apparaît)."
-msgstr "Dew: saturated vapour (the last drop has just evaporated). Bubble: saturated liquid (the first bubble appears)."
-
-#: enquetes/templates/enquetes/_appli.html:21
-msgid "Lire la Tsat"
-msgstr "Read Tsat"
-
-#: enquetes/templates/enquetes/_appli.html:22
-#, python-format
-msgid "%(pression)s bar relatif est impossible : saisissez la pression lue au manifold, pas une température."
-msgstr "%(pression)s bar gauge is impossible: enter the pressure read on the gauge manifold, not a temperature."
-
-#: enquetes/templates/enquetes/_appli.html:22
-#, python-format
-msgid "%(fluide)s à %(pression)s bar relatif, %(cote)s : Tsat = %(tsat)s °C"
-msgstr "%(fluide)s at %(pression)s bar gauge, %(cote)s: Tsat = %(tsat)s °C"
-
-#: enquetes/templates/enquetes/_appli.html:22
-#, python-format
-msgid "%(fluide)s à %(pression)s bar relatif : hors de la table du fluide."
-msgstr "%(fluide)s at %(pression)s bar gauge: outside the refrigerant table."
-
-#: enquetes/templates/enquetes/_atelier.html:2
-msgid "Tournée du technicien"
-msgstr "Technician's round"
-
-#: enquetes/templates/enquetes/_atelier.html:3
-msgid "Regardez, touchez puis mesurez, comme sur le terrain : rien ne coûte de points. Lisez les températures de saturation dans l'appli P/T, reportez votre relevé, calculez, puis jugez le cycle."
-msgstr "Look, touch, then measure, as in the field: nothing costs points. Read the saturation temperatures in the P/T app, fill in your readings, calculate, then judge the cycle."
-
-#: enquetes/templates/enquetes/_atelier.html:6
-msgid "Fiche de mise en service de l'armoire"
-msgstr "Cabinet commissioning sheet"
-
-#: enquetes/templates/enquetes/_atelier.html:7
-msgid "Valeurs relevées quand l'armoire fonctionnait bien. Au-delà de l'écart toléré, une grandeur monte (↑) ou baisse (↓)."
-msgstr "Values recorded when the cabinet was working well. Beyond the allowed gap, a quantity is up (↑) or down (↓)."
-
-#: enquetes/templates/enquetes/_atelier.html:9
-#: enquetes/templates/enquetes/_fiche.html:6
-msgid "Grandeur"
-msgstr "Quantity"
-
-#: enquetes/templates/enquetes/_atelier.html:9
-msgid "Valeur saine"
-msgstr "Healthy value"
-
-#: enquetes/templates/enquetes/_atelier.html:9
-msgid "Écart toléré"
-msgstr "Allowed gap"
-
-#: enquetes/templates/enquetes/_fiche.html:3
-msgid "Ce qui se passe"
-msgstr "What is happening"
-
-#: enquetes/templates/enquetes/_fiche.html:4
-msgid "Les symptômes attendus"
-msgstr "Expected symptoms"
-
-#: enquetes/templates/enquetes/_fiche.html:10
-msgid "Comment trancher"
-msgstr "How to tell them apart"
-
-#: enquetes/templates/enquetes/_fiche.html:11
-msgid "Le dépannage"
-msgstr "The repair"
-
-#: enquetes/templates/enquetes/_fiche.html:12
-msgid "Les notions à retenir"
-msgstr "Key ideas"
-
-#: enquetes/templates/enquetes/_fiche.html:15
-msgid "Idée reçue"
-msgstr "Common misconception"
-
-#: enquetes/templates/enquetes/_jauge.html:1
-msgid "Points restants"
-msgstr "Points left"
-
-#: enquetes/templates/enquetes/_jauge.html:2
-#, python-format
-msgid "%(points)s / %(budget)s points"
-msgstr "%(points)s / %(budget)s points"
-
-#: enquetes/templates/enquetes/_panneau.html:2
-msgid "Familles d'indices"
-msgstr "Clue types"
-
-#: enquetes/templates/enquetes/_panneau.html:4
-#, python-format
-msgid "%(cout)s pts"
-msgstr "%(cout)s pts"
-
-#: enquetes/templates/enquetes/_panneau.html:12
-msgid "vu"
-msgstr "seen"
-
-#: enquetes/templates/enquetes/_panneau.html:18
-msgid "Ce que vous avez relevé"
-msgstr "What you have noted"
-
-#: enquetes/templates/enquetes/_panneau.html:47
-msgid "Aucun indice pour l'instant. Commencez par regarder l'armoire, puis touchez les tubes."
-msgstr "No clue yet. Start by looking at the cabinet, then touch the pipes."
-
-#: enquetes/templates/enquetes/accueil.html:7
-msgid "Apprenez le dépannage frigorifique en menant l'enquête."
-msgstr "Learn refrigeration troubleshooting by investigating."
-
-#: enquetes/templates/enquetes/accueil.html:8
-msgid "Des jeux pour les élèves de Froid et climatisation : relevez des mesures, touchez les organes, regardez le givre, puis nommez le défaut et l'action de dépannage."
-msgstr "Games for refrigeration and air-conditioning students: take readings, touch the components, look at the frost, then name the fault and the repair action."
-
-#: enquetes/templates/enquetes/accueil.html:11
-msgid "Choisir un jeu"
-msgstr "Choose a game"
-
-#: enquetes/templates/enquetes/accueil.html:18
-msgid "Un compte (adresse e-mail vérifiée) est nécessaire pour jouer : vos étoiles y sont enregistrées et vous suivent sur tous vos appareils."
-msgstr "You need an account (verified email address) to play: your stars are saved in it and follow you on all your devices."
-
-#: enquetes/templates/enquetes/accueil.html:23
-#: enquetes/templates/enquetes/carte.html:15
-msgid "L'armoire en fonctionnement normal : la référence de chaque enquête."
-msgstr "The cabinet running normally: the baseline for every investigation."
-
-#: enquetes/templates/enquetes/accueil.html:28
-msgid "Catalogue des jeux"
-msgstr "Game catalogue"
-
-#: enquetes/templates/enquetes/accueil.html:36
-msgid "Jouer"
-msgstr "Play"
-
-#: enquetes/templates/enquetes/accueil.html:36
-msgid "Se connecter pour jouer"
-msgstr "Sign in to play"
-
-#: enquetes/templates/enquetes/accueil.html:45
-msgid "Pour commencer"
-msgstr "Getting started"
-
-#: enquetes/templates/enquetes/accueil.html:47
-msgid "<strong>Créez votre compte</strong> avec un identifiant et votre adresse e-mail."
-msgstr "<strong>Create your account</strong> with a username and your email address."
-
-#: enquetes/templates/enquetes/accueil.html:48
-msgid "<strong>Confirmez l'adresse</strong> en cliquant sur le lien reçu par e-mail."
-msgstr "<strong>Confirm the address</strong> by clicking the link you receive by email."
-
-#: enquetes/templates/enquetes/accueil.html:49
-msgid "<strong>Jouez</strong> : chaque niveau réussi vous rapporte jusqu'à 3 étoiles, gardées dans votre compte."
-msgstr "<strong>Play</strong>: each level you pass earns up to 3 stars, kept in your account."
-
-#: enquetes/templates/enquetes/bilan.html:4
-msgid "Bilan de l'examen"
-msgstr "Exam report"
-
-#: enquetes/templates/enquetes/bilan.html:6
-msgid "Bons diagnostics"
-msgstr "Correct diagnoses"
-
-#: enquetes/templates/enquetes/bilan.html:7
-msgid "Score"
-msgstr "Score"
-
-#: enquetes/templates/enquetes/bilan.html:8
-msgid "Durée"
-msgstr "Time"
-
-#: enquetes/templates/enquetes/bilan.html:10
-msgid "Matrice de confusion"
-msgstr "Confusion matrix"
-
-#: enquetes/templates/enquetes/bilan.html:11
-msgid "Lignes : panne réelle. Colonnes : votre réponse. La diagonale compte les bons diagnostics."
-msgstr "Rows: actual fault. Columns: your answer. The diagonal counts correct diagnoses."
-
-#: enquetes/templates/enquetes/bilan.html:14
-msgid "Réel \\ Réponse"
-msgstr "Actual \\ Answer"
-
-#: enquetes/templates/enquetes/bilan.html:18
-msgid "Exporter en CSV"
-msgstr "Export as CSV"
-
-#: enquetes/templates/enquetes/bilan.html:19
-#: enquetes/templates/enquetes/resultat.html:12
-msgid "Retour à la carte"
-msgstr "Back to the map"
-
-#: enquetes/templates/enquetes/carte.html:7
-msgid "Trouvez la panne avant qu'elle coûte le stock."
-msgstr "Find the fault before it costs the stock."
-
-#: enquetes/templates/enquetes/carte.html:8
-msgid "Chaque niveau est une armoire à capillaire en R404A. Regardez, touchez puis mesurez, comme sur le terrain, puis nommez le défaut et l'action."
-msgstr "Every level is an R404A capillary-tube cabinet. Look, touch, then measure, as in the field, then name the fault and the action."
-
-#: enquetes/templates/enquetes/carte.html:10
-#, python-format
-msgid "Continuer : %(code)s"
-msgstr "Continue: %(code)s"
-
-#: enquetes/templates/enquetes/carte.html:10
-#, python-format
-msgid "Commencer : %(code)s"
-msgstr "Start: %(code)s"
-
-#: enquetes/templates/enquetes/carte.html:26
-msgid "Continuer ici"
-msgstr "Continue here"
-
-#: enquetes/templates/enquetes/carte.html:26
-msgid "Commencer ici"
-msgstr "Start here"
-
-#: enquetes/templates/enquetes/carte.html:28
-msgid "niveau conseillé"
-msgstr "suggested level"
-
-#: enquetes/templates/enquetes/carte.html:31
-msgid "À jouer"
-msgstr "To play"
-
-#: enquetes/templates/enquetes/carte.html:40
-msgid "Effacer toutes les étoiles gagnées ?"
-msgstr "Erase all the stars earned?"
-
-#: enquetes/templates/enquetes/carte.html:41
-msgid "Recommencer la progression"
-msgstr "Reset progress"
-
-#: enquetes/templates/enquetes/enquete.html:8
-msgid "Temps écoulé"
-msgstr "Time elapsed"
-
-#: enquetes/templates/enquetes/enquete.html:9
-#, python-format
-msgid "graine %(graine)s"
-msgstr "seed %(graine)s"
-
-#: enquetes/templates/enquetes/enquete.html:15
-msgid "Touchez ou regardez un organe sur la figure, ou choisissez-le dans les onglets."
-msgstr "Touch or look at a part on the figure, or pick it in the tabs."
-
-#: enquetes/templates/enquetes/enquete.html:15
-msgid "Touchez un organe de la figure, ou choisissez-le dans la liste."
-msgstr "Tap a component on the drawing, or pick it from the list."
-
-#: enquetes/templates/enquetes/enquete.html:22
-msgid "Votre relevé de tournée"
-msgstr "Field readings"
-
-#: enquetes/templates/enquetes/enquete.html:24
-msgid "Au toucher"
-msgstr "By touch"
-
-#: enquetes/templates/enquetes/enquete.html:32
-msgid "À l'œil"
-msgstr "By eye"
-
-#: enquetes/templates/enquetes/enquete.html:39
-msgid "Vos calculs"
-msgstr "Your calculations"
-
-#: enquetes/templates/enquetes/enquete.html:48
-msgid "Un nombre par case, la virgule est acceptée (exemple : -12,5)."
-msgstr "One number per box, a comma is accepted (example: -12.5)."
-
-#: enquetes/templates/enquetes/enquete.html:50
-msgid "Comparez à la mise en service"
-msgstr "Compare with commissioning"
-
-#: enquetes/templates/enquetes/enquete.html:52
-msgid "Par rapport à l'armoire saine"
-msgstr "Compared with the healthy cabinet"
-
-#: enquetes/templates/enquetes/enquete.html:61
-msgid "Ce cycle est-il sain ?"
-msgstr "Is this cycle healthy?"
-
-#: enquetes/templates/enquetes/enquete.html:61
-msgid "Votre diagnostic"
-msgstr "Your diagnosis"
-
-#: enquetes/templates/enquetes/enquete.html:63
-msgid "Défaut"
-msgstr "Fault"
-
-#: enquetes/templates/enquetes/enquete.html:70
-msgid "Action de dépannage"
-msgstr "Repair action"
-
-#: enquetes/templates/enquetes/enquete.html:75
-msgid "Choisissez la première chose à faire sur place."
-msgstr "Pick the first thing to do on site."
-
-#: enquetes/templates/enquetes/enquete.html:77
-msgid "Valider"
-msgstr "Submit"
-
-#: enquetes/templates/enquetes/resultat.html:10
-msgid "Nouvelle manche"
-msgstr "New round"
-
-#: enquetes/templates/enquetes/resultat.html:18
-msgid "L'armoire telle qu'elle était, tous indices révélés."
-msgstr "The cabinet as it was, every clue revealed."
-
-#: enquetes/templates/enquetes/resultat.html:23
-msgid "Correction de vos calculs"
-msgstr "Your calculations, corrected"
-
-#: enquetes/templates/enquetes/resultat.html:36
-msgid "Le cycle de cette manche"
-msgstr "The cycle in this round"
-
-#: enquetes/templates/enquetes/resultat.html:40
-msgid "SH et SC mesurent l'éloignement par rapport à Tsat, une fois le changement d'état terminé."
-msgstr "SH and SC measure the distance from Tsat once the change of state is over."
-
-#: enquetes/textes.py:21
-msgid "Compresseur"
-msgstr "Compressor"
-
-#: enquetes/textes.py:21
-msgid "Condenseur"
-msgstr "Condenser"
-
-#: enquetes/textes.py:21
-msgid "Ventilateur condenseur"
-msgstr "Condenser fan"
-
-#: enquetes/textes.py:22
-msgid "Filtre déshydrateur"
-msgstr "Filter drier"
-
-#: enquetes/textes.py:22
-msgid "Tube capillaire"
-msgstr "Capillary tube"
-
-#: enquetes/textes.py:22
-msgid "Évaporateur"
-msgstr "Evaporator"
-
-#: enquetes/textes.py:23
-msgid "Ventilateur évaporateur"
-msgstr "Evaporator fan"
-
-#: enquetes/textes.py:23
-msgid "Ligne d'aspiration"
-msgstr "Suction line"
-
-#: enquetes/textes.py:23
-msgid "Porte et joint"
-msgstr "Door and gasket"
-
-#: enquetes/textes.py:24
-msgid "Résistance de dégivrage"
-msgstr "Defrost heater"
-
-#: enquetes/textes.py:24
-msgid "Manifold HP/BP"
-msgstr "HP/LP gauge manifold"
-
-#: enquetes/textes.py:27
-msgid "Surchauffe"
-msgstr "Superheat"
-
-#: enquetes/textes.py:28
-msgid "Sous-refroidissement"
-msgstr "Subcooling"
-
-#: enquetes/textes.py:28
-msgid "Approche condenseur"
-msgstr "Condenser approach"
-
-#: enquetes/textes.py:28
-msgid "Écart refoulement"
-msgstr "Discharge temperature rise"
-
-#: enquetes/textes.py:29
-msgid "Courant compresseur"
-msgstr "Compressor current"
-
-#: enquetes/textes.py:29
-msgid "Courant ventilateur évap."
-msgstr "Evap. fan current"
-
-#: enquetes/textes.py:30
-msgid "Température enceinte"
-msgstr "Cabinet temperature"
-
-#: enquetes/textes.py:30
-msgid "Tension secteur"
-msgstr "Mains voltage"
-
-#: enquetes/textes.py:32
-msgid "↑ au-dessus de la normale"
-msgstr "↑ above normal"
-
-#: enquetes/textes.py:32
-msgid "↓ en dessous de la normale"
-msgstr "↓ below normal"
-
-#: enquetes/textes.py:33 enquetes/textes.py:88
-msgid "invalide"
-msgstr "invalid"
-
-#: enquetes/textes.py:34
-msgctxt "tendance"
-msgid "haut"
-msgstr "high"
-
-#: enquetes/textes.py:34
-msgctxt "tendance"
-msgid "bas"
-msgstr "low"
-
-#: enquetes/textes.py:35
-msgctxt "tendance"
-msgid "normal"
-msgstr "normal"
-
-#: enquetes/textes.py:35
-msgctxt "tendance"
-msgid "invalide"
-msgstr "invalid"
-
-#: enquetes/textes.py:37
-msgid "= norm."
-msgstr "= norm."
-
-#: enquetes/textes.py:37
-msgid "· indiff."
-msgstr "· any"
-
-#: enquetes/textes.py:38
-msgid "Chaud : on ne garde pas la main dessus."
-msgstr "Hot: you cannot keep your hand on it."
-
-#: enquetes/textes.py:39
-msgid "Tiède, proche de la température du local."
-msgstr "Lukewarm, close to the room temperature."
-
-#: enquetes/textes.py:40
-msgid "Froid au toucher."
-msgstr "Cold to the touch."
-
-#: enquetes/textes.py:40
-msgid "Très froid, collant, couvert de givre."
-msgstr "Very cold, sticky, covered in frost."
-
-#: enquetes/textes.py:44
-msgid "Brûlant sur les premières passes (vapeur de refoulement), chaud mais supportable sur le reste du serpentin."
-msgstr "Burning on the first passes (discharge vapour), hot but bearable on the rest of the coil."
-
-#: enquetes/textes.py:45
-msgid "Tiède, un peu plus chaud que l'air du local : c'est le liquide qui sort du condenseur."
-msgstr "Lukewarm, a little warmer than the room air: this is the liquid leaving the condenser."
-
-#: enquetes/textes.py:54
-msgid "chaud"
-msgstr "hot"
-
-#: enquetes/textes.py:54
-msgid "tiède"
-msgstr "lukewarm"
-
-#: enquetes/textes.py:54
-msgid "froid"
-msgstr "cold"
-
-#: enquetes/textes.py:54
-msgid "glacé, givré"
-msgstr "icy, frosted"
-
-#: enquetes/textes.py:55
-msgid "Mesures"
-msgstr "Readings"
-
-#: enquetes/textes.py:55
-msgid "Toucher"
-msgstr "Touch"
-
-#: enquetes/textes.py:55
-msgid "Regarder"
-msgstr "Look"
-
-#: enquetes/textes.py:56
-msgid "Vapeur chaude (refoulement)"
-msgstr "Hot vapour (discharge)"
-
-#: enquetes/textes.py:56
-msgid "Liquide (condenseur, filtre)"
-msgstr "Liquid (condenser, drier)"
-
-#: enquetes/textes.py:57
-msgid "Détente (capillaire)"
-msgstr "Expansion (capillary)"
-
-#: enquetes/textes.py:57
-msgid "Ébullition (évaporateur)"
-msgstr "Boiling (evaporator)"
-
-#: enquetes/textes.py:58
-msgid "Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a de liquide)"
-msgstr "Liquid left in the evaporator (the thicker the line, the more liquid)"
-
-#: enquetes/textes.py:59
-msgid "Vapeur sèche surchauffée (évaporateur, après le front : ne produit plus de froid)"
-msgstr "Dry superheated vapour (evaporator, past the front: no longer produces cold)"
-
-#: enquetes/textes.py:60
-msgid "Vapeur froide (aspiration)"
-msgstr "Cold vapour (suction)"
-
-#: enquetes/textes.py:115
-msgid "Fonctionnement normal"
-msgstr "Normal operation"
-
-#: enquetes/textes.py:117
-#, python-format
-msgid "%(code)s : %(libelle)s"
-msgstr "%(code)s: %(libelle)s"
-
-#: enquetes/textes.py:124
-#, python-format
-msgid "%(a)s ou %(b)s ?"
-msgstr "%(a)s or %(b)s?"
-
-#: enquetes/textes.py:125
-msgid "Examen"
-msgstr "Exam"
-
-#: enquetes/textes.py:125
-msgid "Le cycle sain : Tsat, SH, SC"
-msgstr "The healthy cycle: Tsat, SH, SC"
-
-#: enquetes/textes.py:144
-#, python-format
-msgid "À l'entrée : environ %(liquide)s %% de liquide et %(vapeur)s %% de vapeur."
-msgstr "At the inlet: about %(liquide)s %% liquid and %(vapeur)s %% vapour."
-
-#: enquetes/textes.py:147
-#, python-format
-msgid "Du liquide ressort encore à la sortie (%(liquide)s %%)."
-msgstr "Liquid still leaves at the outlet (%(liquide)s %%)."
-
-#: enquetes/textes.py:149
-#, python-format
-msgid "Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, vapeur surchauffée."
-msgstr "The last liquid boils off at %(front)s %% of the coil; after that, superheated vapour."
-
-#: enquetes/textes.py:159
-#, python-format
-msgid "Serpentin givré sur les %(front)s premiers %% seulement (là où le liquide bout) ; le reste est sec."
-msgstr "Coil frosted on the first %(front)s %% only (where the liquid boils); the rest is dry."
-
-#: enquetes/textes.py:162
-msgid "Ailettes prises en glace sur toute la hauteur."
-msgstr "Fins iced up over the whole height."
-
-#: enquetes/textes.py:163
-msgid "Voile de givre léger et régulier sur les ailettes."
-msgstr "Light, even film of frost on the fins."
-
-#: enquetes/textes.py:166
-msgid "Le filtre est couvert de givre."
-msgstr "The drier is covered in frost."
-
-#: enquetes/textes.py:166
-msgid "Givre épais sur toute la ligne."
-msgstr "Thick frost along the whole line."
-
-#: enquetes/textes.py:168
-msgid "Traces d'huile grasses aux brasures."
-msgstr "Greasy oil marks at the brazed joints."
-
-#: enquetes/textes.py:170
-msgid "L'hélice est immobile."
-msgstr "The fan blade is not turning."
-
-#: enquetes/textes.py:170
-msgid "L'hélice tourne normalement."
-msgstr "The fan blade turns normally."
-
-#: enquetes/textes.py:172
-msgid "Ailettes bouchées par la poussière et les peluches."
-msgstr "Fins clogged with dust and lint."
-
-#: enquetes/textes.py:174
-msgid "La porte n'est pas plaquée : le joint laisse passer l'air."
-msgstr "The door does not seal: air leaks past the gasket."
-
-#: enquetes/textes.py:175
-msgid "Porte fermée, joint plaqué."
-msgstr "Door closed, gasket sealing."
-
-#: enquetes/textes.py:177
-msgid "Le compresseur grogne et peine à démarrer, l'éclairage du local baisse."
-msgstr "The compressor hums and struggles to start, the room lights dim."
-
-#: enquetes/textes.py:179
-msgid "Le connecteur du transmetteur BP pend, débranché."
-msgstr "The LP transducer connector is hanging loose, unplugged."
-
-#: enquetes/textes.py:180
-msgid "Rien d'anormal à l'œil."
-msgstr "Nothing abnormal to the eye."
-
-#: templates/404.html:2 templates/404.html:8
-msgid "Page introuvable"
-msgstr "Page not found"
-
-#: templates/404.html:7
-msgid "Erreur 404"
-msgstr "Error 404"
-
-#: templates/404.html:9
-#, python-format
-msgid "L'adresse <code>%(adresse)s</code> ne mène à aucune page du jeu. Elle a peut-être été mal saisie, ou la page a été déplacée."
-msgstr "The address <code>%(adresse)s</code> does not lead to any page of the game. It may have been mistyped, or the page has moved."
-
-#: templates/404.html:11 templates/base.html:20
-msgid "Retour à l'accueil"
-msgstr "Back to home"
-
-#: templates/404.html:12
-msgid "Reprendre le jeu"
-msgstr "Back to the game"
-
-#: templates/404.html:39
-msgid "Comme un flexible de manifold raccordé à aucune valve : ce lien ne mène nulle part."
-msgstr "Like a manifold hose connected to no valve: this link leads nowhere."
-
-#: templates/base.html:8
-msgid "Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire."
-msgstr "An investigation game to learn how to recognise faults F1 to F10 of a low-temperature cabinet freezer with a capillary tube."
-
-#: templates/base.html:10
-msgid "Enquêtes au capillaire : dépannage F1 à F10"
-msgstr "Capillary investigations: troubleshooting F1 to F10"
-
-#: templates/base.html:18
-msgid "Aller au contenu"
-msgstr "Skip to content"
-
-#: templates/base.html:24
-#, python-format
-msgid "%(gagnees)s / %(total)s étoiles"
-msgstr "%(gagnees)s / %(total)s stars"
-
-#: templates/base.html:26
-msgid "Langue du jeu"
-msgstr "Game language"
-
-#: templates/base.html:34
-msgid "Déconnexion"
-msgstr "Sign out"
-
-#: templates/base.html:40
-msgid "Aide"
-msgstr "Help"
-
-#: templates/base.html:44
-msgid "Contenu pédagogique en cours de validation par l'encadreur."
-msgstr "Teaching content under review by the supervisor."
-
-#: templates/base.html:48
-msgid "Comment jouer"
-msgstr "How to play"
-
-#: templates/base.html:49
-msgid "Fermer l'aide"
-msgstr "Close help"
-
-#: templates/base.html:49
-msgid "Fermer"
-msgstr "Close"
-
-#: templates/base.html:52
-msgid "<strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 étoiles. Commencez par N0, l'armoire saine."
-msgstr "<strong>Pick a level.</strong> It opens once the previous one has 2 stars. Start with N0, the healthy cabinet."
-
-#: templates/base.html:53
-#, python-format
-msgid "<strong>Enquêtez comme sur le terrain : regardez, touchez, mesurez.</strong> On raccorde le manifold en dernier, il fait perdre un peu de fluide. De N0 à N10, la tournée est gratuite. Dans les paires et l'examen, chaque indice coûte des points : regarder %(visuel)s, toucher %(toucher)s, mesures %(mesure)s. Une flèche ↑ ↓ = compare la mesure à l'armoire saine."
-msgstr "<strong>Investigate as in the field: look, touch, measure.</strong> The gauge manifold goes on last, it loses a little refrigerant. From N0 to N10 the round is free. In the pairs and the exam, every clue costs points: look %(visuel)s, touch %(toucher)s, readings %(mesure)s. An arrow ↑ ↓ = compares the reading with the healthy cabinet."
-
-#: templates/base.html:54
-msgid "<strong>Touchez la figure.</strong> Un organe touché donne sa température (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab puis Entrée."
-msgstr "<strong>Tap the drawing.</strong> A tapped component gives its temperature (Touch tab) or what you can see (Look tab). With a keyboard: Tab then Enter."
-
-#: templates/base.html:55
-msgid "<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide bout et où le givre se forme."
-msgstr "<strong>Zoom into the evaporator</strong> to see how far the liquid boils and where the frost forms."
-
-#: templates/base.html:56
-msgid "<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens de circulation ; leur forme change avec l'état du fluide (légende sous la figure)."
-msgstr "<strong>Follow the refrigerant.</strong> The dots move in the direction of flow; their pattern changes with the state of the refrigerant (key under the drawing)."
-
-#: templates/base.html:57
-msgid "<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde muette (voie invalide) se vérifie toujours en premier."
-msgstr "<strong>Conclude.</strong> Pick the fault, then the action. A silent probe (invalid channel) is always checked first."
-
-# dans ce navigateur. Avec un compte, elles vous suivent sur tous vos
-# appareils."
-#: templates/base.html:58
-msgid "<strong>Gardez vos étoiles.</strong> Elles sont enregistrées dans votre compte et vous suivent sur tous vos appareils."
-msgstr "<strong>Keep your stars.</strong> They are saved in your account and follow you on all your devices."
-
-#: templates/base.html:60
-msgid "C'est parti"
-msgstr "Let's go"
-
-
-msgid "Intervention terminée"
-msgstr "Repair finished"
-
-msgid "Remise en service réussie : la tournée de contrôle revient aux valeurs de la mise en service."
-msgstr "Back in service: the check round returns to the commissioning values."
-
-
-msgid "Geste refusé :"
-msgstr "Step refused:"
-
-msgid "Prochain geste :"
-msgstr "Next step:"
-
-msgid "Choisissez le geste suivant"
-msgstr "Choose the next step"
-
-msgid "Gestes réalisés"
-msgstr "Steps done"
-
-msgid "Réparer la panne : choisissez la difficulté"
-msgstr "Repair the fault: choose the difficulty"
-
-msgid "Intervenir"
-msgstr "Repair"
-
-msgid "Guidée : la consigne de chaque geste est donnée"
-msgstr "Guided: each step is given"
-
-msgid "Aidée : un rappel si vous bloquez"
-msgstr "Assisted: a reminder if you get stuck"
-
-msgid "Autonome : aucune aide, seule à donner 3 étoiles"
-msgstr "Independent: no help, the only way to earn 3 stars"
-
-#, python-format
-msgid "Intervention : %(cas)s"
-msgstr "Repair: %(cas)s"
-
-msgid "Ce geste est déjà fait."
-msgstr "This step is already done."
-
-msgid "Touchez un organe de l'armoire pour voir les gestes qui s'y font."
-msgstr "Touch a part of the cabinet to see the steps done on it."
-
-msgid "L'armoire après la réparation."
-msgstr "The cabinet after the repair."
-
-msgid "Tournée de contrôle"
-msgstr "Check round"
-
-msgid "Mesurez chaque grandeur sur l'armoire réparée, comparez-la à la fiche de mise en service, puis jugez-la."
-msgstr "Measure each quantity on the repaired cabinet, compare it with the commissioning sheet, then judge it."
-
-msgid "Relevé"
-msgstr "Reading"
-
-msgid "Mise en service"
-msgstr "Commissioning"
-
-msgid "Mesurer"
-msgstr "Measure"
-
-msgid "Valider la remise en service"
-msgstr "Confirm the return to service"
-
-msgid "Armoire et tableau électrique"
-msgstr "Cabinet and switchboard"
-
-#, python-format
-msgid "Mesurez d'abord : %(liste)s."
-msgstr "Measure first: %(liste)s."
-
-#, python-format
-msgid "Comparaison à revoir : %(liste)s."
-msgstr "Comparison to review: %(liste)s."
 
 msgid "Aucun geste à faire sur cet organe."
 msgstr "No step to do on this part."
 
-msgid "à titre indicatif"
-msgstr "for reference only"
+msgid "Vue d'ensemble"
+msgstr "Full view"
+
+msgid "Animer la figure"
+msgstr "Animate the figure"
+
+msgid "Arrêter l'animation"
+msgstr "Stop the animation"
+
+msgid ""
+"Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour "
+"l'inspecter"
+msgstr "Cabinet components: Tab to move from one to the next, Enter to inspect"
+
+#, python-format
+msgid "%(organe)s : Entrée pour l'inspecter"
+msgstr "%(organe)s: press Enter to inspect"
+
+msgid "Légende : flux et toucher"
+msgstr "Key: flow and touch"
+
+msgid "Légende de la figure"
+msgstr "Key to the drawing"
+
+#, python-format
+msgid "Au toucher : %(teinte)s"
+msgstr "To the touch: %(teinte)s"
 
 msgid "rosée"
 msgstr "dew"
@@ -1579,48 +214,214 @@ msgstr "dew"
 msgid "bulle"
 msgstr "bubble"
 
-msgid "Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une à une."
-msgstr "Preview of the level map: the basics, then ten faults to unlock one by one."
+#, python-format
+msgid "%(n)s étoile sur 3"
+msgid_plural "%(n)s étoiles sur 3"
+msgstr[0] "%(n)s star out of 3"
+msgstr[1] "%(n)s stars out of 3"
+
+msgid ""
+"Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une "
+"à une."
+msgstr ""
+"Preview of the level map: the basics, then ten faults to unlock one by "
+"one."
+
+msgid "Enquêtes au capillaire"
+msgstr "Capillary investigations"
+
+msgid ""
+"Armoire frigorifique négative à tube capillaire, en R404A : reconnaître "
+"le fonctionnement normal et les défauts F1 à F10, puis choisir l'action "
+"de dépannage."
+msgstr ""
+"Low-temperature capillary-tube cabinet running on R404A: recognise normal"
+" operation and faults F1 to F10, then choose the repair action."
 
 #, python-format
-msgid "Continuer : %(code)s · %(titre)s"
-msgstr "Continue: %(code)s · %(titre)s"
+msgid "%(n)s niveau"
+msgid_plural "%(n)s niveaux"
+msgstr[0] "%(n)s level"
+msgstr[1] "%(n)s levels"
 
-msgid "Rejouer ce niveau"
-msgstr "Replay this level"
-
-#, python-format
-msgid "Encore %(n)s étoile pour ouvrir %(code)s."
-msgid_plural "Encore %(n)s étoiles pour ouvrir %(code)s."
-msgstr[0] "%(n)s more star to unlock %(code)s."
-msgstr[1] "%(n)s more stars to unlock %(code)s."
-
-msgid "Rappelez-vous chaque notion avant de l'ouvrir : c'est ce qui la fait tenir."
-msgstr "Recall each idea before opening it: that is what makes it stick."
-
-msgid "Vrai ou faux ? Voir la réponse"
-msgstr "True or false? See the answer"
+msgid "11 cas : NORMAL et F1 à F10"
+msgstr "11 cases: NORMAL and F1 to F10"
 
 #, python-format
-msgid "Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord l'indice qui tranche."
-msgstr "For 3 stars, keep at least %(seuil)s %% of the points: open the deciding clue first."
+msgid "Examen de %(n)s manches"
+msgstr "%(n)s-round exam"
 
 #, python-format
-msgid "Pour 3 étoiles, répondez en moins de %(min)s min."
-msgstr "For 3 stars, answer in under %(min)s min."
+msgid "Panne n° %(k)s"
+msgstr "Fault no. %(k)s"
 
-msgid "À revoir"
-msgstr "To review"
+msgid "Les bases"
+msgstr "The basics"
 
-msgid "Rejouez le niveau de chaque panne ratée, puis repassez l'examen."
-msgstr "Replay the level of each missed fault, then retake the exam."
+msgid "Un cycle sain : lire Tsat, la surchauffe et le sous-refroidissement."
+msgstr "A healthy cycle: read Tsat, superheat and subcooling."
+
+msgid "Un défaut par niveau"
+msgstr "One fault per level"
+
+msgid "Dix pannes, une à la fois. Gagnez 2 étoiles pour ouvrir la suivante."
+msgstr "Ten faults, one at a time. Earn 2 stars to open the next one."
+
+msgid "Les paires qui se ressemblent"
+msgstr "Look-alike pairs"
+
+msgid "Deux pannes aux symptômes voisins : trouvez l'indice qui tranche."
+msgstr "Two faults with similar symptoms: find the clue that settles it."
+
+msgid "L'examen"
+msgstr "The exam"
 
 #, python-format
-msgid "Rejouer %(code)s"
-msgstr "Replay %(code)s"
+msgid "%(n)s manches tirées au hasard, NORMAL compris. Chronométré."
+msgstr "%(n)s rounds drawn at random, NORMAL included. Timed."
 
-msgid "Armoire frigorifique à tube capillaire"
-msgstr "Capillary-tube refrigerated cabinet"
+#, python-format
+msgid "Verrouillé, %(n)s ★ en %(niveau)s"
+msgstr "Locked, %(n)s ★ in %(niveau)s"
+
+#, python-format
+msgid "%(libelle)s : %(valeur)s"
+msgstr "%(libelle)s: %(valeur)s"
+
+#, python-format
+msgid "%(libelle)s : %(valeur)s %(unite)s (%(tendance)s)"
+msgstr "%(libelle)s: %(valeur)s %(unite)s (%(tendance)s)"
+
+#, python-format
+msgid "Toucher %(organe)s : %(teinte)s"
+msgstr "Touch %(organe)s: %(teinte)s"
+
+#, python-format
+msgid "Regarder %(organe)s : %(obs)s"
+msgstr "Look at %(organe)s: %(obs)s"
+
+msgid "Plus assez de points pour cet indice."
+msgstr "Not enough points left for this clue."
+
+#, python-format
+msgid "Déjà relevé. %(resume)s"
+msgstr "Already noted. %(resume)s"
+
+#, python-format
+msgid "−%(cout)s pts. %(resume)s"
+msgstr "−%(cout)s pts. %(resume)s"
+
+#, python-format
+msgid "%(voie)s au manifold : %(valeur)s%(unite)s (%(code)s)"
+msgstr "%(voie)s on the gauges: %(valeur)s%(unite)s (%(code)s)"
+
+#, python-format
+msgid "Toucher : %(organe)s"
+msgstr "Touch: %(organe)s"
+
+#, python-format
+msgid "Regarder : %(organe)s"
+msgstr "Look: %(organe)s"
+
+msgid "BP au manifold"
+msgstr "Low side on the gauge manifold"
+
+msgid "bar relatif"
+msgstr "bar gauge"
+
+msgid "HP au manifold"
+msgstr "High side on the gauge manifold"
+
+msgid "Pince en sortie d'évaporateur (aspiration)"
+msgstr "Clamp at the evaporator outlet (suction)"
+
+msgid "Pince sur la ligne liquide (sortie du filtre)"
+msgstr "Clamp on the liquid line (filter-drier outlet)"
+
+msgid "Pince sur le refoulement (sortie du compresseur)"
+msgstr "Clamp on the discharge line (compressor outlet)"
+
+msgid "Thermomètre à l'entrée d'air du condenseur"
+msgstr "Thermometer at the condenser air inlet"
+
+msgid "Thermomètre dans l'enceinte"
+msgstr "Thermometer inside the cabinet"
+
+msgid "Pince ampèremétrique sur le compresseur"
+msgstr "Clamp meter on the compressor"
+
+msgid "Pince ampèremétrique sur le ventilateur évaporateur"
+msgstr "Clamp meter on the evaporator fan"
+
+msgid "Multimètre sur l'alimentation (tension secteur)"
+msgstr "Multimeter on the power supply (mains voltage)"
+
+msgid "Écran de surveillance de l'armoire (voies de mesure)"
+msgstr "Cabinet monitoring display (measurement channels)"
+
+msgid "Tsat évaporation"
+msgstr "Evaporating Tsat"
+
+msgid "Tsat condensation"
+msgstr "Condensing Tsat"
+
+msgid "Surchauffe SH"
+msgstr "Superheat SH"
+
+msgid "Sous-refroidissement SC"
+msgstr "Subcooling SC"
+
+msgid "Point de rosée"
+msgstr "Dew point"
+
+msgid "Point de bulle"
+msgstr "Bubble point"
+
+msgid "Pas de givre"
+msgstr "No frost"
+
+msgid "Voile de givre léger et régulier"
+msgstr "Light, even film of frost"
+
+msgid "Givre au début du serpentin seulement"
+msgstr "Frost on the start of the coil only"
+
+msgid "Pris en glace"
+msgstr "Iced up"
+
+msgid "Ailettes propres"
+msgstr "Clean fins"
+
+msgid "Ailettes encrassées (poussière, peluches)"
+msgstr "Fins clogged (dust, lint)"
+
+msgid "Porte fermée, joint plaqué"
+msgstr "Door closed, gasket sealing"
+
+msgid "Porte mal fermée, le joint laisse passer l'air"
+msgstr "Door not closed properly, air leaks past the gasket"
+
+msgid "L'hélice tourne"
+msgstr "The fan is turning"
+
+msgid "L'hélice est arrêtée"
+msgstr "The fan is stopped"
+
+#, python-format
+msgid "Transmetteur %(nom)s (%(code)s) : invalide"
+msgstr "%(nom)s transmitter (%(code)s): invalid"
+
+msgid "Toutes les voies répondent"
+msgstr "All channels respond"
+
+msgid "Regarder"
+msgstr "Look"
+
+msgid "Toucher"
+msgstr "Touch"
+
+msgid "Mesurer"
+msgstr "Measure"
 
 msgid "Calculer"
 msgstr "Calculate"
@@ -1631,14 +432,26 @@ msgstr "Compare"
 msgid "Conclure"
 msgstr "Conclude"
 
-msgid "Regardez l'armoire : onglet Regarder ou touchez un organe sur la figure, puis reportez ce que vous voyez."
-msgstr "Look at the cabinet: Look tab, or tap a component on the drawing, then record what you see."
+msgid ""
+"Regardez l'armoire : onglet Regarder ou touchez un organe sur la figure, "
+"puis reportez ce que vous voyez."
+msgstr ""
+"Look at the cabinet: Look tab, or tap a component on the drawing, then "
+"record what you see."
 
-msgid "Touchez les tubes et les organes (onglet Toucher), puis reportez ce que sent la main."
-msgstr "Touch the pipes and components (Touch tab), then record what your hand feels."
+msgid ""
+"Touchez les tubes et les organes (onglet Toucher), puis reportez ce que "
+"sent la main."
+msgstr ""
+"Touch the pipes and components (Touch tab), then record what your hand "
+"feels."
 
-msgid "Raccordez le manifold et posez les pinces (onglet Mesures). Relevez ce qu'il faut pour vos calculs."
-msgstr "Connect the gauge manifold and clamp the probes (Readings tab). Take what your calculations need."
+msgid ""
+"Raccordez le manifold et posez les pinces (onglet Mesures). Relevez ce "
+"qu'il faut pour vos calculs."
+msgstr ""
+"Connect the gauge manifold and clamp the probes (Readings tab). Take what"
+" your calculations need."
 
 msgid "Lisez les températures de saturation dans l'appli P/T, puis calculez."
 msgstr "Read the saturation temperatures in the P/T app, then calculate."
@@ -1649,20 +462,44 @@ msgstr "Compare your values with the cabinet's commissioning sheet."
 msgid "Concluez : le défaut et la première chose à faire sur place."
 msgstr "Conclude: the fault and the first thing to do on site."
 
-msgid "Un relevé ne compte que si l'organe a été regardé : ouvrez-le dans l'onglet Regarder ou sur la figure."
-msgstr "A reading only counts if the component was looked at: open it in the Look tab or on the drawing."
+msgid ""
+"Un relevé ne compte que si l'organe a été regardé : ouvrez-le dans "
+"l'onglet Regarder ou sur la figure."
+msgstr ""
+"A reading only counts if the component was looked at: open it in the Look"
+" tab or on the drawing."
 
-msgid "Un relevé ne compte que si l'organe a été touché : ouvrez-le dans l'onglet Toucher ou sur la figure."
-msgstr "A reading only counts if the component was touched: open it in the Touch tab or on the drawing."
+msgid ""
+"Un relevé ne compte que si l'organe a été touché : ouvrez-le dans "
+"l'onglet Toucher ou sur la figure."
+msgstr ""
+"A reading only counts if the component was touched: open it in the Touch "
+"tab or on the drawing."
 
-msgid "Les calculs demandent les deux pressions au manifold (P_BP, P_HP), T_ASP et T_LIQ."
-msgstr "The calculations need both manifold pressures (P_BP, P_HP), T_ASP and T_LIQ."
+msgid ""
+"Les calculs demandent les deux pressions au manifold (P_BP, P_HP), T_ASP "
+"et T_LIQ."
+msgstr ""
+"The calculations need both manifold pressures (P_BP, P_HP), T_ASP and "
+"T_LIQ."
 
-msgid "Tsat : appli P/T à la pression mesurée (rosée côté BP, bulle côté HP). SH = T_ASP − Tsat évaporation ; SC = Tsat condensation − T_LIQ."
-msgstr "Tsat: P/T app at the measured pressure (dew on the low side, bubble on the high side). SH = T_ASP − evaporating Tsat; SC = condensing Tsat − T_LIQ."
+msgid ""
+"Tsat : appli P/T à la pression mesurée (rosée côté BP, bulle côté HP). SH"
+" = T_ASP − Tsat évaporation ; SC = Tsat condensation − T_LIQ."
+msgstr ""
+"Tsat: P/T app at the measured pressure (dew on the low side, bubble on "
+"the high side). SH = T_ASP − evaporating Tsat; SC = condensing Tsat − "
+"T_LIQ."
 
-msgid "Une grandeur ne monte (↑) ou ne baisse (↓) que si elle sort de l'écart toléré de la fiche."
-msgstr "A value is only up (↑) or down (↓) if it leaves the tolerance on the sheet."
+msgid ""
+"Une grandeur ne monte (↑) ou ne baisse (↓) que si elle sort de l'écart "
+"toléré de la fiche."
+msgstr ""
+"A value is only up (↑) or down (↓) if it leaves the tolerance on the "
+"sheet."
+
+msgid "Juste"
+msgstr "Correct"
 
 msgid "À revoir : organe pas regardé"
 msgstr "To review: component not looked at"
@@ -1676,27 +513,8 @@ msgstr "Not measured yet"
 msgid "À revoir : grandeur pas mesurée"
 msgstr "To review: value not measured"
 
-msgid "À revoir : relevez d'abord la mesure nécessaire"
-msgstr "To review: take the reading it needs first"
-
-msgid "À revoir : consultez l'appli P/T au bon point"
-msgstr "To review: read the P/T app at the right point"
-
-msgid "Étape réussie"
-msgstr "Step passed"
-
-msgid "Étape à revoir"
-msgstr "Step to review"
-
-msgid "Mes mesures sont faites"
-msgstr "My readings are done"
-
-msgid "Valider cette étape"
-msgstr "Confirm this step"
-
-#, python-format
-msgid "Étape %(rang)s sur %(total)s"
-msgstr "Step %(rang)s of %(total)s"
+msgid "À revoir"
+msgstr "To review"
 
 msgid "À revoir : mesure manquante"
 msgstr "To review: reading missing"
@@ -1704,6 +522,1438 @@ msgstr "To review: reading missing"
 msgid "À revoir : appli P/T, mauvais point"
 msgstr "To review: P/T app, wrong point"
 
+msgid "Étape réussie"
+msgstr "Step passed"
+
+msgid "Étape à revoir"
+msgstr "Step to review"
+
+msgid "↑ haut"
+msgstr "↑ high"
+
+msgid "= normal"
+msgstr "= normal"
+
+msgid "↓ bas"
+msgstr "↓ low"
+
+#, python-format
+msgid ""
+"Mesure %(voie)s au manifold : %(valeur)s. Appli P/T : %(fluide)s, "
+"%(cote)s, pression relative → %(nom)s = %(tsat)s °C."
+msgstr ""
+"%(voie)s reading on the gauge manifold: %(valeur)s. P/T app: %(fluide)s, "
+"%(cote)s, gauge pressure → %(nom)s = %(tsat)s °C."
+
+#, python-format
+msgid "Vous n'avez pas relevé %(voie)s."
+msgstr "You did not take the %(voie)s reading."
+
+#, python-format
+msgid "L'appli n'a pas été consultée en %(fluide)s au %(cote)s à cette pression."
+msgstr "The app was not checked for %(fluide)s at the %(cote)s at this pressure."
+
+#, python-format
+msgid "Évaporateur, BP %(p)s bar"
+msgstr "Evaporator, low side %(p)s bar"
+
+#, python-format
+msgid ""
+"Point de rosée : la dernière goutte vient de s'évaporer, 100 %% vapeur à "
+"Tsat évaporation = %(t)s °C."
+msgstr ""
+"Dew point: the last drop has just evaporated, 100 %% vapour at "
+"evaporating Tsat = %(t)s °C."
+
+#, python-format
+msgid "Ensuite la vapeur se réchauffe : surchauffe SH = %(sh)s °C à l'aspiration."
+msgstr "Then the vapour warms up: superheat SH = %(sh)s °C at the suction line."
+
+#, python-format
+msgid "Condenseur, HP %(p)s bar"
+msgstr "Condenser, high side %(p)s bar"
+
+#, python-format
+msgid ""
+"Point de bulle : la dernière bulle vient de disparaître, 100 %% liquide à"
+" Tsat condensation = %(t)s °C."
+msgstr ""
+"Bubble point: the last bubble has just disappeared, 100 %% liquid at "
+"condensing Tsat = %(t)s °C."
+
+#, python-format
+msgid ""
+"Ensuite le liquide se refroidit : sous-refroidissement SC = %(sc)s °C sur"
+" la ligne liquide."
+msgstr "Then the liquid cools down: subcooling SC = %(sc)s °C on the liquid line."
+
+# Quelques °C : tout le liquide a bouilli juste avant la sortie de
+# l'évaporateur."
+#, python-format
+msgid "SH = T_ASP − Tsat évaporation = %(a)s − (%(b)s) = %(r)s °C."
+msgstr "SH = T_ASP − evaporating Tsat = %(a)s − (%(b)s) = %(r)s °C."
+
+# °C : il reste une réserve de liquide au bas du condenseur."
+#, python-format
+msgid "SC = Tsat condensation − T_LIQ = %(a)s − %(b)s = %(r)s °C."
+msgstr "SC = condensing Tsat − T_LIQ = %(a)s − %(b)s = %(r)s °C."
+
+msgid "non renseigné"
+msgstr "left blank"
+
+msgid "Faux"
+msgstr "Wrong"
+
+#, python-format
+msgid "Votre réponse : %(saisie)s · attendu : %(attendu)s"
+msgstr "Your answer: %(saisie)s · expected: %(attendu)s"
+
+msgid "Toucher : la tournée des mains"
+msgstr "Touch: the hand check"
+
+msgid "Regarder : givre et ventilateurs"
+msgstr "Look: frost and fans"
+
+msgid "pas fait"
+msgstr "not done"
+
+msgid "juste"
+msgstr "correct"
+
+msgid "faux"
+msgstr "wrong"
+
+#, python-format
+msgid "%(organe)s : %(attendu)s (vous : %(saisie)s, %(etat)s)"
+msgstr "%(organe)s: %(attendu)s (you: %(saisie)s, %(etat)s)"
+
+msgid "Un relevé ne compte que si l'organe a été touché ou regardé sur la figure."
+msgstr "A reading only counts if the part was touched or looked at on the figure."
+
+#, python-format
+msgid "%(n)s compétence sur %(total)s."
+msgid_plural "%(n)s compétences sur %(total)s."
+msgstr[0] "%(n)s skill out of %(total)s."
+msgstr[1] "%(n)s skills out of %(total)s."
+
+# Quelques °C : tout le liquide a bouilli juste avant la sortie de
+# l'évaporateur."
+msgid ""
+"Quelques °C : tout le liquide a bouilli juste avant la sortie de "
+"l'évaporateur."
+msgstr "A few °C: all the liquid has boiled just before the evaporator outlet."
+
+msgid ""
+"SH élevé : le liquide a fini de bouillir tôt, le reste de l'évaporateur "
+"ne voit plus que de la vapeur qui se réchauffe."
+msgstr ""
+"High SH: the liquid finished boiling early, the rest of the evaporator "
+"only carries vapour that warms up."
+
+msgid ""
+"SH faible : du liquide bout jusqu'à la sortie de l'évaporateur, risque de"
+" retour de liquide au compresseur."
+msgstr ""
+"Low SH: liquid is still boiling at the evaporator outlet, risk of liquid "
+"flooding back to the compressor."
+
+# °C : il reste une réserve de liquide au bas du condenseur."
+msgid "Quelques °C : il reste une réserve de liquide au bas du condenseur."
+msgstr ""
+"A few °C: there is still a reserve of liquid at the bottom of the "
+"condenser."
+
+msgid ""
+"SC faible : plus de réserve de liquide au bas du condenseur, des bulles "
+"peuvent entrer dans le capillaire."
+msgstr ""
+"Low SC: no more liquid reserve at the bottom of the condenser, bubbles "
+"can enter the capillary."
+
+msgid "SC élevé : le liquide s'accumule dans le condenseur."
+msgstr "High SC: liquid is building up in the condenser."
+
+msgid "pas mesuré"
+msgstr "not measured"
+
+#, python-format
+msgid ""
+"%(grandeur)s : %(valeur)s contre %(sain)s → %(attendu)s (vous : "
+"%(saisie)s, %(etat)s)"
+msgstr ""
+"%(grandeur)s: %(valeur)s versus %(sain)s → %(attendu)s (you: %(saisie)s, "
+"%(etat)s)"
+
+# | msgid ""
+# | "Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise "
+# | "en service dépasse l'écart toléré ; sinon elle est normale (=). On ne "
+# | "compare que ce qu'on a mesuré."
+msgid ""
+"↑ ou ↓ si l'écart à la mise en service dépasse l'écart toléré, sinon =. "
+"Seul ce qui a été mesuré se compare."
+msgstr ""
+"↑ or ↓ if the deviation from commissioning exceeds the tolerance, "
+"otherwise =. Only what was measured is compared."
+
+msgid ""
+"Approche condenseur = Tsat condensation − T_ACO (air qui entre dans le "
+"condenseur)."
+msgstr "Condenser approach = condensing Tsat − T_ACO (air entering the condenser)."
+
+msgid ""
+"Écart refoulement = T_REF − Tsat condensation (surchauffe des gaz de "
+"refoulement)."
+msgstr "Discharge gap = T_REF − condensing Tsat (superheat of the discharge gas)."
+
+msgid "Comparer à la mise en service"
+msgstr "Compare with commissioning"
+
+# | msgid "Examen : manche %(i)s sur %(n)s"
+#, python-format
+msgid "Pré-test : manche %(i)s sur %(n)s"
+msgstr "Pre-test: round %(i)s of %(n)s"
+
+# | msgid "Examen : manche %(i)s sur %(n)s"
+#, python-format
+msgid "Post-test : manche %(i)s sur %(n)s"
+msgstr "Post-test: round %(i)s of %(n)s"
+
+#, python-format
+msgid "Examen : manche %(i)s sur %(n)s"
+msgstr "Exam: round %(i)s of %(n)s"
+
+msgid "Panne à identifier"
+msgstr "Fault to identify"
+
+msgid "Aucune intervention : fonctionnement normal"
+msgstr "No work needed: normal operation"
+
+# | msgid "Fiche : %(cas)s"
+#, python-format
+msgid "Fiche %(cas)s"
+msgstr "Sheet %(cas)s"
+
+#, python-format
+msgid "Face à %(cas)s : %(critere)s"
+msgstr "Against %(cas)s: %(critere)s"
+
+#, python-format
+msgid "« %(affirmation)s »"
+msgstr "“%(affirmation)s”"
+
+msgid "— non renseigné"
+msgstr "— not filled in"
+
+#, python-format
+msgid "%(min)s à %(max)s %(unite)s"
+msgstr "%(min)s to %(max)s %(unite)s"
+
+msgid "invalide"
+msgstr "invalid"
+
+msgid "Bonne action de dépannage."
+msgstr "Right repair action."
+
+msgid "Le défaut est juste mais l'action ne règle pas la panne."
+msgstr "Right fault, but that action does not fix it."
+
+msgid ""
+"Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer"
+" la sonde muette d'abord."
+msgstr ""
+"A channel was invalid and you did not check it: always find the silent "
+"probe first."
+
+#, python-format
+msgid "Il vous reste %(pct)s %% des points."
+msgstr "You kept %(pct)s %% of your points."
+
+#, python-format
+msgid ""
+"Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord "
+"l'indice qui tranche."
+msgstr ""
+"For 3 stars, keep at least %(seuil)s %% of the points: open the deciding "
+"clue first."
+
+#, python-format
+msgid "Pour 3 étoiles, répondez en moins de %(min)s min."
+msgstr "For 3 stars, answer in under %(min)s min."
+
+# | msgid "Bien vu : %(cas)s"
+#, python-format
+msgid "Bien vu ! %(cas)s"
+msgstr "Well spotted! %(cas)s"
+
+#, python-format
+msgid "Vous avez répondu %(cas)s."
+msgstr "You answered %(cas)s."
+
+#, python-format
+msgid "C'était %(cas)s"
+msgstr "It was %(cas)s"
+
+#, python-format
+msgid "Encore %(n)s étoile pour ouvrir %(code)s."
+msgid_plural "Encore %(n)s étoiles pour ouvrir %(code)s."
+msgstr[0] "%(n)s more star to unlock %(code)s."
+msgstr[1] "%(n)s more stars to unlock %(code)s."
+
+msgid "Guidée : la consigne de chaque geste est donnée"
+msgstr "Guided: each step is given"
+
+msgid "Aidée : un rappel si vous bloquez"
+msgstr "Assisted: a reminder if you get stuck"
+
+msgid "Autonome : aucune aide, seule à donner 3 étoiles"
+msgstr "Independent: no help, the only way to earn 3 stars"
+
+msgid "Armoire et tableau électrique"
+msgstr "Cabinet and switchboard"
+
+#, python-format
+msgid "Mesurez d'abord : %(liste)s."
+msgstr "Measure first: %(liste)s."
+
+#, python-format
+msgid "Comparaison à revoir : %(liste)s."
+msgstr "Comparison to review: %(liste)s."
+
+msgid "Ce geste est déjà fait."
+msgstr "This step is already done."
+
+#, python-format
+msgid "Intervention : %(cas)s"
+msgstr "Repair: %(cas)s"
+
+msgid "Pré-test"
+msgstr "Pre-test"
+
+msgid "Post-test"
+msgstr "Post-test"
+
+#, python-format
+msgid "%(min)s min %(s)s"
+msgstr "%(min)s min %(s)s"
+
+#, python-format
+msgid "Examen noté %(n)s étoile sur 3 (%(etoiles)s)"
+msgid_plural "Examen noté %(n)s étoiles sur 3 (%(etoiles)s)"
+msgstr[0] "Exam scored %(n)s star out of 3 (%(etoiles)s)"
+msgstr[1] "Exam scored %(n)s stars out of 3 (%(etoiles)s)"
+
+#, python-format
+msgid "%(n)s panne compatible"
+msgid_plural "%(n)s pannes compatibles"
+msgstr[0] "%(n)s compatible fault"
+msgstr[1] "%(n)s compatible faults"
+
+# | msgid "Panne %(cas)s : cochez la tendance de chaque grandeur."
+msgid "Cochez la tendance de chaque grandeur."
+msgstr "Tick the trend of each quantity."
+
+# | msgid "Panne %(cas)s : cochez les lignes fausses (de 0 à 3)."
+msgid "Cochez les lignes fausses (de 0 à 3)."
+msgstr "Tick the wrong rows (0 to 3)."
+
+# | msgid "Vapeur chaude (refoulement)"
+msgid "la température de refoulement (T_REF)"
+msgstr "the discharge temperature (T_REF)"
+
+msgid "le courant du moteur de compression (I_CMP)"
+msgstr "the compressor motor current (I_CMP)"
+
+msgid "la tension d'alimentation du groupe (U_SEC)"
+msgstr "the unit's supply voltage (U_SEC)"
+
+msgid "la température du liquide avant détente (T_LIQ)"
+msgstr "the liquid temperature before expansion (T_LIQ)"
+
+msgid "la température du fluide juste après la détente (T_EVI)"
+msgstr "the refrigerant temperature just after expansion (T_EVI)"
+
+msgid "le courant du ventilateur qui brasse l'air de l'enceinte (I_VEV)"
+msgstr "the current of the fan that moves the cabinet air (I_VEV)"
+
+msgid "la température de la vapeur qui retourne au compresseur (T_ASP)"
+msgstr "the temperature of the vapour returning to the compressor (T_ASP)"
+
+# | msgid "chaud"
+msgid "Plus chaud"
+msgstr "Warmer"
+
+# | msgid "froid"
+msgid "Plus froid"
+msgstr "Colder"
+
+msgid "À la même température"
+msgstr "At the same temperature"
+
+#, python-format
+msgid "%(t)s °C"
+msgstr "%(t)s °C"
+
+msgid "Vrai"
+msgstr "True"
+
+msgid "rosée, côté BP"
+msgstr "dew, LP side"
+
+msgid "bulle, côté HP"
+msgstr "bubble, HP side"
+
+# | msgid "%(fluide)s à %(pression)s bar relatif, %(cote)s : Tsat = %(tsat)s
+# °C"
+#, python-format
+msgid ""
+"Manifold en %(fluide)s : %(p)s bar relatif (%(cote)s). Quelle est la Tsat"
+" ?"
+msgstr "Gauges on %(fluide)s: %(p)s bar gauge (%(cote)s). What is the Tsat?"
+
+#, python-format
+msgid "Sur l'armoire, %(g)s est %(t)s. Quelle panne est impossible ?"
+msgstr "On the cabinet, %(g)s is %(t)s. Which fault is impossible?"
+
+# | msgid "Vous n'avez pas relevé %(voie)s."
+#, python-format
+msgid "Vous devez relever %(voie)s. Sur quel organe ?"
+msgstr "You must read %(voie)s. On which component?"
+
+# | msgid "Vrai ou faux ? Voir la réponse"
+#, python-format
+msgid "Vrai ou faux ? « %(a)s »"
+msgstr "True or false? “%(a)s”"
+
+# | msgid "Vrai ou faux ? En %(cas)s, %(g)s est %(t)s."
+#, python-format
+msgid "Vrai ou faux ? En %(cas)s : %(g)s %(t)s."
+msgstr "True or false? In %(cas)s: %(g)s %(t)s."
+
+# | msgid "Condenseur"
+msgid "du condenseur"
+msgstr "of the condenser"
+
+# | msgid "Zoom évaporateur"
+msgid "de l'évaporateur"
+msgstr "of the evaporator"
+
+#, python-format
+msgid "L'air qui traverse les ailettes %(organe)s en ressort…"
+msgstr "Air passing through the fins %(organe)s comes out…"
+
+# | msgid ""
+# | "Table %(fluide)s du firmware, point de %(cote)s : %(p)s bar relatif → "
+# | "%(t)s °C."
+#, python-format
+msgid "Table P/T du %(fluide)s, point de %(cote)s : %(p)s bar relatif → %(t)s °C."
+msgstr "%(fluide)s P/T table, %(cote)s point: %(p)s bar gauge → %(t)s °C."
+
+# | msgid ""
+# | "Dans la matrice, %(cas)s donne %(g)s %(t)s : il ne peut pas expliquer la
+# "
+# | "mesure."
+#, python-format
+msgid "%(cas)s donne %(g)s %(t)s : il ne peut pas expliquer la mesure."
+msgstr "%(cas)s gives %(g)s %(t)s: it cannot explain the reading."
+
+#, python-format
+msgid "%(voie)s se relève sur l'organe « %(organe)s »."
+msgstr "%(voie)s is read on the “%(organe)s” component."
+
+# | msgid "En %(cas)s, %(g)s est %(t)s."
+#, python-format
+msgid "En %(cas)s : %(g)s %(t)s."
+msgstr "In %(cas)s: %(g)s %(t)s."
+
+msgid ""
+"Le condenseur rejette la chaleur du fluide : l'air en sort plus chaud "
+"qu'il n'est entré."
+msgstr ""
+"The condenser rejects the refrigerant heat: air leaves warmer than it "
+"entered."
+
+msgid ""
+"L'évaporateur prend la chaleur de l'air de l'enceinte : l'air soufflé en "
+"sort plus froid."
+msgstr ""
+"The evaporator takes heat from the cabinet air: the blown air leaves "
+"colder."
+
+msgid "Appli P/T"
+msgstr "P/T app"
+
+msgid "Fluide"
+msgstr "Refrigerant"
+
+msgid "Choisir…"
+msgstr "Choose…"
+
+msgid "Pression"
+msgstr "Pressure"
+
+msgid "Point lu"
+msgstr "Point read"
+
+msgid ""
+"Rosée : vapeur saturée (la dernière goutte vient de s'évaporer). Bulle : "
+"liquide saturé (la première bulle apparaît)."
+msgstr ""
+"Dew: saturated vapour (the last drop has just evaporated). Bubble: "
+"saturated liquid (the first bubble appears)."
+
+msgid "Lire la Tsat"
+msgstr "Read Tsat"
+
+#, python-format
+msgid ""
+"%(pression)s bar relatif est impossible : saisissez la pression lue au "
+"manifold, pas une température."
+msgstr ""
+"%(pression)s bar gauge is impossible: enter the pressure read on the "
+"gauge manifold, not a temperature."
+
+#, python-format
+msgid "%(fluide)s à %(pression)s bar relatif, %(cote)s : Tsat = %(tsat)s °C"
+msgstr "%(fluide)s at %(pression)s bar gauge, %(cote)s: Tsat = %(tsat)s °C"
+
+#, python-format
+msgid "%(fluide)s à %(pression)s bar relatif : hors de la table du fluide."
+msgstr "%(fluide)s at %(pression)s bar gauge: outside the refrigerant table."
+
+msgid "Ce cycle est-il sain ?"
+msgstr "Is this cycle healthy?"
+
+msgid "Votre diagnostic"
+msgstr "Your diagnosis"
+
+msgid "Votre grille de symptômes"
+msgstr "Your symptom grid"
+
+msgid ""
+"Comme sur la fiche de dépannage : pour chaque grandeur, haut, normal ou "
+"bas par rapport à l'armoire saine."
+msgstr ""
+"As on the troubleshooting sheet: for each value, high, normal or low "
+"compared with the healthy cabinet."
+
+msgid "Défaut"
+msgstr "Fault"
+
+msgid "Action de dépannage"
+msgstr "Repair action"
+
+msgid "Choisissez la première chose à faire sur place."
+msgstr "Pick the first thing to do on site."
+
+# | msgid "Juste"
+msgid "Juste !"
+msgstr "Correct!"
+
+#, python-format
+msgid "À revoir : la réponse était « %(r)s »."
+msgstr "Review: the answer was “%(r)s”."
+
+msgid "Hors délai."
+msgstr "Out of time."
+
+# | msgid "Vous avez répondu %(cas)s."
+#, python-format
+msgid "Vous avez choisi « %(c)s »."
+msgstr "You chose “%(c)s”."
+
+msgid "Pourquoi ?"
+msgstr "Why?"
+
+msgid "Question déjà posée : cette réponse ne compte pas."
+msgstr "Question already asked: this answer does not count."
+
+msgid "Question suivante"
+msgstr "Next question"
+
+msgid "Ce qui se passe"
+msgstr "What is happening"
+
+#, python-format
+msgid "Symptômes : %(a)s face à %(b)s"
+msgstr "Symptoms: %(a)s versus %(b)s"
+
+msgid "Grandeur"
+msgstr "Quantity"
+
+msgid "Comment trancher"
+msgstr "How to tell them apart"
+
+msgid "Le dépannage"
+msgstr "The repair"
+
+msgid "Les notions à retenir"
+msgstr "Key ideas"
+
+msgid ""
+"Rappelez-vous chaque notion avant de l'ouvrir : c'est ce qui la fait "
+"tenir."
+msgstr "Recall each idea before opening it: that is what makes it stick."
+
+msgid "Idée reçue"
+msgstr "Common misconception"
+
+msgid "Vrai ou faux ? Voir la réponse"
+msgstr "True or false? See the answer"
+
+msgid "Armoire frigorifique à tube capillaire"
+msgstr "Capillary-tube refrigerated cabinet"
+
+msgid "Grille de dépannage"
+msgstr "Troubleshooting grid"
+
+# | msgid ""
+# | "Votre grille face aux mesures (codage du moteur) et aux lignes de la "
+# | "matrice du firmware."
+msgid "Votre grille face aux mesures et aux symptômes de chaque panne."
+msgstr "Your grid against the readings and each fault’s symptoms."
+
+msgid "Vous"
+msgstr "You"
+
+msgid "Mesuré"
+msgstr "Measured"
+
+#, python-format
+msgid "%(code)s (vous)"
+msgstr "%(code)s (you)"
+
+msgid "Verdict"
+msgstr "Verdict"
+
+msgid "à revoir"
+msgstr "to review"
+
+#, python-format
+msgid "Pannes compatibles avec votre grille : %(liste)s."
+msgstr "Faults that fit your grid: %(liste)s."
+
+#, python-format
+msgid "Avec les mesures : %(liste)s."
+msgstr "With the readings: %(liste)s."
+
+msgid "à titre indicatif"
+msgstr "for reference only"
+
+msgid "Points restants"
+msgstr "Points left"
+
+#, python-format
+msgid "%(points)s / %(budget)s points"
+msgstr "%(points)s / %(budget)s points"
+
+msgid "Familles d'indices"
+msgstr "Clue types"
+
+#, python-format
+msgid "%(cout)s pts"
+msgstr "%(cout)s pts"
+
+msgid "vu"
+msgstr "seen"
+
+msgid "Ce que vous avez relevé"
+msgstr "What you have noted"
+
+msgid ""
+"Aucun indice pour l'instant. Commencez par regarder l'armoire, puis "
+"touchez les tubes."
+msgstr "No clue yet. Start by looking at the cabinet, then touch the pipes."
+
+msgid "Repères de terrain"
+msgstr "Field benchmarks"
+
+msgid "Ordres de grandeur d'une armoire négative saine."
+msgstr "Orders of magnitude for a healthy low-temperature cabinet."
+
+# | msgid "invalide"
+msgid "voie invalide"
+msgstr "invalid channel"
+
+# | msgid "%(min)s à %(max)s %(unite)s"
+#, python-format
+msgid "ici %(valeur)s %(unite)s"
+msgstr "here %(valeur)s %(unite)s"
+
+# | msgid "Cette manche : %(valeur)s %(unite)s, hors du repère."
+#, python-format
+msgid "ici %(valeur)s %(unite)s, hors repère"
+msgstr "here %(valeur)s %(unite)s, outside the benchmark"
+
+msgid "Sources"
+msgstr "Sources"
+
+#, python-format
+msgid "Série de %(n)s !"
+msgstr "Streak of %(n)s!"
+
+# | msgid "Série de %(n)s !"
+#, python-format
+msgid "Série %(s)s"
+msgstr "Streak %(s)s"
+
+# | msgid "Série %(s)s · meilleure %(m)s · %(e)s %% justes sur %(n)s"
+# | msgid "Série %(s)s · meilleure %(m)s · efficacité %(e)s sur %(n)s"
+#, python-format
+msgid "meilleure %(m)s · efficacité %(e)s sur %(n)s"
+msgstr "best %(m)s · efficiency %(e)s over %(n)s"
+
+msgid "Tournée du technicien"
+msgstr "Technician's round"
+
+#, python-format
+msgid "Étape %(rang)s sur %(total)s"
+msgstr "Step %(rang)s of %(total)s"
+
+msgid "Valider"
+msgstr "Submit"
+
+msgid "À l'œil"
+msgstr "By eye"
+
+msgid "Au toucher"
+msgstr "By touch"
+
+msgid "Un nombre par case, la virgule est acceptée (exemple : -12,5)."
+msgstr "One number per box, a comma is accepted (example: -12.5)."
+
+msgid "Fiche de mise en service de l'armoire"
+msgstr "Cabinet commissioning sheet"
+
+msgid ""
+"Valeurs relevées quand l'armoire fonctionnait bien. Au-delà de l'écart "
+"toléré, une grandeur monte (↑) ou baisse (↓)."
+msgstr ""
+"Values recorded when the cabinet was working well. Beyond the allowed "
+"gap, a quantity is up (↑) or down (↓)."
+
 #, python-format
 msgid "sain %(sain)s %(ecart)s"
 msgstr "healthy %(sain)s %(ecart)s"
+
+msgid "Mes mesures sont faites"
+msgstr "My readings are done"
+
+msgid "Valider cette étape"
+msgstr "Confirm this step"
+
+msgid "Apprenez le dépannage frigorifique en menant l'enquête."
+msgstr "Learn refrigeration troubleshooting by investigating."
+
+msgid ""
+"Des jeux pour les élèves de Froid et climatisation : relevez des mesures,"
+" touchez les organes, regardez le givre, puis nommez le défaut et "
+"l'action de dépannage."
+msgstr ""
+"Games for refrigeration and air-conditioning students: take readings, "
+"touch the components, look at the frost, then name the fault and the "
+"repair action."
+
+msgid "Choisir un jeu"
+msgstr "Choose a game"
+
+msgid ""
+"Un compte (adresse e-mail vérifiée) est nécessaire pour jouer : vos "
+"étoiles y sont enregistrées et vous suivent sur tous vos appareils."
+msgstr ""
+"You need an account (verified email address) to play: your stars are "
+"saved in it and follow you on all your devices."
+
+msgid "L'armoire en fonctionnement normal : la référence de chaque enquête."
+msgstr "The cabinet running normally: the baseline for every investigation."
+
+msgid "Catalogue des jeux"
+msgstr "Game catalogue"
+
+msgid "Jouer"
+msgstr "Play"
+
+msgid "Se connecter pour jouer"
+msgstr "Sign in to play"
+
+msgid "Pour commencer"
+msgstr "Getting started"
+
+msgid ""
+"<strong>Créez votre compte</strong> avec un identifiant et votre adresse "
+"e-mail."
+msgstr ""
+"<strong>Create your account</strong> with a username and your email "
+"address."
+
+msgid ""
+"<strong>Confirmez l'adresse</strong> en cliquant sur le lien reçu par "
+"e-mail."
+msgstr ""
+"<strong>Confirm the address</strong> by clicking the link you receive by "
+"email."
+
+msgid ""
+"<strong>Jouez</strong> : chaque niveau réussi vous rapporte jusqu'à 3 "
+"étoiles, gardées dans votre compte."
+msgstr ""
+"<strong>Play</strong>: each level you pass earns up to 3 stars, kept in "
+"your account."
+
+msgid "Bilan de l'examen"
+msgstr "Exam report"
+
+# | msgid "Pré-test : %(pre)s %%. Progrès : %(g)s points."
+#, python-format
+msgid "Pré-test : %(pre)s. Progrès : %(g)s points."
+msgstr "Pre-test: %(pre)s. Progress: %(g)s points."
+
+msgid "Bons diagnostics"
+msgstr "Correct diagnoses"
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Durée"
+msgstr "Time"
+
+msgid "Matrice de confusion"
+msgstr "Confusion matrix"
+
+msgid ""
+"Lignes : panne réelle. Colonnes : votre réponse. La diagonale compte les "
+"bons diagnostics."
+msgstr ""
+"Rows: actual fault. Columns: your answer. The diagonal counts correct "
+"diagnoses."
+
+msgid "Réel \\ Réponse"
+msgstr "Actual \\ Answer"
+
+msgid "Rejouez le niveau de chaque panne ratée, puis repassez l'examen."
+msgstr "Replay the level of each missed fault, then retake the exam."
+
+#, python-format
+msgid "Rejouer %(code)s"
+msgstr "Replay %(code)s"
+
+msgid "Exporter en CSV"
+msgstr "Export as CSV"
+
+msgid "Retour à la carte"
+msgstr "Back to the map"
+
+msgid "Trouvez la panne avant qu'elle coûte le stock."
+msgstr "Find the fault before it costs the stock."
+
+msgid ""
+"Chaque niveau est une armoire à capillaire en R404A. Regardez, touchez "
+"puis mesurez, comme sur le terrain, puis nommez le défaut et l'action."
+msgstr ""
+"Every level is an R404A capillary-tube cabinet. Look, touch, then "
+"measure, as in the field, then name the fault and the action."
+
+#, python-format
+msgid "Continuer : %(code)s"
+msgstr "Continue: %(code)s"
+
+#, python-format
+msgid "Commencer : %(code)s"
+msgstr "Start: %(code)s"
+
+msgid "Questions éclair (20 s)"
+msgstr "Quick questions (20 s)"
+
+# | msgid "Votre grille de symptômes"
+msgid "Tableau des symptômes"
+msgstr "Symptom table"
+
+msgid "Recherche par symptôme"
+msgstr "Search by symptom"
+
+# | msgid "Fiche : %(cas)s"
+# | msgid "Fiche %(cas)s"
+msgid "Fiches"
+msgstr "Sheets"
+
+msgid "Mesurer vos progrès"
+msgstr "Measure your progress"
+
+#, python-format
+msgid "%(n)s pannes, avant de vous entraîner."
+msgstr "%(n)s faults, before you train."
+
+msgid "Passer le pré-test"
+msgstr "Take the pre-test"
+
+# | msgid "Pré-test : %(pre)s %%"
+#, python-format
+msgid "Pré-test : %(pre)s"
+msgstr "Pre-test: %(pre)s"
+
+# | msgid "Il vous reste %(pct)s %% des points."
+# | msgid "post-test : %(post)s %% (%(g)s points)"
+#, python-format
+msgid "post-test : %(post)s (%(g)s points)"
+msgstr "post-test: %(post)s (%(g)s points)"
+
+msgid "Repasser le post-test"
+msgstr "Retake the post-test"
+
+msgid "Passer le post-test"
+msgstr "Take the post-test"
+
+# | msgid "À revoir"
+msgid "À revoir aujourd'hui"
+msgstr "To review today"
+
+# | msgid "%(code)s : %(libelle)s"
+#, python-format
+msgid "Rejouer %(code)s · %(libelle)s"
+msgstr "Replay %(code)s · %(libelle)s"
+
+msgid "Continuer ici"
+msgstr "Continue here"
+
+msgid "Commencer ici"
+msgstr "Start here"
+
+msgid "niveau conseillé"
+msgstr "suggested level"
+
+msgid "À jouer"
+msgstr "To play"
+
+msgid "Effacer toutes les étoiles gagnées ?"
+msgstr "Erase all the stars earned?"
+
+msgid "Recommencer la progression"
+msgstr "Reset progress"
+
+#, python-format
+msgid "Question éclair · %(d)s s"
+msgstr "Quick question · %(d)s s"
+
+msgid "Cas plus net, pour reprendre la main."
+msgstr "A clearer case, to get back on track."
+
+msgid "Cas plus fin : les écarts sont plus faibles."
+msgstr "A subtler case: the deviations are smaller."
+
+msgid "Temps écoulé"
+msgstr "Time elapsed"
+
+#, python-format
+msgid "graine %(graine)s"
+msgstr "seed %(graine)s"
+
+msgid ""
+"Touchez ou regardez un organe sur la figure, ou choisissez-le dans les "
+"onglets."
+msgstr "Touch or look at a part on the figure, or pick it in the tabs."
+
+msgid "Touchez un organe de la figure, ou choisissez-le dans la liste."
+msgstr "Tap a component on the drawing, or pick it from the list."
+
+# | msgid "Grille de dépannage"
+msgid "Fiches de dépannage"
+msgstr "Troubleshooting sheets"
+
+msgid "Imprimer ou enregistrer en PDF"
+msgstr "Print or save as PDF"
+
+msgid "Touchez un organe de l'armoire pour voir les gestes qui s'y font."
+msgstr "Touch a part of the cabinet to see the steps done on it."
+
+msgid "L'armoire après la réparation."
+msgstr "The cabinet after the repair."
+
+msgid "Intervention terminée"
+msgstr "Repair finished"
+
+msgid ""
+"Remise en service réussie : la tournée de contrôle revient aux valeurs de"
+" la mise en service."
+msgstr "Back in service: the check round returns to the commissioning values."
+
+msgid "Geste refusé :"
+msgstr "Step refused:"
+
+msgid "Prochain geste :"
+msgstr "Next step:"
+
+msgid "Choisissez le geste suivant"
+msgstr "Choose the next step"
+
+msgid "Tournée de contrôle"
+msgstr "Check round"
+
+msgid ""
+"Mesurez chaque grandeur sur l'armoire réparée, comparez-la à la fiche de "
+"mise en service, puis jugez-la."
+msgstr ""
+"Measure each quantity on the repaired cabinet, compare it with the "
+"commissioning sheet, then judge it."
+
+msgid "Relevé"
+msgstr "Reading"
+
+msgid "Mise en service"
+msgstr "Commissioning"
+
+msgid "Valider la remise en service"
+msgstr "Confirm the return to service"
+
+msgid "Gestes réalisés"
+msgstr "Steps done"
+
+msgid ""
+"Choisissez ce que vous avez constaté ; la liste garde les pannes "
+"compatibles."
+msgstr "Choose what you observed; the list keeps the compatible faults."
+
+msgid "Filtrer"
+msgstr "Filter"
+
+#, python-format
+msgid "Continuer : %(code)s · %(titre)s"
+msgstr "Continue: %(code)s · %(titre)s"
+
+msgid "Rejouer ce niveau"
+msgstr "Replay this level"
+
+msgid "Nouvelle manche"
+msgstr "New round"
+
+msgid "Réparer la panne : choisissez la difficulté"
+msgstr "Repair the fault: choose the difficulty"
+
+msgid "Intervenir"
+msgstr "Repair"
+
+msgid "L'armoire telle qu'elle était, tous indices révélés."
+msgstr "The cabinet as it was, every clue revealed."
+
+msgid "Correction de vos calculs"
+msgstr "Your calculations, corrected"
+
+msgid "Le cycle de cette manche"
+msgstr "The cycle in this round"
+
+msgid ""
+"SH et SC mesurent l'éloignement par rapport à Tsat, une fois le "
+"changement d'état terminé."
+msgstr "SH and SC measure the distance from Tsat once the change of state is over."
+
+msgid "Compléter la ligne"
+msgstr "Complete the row"
+
+msgid "Trouver l'erreur"
+msgstr "Find the error"
+
+msgid "fausse"
+msgstr "wrong"
+
+#, python-format
+msgid "Attendu : %(a)s"
+msgstr "Expected: %(a)s"
+
+# | msgid "juste"
+msgid "Tout juste."
+msgstr "All correct."
+
+msgid "À revoir : voyez les lignes marquées ✕."
+msgstr "To review: see the rows marked ✕."
+
+msgid "Autre tableau"
+msgstr "Another table"
+
+msgid "Compresseur"
+msgstr "Compressor"
+
+msgid "Condenseur"
+msgstr "Condenser"
+
+msgid "Ventilateur condenseur"
+msgstr "Condenser fan"
+
+msgid "Filtre déshydrateur"
+msgstr "Filter drier"
+
+msgid "Tube capillaire"
+msgstr "Capillary tube"
+
+msgid "Évaporateur"
+msgstr "Evaporator"
+
+msgid "Ventilateur évaporateur"
+msgstr "Evaporator fan"
+
+msgid "Ligne d'aspiration"
+msgstr "Suction line"
+
+msgid "Porte et joint"
+msgstr "Door and gasket"
+
+msgid "Résistance de dégivrage"
+msgstr "Defrost heater"
+
+msgid "Manifold HP/BP"
+msgstr "HP/LP gauge manifold"
+
+msgid "Surchauffe"
+msgstr "Superheat"
+
+msgid "Sous-refroidissement"
+msgstr "Subcooling"
+
+msgid "Approche condenseur"
+msgstr "Condenser approach"
+
+msgid "Écart refoulement"
+msgstr "Discharge temperature rise"
+
+msgid "Courant compresseur"
+msgstr "Compressor current"
+
+msgid "Courant ventilateur évap."
+msgstr "Evap. fan current"
+
+msgid "Température enceinte"
+msgstr "Cabinet temperature"
+
+msgid "Tension secteur"
+msgstr "Mains voltage"
+
+msgid "↑ au-dessus de la normale"
+msgstr "↑ above normal"
+
+msgid "↓ en dessous de la normale"
+msgstr "↓ below normal"
+
+msgctxt "tendance"
+msgid "haut"
+msgstr "high"
+
+msgctxt "tendance"
+msgid "bas"
+msgstr "low"
+
+msgctxt "tendance"
+msgid "normal"
+msgstr "normal"
+
+msgctxt "tendance"
+msgid "invalide"
+msgstr "invalid"
+
+msgid "= norm."
+msgstr "= norm."
+
+msgid "· indiff."
+msgstr "· any"
+
+msgid "Chaud : on ne garde pas la main dessus."
+msgstr "Hot: you cannot keep your hand on it."
+
+msgid "Tiède, proche de la température du local."
+msgstr "Lukewarm, close to the room temperature."
+
+msgid "Froid au toucher."
+msgstr "Cold to the touch."
+
+msgid "Très froid, collant, couvert de givre."
+msgstr "Very cold, sticky, covered in frost."
+
+msgid ""
+"Brûlant sur les premières passes (vapeur de refoulement), chaud mais "
+"supportable sur le reste du serpentin."
+msgstr ""
+"Burning on the first passes (discharge vapour), hot but bearable on the "
+"rest of the coil."
+
+msgid ""
+"Tiède, un peu plus chaud que l'air du local : c'est le liquide qui sort "
+"du condenseur."
+msgstr ""
+"Lukewarm, a little warmer than the room air: this is the liquid leaving "
+"the condenser."
+
+msgid "chaud"
+msgstr "hot"
+
+msgid "tiède"
+msgstr "lukewarm"
+
+msgid "froid"
+msgstr "cold"
+
+msgid "glacé, givré"
+msgstr "icy, frosted"
+
+msgid "Mesures"
+msgstr "Readings"
+
+msgid "Vapeur chaude (refoulement)"
+msgstr "Hot vapour (discharge)"
+
+msgid "Liquide (condenseur, filtre)"
+msgstr "Liquid (condenser, drier)"
+
+msgid "Détente (capillaire)"
+msgstr "Expansion (capillary)"
+
+msgid "Ébullition (évaporateur)"
+msgstr "Boiling (evaporator)"
+
+msgid ""
+"Liquide restant dans l'évaporateur (plus le trait est épais, plus il y a "
+"de liquide)"
+msgstr "Liquid left in the evaporator (the thicker the line, the more liquid)"
+
+msgid ""
+"Vapeur sèche surchauffée (évaporateur, après le front : ne produit plus "
+"de froid)"
+msgstr ""
+"Dry superheated vapour (evaporator, past the front: no longer produces "
+"cold)"
+
+msgid "Vapeur froide (aspiration)"
+msgstr "Cold vapour (suction)"
+
+msgid "Fonctionnement normal"
+msgstr "Normal operation"
+
+#, python-format
+msgid "%(code)s : %(libelle)s"
+msgstr "%(code)s: %(libelle)s"
+
+#, python-format
+msgid "%(a)s ou %(b)s ?"
+msgstr "%(a)s or %(b)s?"
+
+msgid "Examen"
+msgstr "Exam"
+
+msgid "Le cycle sain : Tsat, SH, SC"
+msgstr "The healthy cycle: Tsat, SH, SC"
+
+#, python-format
+msgid "À l'entrée : environ %(liquide)s %% de liquide et %(vapeur)s %% de vapeur."
+msgstr "At the inlet: about %(liquide)s %% liquid and %(vapeur)s %% vapour."
+
+#, python-format
+msgid "Du liquide ressort encore à la sortie (%(liquide)s %%)."
+msgstr "Liquid still leaves at the outlet (%(liquide)s %%)."
+
+#, python-format
+msgid ""
+"Le dernier liquide s'évapore à %(front)s %% du serpentin ; ensuite, "
+"vapeur surchauffée."
+msgstr ""
+"The last liquid boils off at %(front)s %% of the coil; after that, "
+"superheated vapour."
+
+#, python-format
+msgid ""
+"Serpentin givré sur les %(front)s premiers %% seulement (là où le liquide"
+" bout) ; le reste est sec."
+msgstr ""
+"Coil frosted on the first %(front)s %% only (where the liquid boils); the"
+" rest is dry."
+
+msgid "Ailettes prises en glace sur toute la hauteur."
+msgstr "Fins iced up over the whole height."
+
+msgid "Voile de givre léger et régulier sur les ailettes."
+msgstr "Light, even film of frost on the fins."
+
+msgid "Le filtre est couvert de givre."
+msgstr "The drier is covered in frost."
+
+msgid "Givre épais sur toute la ligne."
+msgstr "Thick frost along the whole line."
+
+msgid "Traces d'huile grasses aux brasures."
+msgstr "Greasy oil marks at the brazed joints."
+
+msgid "L'hélice est immobile."
+msgstr "The fan blade is not turning."
+
+msgid "L'hélice tourne normalement."
+msgstr "The fan blade turns normally."
+
+msgid "Ailettes bouchées par la poussière et les peluches."
+msgstr "Fins clogged with dust and lint."
+
+msgid "La porte n'est pas plaquée : le joint laisse passer l'air."
+msgstr "The door does not seal: air leaks past the gasket."
+
+msgid "Porte fermée, joint plaqué."
+msgstr "Door closed, gasket sealing."
+
+msgid "Le compresseur grogne et peine à démarrer, l'éclairage du local baisse."
+msgstr "The compressor hums and struggles to start, the room lights dim."
+
+msgid "Le connecteur du transmetteur BP pend, débranché."
+msgstr "The LP transducer connector is hanging loose, unplugged."
+
+msgid "Rien d'anormal à l'œil."
+msgstr "Nothing abnormal to the eye."
+
+msgid "Page introuvable"
+msgstr "Page not found"
+
+msgid "Erreur 404"
+msgstr "Error 404"
+
+#, python-format
+msgid ""
+"L'adresse <code>%(adresse)s</code> ne mène à aucune page du jeu. Elle a "
+"peut-être été mal saisie, ou la page a été déplacée."
+msgstr ""
+"The address <code>%(adresse)s</code> does not lead to any page of the "
+"game. It may have been mistyped, or the page has moved."
+
+msgid "Retour à l'accueil"
+msgstr "Back to home"
+
+msgid "Reprendre le jeu"
+msgstr "Back to the game"
+
+msgid ""
+"Comme un flexible de manifold raccordé à aucune valve : ce lien ne mène "
+"nulle part."
+msgstr "Like a manifold hose connected to no valve: this link leads nowhere."
+
+msgid ""
+"Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une "
+"armoire frigorifique négative à tube capillaire."
+msgstr ""
+"An investigation game to learn how to recognise faults F1 to F10 of a "
+"low-temperature cabinet freezer with a capillary tube."
+
+msgid "Enquêtes au capillaire : dépannage F1 à F10"
+msgstr "Capillary investigations: troubleshooting F1 to F10"
+
+msgid "Aller au contenu"
+msgstr "Skip to content"
+
+#, python-format
+msgid "%(gagnees)s / %(total)s étoiles"
+msgstr "%(gagnees)s / %(total)s stars"
+
+msgid "Langue du jeu"
+msgstr "Game language"
+
+msgid "Déconnexion"
+msgstr "Sign out"
+
+msgid "Aide"
+msgstr "Help"
+
+msgid "Contenu pédagogique en cours de validation par l'encadreur."
+msgstr "Teaching content under review by the supervisor."
+
+msgid "Comment jouer"
+msgstr "How to play"
+
+msgid "Fermer l'aide"
+msgstr "Close help"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid ""
+"<strong>Choisissez un niveau.</strong> Il s'ouvre quand le précédent a 2 "
+"étoiles. Commencez par N0, l'armoire saine."
+msgstr ""
+"<strong>Pick a level.</strong> It opens once the previous one has 2 "
+"stars. Start with N0, the healthy cabinet."
+
+#, python-format
+msgid ""
+"<strong>Enquêtez comme sur le terrain : regardez, touchez, "
+"mesurez.</strong> On raccorde le manifold en dernier, il fait perdre un "
+"peu de fluide. De N0 à N10, la tournée est gratuite. Dans les paires et "
+"l'examen, chaque indice coûte des points : regarder %(visuel)s, toucher "
+"%(toucher)s, mesures %(mesure)s. Une flèche ↑ ↓ = compare la mesure à "
+"l'armoire saine."
+msgstr ""
+"<strong>Investigate as in the field: look, touch, measure.</strong> The "
+"gauge manifold goes on last, it loses a little refrigerant. From N0 to "
+"N10 the round is free. In the pairs and the exam, every clue costs "
+"points: look %(visuel)s, touch %(toucher)s, readings %(mesure)s. An arrow"
+" ↑ ↓ = compares the reading with the healthy cabinet."
+
+msgid ""
+"<strong>Touchez la figure.</strong> Un organe touché donne sa température"
+" (onglet Toucher) ou ce qu'on voit (onglet Regarder). Au clavier : Tab "
+"puis Entrée."
+msgstr ""
+"<strong>Tap the drawing.</strong> A tapped component gives its "
+"temperature (Touch tab) or what you can see (Look tab). With a keyboard: "
+"Tab then Enter."
+
+msgid ""
+"<strong>Zoomez sur l'évaporateur</strong> pour voir jusqu'où le liquide "
+"bout et où le givre se forme."
+msgstr ""
+"<strong>Zoom into the evaporator</strong> to see how far the liquid boils"
+" and where the frost forms."
+
+msgid ""
+"<strong>Suivez le fluide.</strong> Les pointillés avancent dans le sens "
+"de circulation ; leur forme change avec l'état du fluide (légende sous la"
+" figure)."
+msgstr ""
+"<strong>Follow the refrigerant.</strong> The dots move in the direction "
+"of flow; their pattern changes with the state of the refrigerant (key "
+"under the drawing)."
+
+msgid ""
+"<strong>Concluez.</strong> Choisissez le défaut puis l'action. Une sonde "
+"muette (voie invalide) se vérifie toujours en premier."
+msgstr ""
+"<strong>Conclude.</strong> Pick the fault, then the action. A silent "
+"probe (invalid channel) is always checked first."
+
+# dans ce navigateur. Avec un compte, elles vous suivent sur tous vos
+# appareils."
+msgid ""
+"<strong>Gardez vos étoiles.</strong> Elles sont enregistrées dans votre "
+"compte et vous suivent sur tous vos appareils."
+msgstr ""
+"<strong>Keep your stars.</strong> They are saved in your account and "
+"follow you on all your devices."
+
+msgid "C'est parti"
+msgstr "Let's go"
+
+#~ msgid "Écran du CF-DDF (voies de surveillance)"
+#~ msgstr "CF-DDF screen (monitoring channels)"
+
+#~ msgid "Les symptômes attendus"
+#~ msgstr "Expected symptoms"
+
+#~ msgid ""
+#~ "Ordres de grandeur d'une armoire "
+#~ "négative saine, pour juger une mesure"
+#~ " sans fiche de mise en service. "
+#~ "La comparaison à la mise en "
+#~ "service reste la référence."
+#~ msgstr ""
+#~ "Orders of magnitude for a healthy "
+#~ "low-temperature cabinet, to judge a "
+#~ "reading without a commissioning sheet. "
+#~ "The comparison with commissioning remains "
+#~ "the reference."
+
+#~ msgid "Cette manche : voie invalide."
+#~ msgstr "This round: invalid channel."
+
+#~ msgid "Cette manche : %(valeur)s %(unite)s, dans le repère."
+#~ msgstr "This round: %(valeur)s %(unite)s, within the benchmark."
+
+#~ msgid "Source : %(source)s."
+#~ msgstr "Source: %(source)s."
+

@@ -53,6 +53,8 @@ def enregistrer_resultat(request, code: str, etoiles: int) -> None:
 
 def effacer_progression(request) -> None:
     ResultatNiveau.objects.filter(utilisateur=request.user).delete()
+    request.user.reponses_eclair.all().delete()  # US-H3.20 : la série repart de zéro aussi
+    request.user.revisions.all().delete()  # US-H3.21 : la file « À revoir » aussi
 
 
 # ------------------------------------------------------------------ enquête
@@ -77,7 +79,9 @@ def niveau_de(manche: Manche) -> Niveau:
 def enquete(manche: Manche) -> Enquete:
     series, reference = donnees.series()
     n = niveau_de(manche)
-    tiree = tirer_manche(n, series, manche.graine)
+    regles_a = donnees.regles()["adaptatif"]
+    tiree = tirer_manche(n, series, manche.graine, manche.lisibilite, reference, donnees.catalogue()["moteur"],
+                         regles_a["part"])
     if est_atelier(manche):  # tournée : les instruments du technicien mesurent le circuit (G26)
         tiree = circuit(tiree, series)
     indices = tuple(Indice(i.famille, i.cible) for i in manche.indices.all())
@@ -254,7 +258,13 @@ def etoiles_de_l_atelier(e: Enquete, defaut_ok: bool, action_ok: bool) -> int:
 
 
 def nouvelle_manche(request, code: str) -> Manche:
-    return Manche.objects.create(niveau_code=code, graine=nouvelle_graine(), **proprietaire(request))
+    """US-H3.23 : la lisibilité dépend des dernières manches de l'élève à ce niveau (hors examen et tests)."""
+    from .logique.adaptatif import choisir_lisibilite
+    regles = donnees.regles()["adaptatif"]
+    recentes = list(Manche.objects.filter(utilisateur=request.user, niveau_code=code, examen__isnull=True,
+                                          fin__isnull=False).order_by("-fin").values_list("etoiles", flat=True)[:regles["fenetre"]])
+    lisibilite = choisir_lisibilite([e or 0 for e in reversed(recentes)], regles)
+    return Manche.objects.create(niveau_code=code, graine=nouvelle_graine(), lisibilite=lisibilite, **proprietaire(request))
 
 
 def manches_passees(examen: Examen) -> list[ManchePassee]:
@@ -265,6 +275,27 @@ def manches_passees(examen: Examen) -> list[ManchePassee]:
     return passees
 
 
+def lignes_tests(user) -> list[dict]:
+    """US-H3.22 : tests terminés de l'élève (plus ancien d'abord), score et durée tirés du bilan d'examen."""
+    from .logique.examen import bilan_examen
+    lignes = []
+    for ex in Examen.objects.filter(utilisateur=user, test__in=("pre", "post"), fin__isnull=False).order_by("debut"):
+        b = bilan_examen(manches_passees(ex))
+        lignes.append({"examen": ex, "date": ex.debut.date().isoformat(), "type": ex.test, "score_pct": b["score_pct"],
+                       "bonnes": b["bonnes"], "total": b["total"], "duree_s": b["duree_s"]})
+    return lignes
+
+
+def tests_apprentissage(user) -> dict:
+    """Dernier pré-test et dernier post-test terminés (ou None), et le gain en points."""
+    from .logique.apprentissage import gain
+    faits = {"pre": None, "post": None}
+    for l in lignes_tests(user):
+        faits[l["type"]] = l
+    faits["gain"] = gain(faits["pre"] and faits["pre"]["score_pct"], faits["post"] and faits["post"]["score_pct"])
+    return faits
+
+
 def etoiles_examen(bilan: dict) -> int:
     b = donnees.regles()["bareme_etoiles"]
     if bilan["score_pct"] >= b["seuil_3"]:
@@ -272,3 +303,46 @@ def etoiles_examen(bilan: dict) -> int:
     if bilan["score_pct"] >= b["seuil_2"]:
         return 2
     return 1 if bilan["bonnes"] else 0
+
+
+# ------------------------------------------------------------------ questions éclair (US-H3.19, US-H3.20)
+def enregistrer_reponse_eclair(user, q, juste: bool, tardif: bool) -> bool:
+    """Garde la première réponse de l'élève à cette question (même graine) ; vrai si elle vient d'être comptée."""
+    from .models import ReponseEclair
+    _, cree = ReponseEclair.objects.get_or_create(utilisateur=user, graine=q.graine,
+                                                  defaults={"type": q.type, "juste": juste, "tardif": tardif})
+    return cree
+
+
+def bilan_eclair(user):
+    """Série et efficacité de l'élève, calculées sur ses seules réponses (aucun classement, §3)."""
+    from .logique.serie import bilan_serie
+    from .models import ReponseEclair
+    reussites = [r.juste and not r.tardif for r in ReponseEclair.objects.filter(utilisateur=user).order_by("ts", "id")]
+    return bilan_serie(reussites, donnees.regles()["eclair"])
+
+
+# ------------------------------------------------------------------ révision espacée (US-H3.21)
+def mettre_a_jour_revision(user, cas: str, juste: bool) -> None:
+    from django.utils import timezone
+
+    from .logique.revision import EtatRevision, apres_reponse
+    from .models import Revision
+    r = Revision.objects.filter(utilisateur=user, cas_code=cas).first()
+    avant = EtatRevision(r.rang, r.prochaine_date, r.ratees) if r else None
+    apres = apres_reponse(avant, juste, timezone.localdate(), donnees.regles()["revision"]["intervalles_j"])
+    if apres is None:
+        if r:
+            r.delete()
+    elif apres != avant:
+        Revision.objects.update_or_create(utilisateur=user, cas_code=cas, defaults={
+            "rang": apres.rang, "prochaine_date": apres.prochaine, "ratees": apres.ratees})
+
+
+def a_revoir_aujourdhui(user) -> list[str]:
+    from django.utils import timezone
+
+    from .logique.revision import EtatRevision, a_revoir
+    from .models import Revision
+    etats = {r.cas_code: EtatRevision(r.rang, r.prochaine_date, r.ratees) for r in Revision.objects.filter(utilisateur=user)}
+    return a_revoir(etats, timezone.localdate())

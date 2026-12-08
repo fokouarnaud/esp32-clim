@@ -392,7 +392,7 @@ def test_la_correction_retrace_le_cycle_avec_les_valeurs_de_la_manche(client, el
     t = enquete(m).tiree
     client.post(reverse("reponse", args=[m.pk]), _tout_juste(client, m))
     html = client.get(reverse("resultat", args=[m.pk])).content.decode()
-    cycle = re.search(r'<section class="cycle".*?</section>', html, re.S)
+    cycle = re.search(r'<details class="cycle" open>.*?</details>', html, re.S)  # N0 : ouvert d'office
     assert cycle, "section du cycle absente"
     texte = _texte(cycle.group(0))
     f = lambda x, d: f"{x:.{d}f}".replace(".", ",")

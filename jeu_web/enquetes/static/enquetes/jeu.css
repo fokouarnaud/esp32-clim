@@ -684,3 +684,85 @@ form.langues, form.compte { margin: 0; }
 .choix-comparer .bascule { position: relative; justify-content: center; padding: 6px 4px; gap: 0; white-space: nowrap; }
 .choix-comparer .bascule input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .choix-comparer .bascule:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Texte pour lecteur d'écran seulement */
+.sr-seul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* US-H3.16 : grille de dépannage (vous / mesuré / matrice) — icône + texte, écart marqué ✗ et en gras */
+.grille-symptomes { margin-top: 20px; }
+.grille-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.grille-table th, .grille-table td { border-bottom: 1px solid var(--anatomy-faint); padding: 6px 6px; text-align: left; }
+.grille-symptomes, .grille-symptomes .tableau-defile { min-width: 0; max-width: 100%; }
+@media (max-width: 420px) { .grille-table { font-size: .8rem; } .grille-table th, .grille-table td { padding: 5px 3px; } }
+.grille-table thead th { font-weight: 600; color: var(--sourdine); font-size: .8rem; }
+.grille-table tbody th { font-weight: 600; white-space: normal; }
+.grille-table tr:has(.grille-verdict[data-juste="non"]) td:nth-of-type(1) { font-weight: 700; color: var(--danger); }
+.grille-verdict { text-align: center; font-weight: 700; }
+.grille-verdict[data-juste="non"] { color: var(--danger); }
+.grille-lecture { margin: 8px 0 0; font-size: .9rem; }
+.grille-saisie .choix-organe + .choix-organe { margin-top: 8px; }
+/* US-H3.17 : repères de terrain — ✓ / ⚠ / ✕ + texte, jamais la couleur seule (NJ3) */
+.reperes { margin-top: 20px; }
+.reperes-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.reperes-liste li { padding: 6px 10px; border-left: 4px solid var(--anatomy-faint); font-size: .9rem; }
+.reperes-liste li[data-dedans="oui"] { border-left-color: var(--accent); }
+.reperes-liste li[data-dedans="non"] .repere-valeur { color: var(--danger); font-weight: 600; }
+.repere-sources { margin-top: 8px; color: var(--sourdine); font-size: .8rem; }
+.repere-sources ul { margin: 6px 0 0; padding-left: 18px; }
+/* US-H3.19 : questions éclair — un écran, un appui ; chrono en CSS seul, coupé si « réduire les animations » */
+.eclair { max-width: 640px; margin: 0 auto; display: grid; gap: 14px; }
+.eclair h1 { font-size: 1.2rem; margin: 0; }
+.eclair-tete { margin: 0; color: var(--sourdine); font-weight: 600; }
+.eclair-chrono { height: 6px; border-radius: 3px; background: var(--anatomy-faint); overflow: hidden; }
+.eclair-chrono span { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: eclair-temps var(--duree) linear forwards; }
+@keyframes eclair-temps { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .eclair-chrono span { animation: none; } }
+.eclair-choix { display: grid; gap: 10px; }
+.eclair-choix .bouton { min-height: 48px; justify-content: flex-start; text-align: left; }
+.eclair-retour { display: grid; gap: 8px; padding: 14px; border-radius: var(--rayon-ctrl); border-left: 4px solid var(--accent); background: var(--anatomy-card); }
+.eclair-retour[data-juste="non"] { border-left-color: var(--danger); }
+.eclair-retour p { margin: 0; }
+.eclair-verdict { font-weight: 700; }
+.eclair-retour[data-juste="non"] .eclair-verdict { color: var(--danger); }
+.eclair-pied { margin: 0; }
+.carte-eclair { margin: 10px 0 0; }
+.eclair:has(.eclair-retour) .eclair-chrono span { animation-play-state: paused; }
+/* Revue UX 08/12/2026 : ce qui redit la correction se déplie à la demande (cible ≥ 44 px) */
+.cycle > summary, .fiche-symptomes > summary, .repere-sources > summary { cursor: pointer; min-height: 44px; padding-block: 10px; list-style-position: inside; }
+.cycle > summary h2, .fiche-symptomes > summary h3 { display: inline; }
+.cycle:not([open]) { padding-block: 6px; }
+/* US-H3.20 : série et efficacité (texte + icône, aucun classement) */
+.serie { margin: 0; font-size: .9rem; color: var(--sourdine); }
+.serie[data-palier="oui"] strong { color: var(--accent); }
+.eclair-deja { color: var(--sourdine); font-size: .85rem; }
+/* US-H3.21 : file « À revoir aujourd'hui » */
+.revision-jour { margin-top: 12px; }
+.revision-jour h2 { font-size: 1rem; margin: 0 0 6px; }
+.revision-jour ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.revision-jour .bouton { width: 100%; justify-content: flex-start; text-align: left; white-space: normal; }
+/* US-H3.22 : pré-test et post-test (l'élève seul) */
+.tests-appr { margin-top: 12px; }
+.tests-appr h2 { font-size: 1rem; margin: 0 0 6px; }
+.tests-appr p { margin: 0 0 6px; }
+.tests-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.gain { font-weight: 600; }
+.lisibilite { margin: 2px 0 0; font-size: .85rem; color: var(--sourdine); }
+/* US-H3.26 : tableau des symptômes */
+.tableau-lignes { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.tableau-ligne { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--anatomy-lo); border-radius: 8px; }
+.tableau-ligne[data-ok="non"] { border-color: var(--danger); }
+.tableau-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab-option { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--anatomy-lo); border-radius: 22px; cursor: pointer; white-space: nowrap; }
+.tab-option input { width: 18px; height: 18px; margin: 0; }
+.tab-option:has(input:checked) { border-color: var(--accent); background: var(--accent-doux); }
+.tableau-attendu { font-size: .9rem; }
+.tableau-affiche { display: inline-flex; align-items: center; min-height: 44px; min-width: 6em; }
+/* US-H3.30 : recherche par symptôme et fiches imprimables */
+.recherche-form { display: grid; gap: 6px; margin-bottom: 12px; }
+.recherche-ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+.recherche-ligne select { min-height: 44px; min-width: 8em; }
+.recherche-pannes li { min-height: 44px; display: flex; align-items: center; }
+.fiches-toutes .fiche { margin-bottom: 24px; }
+@media print {
+  header, footer, nav, .fiches-imprimer, .bandeau-validation { display: none !important; }
+  .fiches-toutes .fiche { break-inside: avoid-page; break-after: page; }
+  details > summary { list-style: none; }
+}

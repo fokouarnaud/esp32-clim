@@ -313,9 +313,9 @@
   "F10": [
    {
     "code": "LIRE_ECRAN_CFDDF",
-    "libelle": "Lire sur l'écran du CF-DDF la voie signalée invalide",
+    "libelle": "Lire sur l'écran de surveillance la voie signalée invalide",
     "organe": null,
-    "explication_erreur": "On commence par l'écran du CF-DDF : il dit quelle sonde est muette. Le circuit frigorifique, lui, est sain.",
+    "explication_erreur": "On commence par l'écran de surveillance : il dit quelle sonde est muette. Le circuit frigorifique, lui, est sain.",
     "source": "Décision G26 (AGENTS.md) et scenario.cpp : en F10 seul le transmetteur est en cause ; à valider par l'encadreur"
    },
    {

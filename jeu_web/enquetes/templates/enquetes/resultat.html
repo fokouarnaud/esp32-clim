@@ -48,19 +48,21 @@
           <p class="correction-tete"><span class="verdict" aria-hidden="true">{% if l.juste %}✓{% else %}✗{% endif %}</span> <strong>{{ l.libelle }}</strong> : {{ l.verdict }}</p>
           {% if l.valeurs %}<p class="correction-valeurs">{{ l.valeurs }}</p>{% endif %}
           {% if l.points %}<ul class="correction-points">{% for p in l.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
-          <p class="correction-demarche">{{ l.demarche }}</p>
+          {% if l.demarche %}<p class="correction-demarche">{{ l.demarche }}</p>{% endif %}
         </li>
         {% endfor %}
       </ol>
     </section>
-    <section class="cycle" aria-labelledby="titre-cycle">
-      <h2 id="titre-cycle">{% translate "Le cycle de cette manche" %}</h2>
+    <details class="cycle"{% if manche.niveau_code == "N0" %} open{% endif %}>
+      <summary><h2 id="titre-cycle">{% translate "Le cycle de cette manche" %}</h2></summary>
       <ol class="cycle-liste">
         {% for c in correction.cycle %}<li><strong>{{ c.organe }}</strong><p>{{ c.point }}</p><p>{{ c.suite }}</p></li>{% endfor %}
       </ol>
       <p>{% translate "SH et SC mesurent l'éloignement par rapport à Tsat, une fois le changement d'état terminé." %}</p>
-    </section>
+    </details>
     {% endif %}
+    {% if grille and not correction %}{% include "enquetes/_grille.html" %}{% endif %}
+    {% if reperes %}{% include "enquetes/_reperes.html" %}{% endif %}
     {% include "enquetes/_fiche.html" %}
     </div>
   </div>

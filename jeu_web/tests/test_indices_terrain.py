@@ -31,6 +31,7 @@ def test_le_bandeau_reste_tant_qu_un_indice_n_est_pas_relu(monkeypatch):
     for nom in ("interventions", "interventions_en"):
         monkeypatch.setattr(donnees, nom, lambda: tout_valide)
     monkeypatch.setattr(donnees, "fiches_meta", lambda langue: tout_valide)
+    monkeypatch.setattr(donnees, "reperes_terrain", lambda: {"reperes": []})  # US-H3.17 : testés à part
     registre = {"indices": {c: {f: {"source": "s", "valide_encadreur": c != "F4"} for f in FAMILLES_TERRAIN}
                             for c in CODES_CAS}}
     monkeypatch.setattr(donnees, "indices_terrain", lambda: registre)
