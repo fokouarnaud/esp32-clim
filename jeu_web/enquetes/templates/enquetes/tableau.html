@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="tableau-ex" aria-labelledby="titre-tableau">
+  <p class="eclair-tete"><span aria-hidden="true">▦</span> {% if t.type == "completer" %}{% translate "Compléter la ligne" %}{% else %}{% translate "Trouver l'erreur" %}{% endif %}</p>
+  <h1 id="titre-tableau">{{ panne }}</h1>
+  <p class="tableau-consigne">{{ consigne }}</p>
+  <form method="post" action="{% url 'tableau_exercice' t.graine %}">{% csrf_token %}
+    <ul class="tableau-lignes">
+    {% for l in lignes %}<li class="tableau-ligne"{% if correction %} data-ok="{% if l.ok %}oui{% else %}non{% endif %}"{% endif %}>
+      <span class="tableau-g">{% if correction %}<span aria-hidden="true">{% if l.ok %}✓{% else %}✕{% endif %}</span> {% endif %}{{ l.libelle }}</span>
+      {% if t.type == "completer" %}
+      <span class="tableau-choix" role="radiogroup" aria-label="{{ l.libelle }}">{% for code, lib in l.choix %}<label class="tab-option"><input type="radio" name="t_{{ l.grandeur }}" value="{{ code }}" required{% if correction %} disabled{% if l.saisie == code %} checked{% endif %}{% endif %}> {{ lib }}</label>{% endfor %}</span>
+      {% else %}
+      <span class="tableau-choix"><strong class="tableau-affiche">{{ l.affiche }}</strong><label class="tab-option"><input type="checkbox" name="fausses" value="{{ l.grandeur }}"{% if correction %} disabled{% if l.saisie %} checked{% endif %}{% endif %}> {% translate "fausse" %}</label></span>
+      {% endif %}
+      {% if correction and not l.ok %}<span class="tableau-attendu">{% blocktranslate with a=l.attendu %}Attendu : {{ a }}{% endblocktranslate %}</span>{% endif %}
+    </li>{% endfor %}
+    </ul>
+    {% if not correction %}<button class="bouton bouton-principal" type="submit">{% translate "Valider" %}</button>{% endif %}
+  </form>
+  {% if correction %}<p class="tableau-verdict" data-juste="{% if correction.juste %}oui{% else %}non{% endif %}"><strong>{% if correction.juste %}<span aria-hidden="true">✓</span> {% translate "Tout juste." %}{% else %}<span aria-hidden="true">✕</span> {% translate "À revoir : voyez les lignes marquées ✕." %}{% endif %}</strong></p>
+  <div class="resultat-actions"><a class="bouton bouton-principal" href="{% url 'tableau' %}">{% translate "Autre tableau" %}</a> <a class="bouton" href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a></div>
+  {% else %}<p class="eclair-pied"><a href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a></p>{% endif %}
+</section>
+{% endblock %}
