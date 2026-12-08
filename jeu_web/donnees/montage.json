@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "source": "AGENTS.md GOALS §2 (Installation, Sûreté), PRD-7 DoD Sûreté (validation du câblage, test de débranchement), US-B1 (apprentissage) ; reference/chambre_froide/livre.pdf p. 4-5 ; à valider par l'encadreur",
+ "valide_encadreur": false,
+ "gestes": [
+  {
+   "code": "CONSIGNER",
+   "libelle": "Mettre l'armoire hors tension et consigner",
+   "organe": "CMP",
+   "explication_erreur": "On ne touche à rien sous tension : le 230 V se coupe et se consigne d'abord, par l'encadreur."
+  },
+  {
+   "code": "FIXER_BOITIER",
+   "libelle": "Fixer le boîtier hors du flux d'air chaud du condenseur",
+   "explication_erreur": "Le boîtier se pose avant les câbles, qui partent de lui ; dans l'air chaud du condenseur, l'électronique vieillit vite."
+  },
+  {
+   "code": "POSER_CAPTEURS",
+   "libelle": "Poser les capteurs : transmetteurs sur les vannes Schrader, sondes à la pâte thermique, colliers et Armaflex",
+   "organe": "MANIFOLD",
+   "explication_erreur": "Les capteurs se posent avant le câblage ; sur les Schrader existantes, sans brasure ni ouverture du circuit."
+  },
+  {
+   "code": "CABLER_RELAIS",
+   "libelle": "Câbler le relais en série sur la bobine du contacteur, basse tension séparée du 230 V",
+   "organe": "CMP",
+   "explication_erreur": "Le relais commande la bobine du contacteur, jamais le compresseur en direct ; thermostat et pressostats restent maîtres."
+  },
+  {
+   "code": "FAIRE_VALIDER",
+   "libelle": "Faire valider le câblage par l'encadreur",
+   "explication_erreur": "Aucune remise sous tension avant que l'encadreur ait validé le câblage du relais et du contacteur."
+  },
+  {
+   "code": "REMETTRE_TENSION",
+   "libelle": "Déconsigner et remettre sous tension",
+   "organe": "CMP",
+   "explication_erreur": "On ne remet sous tension qu'un câblage validé : une erreur sur le 230 V peut blesser ou détruire le compresseur."
+  },
+  {
+   "code": "VERIFIER_SECURITE_POSITIVE",
+   "libelle": "Débrancher le boîtier : le compresseur doit continuer à tourner",
+   "explication_erreur": "Ce contrôle demande l'armoire sous tension ; boîtier éteint ou planté = relais au repos = froid maintenu."
+  },
+  {
+   "code": "LANCER_APPRENTISSAGE",
+   "libelle": "Lancer l'apprentissage de l'armoire saine (24 à 48 h)",
+   "explication_erreur": "La référence se prend en dernier, sur l'armoire saine et le boîtier vérifié ; sinon elle apprendrait une erreur de pose."
+  }
+ ]
+}

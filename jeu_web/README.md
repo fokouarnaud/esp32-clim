@@ -223,6 +223,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   réseau, rien n'est joué hors ligne (G19) ; la déconnexion vide le cache. Tests `tests/test_hors_ligne.py`.
 - **US-H4.5 Électricité du groupe** (G36) : jeu distinct (`/jeux/electricite/`), multimètre et pinces lus dans les séries,
   coupure selon les seuils de sûreté extraits du firmware, protections sourcées (`donnees/electricite.json`). Tests `tests/test_jeu_electricite.py`.
+- **US-H4.6 Pose du boîtier** (G37) : jeu distinct (`/jeux/pose-du-boitier/`), 8 gestes ordonnés sur le moteur de la Mise en
+  service (`PartieMES.jeu`), gestes sourcés dans `donnees/montage.json` + `montage_en.json`. Tests `tests/test_montage.py`.
 
 ## Déployer (PythonAnywhere)
 

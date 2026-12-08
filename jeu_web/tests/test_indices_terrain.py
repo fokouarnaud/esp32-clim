@@ -35,6 +35,8 @@ def test_le_bandeau_reste_tant_qu_un_indice_n_est_pas_relu(monkeypatch):
     monkeypatch.setattr(donnees, "mise_en_service", lambda: {"valide_encadreur": True})  # US-H4.3
     monkeypatch.setattr(donnees, "mise_en_service_en", lambda: {"valide_encadreur": True})
     monkeypatch.setattr(donnees, "electricite", lambda: {"valide_encadreur": True})  # US-H4.5
+    monkeypatch.setattr(donnees, "montage", lambda: {"valide_encadreur": True})  # US-H4.6
+    monkeypatch.setattr(donnees, "montage_en", lambda: {"valide_encadreur": True})
     regles = donnees.regles()
     monkeypatch.setattr(donnees, "regles", lambda: {**regles, "temps_virtuel": {**regles["temps_virtuel"], "valide_encadreur": True}})
     registre = {"indices": {c: {f: {"source": "s", "valide_encadreur": c != "F4"} for f in FAMILLES_TERRAIN}

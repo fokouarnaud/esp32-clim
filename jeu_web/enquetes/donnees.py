@@ -65,6 +65,17 @@ def enthalpie() -> dict:
 
 
 @cache
+def montage() -> dict:
+    """Pose du boîtier de surveillance (US-H4.6, G37), gestes rédigés et sourcés, à valider par l'encadreur."""
+    return _lire("montage.json")
+
+
+@cache
+def montage_en() -> dict:
+    return _lire("montage_en.json")
+
+
+@cache
 def mise_en_service_en() -> dict:
     return _lire("mise_en_service_en.json")
 

@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "source": "English translation of montage.json. « empreinte » = FNV-1a of the French steps: tests fail if the French changes.",
+ "valide_encadreur": false,
+ "empreinte": "60779144",
+ "gestes": [
+  {
+   "libelle": "Turn the cabinet off and lock it out",
+   "explication_erreur": "Nothing is touched live: the 230 V is switched off and locked out first, by the supervisor."
+  },
+  {
+   "libelle": "Mount the box out of the condenser's hot air stream",
+   "explication_erreur": "The box goes up before the cables, which run from it; in the condenser's hot air the electronics age fast."
+  },
+  {
+   "libelle": "Fit the sensors: transmitters on the Schrader valves, probes with thermal paste, clamps and Armaflex",
+   "explication_erreur": "Sensors are fitted before wiring; on the existing Schrader valves, without brazing or opening the circuit."
+  },
+  {
+   "libelle": "Wire the relay in series with the contactor coil, low voltage kept apart from the 230 V",
+   "explication_erreur": "The relay drives the contactor coil, never the compressor directly; thermostat and pressure switches stay in charge."
+  },
+  {
+   "libelle": "Have the wiring checked by the supervisor",
+   "explication_erreur": "No power back on until the supervisor has checked the relay and contactor wiring."
+  },
+  {
+   "libelle": "Remove the lockout and power back on",
+   "explication_erreur": "Power goes back only on checked wiring: a mistake on the 230 V can injure someone or destroy the compressor."
+  },
+  {
+   "libelle": "Unplug the box: the compressor must keep running",
+   "explication_erreur": "This check needs the cabinet powered; box off or crashed = relay at rest = cooling kept."
+  },
+  {
+   "libelle": "Start learning the healthy cabinet (24 to 48 h)",
+   "explication_erreur": "The reference is taken last, on the healthy cabinet with the box checked; otherwise it would learn a fitting mistake."
+  }
+ ]
+}

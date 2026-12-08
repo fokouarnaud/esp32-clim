@@ -138,6 +138,7 @@ class PartieMES(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_mes")
     graine = models.PositiveIntegerField()  # ordre de présentation des gestes
+    jeu = models.CharField(max_length=12, default="mes")  # mes (US-H4.3) ou montage (US-H4.6) : même moteur
     debut = models.DateTimeField(auto_now_add=True)
     fin = models.DateTimeField(null=True, blank=True)
     faits = models.JSONField(default=list)

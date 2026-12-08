@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:36+0100\n"
+"POT-Creation-Date: 2026-12-08 21:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -319,6 +319,14 @@ msgstr ""
 
 msgid "Multimètre et pinces"
 msgstr "Multimeter and clamps"
+
+msgid "Pose du boîtier"
+msgstr "Fitting the box"
+
+msgid ""
+"Poser le boîtier de surveillance sur une armoire en service, sans danger "
+"et dans l'ordre."
+msgstr "Fit the monitoring box on a running cabinet, safely and in order."
 
 #, python-format
 msgid "Panne n° %(k)s"
@@ -1081,6 +1089,35 @@ msgstr "What does the gauge read?"
 # | msgid "BP au manifold"
 msgid "Manomètre BP du manifold"
 msgstr "Manifold low-side gauge"
+
+msgid "Boîtier posé et vérifié"
+msgstr "Box fitted and checked"
+
+# | msgid ""
+# | "L'armoire est réparée, circuit vide. Touchez les %(n)s gestes dans "
+# | "l'ordre du terrain pour la remettre en froid. Chaque geste dans le "
+# | "mauvais ordre coûte une étoile."
+#, python-format
+msgid ""
+"L'armoire tourne. Touchez les %(n)s gestes dans l'ordre pour poser le "
+"boîtier de surveillance sans danger. Chaque geste dans le mauvais ordre "
+"coûte une étoile."
+msgstr ""
+"The cabinet is running. Tap the %(n)s steps in order to fit the "
+"monitoring box safely. Each step out of order costs a star."
+
+msgid "Armoire remise en froid"
+msgstr "Cabinet back to cold"
+
+#, python-format
+msgid ""
+"L'armoire est réparée, circuit vide. Touchez les %(n)s gestes dans "
+"l'ordre du terrain pour la remettre en froid. Chaque geste dans le "
+"mauvais ordre coûte une étoile."
+msgstr ""
+"The cabinet is repaired and the circuit is empty. Tap the %(n)s steps in "
+"field order to bring it back to cold. Each step out of order costs a "
+"star."
 
 #, python-format
 msgid "%(e)s geste dans le mauvais ordre."
@@ -1876,16 +1913,6 @@ msgstr "Confirm the return to service"
 msgid "Gestes réalisés"
 msgstr "Steps done"
 
-#, python-format
-msgid ""
-"L'armoire est réparée, circuit vide. Touchez les %(n)s gestes dans "
-"l'ordre du terrain pour la remettre en froid. Chaque geste dans le "
-"mauvais ordre coûte une étoile."
-msgstr ""
-"The cabinet is repaired and the circuit is empty. Tap the %(n)s steps in "
-"field order to bring it back to cold. Each step out of order costs a "
-"star."
-
 # | msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
 #, python-format
 msgid "Meilleur résultat : %(e)s ★"
@@ -1894,9 +1921,6 @@ msgstr "Best result: %(e)s ★"
 # | msgid "Pas encore mesuré"
 msgid "Pas encore"
 msgstr "Not yet"
-
-msgid "Armoire remise en froid"
-msgstr "Cabinet back to cold"
 
 #, python-format
 msgid "Geste %(i)s sur %(n)s : lequel vient maintenant ?"

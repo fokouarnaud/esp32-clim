@@ -111,6 +111,11 @@ def catalogue_jeux() -> list[dict]:
         "titre": _("Électricité du groupe"),
         "resume": _("Lire le multimètre et les pinces, savoir quand le compresseur est coupé, comprendre les protections."),
         "faits": [_("%(n)s questions") % {"n": donnees.regles()["electricite"]["nb_questions"]}, _("Multimètre et pinces")],
+    }, {
+        "cle": "montage", "url": reverse("montage"),  # US-H4.6 (G37) : pose du boîtier de surveillance
+        "titre": _("Pose du boîtier"),
+        "resume": _("Poser le boîtier de surveillance sur une armoire en service, sans danger et dans l'ordre."),
+        "faits": [_("%(n)s gestes") % {"n": len(donnees.montage()["gestes"])}, _("Ordre du terrain")],
     }]
 
 
@@ -749,7 +754,7 @@ def contenu_a_valider() -> bool:
     indices = [i for familles in donnees.indices_terrain()["indices"].values() for i in familles.values()]
     reperes = donnees.reperes_terrain()["reperes"]
     temps = [donnees.regles()["temps_virtuel"], donnees.mise_en_service(), donnees.mise_en_service_en(),  # US-H3.24, H4.3
-             donnees.electricite()]  # US-H4.5
+             donnees.electricite(), donnees.montage(), donnees.montage_en()]  # US-H4.5, H4.6
     return not all(f.get("valide_encadreur") for f in (*fichiers, *indices, *reperes, *temps))
 
 
@@ -1067,12 +1072,30 @@ def empreinte_mes(d: dict) -> str:
                                     ensure_ascii=False, separators=(",", ":")))
 
 
-def _gestes_mes():
+def sources_procedure(jeu: str):
+    """Jeux joués avec le moteur d'intervention : Mise en service (US-H4.3) et Pose du boîtier (US-H4.6)."""
+    return {"mes": (donnees.mise_en_service, donnees.mise_en_service_en), "montage": (donnees.montage, donnees.montage_en)}[jeu]
+
+
+def _textes_procedure(jeu: str, n: int) -> dict:
+    if jeu == "montage":
+        return {"titre": _("Pose du boîtier"), "fini_titre": _("Boîtier posé et vérifié"),
+                "intro": _("L'armoire tourne. Touchez les %(n)s gestes dans l'ordre pour poser le boîtier de surveillance "
+                           "sans danger. Chaque geste dans le mauvais ordre coûte une étoile.") % {"n": n},
+                "url_accueil": "montage", "url_demarrer": "montage_demarrer", "url_partie": "montage_partie"}
+    return {"titre": _("Mise en service"), "fini_titre": _("Armoire remise en froid"),
+            "intro": _("L'armoire est réparée, circuit vide. Touchez les %(n)s gestes dans l'ordre du terrain pour la "
+                       "remettre en froid. Chaque geste dans le mauvais ordre coûte une étoile.") % {"n": n},
+            "url_accueil": "mes", "url_demarrer": "mes_demarrer", "url_partie": "mes_partie"}
+
+
+def _gestes_mes(jeu: str = "mes"):
     from django.utils.translation import get_language
 
     from .logique.mise_en_service import procedure_mes
-    proc = procedure_mes(donnees.mise_en_service(), donnees.catalogue())
-    en = donnees.mise_en_service_en()["gestes"] if (get_language() or "fr").startswith("en") else None
+    fr, en_ = sources_procedure(jeu)
+    proc = procedure_mes(fr(), donnees.catalogue())
+    en = en_()["gestes"] if (get_language() or "fr").startswith("en") else None
     libelles, explications = {}, {}
     for i, g in enumerate(proc):  # gestes du catalogue : libellé accentué de la langue active (US-H3.18)
         if g.du_catalogue:
@@ -1086,7 +1109,7 @@ def _gestes_mes():
 
 def partie_mes(partie) -> dict:
     from .logique.mise_en_service import gestes_melanges
-    proc, libelles, explications = _gestes_mes()
+    proc, libelles, explications = _gestes_mes(partie.jeu)
     faits = list(partie.faits)
     retour = None
     if partie.dernier:
@@ -1096,16 +1119,18 @@ def partie_mes(partie) -> dict:
                       "explication": "" if partie.dernier["juste"] else explications[g.code]}
     bilan = ngettext("%(e)s geste dans le mauvais ordre.", "%(e)s gestes dans le mauvais ordre.", partie.erreurs) % {
         "e": partie.erreurs}
-    return {"partie": partie, "n": len(proc), "fini": partie.fin is not None, "retour": retour, "bilan": bilan,
+    return {**_textes_procedure(partie.jeu, len(proc)),
+            "partie": partie, "n": len(proc), "fini": partie.fin is not None, "retour": retour, "bilan": bilan,
             "faits": [libelles[c] for c in faits], "rang": len(faits),
             "choix": [(g.code, libelles[g.code]) for g in gestes_melanges(proc, partie.graine) if g.code not in faits]}
 
 
-def accueil_mes(request) -> dict:
+def accueil_mes(request, jeu: str = "mes") -> dict:
     from .models import PartieMES
-    meilleure = (PartieMES.objects.filter(utilisateur=request.user, fin__isnull=False)
+    meilleure = (PartieMES.objects.filter(utilisateur=request.user, jeu=jeu, fin__isnull=False)
                  .order_by("-etoiles", "erreurs", "-fin").first())
-    return {"n": len(donnees.mise_en_service()["gestes"]), "meilleure": meilleure}
+    n = len(sources_procedure(jeu)[0]()["gestes"])
+    return {**_textes_procedure(jeu, n), "n": n, "meilleure": meilleure}
 
 
 

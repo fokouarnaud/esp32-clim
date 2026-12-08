@@ -467,26 +467,52 @@ def mes(request):
     return render(request, "enquetes/mes.html", presentation.accueil_mes(request))
 
 
+def _demarrer_procedure(request, jeu: str, url_partie: str):
+    import secrets
+    from .models import PartieMES
+    p = PartieMES.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1, jeu=jeu)
+    return redirect(url_partie, p.pk)
+
+
 @require_POST
 @login_required
 def mes_demarrer(request):
-    import secrets
-    from .models import PartieMES
-    p = PartieMES.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
-    return redirect("mes_partie", p.pk)
+    return _demarrer_procedure(request, "mes", "mes_partie")
 
 
 @login_required
 def mes_partie(request, pk):
+    return _jouer_procedure(request, pk, "mes", "mes_partie")
+
+
+# ------------------------------------------------------------------ Pose du boîtier (US-H4.6, G37)
+@require_GET
+@login_required
+def montage(request):
+    return render(request, "enquetes/mes.html", presentation.accueil_mes(request, "montage"))
+
+
+@require_POST
+@login_required
+def montage_demarrer(request):
+    return _demarrer_procedure(request, "montage", "montage_partie")
+
+
+@login_required
+def montage_partie(request, pk):
+    return _jouer_procedure(request, pk, "montage", "montage_partie")
+
+
+def _jouer_procedure(request, pk, jeu: str, url_partie: str):
     from django.shortcuts import get_object_or_404
     from django.utils import timezone
 
     from .logique.intervention import intervention_terminee, jouer_geste, noter_intervention
     from .logique.mise_en_service import procedure_mes
     from .models import PartieMES
-    p = get_object_or_404(PartieMES, pk=pk, utilisateur=request.user)
+    p = get_object_or_404(PartieMES, pk=pk, utilisateur=request.user, jeu=jeu)
     if request.method == "POST":
-        proc = procedure_mes(donnees.mise_en_service(), donnees.catalogue())
+        proc = procedure_mes(presentation.sources_procedure(jeu)[0](), donnees.catalogue())
         code = request.POST.get("geste", "")[:40]
         meme_appui = request.POST.get("rang") == str(len(p.faits)) and p.dernier.get("code") == code and not p.dernier.get("juste")
         if p.fin is None and request.POST.get("rang") in (None, str(len(p.faits))) and not meme_appui:
@@ -499,7 +525,7 @@ def mes_partie(request, pk):
             if intervention_terminee(proc, tuple(p.faits)):
                 p.fin, p.etoiles = timezone.now(), noter_intervention(p.erreurs, donnees.regles())
             p.save()
-        return redirect("mes_partie", p.pk)
+        return redirect(url_partie, p.pk)
     return render(request, "enquetes/mes_partie.html", presentation.partie_mes(p))
 
 
