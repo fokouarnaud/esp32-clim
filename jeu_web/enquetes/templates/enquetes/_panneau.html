@@ -1,7 +1,7 @@
 {% load i18n %}<div class="panneau-indices" id="panneau-indices"{% if panneau_oob %} hx-swap-oob="true"{% endif %}>
   <div class="onglets" role="tablist" aria-label="{% translate "Familles d'indices" %}">
     {% for p in panneaux %}
-    <a class="onglet" role="tab" id="onglet-{{ p.famille }}" href="?onglet={{ p.famille }}" data-onglet="{{ p.famille }}" aria-controls="contenu-{{ p.famille }}" aria-selected="{% if p.actif %}true{% else %}false{% endif %}">{{ p.libelle }}{% if p.cout %}<span class="onglet-cout">{% blocktranslate with cout=p.cout %}{{ cout }} pts{% endblocktranslate %}</span>{% endif %}</a>
+    <a class="onglet" role="tab" id="onglet-{{ p.famille }}" href="?onglet={{ p.famille }}" data-onglet="{{ p.famille }}" aria-controls="contenu-{{ p.famille }}" aria-selected="{% if p.actif %}true{% else %}false{% endif %}">{{ p.libelle }}{% if p.cout %}<span class="onglet-cout">{{ p.cout }}</span>{% endif %}</a>
     {% endfor %}
   </div>
   {% for p in panneaux %}
@@ -9,7 +9,7 @@
     {% for c in p.choix %}
     <form method="post" action="{% url 'indice' manche.pk %}" hx-post="{% url 'indice' manche.pk %}" hx-target="#panneau-indices" hx-swap="outerHTML">{% csrf_token %}
       <input type="hidden" name="famille" value="{{ p.famille }}"><input type="hidden" name="cible" value="{{ c.cible }}"><input type="hidden" name="onglet" value="{{ p.famille }}">
-      <button class="choix" type="submit" data-cible="{{ c.cible }}"{% if c.deja %} data-ouvert{% elif c.desactive %} disabled{% endif %}><span>{{ c.libelle }}</span><span class="choix-cout">{% if c.deja %}{% translate "vu" %}{% elif p.cout %}−{{ p.cout }}{% endif %}</span></button>
+      <button class="choix" type="submit" data-cible="{{ c.cible }}"{% if c.deja %} data-ouvert{% elif c.desactive %} disabled{% endif %}><span>{{ c.libelle }}</span><span class="choix-cout">{% if c.deja %}{% translate "vu" %}{% elif c.cout %}{{ c.cout }}{% endif %}</span></button>
     </form>
     {% endfor %}
   </div>

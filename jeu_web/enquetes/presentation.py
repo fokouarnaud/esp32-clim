@@ -17,7 +17,8 @@ from .logique.intervention import ARMOIRE, etat_figure_intervention, gestes_par_
 from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES, organes_tournee
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
-from .logique.notation import ACTION_AUCUNE
+from .logique.notation import ACTION_AUCUNE, Indice
+from .logique.temps_virtuel import budget, cout_indice
 from .logique.progression import niveau_debloque
 from .logique.etat_figure import etat_figure, profil_titre
 
@@ -167,6 +168,15 @@ def _a_revoir(request, p: dict, seuil: int) -> list[dict]:
     return file
 
 
+def _cout_famille(f: str, regles: dict) -> str:
+    tv = regles["temps_virtuel"]
+    if f == "visuel":
+        return _("%(n)s min") % {"n": tv["regarder_min"]}
+    if f == "toucher":
+        return _("%(n)s min") % {"n": tv["toucher_min"]}
+    return _("%(a)s à %(b)s min") % {"a": tv["pression_min"], "b": tv["raccordement_min"] + tv["pince_min"]}
+
+
 # ------------------------------------------------------------------ enquête
 def _resume(e: services.Enquete, famille: str, cible: str) -> str:
     if famille == "mesure" and services.est_atelier(e.manche):
@@ -186,13 +196,13 @@ def _resume(e: services.Enquete, famille: str, cible: str) -> str:
 def annonce(contexte: dict, indice, ok: bool, deja: bool) -> str:
     e = contexte["enquete"]
     if not ok:
-        return _("Plus assez de points pour cet indice.")
+        return _("Plus assez de temps pour ce geste.")
     if deja:
         return _("Déjà relevé. %(resume)s") % {"resume": _resume(e, indice.famille, indice.cible)}
     if contexte.get("atelier"):
         return _resume(e, indice.famille, indice.cible)
-    return _("−%(cout)s pts. %(resume)s") % {"cout": donnees.regles()["cout_par_famille"][indice.famille],
-                                            "resume": _resume(e, indice.famille, indice.cible)}
+    cout = next((i.cout for i in e.manche.indices.all() if (i.famille, i.cible) == (indice.famille, indice.cible)), 0)
+    return _("+%(cout)s min. %(resume)s") % {"cout": cout, "resume": _resume(e, indice.famille, indice.cible)}
 
 
 def _journal(e: services.Enquete) -> list[dict]:
@@ -534,10 +544,16 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     ouverts = {(i.famille, i.cible) for i in e.etat.indices}
     panneaux = []
     for f in familles:
-        cout = 0 if en_atelier else regles["cout_par_famille"][f]  # atelier : gestes gratuits (G23)
-        panneaux.append({"famille": f, "libelle": textes.FAMILLES[f], "cout": cout, "actif": f == onglet,
-                         "choix": [{"cible": c, "libelle": lib, "deja": (f, c) in ouverts,
-                                    "desactive": (f, c) not in ouverts and cout > e.etat.points} for c, lib in cibles[f]]})
+        choix = []
+        for c, lib in cibles[f]:
+            # atelier : gestes gratuits (G23) ; ailleurs, temps virtuel du geste (US-H3.24)
+            cout = 0 if en_atelier else cout_indice(e.etat.indices, Indice(f, c), regles)
+            choix.append({"cible": c, "libelle": lib, "deja": (f, c) in ouverts,
+                          "cout": _("%(n)s min") % {"n": cout} if cout else "",
+                          "desactive": (f, c) not in ouverts and cout > e.etat.points})
+        onglet_cout = "" if en_atelier else _cout_famille(f, regles)
+        panneaux.append({"famille": f, "libelle": textes.FAMILLES[f], "cout": onglet_cout, "actif": f == onglet,
+                         "choix": choix})
     m = e.manche
     examen = m.examen if m.examen_id else None
     gabarit = {"pre": _("Pré-test : manche %(i)s sur %(n)s"), "post": _("Post-test : manche %(i)s sur %(n)s")}.get(
@@ -551,8 +567,9 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     revele = {"toucher": sorted(c for f, c in ouverts if f == "toucher"),
               "visuel": sorted(c for f, c in ouverts if f == "visuel")}
     return {
-        "enquete": e, "manche": m, "titre": titre, "points": e.etat.points, "budget": regles["budget_points"],
-        "remplie": f"{e.etat.points / regles['budget_points']:.3f}", "panneaux": panneaux, "onglet": onglet,
+        "enquete": e, "manche": m, "titre": titre, "points": e.etat.points, "budget": budget(regles),
+        "minutes": budget(regles) - e.etat.points,
+        "remplie": f"{e.etat.points / budget(regles):.3f}", "panneaux": panneaux, "onglet": onglet,
         "journal": _journal(e), "debut": int((examen.debut if examen else m.debut).timestamp() * 1000),
         "cas": [(c, textes.libelle_cas(c)) for c in CODES_CAS], "actions": actions,
         # US-H3.16 : en paire, la grille de symptômes se remplit avant de conclure (un appui par grandeur)
@@ -665,13 +682,13 @@ def resultat(request, e: services.Enquete) -> dict:
                    else _("Le défaut est juste mais l'action ne règle pas la panne.")]
         if not note.voie_invalide_vue:
             raisons.append(_("Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."))
-        if correction is None:  # en atelier, la note vient des calculs, pas des points
-            raisons.append(_("Il vous reste %(pct)s %% des points.") % {"pct": note.pourcentage})
+        if correction is None:  # en atelier, la note vient des calculs ; ailleurs, du temps virtuel (US-H3.24)
+            raisons.append(_("%(n)s min sur le terrain.") % {"n": note.minutes})
             if note.etoiles == 2:  # dire ce qui manque pour la 3e étoile (donne envie de rejouer)
                 r = donnees.regles()
-                if note.pourcentage < r["bareme_etoiles"]["seuil_3"]:
-                    raisons.append(_("Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord l'indice qui tranche.")
-                                   % {"seuil": r["bareme_etoiles"]["seuil_3"]})
+                if note.minutes > r["temps_virtuel"]["seuil_3_min"]:
+                    raisons.append(_("Pour 3 étoiles, %(seuil)s min au plus : faites d'abord le geste qui tranche.")
+                                   % {"seuil": r["temps_virtuel"]["seuil_3_min"]})
                 else:
                     raisons.append(_("Pour 3 étoiles, répondez en moins de %(min)s min.") % {"min": r["temps_cible_s"] // 60})
         titre = _("Bien vu ! %(cas)s") % {"cas": textes.libelle_cas(cas)}
@@ -709,7 +726,8 @@ def contenu_a_valider() -> bool:
     fichiers = (donnees.interventions(), donnees.interventions_en(), donnees.fiches_meta("fr"), donnees.fiches_meta("en"))
     indices = [i for familles in donnees.indices_terrain()["indices"].values() for i in familles.values()]
     reperes = donnees.reperes_terrain()["reperes"]
-    return not all(f.get("valide_encadreur") for f in (*fichiers, *indices, *reperes))
+    temps = [donnees.regles()["temps_virtuel"]]  # US-H3.24 : durées provisoires des gestes (G33)
+    return not all(f.get("valide_encadreur") for f in (*fichiers, *indices, *reperes, *temps))
 
 
 def _melanger(lignes: list, graine: int) -> list:

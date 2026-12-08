@@ -207,6 +207,9 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
 - **US-H3.30 Recherche et fiches** (C) : `/recherche/` donne les pannes compatibles avec les tendances choisies
   (`logique/recherche.py`, partagée avec la grille des paires) ; `/fiches/` affiche les 11 fiches dépliées, imprimables
   en PDF par le navigateur. Tests `tests/test_recherche_fiches.py`.
+- **US-H3.24 Temps virtuel** (G33) : dans les paires et l'examen, chaque geste coûte son temps de terrain (`temps_virtuel` :
+  regarder 1, toucher 2, pince 3, manifold 10 puis 1 min par pression) au lieu de points ; étoiles à 35 et 20 min au
+  plus ; durées provisoires « à valider par l'encadreur ». Tests `tests/test_temps_virtuel.py`. US-H3.25 reportée.
 
 ## Déployer (PythonAnywhere)
 

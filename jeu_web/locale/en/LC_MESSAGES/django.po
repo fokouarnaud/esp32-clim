@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:21+0100\n"
+"POT-Creation-Date: 2026-12-08 19:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -284,6 +284,16 @@ msgstr "%(n)s rounds drawn at random, NORMAL included. Timed."
 msgid "Verrouillé, %(n)s ★ en %(niveau)s"
 msgstr "Locked, %(n)s ★ in %(niveau)s"
 
+# | msgid "%(min)s min %(s)s"
+#, python-format
+msgid "%(n)s min"
+msgstr "%(n)s min"
+
+# | msgid "%(a)s ou %(b)s ?"
+#, python-format
+msgid "%(a)s à %(b)s min"
+msgstr "%(a)s to %(b)s min"
+
 #, python-format
 msgid "%(libelle)s : %(valeur)s"
 msgstr "%(libelle)s: %(valeur)s"
@@ -300,16 +310,18 @@ msgstr "Touch %(organe)s: %(teinte)s"
 msgid "Regarder %(organe)s : %(obs)s"
 msgstr "Look at %(organe)s: %(obs)s"
 
-msgid "Plus assez de points pour cet indice."
-msgstr "Not enough points left for this clue."
+# | msgid "Plus assez de points pour cet indice."
+msgid "Plus assez de temps pour ce geste."
+msgstr "Not enough time left for this step."
 
 #, python-format
 msgid "Déjà relevé. %(resume)s"
 msgstr "Already noted. %(resume)s"
 
+# | msgid "−%(cout)s pts. %(resume)s"
 #, python-format
-msgid "−%(cout)s pts. %(resume)s"
-msgstr "−%(cout)s pts. %(resume)s"
+msgid "+%(cout)s min. %(resume)s"
+msgstr "+%(cout)s min. %(resume)s"
 
 #, python-format
 msgid "%(voie)s au manifold : %(valeur)s%(unite)s (%(code)s)"
@@ -765,16 +777,18 @@ msgstr ""
 "probe first."
 
 #, python-format
-msgid "Il vous reste %(pct)s %% des points."
-msgstr "You kept %(pct)s %% of your points."
+msgid "%(n)s min sur le terrain."
+msgstr "%(n)s min on site."
 
+# | msgid ""
+# | "Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord
+# "
+# | "l'indice qui tranche."
 #, python-format
 msgid ""
-"Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord "
-"l'indice qui tranche."
-msgstr ""
-"For 3 stars, keep at least %(seuil)s %% of the points: open the deciding "
-"clue first."
+"Pour 3 étoiles, %(seuil)s min au plus : faites d'abord le geste qui "
+"tranche."
+msgstr "For 3 stars, %(seuil)s min at most: do the deciding step first."
 
 #, python-format
 msgid "Pour 3 étoiles, répondez en moins de %(min)s min."
@@ -1139,19 +1153,16 @@ msgstr "With the readings: %(liste)s."
 msgid "à titre indicatif"
 msgstr "for reference only"
 
-msgid "Points restants"
-msgstr "Points left"
+# | msgid "Repères de terrain"
+msgid "Temps sur le terrain"
+msgstr "Time on site"
 
 #, python-format
-msgid "%(points)s / %(budget)s points"
-msgstr "%(points)s / %(budget)s points"
+msgid "%(n)s min sur le terrain (sur %(b)s)"
+msgstr "%(n)s min on site (out of %(b)s)"
 
 msgid "Familles d'indices"
 msgstr "Clue types"
-
-#, python-format
-msgid "%(cout)s pts"
-msgstr "%(cout)s pts"
 
 msgid "vu"
 msgstr "seen"
@@ -1870,20 +1881,29 @@ msgstr ""
 "<strong>Pick a level.</strong> It opens once the previous one has 2 "
 "stars. Start with N0, the healthy cabinet."
 
+# | msgid ""
+# | "<strong>Enquêtez comme sur le terrain : regardez, touchez, mesurez.</"
+# | "strong> On raccorde le manifold en dernier, il fait perdre un peu de "
+# | "fluide. De N0 à N10, la tournée est gratuite. Dans les paires et "
+# | "l'examen, chaque indice coûte des points : regarder %(visuel)s, toucher "
+# | "%(toucher)s, mesures %(mesure)s. Une flèche ↑ ↓ = compare la mesure à "
+# | "l'armoire saine."
 #, python-format
 msgid ""
 "<strong>Enquêtez comme sur le terrain : regardez, touchez, "
 "mesurez.</strong> On raccorde le manifold en dernier, il fait perdre un "
 "peu de fluide. De N0 à N10, la tournée est gratuite. Dans les paires et "
-"l'examen, chaque indice coûte des points : regarder %(visuel)s, toucher "
-"%(toucher)s, mesures %(mesure)s. Une flèche ↑ ↓ = compare la mesure à "
-"l'armoire saine."
+"l'examen, chaque geste prend du temps : regarder %(v)s min, toucher %(t)s"
+" min, une pince %(p)s min, raccorder le manifold %(r)s min. Moins de "
+"temps sur le terrain, plus d'étoiles. Une flèche ↑ ↓ = compare la mesure "
+"à l'armoire saine."
 msgstr ""
-"<strong>Investigate as in the field: look, touch, measure.</strong> The "
-"gauge manifold goes on last, it loses a little refrigerant. From N0 to "
-"N10 the round is free. In the pairs and the exam, every clue costs "
-"points: look %(visuel)s, touch %(toucher)s, readings %(mesure)s. An arrow"
-" ↑ ↓ = compares the reading with the healthy cabinet."
+"<strong>Investigate as on site: look, touch, measure.</strong> The gauge "
+"manifold goes on last, it loses a little refrigerant. From N0 to N10 the "
+"round is free. In pairs and the exam, each step takes time: look %(v)s "
+"min, touch %(t)s min, a clamp %(p)s min, connecting the manifold %(r)s "
+"min. Less time on site, more stars. An arrow ↑ ↓ = compares the reading "
+"with the healthy cabinet."
 
 msgid ""
 "<strong>Touchez la figure.</strong> Un organe touché donne sa température"
@@ -1928,6 +1948,18 @@ msgstr ""
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid "Il vous reste %(pct)s %% des points."
+#~ msgstr "You kept %(pct)s %% of your points."
+
+#~ msgid "Points restants"
+#~ msgstr "Points left"
+
+#~ msgid "%(points)s / %(budget)s points"
+#~ msgstr "%(points)s / %(budget)s points"
+
+#~ msgid "%(cout)s pts"
+#~ msgstr "%(cout)s pts"
 
 #~ msgid "Écran du CF-DDF (voies de surveillance)"
 #~ msgstr "CF-DDF screen (monitoring channels)"

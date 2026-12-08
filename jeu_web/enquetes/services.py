@@ -16,6 +16,7 @@ from .logique.atelier import (QUESTIONS, RELEVES, RELEVES_PANNE, Correction, Cor
                               releve_attendu, tsat_appli)
 from .logique.examen import ManchePassee
 from .logique.manche import MancheTiree, circuit, tirer_manche
+from .logique.temps_virtuel import budget
 from .logique.modele import Niveau, niveau
 from .logique.notation import EtatEnquete, Indice
 from .logique.progression import enregistrer
@@ -87,7 +88,7 @@ def enquete(manche: Manche) -> Enquete:
     indices = tuple(Indice(i.famille, i.cible) for i in manche.indices.all())
     depense = sum(i.cout for i in manche.indices.all())
     etat = EtatEnquete(tiree.diagnostic_attendu, tuple(tiree.invalides), indices,
-                       donnees.regles()["budget_points"] - depense)
+                       budget(donnees.regles()) - depense)
     return Enquete(manche, n, tiree, coder_symptomes(tiree.grandeurs, reference, donnees.catalogue()["moteur"]),
                    etat_figure(tiree.scenario_code), etat)
 

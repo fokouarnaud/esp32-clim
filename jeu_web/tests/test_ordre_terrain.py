@@ -94,18 +94,18 @@ def test_hors_paire_tous_les_cas_restent_proposes(client):
 
 
 def test_le_resultat_dit_comment_gagner_la_troisieme_etoile(client):
-    """2 étoiles sans explication décourage : le résultat dit ce qui a manqué (points gardés ou temps)."""
+    """2 étoiles sans explication décourage : le résultat dit ce qui a manqué (temps virtuel, US-H3.24, ou chrono)."""
     from enquetes.services import enquete
     m = jouer(client, "P1")
-    for f, c in (("visuel", "EVA"), ("toucher", "FDS"), ("mesure", "SC"), ("mesure", "SH")):
+    for f, c in (("visuel", "EVA"), ("toucher", "FDS"), ("mesure", "SC"), ("mesure", "SH"), ("mesure", "APP_CD")):
         client.post(reverse("indice", args=[m.pk]), {"famille": f, "cible": c})
     cas = enquete(m).tiree.diagnostic_attendu
     client.post(reverse("reponse", args=[m.pk]), {"defaut": cas, "action": donnees.defaut(cas)["actions_depannage"][0]})
     m.refresh_from_db()
     assert m.etoiles == 2
     html = client.get(reverse("resultat", args=[m.pk])).content.decode()
-    seuil = donnees.regles()["bareme_etoiles"]["seuil_3"]
-    assert f"Pour 3 étoiles, gardez au moins {seuil} % des points" in html
+    seuil = donnees.regles()["temps_virtuel"]["seuil_3_min"]  # 1 + 2 + 13 + 4 + 3 = 23 min > seuil
+    assert f"Pour 3 étoiles, {seuil} min au plus" in html
 
 
 def test_le_bilan_de_l_examen_renvoie_vers_les_pannes_ratees(client):

@@ -20,6 +20,7 @@ from .logique.examen import bilan_examen, exporter_csv, ordre_examen
 from .logique.apprentissage import TYPES_TEST, exporter_tests_csv
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
 from .logique.notation import Indice, noter_manche, ouvrir_indice
+from .logique.temps_virtuel import cout_indice
 from .logique.progression import niveau_debloque
 from .models import Examen, IndiceOuvert, Intervention, Manche
 
@@ -106,7 +107,7 @@ def indice(request, pk):
         ok, _ = ouvrir_indice(e.etat, i, donnees.regles())
     if ok and not deja:  # en atelier, mesurer, toucher et regarder sont gratuits (G23)
         IndiceOuvert.objects.get_or_create(manche=m, famille=famille, cible=cible, defaults={
-            "ordre": len(e.etat.indices), "cout": 0 if atelier else donnees.regles()["cout_par_famille"][famille]})
+            "ordre": len(e.etat.indices), "cout": 0 if atelier else cout_indice(e.etat.indices, i, donnees.regles())})
     onglet = request.POST.get("onglet", famille)
     if not request.headers.get("HX-Request"):
         return redirect(f"{reverse('manche', args=[m.pk])}?onglet={onglet}")

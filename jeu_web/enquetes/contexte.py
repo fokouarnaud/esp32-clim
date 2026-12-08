@@ -8,7 +8,7 @@ def jeu(request):
     return {
         "progres": presentation.progres(request),
         "a_valider": presentation.contenu_a_valider(),  # US-H3.9 : bandeau du pied de page
-        "couts": donnees.regles()["cout_par_famille"],  # aide : coûts des indices lus dans regles_jeu.json
+        "temps": donnees.regles()["temps_virtuel"],  # aide : durées des gestes lues dans regles_jeu.json (US-H3.24)
         "textes_js": {
             "mdp_afficher": _("Afficher"), "mdp_masquer": _("Masquer"), "envoi": _("Envoi en cours…"),
             "zoom": _("Zoom évaporateur"),

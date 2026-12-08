@@ -83,6 +83,8 @@ def test_le_bandeau_reste_tant_qu_un_repere_n_est_pas_relu(monkeypatch):
         monkeypatch.setattr(donnees, nom, lambda: tout_valide)
     monkeypatch.setattr(donnees, "fiches_meta", lambda langue: tout_valide)
     monkeypatch.setattr(donnees, "indices_terrain", lambda: {"indices": {}})
+    regles = donnees.regles()  # US-H3.24 : durées des gestes supposées relues ici
+    monkeypatch.setattr(donnees, "regles", lambda: {**regles, "temps_virtuel": {**regles["temps_virtuel"], "valide_encadreur": True}})
     reperes = {"reperes": [{"code": "SH", "valide_encadreur": False}]}
     monkeypatch.setattr(donnees, "reperes_terrain", lambda: reperes)
     assert presentation.contenu_a_valider() is True
