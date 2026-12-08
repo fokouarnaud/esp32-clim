@@ -93,5 +93,6 @@ def test_la_partie_d_un_autre_eleve_est_introuvable(client):
 def test_le_catalogue_presente_le_jeu(client):
     client = _connecte(client)
     html = client.get(reverse("accueil")).content.decode()
-    assert 'data-jeu="montage"' in html and reverse("montage") in html
+    html = client.get(reverse("quiz")).content.decode()  # G39 : quiz regroupés
+    assert 'data-quiz="montage"' in html and reverse("montage") in html
     assert "Pose du boîtier" in client.get(reverse("montage")).content.decode()

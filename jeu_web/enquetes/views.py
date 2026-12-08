@@ -54,6 +54,13 @@ def accueil(request):
 
 
 @require_GET
+def quiz(request):
+    """Quiz du technicien (G39) : une entrée du catalogue, une page qui les regroupe. Lecture libre ;
+    chaque quiz demande un compte connecté, comme les jeux."""
+    return render(request, "enquetes/quiz.html", presentation.page_quiz(request))
+
+
+@require_GET
 @login_required
 def carte(request):
     contexte = presentation.carte(request)

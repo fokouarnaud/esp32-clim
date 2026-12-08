@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:54+0100\n"
+"POT-Creation-Date: 2026-12-08 22:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,11 +227,9 @@ msgstr[0] "%(n)s star out of 3"
 msgstr[1] "%(n)s stars out of 3"
 
 msgid ""
-"Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une "
-"à une."
-msgstr ""
-"Preview of the level map: the basics, then ten faults to unlock one by "
-"one."
+"Filtre déshydrateur, capillaire en spirale et évaporateur givré avec son "
+"ventilateur."
+msgstr "Filter drier, coiled capillary tube and frosted evaporator with its fan."
 
 msgid "Enquêtes au capillaire"
 msgstr "Capillary investigations"
@@ -256,6 +254,60 @@ msgstr "11 cases: NORMAL and F1 to F10"
 #, python-format
 msgid "Examen de %(n)s manches"
 msgstr "%(n)s-round exam"
+
+msgid "Manifold à deux manomètres avec ses flexibles, et multimètre posé à plat."
+msgstr "Two-gauge manifold with its hoses, and a multimeter lying flat."
+
+# | msgid "Tournée du technicien"
+msgid "Quiz du technicien"
+msgstr "Technician quizzes"
+
+msgid ""
+"Des séries courtes pour réviser : table P/T, mise en service, écran de "
+"surveillance, électricité du groupe, pose du boîtier."
+msgstr ""
+"Short sets to revise: P/T chart, commissioning, monitoring screen, unit "
+"electrics, fitting the box."
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+#, python-format
+msgid "%(n)s quiz"
+msgid_plural "%(n)s quiz"
+msgstr[0] "%(n)s quiz"
+msgstr[1] "%(n)s quizzes"
+
+msgid ""
+"Bouteille de fluide, compresseur hermétique avec ses bornes et bidon "
+"d'huile."
+msgstr ""
+"Refrigerant cylinder, hermetic compressor with its terminals, and an oil "
+"can."
+
+msgid "Fluides, huiles et moteurs"
+msgstr "Refrigerants, oils and motors"
+
+msgid ""
+"Familles de fluides et glissement, huile selon le fluide, charge sur le "
+"terrain, moteur du compresseur et cheval-vapeur."
+msgstr ""
+"Refrigerant families and glide, oil for each refrigerant, charging in the"
+" field, compressor motor and horsepower."
+
+msgid ""
+"Détendeur thermostatique avec son bulbe sur l'aspiration et sa ligne "
+"d'égalisation."
+msgstr ""
+"Thermostatic expansion valve with its bulb on the suction line and its "
+"equaliser line."
+
+msgid "Détendeur thermostatique à égalisation externe"
+msgstr "Externally equalised thermostatic expansion valve"
+
+msgid ""
+"Bulbe, membrane et ressort : régler la surchauffe et reconnaître les "
+"pannes du détendeur."
+msgstr "Bulb, diaphragm and spring: set the superheat and recognise valve faults."
 
 msgid "P/T éclair"
 msgstr "P/T quick-fire"
@@ -1596,11 +1648,18 @@ msgstr "The cabinet running normally: the baseline for every investigation."
 msgid "Catalogue des jeux"
 msgstr "Game catalogue"
 
+msgid "Voir les quiz"
+msgstr "See the quizzes"
+
 msgid "Jouer"
 msgstr "Play"
 
 msgid "Se connecter pour jouer"
 msgstr "Sign in to play"
+
+# | msgid "Tsat évaporation"
+msgid "En préparation"
+msgstr "Coming soon"
 
 msgid "Pour commencer"
 msgstr "Getting started"
@@ -1963,6 +2022,9 @@ msgstr "answer: %(r)s · you: %(c)s"
 
 msgid "Tsat"
 msgstr "Tsat"
+
+msgid "Des séries courtes, une réponse par question, la correction tout de suite."
+msgstr "Short sets, one answer per question, feedback straight away."
 
 msgid ""
 "Choisissez ce que vous avez constaté ; la liste garde les pannes "
@@ -2407,6 +2469,15 @@ msgstr ""
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid ""
+#~ "Aperçu de la carte des niveaux :"
+#~ " les bases, puis dix pannes à "
+#~ "ouvrir une à une."
+#~ msgstr ""
+#~ "Preview of the level map: the "
+#~ "basics, then ten faults to unlock "
+#~ "one by one."
 
 #~ msgid "%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?"
 #~ msgstr "%(f)s: the gauge reads %(p)s bar. What is the Tsat (%(point)s)?"

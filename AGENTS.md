@@ -150,6 +150,23 @@ Ordre de priorité = ordre de livraison.
       ASHRAE seulement, **aucun nom commercial** (Forane, Isceon…). Le firmware n'est pas modifié.
     - **Écarts du livre à faire trancher par l'encadreur** : statut « Transition / 2015 » du R22 et des mélanges
       à HCFC, à actualiser pour le Cameroun ; méthode « seringue » listée deux fois dans la vidange d'huile.
+  - **Catalogue en 4 entrées (G39, 08/12/2026, demande de l'utilisateur)** : « les quiz ne sont pas des jeux ».
+    L'accueil propose, dans cet ordre : 1) **Enquêtes au capillaire** (le jeu actuel) ; 2) **Quiz du technicien**,
+    une seule entrée qui regroupe P/T éclair, Mise en service, Écran de surveillance, Électricité du groupe et
+    Pose du boîtier (page `/quiz/`, adresses des quiz inchangées) ; 3) **Fluides, huiles et moteurs** (US‑H5,
+    PRD‑8.10) ; 4) **Détendeur thermostatique à égalisation externe** (US‑H6, PRD‑8.11), codé **après** le jeu des
+    huiles. Chaque entrée a une **vignette SVG** dessinée avec le skill `anatomy` (objet réel, statique, sans
+    animation, deux thèmes) générée par `jeu_web/outils/vignettes.mjs` (`--verifier`) ; la capture d'écran de la
+    carte des niveaux est retirée. Un jeu pas encore livré reste au catalogue, marqué « En préparation », sans lien.
+  - **Jeu « Détendeur thermostatique à égalisation externe » (US‑H6, G39, 08/12/2026, demande de l'utilisateur)** :
+    jeu **distinct**, après US‑H5. Même armoire négative R404A, dont le capillaire est remplacé par un **détendeur
+    thermostatique à égalisation externe** (bulbe sur la sortie d'évaporateur, ligne d'égalisation piquée après le
+    bulbe). Objectifs : comprendre la régulation de la surchauffe (pression du bulbe contre pression d'évaporation
+    + ressort) et le rôle de l'égalisation externe (compenser la perte de charge de l'évaporateur) ; régler la
+    surchauffe ; diagnostiquer les pannes propres au détendeur (bulbe mal fixé ou mal placé, charge du bulbe perdue,
+    ligne d'égalisation bouchée ou écrasée, égalisation externe obturée, orifice givré par l'humidité, détendeur mal
+    dimensionné qui pompe) en plus de F1–F10. Tournée sur le modèle de N1–N10 (regarder, toucher, mesurer, comparer,
+    conclure). Détail : **PRD‑8.11**.
 
 **P2 — Phase 2 : IA embarquée + cloud de support (release `v2.0.0`)**
 10. Dataset **hybride** : réel étiqueté (sain + F3/F5/F8/F9/F10), simulé calibré (F1/F2/F6/F7),
@@ -1045,6 +1062,78 @@ PartieFluides *──1 Utilisateur ; PartieFluides 1──* ReponseFluide
 3. Figures `anatomy` capturées à 360 × 740 et 1366 × 768, jouables au clavier, animations coupées si demandé.
 4. Données sourcées relues par l'encadreur, ou bandeau « contenu en cours de validation ».
 
+#### PRD‑8.11 Jeu « Détendeur thermostatique à égalisation externe » (US‑H6.1 à US‑H6.7), ajouté le 08/12/2026 (G39)
+
+**Problème et valeur.** Hors des petits appareils à capillaire, l'élève rencontre surtout des détendeurs
+thermostatiques. Les erreurs de terrain sont connues : bulbe posé n'importe où ou mal serré, vis de surchauffe
+tournée au hasard pour « faire du froid », ligne d'égalisation oubliée ou bouchée, confusion entre manque de fluide
+et détendeur qui ne s'ouvre plus. Le jeu fait raisonner sur l'**équilibre des forces** du détendeur et sur la
+**surchauffe**. Indicateurs clés : **taux de bon diagnostic** sur les pannes du détendeur et **taux de réglage de la
+surchauffe dans la plage**, avant / après entraînement.
+
+**Personas** : ceux de PRD‑8.2.
+
+**User Stories**
+
+- **US‑H6.1 (M¹) Séries du détendeur** — En tant que formateur, je veux des valeurs calculées par un modèle, afin
+  que le jeu n'enseigne pas une physique inventée.
+  - CA1 : un modèle de `simulation/` (armoire R404A, détendeur thermostatique à égalisation externe) produit des
+    séries `scenario_tx_*.csv` (NORMAL, pannes du détendeur, F1, F2, F3, F5) avec les codes de voies PRD‑4, plus
+    `P_EQ` (pression à la ligne d'égalisation) ; propriétés par CoolProp, hors ligne.
+  - CA2 : l'extracteur produit `jeu_web/donnees/series_tx.json` avec `--verifier` ; le firmware n'est pas modifié.
+  - CA3 : les tendances attendues de chaque panne sont tirées des séries (codage `coderSymptome`), jamais écrites
+    à la main ; la matrice firmware F1–F10 reste intacte.
+- **US‑H6.2 (M¹) Équilibre des forces** — En tant qu'élève, je veux voir le détendeur en coupe s'ouvrir ou se
+  fermer, afin de comprendre ce qui le commande.
+  - CA : figure `anatomy` en coupe : bulbe et tube capillaire du bulbe, membrane, ressort et vis de réglage, pointeau,
+    raccord d'égalisation externe ; pression du bulbe (Pb), d'évaporation à la sortie (Pe) et du ressort (Pr) ;
+    ouverture si Pb > Pe + Pr ; questions générées depuis les séries.
+- **US‑H6.3 (M¹) Égalisation interne ou externe** — En tant qu'élève, je veux savoir quand l'égalisation externe
+  est nécessaire, afin de choisir et de raccorder le bon détendeur.
+  - CA : la perte de charge de l'évaporateur (série) fait monter la surchauffe réelle d'un détendeur à égalisation
+    interne ; la ligne d'égalisation se pique **après le bulbe** ; raccord obturé ou ligne écrasée expliqués.
+- **US‑H6.4 (M¹) Régler la surchauffe** — En tant qu'élève, je veux tourner la vis de réglage et lire la
+  surchauffe, afin d'apprendre le geste.
+  - CA : sens de la vis et pas de réglage dans `regles_jeu.json` (sourcés, « à valider par l'encadreur ») ; la
+    surchauffe suit la série la plus proche ; plage cible d'une armoire négative sourcée.
+- **US‑H6.5 (M¹) Tournée sur panne** — En tant qu'élève, je veux diagnostiquer une panne du détendeur comme en
+  N1–N10, afin de ne pas confondre détendeur et manque de fluide.
+  - CA : trousse commune (manifold, pinces, thermomètres) ; toucher le bulbe et la sortie d'évaporateur, regarder
+    le givre ; comparer à la mise en service ; défaut et action ; notation sur le modèle de G24.
+- **US‑H6.6 (S) Paires confusables** — Manque de fluide / bulbe qui a perdu sa charge, bulbe mal fixé / surcharge,
+  égalisation bouchée / filtre colmaté ; le critère qui tranche dans la fiche.
+- **US‑H6.7 (S) Pose du bulbe** — En tant qu'élève, je veux poser le bulbe au bon endroit, afin d'éviter le
+  pompage et le retour de liquide.
+  - CA : procédure ordonnée (moteur d'intervention) : position sur la sortie d'évaporateur, horizontale, à « 4 h » ou
+    « 8 h » selon le diamètre, collier, isolation, égalisation après le bulbe ; sourcée, « à valider par l'encadreur ».
+
+¹ « M » au sein de US‑H6 : obligatoire pour déclarer US‑H6 Done, sans effet sur `v1.0.0`.
+
+**Modélisation logique des données** (vocabulaire PRD‑4 et PRD‑8.4)
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **SerieTX** | `id` PK, `scenario_code` (NORMAL, TX1…, F1, F2, F3, F5), echantillons[{t, voies PRD‑4, `P_EQ`}], reference_saine, diagnostic_attendu | Généré par `simulation/` ; jamais édité à la main |
+| **PanneTX** | `code` PK (TX1…), libelle, causes[], actions[], confusable, source, valide_encadreur | JSON sourcé ; les tendances viennent des séries |
+| **ReglageTX** | pas_vis, sens, surchauffe_cible{min, max}, source, valide_encadreur | `regles_jeu.json` |
+| **PartieTX** | `id` UUID PK, utilisateur FK, graine, type, reponses JSON, etoiles | SQLite (G19) |
+
+**Exigences non fonctionnelles** : NJ1 à NJ17 s'appliquent ; CoolProp seulement hors ligne (NJ15).
+
+**Jalons** (après JF4, jamais devant une US **M** de `v1.0.0`)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JT1 | Modèle et séries du détendeur, extraction | US‑H6.1 |
+| JT2 | Figure en coupe, forces, égalisation | US‑H6.2, US‑H6.3 |
+| JT3 | Réglage de la surchauffe, tournée sur panne | US‑H6.4, US‑H6.5 |
+| JT4 | Paires, pose du bulbe | US‑H6.6, US‑H6.7 |
+
+**Definition of Done** : celle de PRD‑8.7 (US‑H3.x) s'applique, plus :
+1. Séries régénérées et `--verifier` vert ; tendances des pannes tirées des séries (test).
+2. Figure en coupe capturée à 360 × 740 et 1366 × 768, jouable au clavier.
+3. Pannes, réglages et gestes sourcés, relus par l'encadreur ou bandeau « contenu en cours de validation ».
+
 ---
 
 ## Registre des questions du grill (Q1–Q28)
@@ -1122,6 +1211,7 @@ PartieFluides *──1 Utilisateur ; PartieFluides 1──* ReponseFluide
 | G36 | Contenu du jeu « Électricité du groupe » (US‑H4.5, 08/12/2026 ; choix recommandé pris pendant la boucle « continu », à confirmer par l'utilisateur) ? | **Jeu distinct** `/jeux/electricite/`, 8 questions, sur le modèle de l'Écran de surveillance (US‑H4.4) : lire le **multimètre** (`U_SEC`) et les **pinces** (`I_CMP`, `I_VEV`) d'une série à un instant tiré et les comparer à la mise en service (codage du moteur, `coderSymptome`) ; dire si le **boîtier coupe le compresseur** (seuils `ParametresSurete` **extraits du firmware** par `extraire_catalogue.py` : HP 26 bar, I 8 A, U 180 V ; coupure sur ces 3 conditions seulement, US‑C1) ; **protections du schéma de puissance** (`livre.pdf` p. 4‑5 : disjoncteur courbe D, contacteur commandé par le relais, différentiel 30 mA, filtre RC ; délai avant redémarrage = anti‑court‑cycle du firmware) dans `jeu_web/donnees/electricite.json`, sourcé, « à valider par l'encadreur ». Le `livre.pdf` du dépôt est un dossier technique de 5 pages sans plaque signalétique : **plaque, CV et bornes C/R/S passent dans US‑H5.6** |
 | G37 | Que couvre « Montage de l'armoire » (US‑H4.6, 08/12/2026 ; choix recommandé pris pendant la boucle « continu », à confirmer par l'utilisateur) ? | **Pose du boîtier de surveillance sur une armoire en service**, jouée comme la Mise en service (US‑H4.3, moteur d'intervention, ordre strict, 1 erreur = 1 étoile) : consigner, fixer le boîtier hors du flux chaud du condenseur, poser les capteurs (transmetteurs sur les Schrader existantes sans brasure, sondes à la pâte thermique, collier et Armaflex), câbler le relais en série sur la bobine du contacteur (basse tension séparée du 230 V), faire valider le câblage par l'encadreur, remettre sous tension, vérifier la sécurité positive (boîtier débranché = compresseur autorisé), lancer l'apprentissage de la référence saine. Contenu tiré de GOALS §2 (Installation, Sûreté), PRD‑7 (DoD Sûreté) et US‑B1, dans `jeu_web/donnees/montage.json` + `montage_en.json`, « à valider par l'encadreur ». L'assemblage du circuit frigorifique n'est pas traité (aucune source) |
 | G38 | Mise en scène (US‑H3.28, 08/12/2026 ; choix recommandé pris pendant la boucle « continu », à confirmer par l'utilisateur) ? | **Version légère seulement**, au nom de NJ14 (fluidité d'abord) : la figure **désigne les organes déjà touchés (rond plein) ou regardés (anneau)**, repères fixes sans animation, légende FR / EN. Mains, ruban du sens de l'air, pince posée, loupes sur les vannes et oscillation d'affichage **non faits** : à reprendre seulement sur demande de l'utilisateur, avec une mesure de fluidité (US‑H3.32) |
+| G39 | Catalogue, quiz et vignettes (08/12/2026, demande de l'utilisateur : « les quiz ne sont pas des jeux ; améliorer la vignette du jeu capillaire avec un bon SVG ; regrouper les quiz avec une vignette commune ; créer le jeu du détendeur thermostatique à égalisation externe après celui des huiles ; au total 4 jeux au catalogue en incluant les quiz ») ? | **4 entrées** : Enquêtes au capillaire, **Quiz du technicien** (page `/quiz/` qui regroupe P/T éclair, Mise en service, Écran de surveillance, Électricité du groupe, Pose du boîtier), Fluides, huiles et moteurs (US‑H5), **Détendeur thermostatique à égalisation externe** (nouveau jeu **US‑H6**, PRD‑8.11, après US‑H5). Vignettes **SVG `anatomy`** statiques, deux thèmes, générées par `outils/vignettes.mjs` (`--verifier`) ; capture d'écran de la carte retirée. Jeu non livré : « En préparation », sans lien. Révise G32 (le détendeur thermostatique devient le jeu n° 4) |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site

@@ -103,8 +103,8 @@ def test_la_partie_d_un_autre_eleve_est_introuvable(client):
 @pytest.mark.django_db
 def test_l_accueil_presente_le_jeu_pt_et_le_meilleur_score(client):
     client = _connecte(client)
-    html = client.get(reverse("accueil")).content.decode()
-    assert 'data-jeu="pt"' in html and reverse("pt") in html
+    html = client.get(reverse("quiz")).content.decode()  # G39 : quiz regroupés
+    assert 'data-quiz="pt"' in html and reverse("pt") in html
     p = _partie(client)
     for k in range(REGLES["nb_questions"]):
         q = serie_pt(p.graine, donnees.catalogue(), REGLES)[k]
@@ -167,8 +167,7 @@ def test_progression_retour_et_bilan_des_erreurs(client):
 
 
 @pytest.mark.django_db
-def test_la_fiche_du_catalogue_montre_un_manometre(client):
+def test_la_page_du_jeu_montre_un_manometre(client):
     client = _connecte(client)
-    html = client.get(reverse("accueil")).content.decode()
-    fiche = html.split('data-jeu="pt"', 1)[1].split("</article>", 1)[0]
+    fiche = client.get(reverse("pt")).content.decode()
     assert 'data-instrument="manometre_' in fiche

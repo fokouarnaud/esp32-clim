@@ -100,7 +100,8 @@ def test_double_appui_ne_compte_pas_deux_fois(client):
 def test_page_et_catalogue(client):
     client = _connecte(client)
     accueil = client.get(reverse("accueil")).content.decode()
-    assert 'data-jeu="mes"' in accueil and reverse("mes") in accueil
+    accueil = client.get(reverse("quiz")).content.decode()  # G39 : quiz regroupés
+    assert 'data-quiz="mes"' in accueil and reverse("mes") in accueil
     p = _partie(client)
     html = client.get(reverse("mes_partie", args=[p.pk])).content.decode()
     assert "Tirer au vide" in html and "Recharger en R404A à la masse" in html  # libellés accentués à l'affichage

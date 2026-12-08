@@ -75,14 +75,17 @@ def progres(request) -> dict | None:
 
 
 # ------------------------------------------------------------------ accueil et catalogue
+def _vignette(cle: str) -> dict:
+    """Vignette SVG anatomy du catalogue (G39) : un fichier par thème, généré par outils/vignettes.mjs."""
+    return {"clair": f"enquetes/vignettes/{cle}-clair.svg", "sombre": f"enquetes/vignettes/{cle}-sombre.svg"}
+
+
 def catalogue_jeux() -> list[dict]:
-    """Jeux proposés à l'accueil. Un seul aujourd'hui ; chaque jeu a sa propre carte de niveaux."""
+    """Les 4 entrées de l'accueil (G39) : le jeu d'enquête, les quiz regroupés, puis les deux jeux à venir."""
     regles = donnees.regles()
     return [{
-        "cle": "capillaire", "url": reverse("carte"),
-        # aperçu = capture réelle de la carte des niveaux (thèmes clair et sombre), servie en local
-        "apercu_clair": "enquetes/apercus/capillaire-clair.jpg", "apercu_sombre": "enquetes/apercus/capillaire-sombre.jpg",
-        "apercu_alt": _("Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une à une."),
+        "cle": "capillaire", "url": reverse("carte"), "vignette": _vignette("capillaire"),
+        "vignette_alt": _("Filtre déshydrateur, capillaire en spirale et évaporateur givré avec son ventilateur."),
         "titre": _("Enquêtes au capillaire"),
         "resume": _("Armoire frigorifique négative à tube capillaire, en R404A : reconnaître le fonctionnement "
                     "normal et les défauts F1 à F10, puis choisir l'action de dépannage."),
@@ -90,14 +93,40 @@ def catalogue_jeux() -> list[dict]:
                   _("11 cas : NORMAL et F1 à F10"),
                   _("Examen de %(n)s manches") % {"n": regles["nb_manches_examen"]}],
     }, {
-        "cle": "pt", "url": reverse("pt"), "instrument": apercu_pt(),  # US-H4.2 : jeu distinct, tables P/T
+        "cle": "quiz", "url": reverse("quiz"), "vignette": _vignette("quiz"),
+        "vignette_alt": _("Manifold à deux manomètres avec ses flexibles, et multimètre posé à plat."),
+        "titre": _("Quiz du technicien"),
+        "resume": _("Des séries courtes pour réviser : table P/T, mise en service, écran de surveillance, "
+                    "électricité du groupe, pose du boîtier."),
+        "faits": [ngettext("%(n)s quiz", "%(n)s quiz", len(quiz_jeux())) % {"n": len(quiz_jeux())}],
+    }, {
+        "cle": "fluides", "url": None, "vignette": _vignette("fluides"),  # US-H5, PRD-8.10
+        "vignette_alt": _("Bouteille de fluide, compresseur hermétique avec ses bornes et bidon d'huile."),
+        "titre": _("Fluides, huiles et moteurs"),
+        "resume": _("Familles de fluides et glissement, huile selon le fluide, charge sur le terrain, "
+                    "moteur du compresseur et cheval-vapeur."),
+        "faits": [],
+    }, {
+        "cle": "detendeur", "url": None, "vignette": _vignette("detendeur"),  # US-H6, PRD-8.11, après US-H5
+        "vignette_alt": _("Détendeur thermostatique avec son bulbe sur l'aspiration et sa ligne d'égalisation."),
+        "titre": _("Détendeur thermostatique à égalisation externe"),
+        "resume": _("Bulbe, membrane et ressort : régler la surchauffe et reconnaître les pannes du détendeur."),
+        "faits": [],
+    }]
+
+
+def quiz_jeux() -> list[dict]:
+    """Quiz regroupés sous une seule entrée du catalogue (G39) ; chacun garde son adresse."""
+    regles = donnees.regles()
+    return [{
+        "cle": "pt", "url": reverse("pt"),  # US-H4.2 : tables P/T
         "titre": _("P/T éclair"),
         "resume": _("Lire une Tsat sur la table pression / température, ou l'inverse : rosée côté BP, bulle côté HP."),
         "faits": [_("%(n)s questions") % {"n": regles["pt"]["nb_questions"]},
                   ngettext("%(n)s fluide", "%(n)s fluides", len(donnees.catalogue()["fluides_pt"]))
                   % {"n": len(donnees.catalogue()["fluides_pt"])}],
     }, {
-        "cle": "mes", "url": reverse("mes"), "instrument": apercu_pt(),  # US-H4.3 : manifold, vide, charge, contrôle
+        "cle": "mes", "url": reverse("mes"),  # US-H4.3 : manifold, vide, charge, contrôle
         "titre": _("Mise en service"),
         "resume": _("Remettre une armoire en froid dans le bon ordre : étanchéité, vide, charge à la masse, contrôle."),
         "faits": [_("%(n)s gestes") % {"n": len(donnees.mise_en_service()["gestes"])}, _("Ordre du terrain")],
@@ -105,18 +134,22 @@ def catalogue_jeux() -> list[dict]:
         "cle": "ecran", "url": reverse("ecran"),  # US-H4.4 (G34) : l'écran OLED du boîtier
         "titre": _("Écran de surveillance"),
         "resume": _("Lire l'écran de l'armoire : ce qu'il signale, la première action, la sonde muette."),
-        "faits": [_("%(n)s questions") % {"n": donnees.regles()["ecran"]["nb_questions"]}, _("11 cas : NORMAL et F1 à F10")],
+        "faits": [_("%(n)s questions") % {"n": regles["ecran"]["nb_questions"]}, _("11 cas : NORMAL et F1 à F10")],
     }, {
         "cle": "elec", "url": reverse("elec"),  # US-H4.5 (G36) : multimètre, pinces, coupure, protections
         "titre": _("Électricité du groupe"),
         "resume": _("Lire le multimètre et les pinces, savoir quand le compresseur est coupé, comprendre les protections."),
-        "faits": [_("%(n)s questions") % {"n": donnees.regles()["electricite"]["nb_questions"]}, _("Multimètre et pinces")],
+        "faits": [_("%(n)s questions") % {"n": regles["electricite"]["nb_questions"]}, _("Multimètre et pinces")],
     }, {
         "cle": "montage", "url": reverse("montage"),  # US-H4.6 (G37) : pose du boîtier de surveillance
         "titre": _("Pose du boîtier"),
         "resume": _("Poser le boîtier de surveillance sur une armoire en service, sans danger et dans l'ordre."),
         "faits": [_("%(n)s gestes") % {"n": len(donnees.montage()["gestes"])}, _("Ordre du terrain")],
     }]
+
+
+def page_quiz(request) -> dict:
+    return {"quiz": quiz_jeux(), "vignette": _vignette("quiz")}
 
 
 def accueil(request) -> dict:

@@ -175,7 +175,8 @@ def test_la_partie_d_un_autre_eleve_est_introuvable(client):
 @pytest.mark.django_db
 def test_le_catalogue_presente_le_jeu(client):
     html = _connecte(client).get(reverse("accueil")).content.decode()
-    assert 'data-jeu="elec"' in html and reverse("elec") in html
+    html = client.get(reverse("quiz")).content.decode()  # G39 : quiz regroupés
+    assert 'data-quiz="elec"' in html and reverse("elec") in html
 
 
 def test_on_ne_gagne_pas_en_appuyant_toujours_sur_le_meme_bouton():
