@@ -225,6 +225,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   coupure selon les seuils de sûreté extraits du firmware, protections sourcées (`donnees/electricite.json`). Tests `tests/test_jeu_electricite.py`.
 - **US-H4.6 Pose du boîtier** (G37) : jeu distinct (`/jeux/pose-du-boitier/`), 8 gestes ordonnés sur le moteur de la Mise en
   service (`PartieMES.jeu`), gestes sourcés dans `donnees/montage.json` + `montage_en.json`. Tests `tests/test_montage.py`.
+- **US-H3.28 Mise en scène (légère, G38)** : la figure désigne les organes déjà touchés (rond plein) ou regardés (anneau),
+  repères fixes sans animation. Tests `tests/test_mise_en_scene.py`.
 
 ## Déployer (PythonAnywhere)
 

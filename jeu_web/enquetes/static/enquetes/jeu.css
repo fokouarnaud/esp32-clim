@@ -850,3 +850,9 @@ form.langues, form.compte { margin: 0; }
 .elec-releves { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 4px; font-variant-numeric: tabular-nums;
   border: 1px solid var(--anatomy-faint); border-radius: 12px; font-weight: 620; }
 .elec-situation { display: block; font-weight: 650; color: var(--anatomy-strong); }
+
+/* ------------------------------------------------------------------ repères des organes inspectés (US-H3.28, G38) */
+.jeu-reperes { pointer-events: none; }
+.jeu-repere[data-famille="toucher"] { fill: var(--anatomy-strong); stroke: var(--anatomy-card); stroke-width: 1.2; }
+.jeu-repere[data-famille="visuel"] { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.6; }
+.legende-repere { width: 12px; height: 12px; flex: none; }

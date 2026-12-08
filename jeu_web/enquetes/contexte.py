@@ -18,6 +18,7 @@ def jeu(request):
             "inspecter": _("%(organe)s : Entrée pour l'inspecter"),
             "legende_titre": _("Légende : flux et toucher"), "legende_aria": _("Légende de la figure"),
             "legende_toucher": _("Au toucher : %(teinte)s"),
+            "repere_toucher": _("Organe déjà touché"), "repere_visuel": _("Organe déjà regardé"),
             "organe": {k: str(v) for k, v in textes.ORGANES.items()},
             "phase": {k: str(v) for k, v in textes.PHASES.items()},
             "teinte": {k: str(v) for k, v in textes.TEINTE_COURT.items()},
