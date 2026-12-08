@@ -550,3 +550,45 @@ def diagramme_ph(request, pk):
     if m.fin is None:  # tracé après la réponse seulement : le cycle trahirait la panne
         return HttpResponse(status=409)
     return render(request, "enquetes/_diagramme_ph.html", presentation.diagramme_ph(services.enquete(m)))
+
+
+# ------------------------------------------------------------------ application installable (US-H3.31, P-18)
+_FICHIERS_VERSION = ("enquetes/kit.css", "enquetes/jeu.css", "enquetes/jeu.js", "enquetes/htmx-2.0.11.min.js",
+                     "enquetes/sw.js")
+
+
+@require_GET
+def manifeste(request):
+    import json
+
+    from django.templatetags.static import static
+    from django.utils.translation import get_language
+    from django.utils.translation import gettext as _
+    m = {"name": _("Enquêtes au capillaire"), "short_name": _("Enquêtes"),
+         "description": _("Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire."),
+         "lang": (get_language() or "fr")[:2], "start_url": "/", "scope": "/", "display": "standalone",
+         "background_color": "#101412", "theme_color": "#0b7a4b",
+         "icons": [{"src": static(f"enquetes/icones/icone-{n}.png"), "sizes": f"{n}x{n}", "type": "image/png",
+                    "purpose": "any"} for n in (192, 512)]}
+    return HttpResponse(json.dumps(m, ensure_ascii=False), content_type="application/manifest+json; charset=utf-8")
+
+
+@require_GET
+def service_worker(request):
+    import hashlib
+
+    from django.contrib.staticfiles import finders
+
+    from .templatetags.version import empreinte
+    version = hashlib.sha256("".join(empreinte(f) for f in _FICHIERS_VERSION).encode()).hexdigest()[:12]
+    js = open(finders.find("enquetes/sw.js"), encoding="utf-8").read()
+    js = js.replace("__VERSION__", version).replace("__HORS_LIGNE__", reverse("hors_ligne"))
+    r = HttpResponse(js, content_type="text/javascript; charset=utf-8")
+    r["Service-Worker-Allowed"] = "/"
+    r["Cache-Control"] = "no-cache"
+    return r
+
+
+@require_GET
+def hors_ligne(request):
+    return render(request, "enquetes/hors_ligne.html")

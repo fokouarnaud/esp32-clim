@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:57+0100\n"
+"POT-Creation-Date: 2026-12-08 21:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1699,6 +1699,20 @@ msgstr "Troubleshooting sheets"
 msgid "Imprimer ou enregistrer en PDF"
 msgstr "Print or save as PDF"
 
+# | msgid "Pas de givre"
+msgid "Pas de réseau"
+msgstr "No network"
+
+msgid ""
+"Les pages déjà ouvertes restent lisibles. Pour jouer et gagner des "
+"étoiles, reconnectez-vous."
+msgstr ""
+"Pages you have already opened can still be read. To play and earn stars, "
+"get back online."
+
+msgid "Accueil"
+msgstr "Home"
+
 msgid "Touchez un organe de l'armoire pour voir les gestes qui s'y font."
 msgstr "Touch a part of the cabinet to see the steps done on it."
 
@@ -2099,6 +2113,16 @@ msgstr "The LP transducer connector is hanging loose, unplugged."
 msgid "Rien d'anormal à l'œil."
 msgstr "Nothing abnormal to the eye."
 
+msgid "Enquêtes"
+msgstr "Investigations"
+
+msgid ""
+"Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une "
+"armoire frigorifique négative à tube capillaire."
+msgstr ""
+"An investigation game to learn how to recognise faults F1 to F10 of a "
+"low-temperature cabinet freezer with a capillary tube."
+
 msgid "Page introuvable"
 msgstr "Page not found"
 
@@ -2124,13 +2148,6 @@ msgid ""
 "nulle part."
 msgstr "Like a manifold hose connected to no valve: this link leads nowhere."
 
-msgid ""
-"Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une "
-"armoire frigorifique négative à tube capillaire."
-msgstr ""
-"An investigation game to learn how to recognise faults F1 to F10 of a "
-"low-temperature cabinet freezer with a capillary tube."
-
 msgid "Enquêtes au capillaire : dépannage F1 à F10"
 msgstr "Capillary investigations: troubleshooting F1 to F10"
 
@@ -2149,6 +2166,9 @@ msgstr "Sign out"
 
 msgid "Aide"
 msgstr "Help"
+
+msgid "Hors ligne : pages déjà vues seulement. Reconnectez-vous pour jouer."
+msgstr "Offline: pages already seen only. Get back online to play."
 
 msgid "Contenu pédagogique en cours de validation par l'encadreur."
 msgstr "Teaching content under review by the supervisor."

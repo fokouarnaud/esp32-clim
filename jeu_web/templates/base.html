@@ -9,6 +9,9 @@
 {% block meta %}{% endblock %}
 <title>{% block titre %}{% translate "Enquêtes au capillaire : dépannage F1 à F10" %}{% endblock %}</title>
 <link rel="icon" href="data:,">
+<link rel="manifest" href="{% url 'manifeste' %}">
+<meta name="theme-color" content="#0b7a4b">
+<link rel="apple-touch-icon" href="{% static_v 'enquetes/icones/icone-192.png' %}">
 <link rel="stylesheet" href="{% static_v 'enquetes/kit.css' %}">
 <link rel="stylesheet" href="{% static_v 'enquetes/jeu.css' %}">
 <script src="{% static_v 'enquetes/htmx-2.0.11.min.js' %}" defer></script>
@@ -40,6 +43,7 @@
     <button class="bouton bouton-aide" type="button" data-ouvrir-aide aria-haspopup="dialog">{% translate "Aide" %}</button>
   </div>
 </header>
+{% block bandeau_reseau %}<p class="bandeau-hors-ligne" role="status" hidden><span aria-hidden="true">⚠</span> {% translate "Hors ligne : pages déjà vues seulement. Reconnectez-vous pour jouer." %}</p>{% endblock %}
 <main id="principal" class="principal" tabindex="-1">{% block contenu %}{% endblock %}</main>
 {% if a_valider %}<p class="bandeau-validation" role="note"><span aria-hidden="true">⚠</span> {% translate "Contenu pédagogique en cours de validation par l'encadreur." %}</p>{% endif %}
 

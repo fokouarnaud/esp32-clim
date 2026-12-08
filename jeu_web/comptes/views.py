@@ -1,6 +1,7 @@
 """Inscription avec e-mail vérifié : compte inactif jusqu'au clic sur le lien ; le clic connecte l'élève,
 qui peut alors jouer (G19 : jouer exige un compte, étoiles en base)."""
 from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.utils.encoding import force_str
@@ -52,3 +53,12 @@ def verifier(request, uidb64, jeton):
     utilisateur.save(update_fields=["is_active", "email_verifie"])
     login(request, utilisateur, backend="django.contrib.auth.backends.ModelBackend")
     return redirect("carte")
+
+
+class Deconnexion(auth_views.LogoutView):
+    """Déconnexion qui vide aussi le cache du téléphone (US-H3.31) : pages vues d'un compte sur un appareil partagé."""
+
+    def post(self, request, *args, **kwargs):
+        r = super().post(request, *args, **kwargs)
+        r["Clear-Site-Data"] = '"cache", "storage"'
+        return r

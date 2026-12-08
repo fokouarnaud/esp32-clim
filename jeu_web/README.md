@@ -219,6 +219,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   (« ---- » pour une mesure muette), 8 questions : signal, première action, mesure muette. Tests `tests/test_jeu_ecran.py`.
 - **US-H3.29 Diagramme enthalpique** (G34) : table R404A générée par CoolProp (`outils/extraire_enthalpie.py --verifier`,
   Python avec CoolProp), cycle sain et cycle de la manche tracés en SVG côté serveur après la réponse. Tests `tests/test_diagramme_ph.py`.
+- **US-H3.31 Hors ligne** : application installable (`/manifest.webmanifest`, `/sw.js`), pages déjà vues relisibles sans
+  réseau, rien n'est joué hors ligne (G19) ; la déconnexion vide le cache. Tests `tests/test_hors_ligne.py`.
 
 ## Déployer (PythonAnywhere)
 

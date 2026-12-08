@@ -896,6 +896,8 @@ avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P�
 - **US‑H3.31 (C) Mode hors‑ligne (P‑18)** — En tant qu'élève sans data, je veux revoir les pages déjà ouvertes
   sans réseau.
   - CA : application web installable, cache des pages vues ; aucune progression hors SQLite (G19).
+  - Livrée le 08/12/2026 : manifeste, service worker à la racine (GET de navigation et fichiers statiques seulement),
+    page « Pas de réseau », bandeau hors ligne ; la déconnexion vide le cache du téléphone (`Clear-Site-Data`).
 - **US‑H4.1 à US‑H4.6 (S/C) Catalogue de jeux gradué (P‑19 à P‑22, P‑30, P‑31)** — En tant qu'élève, je veux
   choisir un jeu par compétence, afin de progresser des bases au diagnostic.
   - H4.1 (S) accueil en gamme : Bases, Dépannage, Diagnostic, Électricité, Mise en service ;

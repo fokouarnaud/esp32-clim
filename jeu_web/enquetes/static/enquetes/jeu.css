@@ -841,3 +841,7 @@ form.langues, form.compte { margin: 0; }
 .ph-trait { width: 24px; flex: none; border-top: 2px solid var(--danger); }
 .ph-trait-sain { border-top: 2px dashed var(--sourdine); }
 .ph-note { color: var(--sourdine); }
+
+/* ------------------------------------------------------------------ hors ligne (US-H3.31) */
+.bandeau-hors-ligne { margin: 0; padding: 8px 16px; text-align: center; font-size: .9rem; background: var(--anatomy-faint); color: var(--anatomy-strong); }
+.hors-ligne { display: grid; gap: 12px; max-width: 40ch; }

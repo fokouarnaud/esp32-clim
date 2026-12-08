@@ -4,6 +4,9 @@ from . import views
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
+    path("manifest.webmanifest", views.manifeste, name="manifeste"),
+    path("sw.js", views.service_worker, name="service_worker"),
+    path("hors-ligne/", views.hors_ligne, name="hors_ligne"),
     path("figure/<str:empreinte>.svg", views.figure, name="figure"),
     path("jeux/capillaire/", views.carte, name="carte"),
     path("niveau/<str:code>/jouer/", views.jouer, name="jouer"),

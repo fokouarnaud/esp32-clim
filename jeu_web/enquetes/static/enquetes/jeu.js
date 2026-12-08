@@ -104,6 +104,14 @@
     b.removeAttribute("aria-busy"); b.disabled = false; b.textContent = b.dataset.texte || b.textContent;
   }));
 
+  // ---------------------------------------------------------------- hors ligne (US-H3.31) : relire les pages vues
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const bandeauReseau = document.querySelector(".bandeau-hors-ligne");
+  const majReseau = () => { if (bandeauReseau) bandeauReseau.hidden = navigator.onLine; };
+  addEventListener("offline", majReseau);
+  addEventListener("online", majReseau);
+  majReseau();
+
   // ---------------------------------------------------------------- figure
   const conteneur = document.querySelector("[data-figure]");
   const donnees = JSON.parse(document.getElementById("etat-figure")?.textContent || "null");
