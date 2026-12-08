@@ -104,6 +104,14 @@
     b.removeAttribute("aria-busy"); b.disabled = false; b.textContent = b.dataset.texte || b.textContent;
   }));
 
+  // ---------------------------------------------------------------- hors ligne (US-H3.31) : relire les pages vues
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  const bandeauReseau = document.querySelector(".bandeau-hors-ligne");
+  const majReseau = () => { if (bandeauReseau) bandeauReseau.hidden = navigator.onLine; };
+  addEventListener("offline", majReseau);
+  addEventListener("online", majReseau);
+  majReseau();
+
   // ---------------------------------------------------------------- figure
   const conteneur = document.querySelector("[data-figure]");
   const donnees = JSON.parse(document.getElementById("etat-figure")?.textContent || "null");
@@ -129,6 +137,7 @@
       return { toucher: lire("toucher"), visuel: lire("visuel") };
     };
     let vus = revele();
+    let enveloppe = null;  // défini une fois la figure affichée (boîtes des organes)
     const voit = (code) => !vus || vus.visuel.has(code);
     const touche = (code) => !vus || vus.toucher.has(code);
 
@@ -174,6 +183,28 @@
         g.append(seg);
       }
       trace.remove();
+    }
+
+    /** US-H3.28 (version légère, G38) : désigne les organes déjà touchés (rond plein) ou regardés (anneau).
+     *  Repères fixes, posés une fois par mise à jour : aucune animation (NJ14). */
+    function marquer() {
+      if (!enveloppe || !vus) return;
+      let g = svg.querySelector(".jeu-reperes");
+      if (!g) { g = document.createElementNS(ns, "g"); g.setAttribute("class", "jeu-reperes"); g.setAttribute("aria-hidden", "true"); svg.append(g); }
+      g.replaceChildren();
+      for (const [famille, codes] of [["toucher", vus.toucher], ["visuel", vus.visuel]]) {
+        for (const code of codes) {
+          const b = enveloppe(code);
+          if (!b) continue;
+          const c = document.createElementNS(ns, "circle");
+          c.setAttribute("class", "jeu-repere");
+          c.dataset.famille = famille;
+          c.setAttribute("cx", (b.x + b.width - (famille === "visuel" ? 12 : 0)).toFixed(1));
+          c.setAttribute("cy", b.y.toFixed(1));
+          c.setAttribute("r", "4");
+          g.append(c);
+        }
+      }
     }
 
     function maj() {
@@ -339,7 +370,7 @@
         if (code && T.organe) annoncer(T.organe[code]);
       });
       // après chaque indice ouvert : la figure révèle ce qui a été touché ou regardé
-      document.body.addEventListener("htmx:afterSettle", () => { vus = revele(); maj(); });
+      document.body.addEventListener("htmx:afterSettle", () => { vus = revele(); maj(); marquer(); });
     }
 
     // Une fois la figure affichée : recadrage, cibles clavier par organe, zoom évaporateur, légende.
@@ -353,7 +384,7 @@
         vueComplete = [tout.x - 6, tout.y - 6, tout.width + 12, tout.height + 12].map((v) => v.toFixed(1)).join(" ");
         svg.setAttribute("viewBox", vueComplete);
       }
-      const enveloppe = (code) => {
+      enveloppe = (code) => {
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         svg.querySelectorAll(`[data-organe="${code}"]`).forEach((g) => {
           const b = g.getBBox();
@@ -382,6 +413,7 @@
         }
         svg.append(calque);
       }
+      marquer();
       const eva = enveloppe("EVA");
       if (eva && legende) {
         const bouton = document.createElement("button");
@@ -452,6 +484,17 @@
         const pastille = document.createElement("span");
         pastille.className = "pastille"; pastille.dataset.teinte = teinte; pastille.setAttribute("aria-hidden", "true");
         li.append(pastille, document.createTextNode(fmt(T.legende_toucher, { teinte: texte })));
+        liste.append(li);
+      }
+      if (vus) for (const famille of ["toucher", "visuel"]) {  // repères des organes déjà inspectés (US-H3.28)
+        const li = document.createElement("li");
+        const s = document.createElementNS(ns, "svg");
+        s.setAttribute("viewBox", "0 0 12 12"); s.setAttribute("class", "legende-repere"); s.setAttribute("aria-hidden", "true");
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("class", "jeu-repere"); c.dataset.famille = famille;
+        c.setAttribute("cx", "6"); c.setAttribute("cy", "6"); c.setAttribute("r", "4");
+        s.append(c);
+        li.append(s, document.createTextNode(T["repere_" + famille] || ""));
         liste.append(li);
       }
       return boite;

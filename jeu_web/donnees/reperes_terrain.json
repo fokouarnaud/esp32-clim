@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "description": "US-H3.17 (P-07) : repères de terrain d'une armoire négative saine à capillaire (R404A). Chaque repère est une combinaison des grandeurs du moteur (termes : grandeur -> +1 / -1, mêmes noms que reference_saine de series.json) ; un test vérifie que la référence saine des séries tombe dans chaque plage. Ordres de grandeur usuels du dépannage, à confirmer dans les sources citées et à relire par l'encadreur.",
+  "reperes": [
+    {
+      "code": "ECART_EVAP",
+      "libelle": {
+        "fr": "Enceinte − évaporation",
+        "en": "Cabinet − evaporating"
+      },
+      "termes": {
+        "T_AMB": 1,
+        "BP": -1
+      },
+      "ecart_min": 8,
+      "ecart_max": 14,
+      "unite": "°C",
+      "source": {
+        "fr": "Évaporateur ventilé de froid négatif : Stoecker & Jones (1982) ; ASHRAE Handbook Refrigeration (2022).",
+        "en": "Fan-coil low-temperature evaporator: Stoecker & Jones (1982); ASHRAE Handbook Refrigeration (2022)."
+      },
+      "valide_encadreur": false
+    },
+    {
+      "code": "APP_CD",
+      "libelle": {
+        "fr": "Approche du condenseur",
+        "en": "Condenser approach"
+      },
+      "termes": {
+        "APP_CD": 1
+      },
+      "ecart_min": 10,
+      "ecart_max": 20,
+      "unite": "°C",
+      "source": {
+        "fr": "Condenseur à air ventilé propre : Stoecker & Jones (1982) ; ASHRAE Handbook Refrigeration (2022).",
+        "en": "Clean fan-cooled air condenser: Stoecker & Jones (1982); ASHRAE Handbook Refrigeration (2022)."
+      },
+      "valide_encadreur": false
+    },
+    {
+      "code": "SH",
+      "libelle": {
+        "fr": "Surchauffe SH",
+        "en": "Superheat SH"
+      },
+      "termes": {
+        "SH": 1
+      },
+      "ecart_min": 4,
+      "ecart_max": 10,
+      "unite": "°C",
+      "source": {
+        "fr": "Circuit à capillaire bien chargé : Stoecker & Jones (1982).",
+        "en": "Correctly charged capillary circuit: Stoecker & Jones (1982)."
+      },
+      "valide_encadreur": false
+    },
+    {
+      "code": "SC",
+      "libelle": {
+        "fr": "Sous-refroidissement SC",
+        "en": "Subcooling SC"
+      },
+      "termes": {
+        "SC": 1
+      },
+      "ecart_min": 3,
+      "ecart_max": 8,
+      "unite": "°C",
+      "source": {
+        "fr": "Circuit à capillaire sans bouteille liquide : Stoecker & Jones (1982).",
+        "en": "Capillary circuit without liquid receiver: Stoecker & Jones (1982)."
+      },
+      "valide_encadreur": false
+    },
+    {
+      "code": "U_SEC",
+      "libelle": {
+        "fr": "Tension secteur",
+        "en": "Mains voltage"
+      },
+      "termes": {
+        "U_SEC": 1
+      },
+      "ecart_min": 207,
+      "ecart_max": 253,
+      "unite": "V",
+      "source": {
+        "fr": "230 V ± 10 % : CEI 60038, NF EN 50160.",
+        "en": "230 V ± 10 %: IEC 60038, EN 50160."
+      },
+      "valide_encadreur": false
+    }
+  ]
+}

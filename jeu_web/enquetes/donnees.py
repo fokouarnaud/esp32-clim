@@ -47,6 +47,40 @@ def defaut(code: str) -> dict | None:
 
 
 @cache
+def electricite() -> dict:
+    """Protections du schéma de puissance (US-H4.5, G36), sourcées, à valider par l'encadreur."""
+    return _lire("electricite.json")
+
+
+@cache
+def mise_en_service() -> dict:
+    """Gestes de la mise en service (US-H4.3) ; vide et charge référencés dans le catalogue, jamais recopiés."""
+    return _lire("mise_en_service.json")
+
+
+@cache
+def enthalpie() -> dict:
+    """Table R404A générée par CoolProp hors ligne (US-H3.29, G34) : diagramme P-h tracé côté serveur."""
+    return _lire("enthalpie_r404a.json")
+
+
+@cache
+def montage() -> dict:
+    """Pose du boîtier de surveillance (US-H4.6, G37), gestes rédigés et sourcés, à valider par l'encadreur."""
+    return _lire("montage.json")
+
+
+@cache
+def montage_en() -> dict:
+    return _lire("montage_en.json")
+
+
+@cache
+def mise_en_service_en() -> dict:
+    return _lire("mise_en_service_en.json")
+
+
+@cache
 def interventions() -> dict:
     """Gestes intermédiaires rédigés (US-H3.11) ; les gestes du catalogue y sont référencés, jamais recopiés."""
     return _lire("interventions.json")
@@ -66,3 +100,15 @@ def fiches_meta(langue: str) -> dict:
 def indices_terrain() -> dict:
     """Registre des indices terrain (US-H3.9) : source et relecture par cas et par famille (toucher, visuel)."""
     return _lire("indices_terrain.json")
+
+
+@cache
+def reperes_terrain() -> dict:
+    """Repères de terrain d'une armoire négative saine (US-H3.17), sourcés, à relire par l'encadreur."""
+    return _lire("reperes_terrain.json")
+
+
+@cache
+def catalogue_fr() -> dict:
+    """Affichage accentué du catalogue firmware (US-H3.18) : mêmes textes, accents en plus, vérifiés par empreinte."""
+    return _lire("catalogue_fr.json")["defauts"]

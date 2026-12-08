@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair pt" aria-labelledby="titre-ecran">
+  <h1 id="titre-ecran">{% translate "Écran de surveillance" %}</h1>
+  <p>{% blocktranslate %}{{ n }} questions : l'écran du boîtier de surveillance affiche la température de l'enceinte, HP, BP et l'état. Lisez ce qu'il signale et dites quoi faire.{% endblocktranslate %}</p>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'ecran_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+</section>
+{% endblock %}

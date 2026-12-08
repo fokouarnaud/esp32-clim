@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from .adaptatif import restreindre
 from .alea import creer_alea, entier
 from .modele import Niveau
 
@@ -23,14 +24,17 @@ class MancheTiree:
     invalides: list
 
 
-def tirer_manche(niveau: Niveau, series, graine: int) -> MancheTiree:
+def tirer_manche(niveau: Niveau, series, graine: int, lisibilite: str = "", reference: dict | None = None,
+                 moteur: dict | None = None, part: float = 1.0) -> MancheTiree:
+    """`lisibilite` (US-H3.23) restreint les instants tirés ; cas, série et attendu ne changent pas."""
     alea = creer_alea(graine)
     cas = niveau.cas_possibles[entier(alea, len(niveau.cas_possibles))]
     candidates = [s for s in series if s.scenario_code == cas]
     if not candidates:
         raise ValueError(f"aucune série pour le cas {cas}")
     serie = candidates[entier(alea, len(candidates))]
-    e = serie.echantillons[entier(alea, len(serie.echantillons))]
+    instants = restreindre(serie.echantillons, lisibilite, reference, moteur, part) if lisibilite else serie.echantillons
+    e = instants[entier(alea, len(instants))]
     return MancheTiree(graine, niveau.code, serie.id, serie.scenario_code, serie.diagnostic_attendu, e.t,
                        dict(e.v), dict(e.g), list(e.invalides))
 

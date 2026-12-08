@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair pt mes" id="mes" aria-labelledby="titre-mes">
+  {% if retour %}<div class="pt-retour" role="status" data-juste="{% if retour.juste %}oui{% else %}non{% endif %}">
+    <strong>{% if retour.juste %}<span aria-hidden="true">✓</span> {% translate "Juste" %}{% else %}<span aria-hidden="true">✗</span> {% translate "Pas encore" %}{% endif %}</strong>
+    <span>{{ retour.libelle }}</span>
+    {% if retour.explication %}<span class="pt-rappel">{{ retour.explication }}</span>{% endif %}
+  </div>{% endif %}
+  {% if fini %}
+  <h1 id="titre-mes" class="pt-score">{{ fini_titre }}</h1>
+  <p class="etoiles pt-etoiles" aria-label="{% blocktranslate with e=partie.etoiles %}{{ e }} étoiles sur 3{% endblocktranslate %}">{% for i in "123" %}{% if forloop.counter <= partie.etoiles %}★{% else %}☆{% endif %}{% endfor %}</p>
+  <p>{{ bilan }}</p>
+  {% else %}
+  <h1 id="titre-mes">{% blocktranslate with i=rang|add:1 %}Geste {{ i }} sur {{ n }} : lequel vient maintenant ?{% endblocktranslate %}</h1>
+  <form class="mes-choix" method="post" action="{% url url_partie partie.pk %}" hx-post="{% url url_partie partie.pk %}" hx-target="#mes" hx-select="#mes" hx-swap="outerHTML">{% csrf_token %}
+    <input type="hidden" name="rang" value="{{ rang }}">
+    {% for code, libelle in choix %}<button class="bouton" type="submit" name="geste" value="{{ code }}">{{ libelle }}</button>{% endfor %}
+  </form>
+  {% endif %}
+  {% if faits %}<div class="mes-faits">
+    <h2>{% translate "Déjà fait" %}</h2>
+    <ol>{% for f in faits %}<li><span aria-hidden="true">✓</span> {{ f }}</li>{% endfor %}</ol>
+  </div>{% endif %}
+  {% if fini %}<div class="pt-actions">
+    <form method="post" action="{% url url_demarrer %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Rejouer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>{% else %}<p class="pt-pied"><a class="lien-discret" href="{% url url_accueil %}">{% translate "Quitter" %}</a></p>{% endif %}
+</section>
+{% endblock %}

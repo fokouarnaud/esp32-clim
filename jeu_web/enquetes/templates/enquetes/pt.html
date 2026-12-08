@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair pt" aria-labelledby="titre-pt">
+  <h1 id="titre-pt">{% translate "P/T éclair" %}</h1>
+  <div class="pt-intro">
+    <div class="pt-cadran">{% include "enquetes/_instrument.html" %}</div>
+    <div>
+      <p>{% blocktranslate %}{{ n }} questions : la pression lue au manomètre donne la Tsat, et inversement.{% endblocktranslate %}</p>
+      <dl class="pt-regle">
+        <dt>{% translate "Côté BP" %}</dt><dd>{% translate "point de rosée : la vapeur saturée qui sort de l'évaporateur" %}</dd>
+        <dt>{% translate "Côté HP" %}</dt><dd>{% translate "point de bulle : le liquide saturé qui sort du condenseur" %}</dd>
+      </dl>
+      <p class="pt-fluides">{{ fluides }}</p>
+    </div>
+  </div>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'pt_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+</section>
+{% endblock %}

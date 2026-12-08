@@ -1,0 +1,157 @@
+{
+ "version": 1,
+ "source": "reference/chambre_froide/livre.pdf p. 4-5 (schéma de puissance, nomenclature des protections) ; durée avant redémarrage : anti-court-cycle du firmware (surete.h)",
+ "valide_encadreur": false,
+ "protections": [
+  {
+   "code": "courbe_d",
+   "source": "livre.pdf p. 5 : disjoncteur magnétothermique courbe D",
+   "question": {
+    "fr": "Pourquoi un disjoncteur courbe D sur la ligne du compresseur ?",
+    "en": "Why a type D circuit breaker on the compressor line?"
+   },
+   "reponse": {
+    "fr": "Il laisse passer le courant d'appel du démarrage sans déclencher.",
+    "en": "It lets the starting inrush current through without tripping."
+   },
+   "distracteurs": [
+    {
+     "fr": "Il protège les personnes contre les fuites de courant.",
+     "en": "It protects people against leakage current."
+    },
+    {
+     "fr": "Il coupe plus vite qu'un autre disjoncteur en cas de surcharge.",
+     "en": "It trips faster than other breakers on overload."
+    },
+    {
+     "fr": "Il remplace le contacteur du compresseur.",
+     "en": "It replaces the compressor contactor."
+    }
+   ],
+   "explication": {
+    "fr": "Au démarrage, le moteur appelle 10 à 14 fois son courant nominal pendant quelques millisecondes ; la courbe D le tolère.",
+    "en": "At start-up the motor draws 10 to 14 times its rated current for a few milliseconds; a type D curve tolerates it."
+   }
+  },
+  {
+   "code": "contacteur",
+   "source": "livre.pdf p. 4-5 : le relais commande la bobine d'un contacteur de puissance",
+   "question": {
+    "fr": "Que commande le relais du boîtier de surveillance ?",
+    "en": "What does the monitoring box relay switch?"
+   },
+   "reponse": {
+    "fr": "La bobine du contacteur, qui coupe la puissance du compresseur.",
+    "en": "The contactor coil, which cuts the compressor power."
+   },
+   "distracteurs": [
+    {
+     "fr": "Le compresseur, en direct.",
+     "en": "The compressor, directly."
+    },
+    {
+     "fr": "Le thermostat de l'armoire.",
+     "en": "The cabinet thermostat."
+    },
+    {
+     "fr": "Le ventilateur du condenseur seulement.",
+     "en": "The condenser fan only."
+    }
+   ],
+   "explication": {
+    "fr": "Les contacts d'un petit relais soudent avec le courant d'appel d'un moteur ; le contacteur est fait pour couper cette puissance.",
+    "en": "A small relay's contacts weld under a motor's inrush current; a contactor is built to break that power."
+   }
+  },
+  {
+   "code": "differentiel",
+   "source": "livre.pdf p. 5 : interrupteur différentiel 30 mA en tête du schéma ; rôle : règle générale de protection des personnes",
+   "question": {
+    "fr": "À quoi sert l'interrupteur différentiel 30 mA en tête de l'armoire ?",
+    "en": "What is the 30 mA residual current device at the head of the cabinet for?"
+   },
+   "reponse": {
+    "fr": "Protéger les personnes : il coupe si du courant fuit vers la terre.",
+    "en": "Protecting people: it trips if current leaks to earth."
+   },
+   "distracteurs": [
+    {
+     "fr": "Protéger le compresseur contre la surintensité.",
+     "en": "Protecting the compressor against overcurrent."
+    },
+    {
+     "fr": "Laisser passer le courant d'appel du démarrage.",
+     "en": "Letting the starting inrush current through."
+    },
+    {
+     "fr": "Absorber les parasites des bobines.",
+     "en": "Absorbing coil interference."
+    }
+   ],
+   "explication": {
+    "fr": "Une carcasse en défaut met la personne qui la touche sous tension ; 30 mA est le seuil qui la protège. La surintensité, c'est le disjoncteur.",
+    "en": "A faulty casing puts whoever touches it at risk; 30 mA is the threshold that protects them. Overcurrent is the breaker's job."
+   }
+  },
+  {
+   "code": "filtre_rc",
+   "source": "livre.pdf p. 5 : filtres antiparasites RC (100 Ω + 100 nF / 400 V) aux bornes des bobines",
+   "question": {
+    "fr": "Pourquoi un filtre RC aux bornes de la bobine du contacteur ?",
+    "en": "Why an RC snubber across the contactor coil?"
+   },
+   "reponse": {
+    "fr": "Absorber la surtension à la coupure de la bobine.",
+    "en": "To absorb the voltage spike when the coil switches off."
+   },
+   "distracteurs": [
+    {
+     "fr": "Réduire la consommation du compresseur.",
+     "en": "To reduce the compressor's consumption."
+    },
+    {
+     "fr": "Aider le moteur à démarrer.",
+     "en": "To help the motor start."
+    },
+    {
+     "fr": "Mesurer le courant de la bobine.",
+     "en": "To measure the coil current."
+    }
+   ],
+   "explication": {
+    "fr": "Une bobine qu'on coupe renvoie une pointe de tension ; sans filtre, elle peut faire redémarrer ou planter le boîtier.",
+    "en": "A coil that is switched off kicks back a voltage spike; without a snubber it can reset or crash the box."
+   }
+  },
+  {
+   "code": "redemarrage",
+   "source": "livre.pdf p. 4 : délai avant redémarrage (égalisation des pressions) ; durée : anti-court-cycle du firmware",
+   "question": {
+    "fr": "Le compresseur vient de s'arrêter. Pourquoi attendre avant de le relancer ?",
+    "en": "The compressor has just stopped. Why wait before restarting it?"
+   },
+   "reponse": {
+    "fr": "Pour laisser HP et BP s'égaliser : le boîtier attend %(min)s min.",
+    "en": "To let HP and LP equalise: the box waits %(min)s min."
+   },
+   "distracteurs": [
+    {
+     "fr": "Pour laisser refroidir l'huile du carter.",
+     "en": "To let the crankcase oil cool down."
+    },
+    {
+     "fr": "Pour laisser fondre le givre.",
+     "en": "To let the frost melt."
+    },
+    {
+     "fr": "Inutile : on peut le relancer tout de suite.",
+     "en": "No need: it can be restarted straight away."
+    }
+   ],
+   "explication": {
+    "fr": "Sans égalisation, le moteur démarre contre la HP, force et peut griller.",
+    "en": "Without equalisation the motor starts against the HP, strains and can burn out."
+   }
+  }
+ ]
+}

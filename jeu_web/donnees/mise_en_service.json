@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "Pratique de la mise en service d'un circuit à capillaire (reference/chambre_froide/livre.pdf) ; règlement (UE) n° 517/2014 (F-gas) pour l'étanchéité et la récupération ; à valider par l'encadreur",
+  "valide_encadreur": false,
+  "gestes": [
+    {"code": "RACCORDER_MANIFOLD", "libelle": "Raccorder le manifold aux vannes Schrader HP et BP", "organe": "MANIFOLD",
+     "explication_erreur": "Tout passe par le manifold : sans lui, ni azote, ni vide, ni charge, ni lecture des pressions."},
+    {"code": "ESSAI_AZOTE", "libelle": "Mettre le circuit sous azote sec et vérifier que la pression tient (eau savonneuse sur les raccords)", "organe": "MANIFOLD",
+     "explication_erreur": "L'étanchéité se prouve sous azote, avant le vide : une petite fuite ne se voit pas au vide, et de l'air humide rentre ensuite."},
+    {"defaut": "F1", "catalogue": 2, "organe": "MANIFOLD",
+     "explication_erreur": "Le vide se tire sur un circuit étanche et vidé de son azote ; il retire l'humidité et les incondensables avant la charge."},
+    {"defaut": "F1", "catalogue": 3, "organe": "MANIFOLD",
+     "explication_erreur": "Charger avant le vide laisse humidité et incondensables : HP trop haute, acide, glace dans le capillaire. Le R404A se charge en phase liquide, à la balance."},
+    {"code": "METTRE_EN_ROUTE", "libelle": "Remettre sous tension et démarrer le groupe", "organe": "CMP",
+     "explication_erreur": "Démarrer un compresseur sans charge le prive du fluide qui le refroidit : il chauffe et peut casser."},
+    {"code": "TOURNEE_CONTROLE", "libelle": "Après stabilisation, relever BP, HP, surchauffe, sous-refroidissement et courant", "organe": "MANIFOLD",
+     "explication_erreur": "Les valeurs ne veulent rien dire avant la mise en route et la stabilisation du cycle."},
+    {"code": "DEPOSER_MANIFOLD", "libelle": "Déposer le manifold et remettre les bouchons des vannes", "organe": "MANIFOLD",
+     "explication_erreur": "On dépose le manifold en dernier, une fois le contrôle fait : chaque raccordement fait perdre un peu de fluide."}
+  ]
+}

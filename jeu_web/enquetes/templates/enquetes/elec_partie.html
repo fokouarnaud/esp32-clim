@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair pt" id="elec" aria-labelledby="titre-elec">
+  <ol class="pt-progres" style="grid-template-columns: repeat({{ n }}, 1fr)" aria-label="{% if fini %}{% blocktranslate with b=partie.bonnes %}{{ b }} bonnes réponses sur {{ n }}{% endblocktranslate %}{% else %}{% blocktranslate with i=numero %}Question {{ i }} sur {{ n }}{% endblocktranslate %}{% endif %}">
+    {% for e in etapes %}<li data-etat="{{ e.etat }}" aria-hidden="true">{% if e.etat == "juste" %}✓{% elif e.etat == "faux" %}✗{% endif %}</li>{% endfor %}
+  </ol>
+  {% if fini %}
+  <h1 id="titre-elec" class="pt-score">{% blocktranslate with b=partie.bonnes %}{{ b }} / {{ n }} bonnes réponses{% endblocktranslate %}</h1>
+  <p class="etoiles pt-etoiles" aria-label="{% blocktranslate with e=partie.etoiles %}{{ e }} étoiles sur 3{% endblocktranslate %}">{% for i in "123" %}{% if forloop.counter <= partie.etoiles %}★{% else %}☆{% endif %}{% endfor %}</p>
+  {% if revoir %}<div class="pt-revoir">
+    <h2>{% translate "À revoir" %}</h2>
+    <ul>{% for r in revoir %}<li><span class="elec-situation">{{ r.situation }}</span><span class="pt-rappel">{{ r.rappel }}</span><span class="pt-choisi">{% blocktranslate with c=r.choisi %}vous : {{ c }}{% endblocktranslate %}</span></li>{% endfor %}</ul>
+  </div>{% else %}<p>{% translate "Aucune erreur." %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'elec_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Rejouer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+  {% else %}
+  {% if retour %}<div class="pt-retour" role="status" data-juste="{% if retour.juste %}oui{% else %}non{% endif %}">
+    <strong>{% if retour.juste %}<span aria-hidden="true">✓</span> {% translate "Juste" %}{% else %}<span aria-hidden="true">✗</span> {% translate "À revoir" %}{% endif %}</strong>
+    <span class="pt-rappel">{{ retour.rappel }}</span>
+  </div>{% endif %}
+  <h1 id="titre-elec">{{ consigne }}</h1>
+  {% if instrument %}<div class="pt-cadran">{% include "enquetes/_instrument.html" %}</div>{% endif %}
+  {% if releves %}<ul class="elec-releves">{% for r in releves %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+  <form class="mes-choix" method="post" action="{% url 'elec_partie' partie.pk %}" hx-post="{% url 'elec_partie' partie.pk %}" hx-target="#elec" hx-select="#elec" hx-swap="outerHTML">{% csrf_token %}
+    <input type="hidden" name="rang" value="{{ rang }}">
+    {% for code, libelle in choix %}<button class="bouton" type="submit" name="choix" value="{{ code }}">{{ libelle }}</button>{% endfor %}
+  </form>
+  <p class="pt-pied"><a class="lien-discret" href="{% url 'elec' %}">{% translate "Quitter" %}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

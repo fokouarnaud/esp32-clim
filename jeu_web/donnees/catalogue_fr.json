@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "source": "Affichage accentué du catalogue généré depuis le firmware (modele.cpp, depannage.cpp), US-H3.18. Seuls les accents diffèrent du texte firmware (test) ; « empreinte » = FNV-1a du texte firmware : tests/test_libelles_accentues.py échoue si le firmware change. Le firmware n'est pas modifié.",
+  "defauts": {
+    "F1": {
+      "libelle": "Manque de fluide / fuite",
+      "causes": "Fuite sur raccord, brasure, vanne Schrader ou échangeur ; charge initiale insuffisante.",
+      "consequences": "Froid insuffisant, remontée de température des produits, surchauffe et usure du compresseur, perte de marchandise.",
+      "actions_depannage": [
+        "Rechercher la fuite (détecteur, eau savonneuse)",
+        "Réparer",
+        "Tirer au vide",
+        "Recharger en R404A à la masse"
+      ],
+      "empreinte": "0f758db4"
+    },
+    "F2": {
+      "libelle": "Surcharge de fluide",
+      "causes": "Charge excessive lors d'un appoint.",
+      "consequences": "HP élevée, surconsommation, risque de coups de liquide au compresseur.",
+      "actions_depannage": [
+        "Récupérer l'excédent de fluide et ajuster la charge à la masse constructeur"
+      ],
+      "empreinte": "4dafacd6"
+    },
+    "F3": {
+      "libelle": "Mauvaise condensation",
+      "causes": "Condenseur encrassé (manque d'entretien), ventilateur condenseur HS, air chaud recyclé, local trop chaud.",
+      "consequences": "HP et température de refoulement élevées, surconsommation, déclenchement pressostat HP, usure compresseur.",
+      "actions_depannage": [
+        "Nettoyer le condenseur",
+        "Vérifier le ventilateur condenseur",
+        "Dégager la circulation d'air"
+      ],
+      "empreinte": "3dcec801"
+    },
+    "F4": {
+      "libelle": "Évaporateur givré ou encrassé",
+      "causes": "Dégivrage inefficace (résistance, minuterie), manque d'entretien, porte souvent ouverte.",
+      "consequences": "Échange thermique réduit, BP basse, température enceinte qui remonte, retour de liquide.",
+      "actions_depannage": [
+        "Lancer un dégivrage manuel",
+        "Contrôler résistance et minuterie",
+        "Nettoyer l'évaporateur"
+      ],
+      "empreinte": "f7be8ebd"
+    },
+    "F5": {
+      "libelle": "Ventilateur évaporateur HS",
+      "causes": "Moteur grillé, condensateur, hélice bloquée par la glace, alimentation coupée.",
+      "consequences": "Plus de brassage d'air, prise en glace de l'évaporateur, température enceinte qui remonte.",
+      "actions_depannage": [
+        "Contrôler alimentation et bobinage du moteur",
+        "Libérer l'hélice",
+        "Remplacer le moteur"
+      ],
+      "empreinte": "294c1552"
+    },
+    "F6": {
+      "libelle": "Capillaire obstrué (mauvaise détente)",
+      "causes": "Humidité (bouchon de glace), impuretés, filtre déshydrateur saturé.",
+      "consequences": "Évaporateur sous-alimenté, BP très basse, froid insuffisant, compresseur en surchauffe.",
+      "actions_depannage": [
+        "Remplacer le filtre déshydrateur",
+        "Souffler ou remplacer le capillaire",
+        "Tirer au vide",
+        "Recharger"
+      ],
+      "empreinte": "a746d911"
+    },
+    "F7": {
+      "libelle": "Compresseur inefficace (mauvaise compression)",
+      "causes": "Clapets usés ou cassés, usure mécanique, manque d'huile.",
+      "consequences": "Débit insuffisant, BP haute et HP basse, froid insuffisant, consommation inutile.",
+      "actions_depannage": [
+        "Contrôler le taux de compression et le courant",
+        "Remplacer le compresseur si confirmé"
+      ],
+      "empreinte": "2eb45299"
+    },
+    "F8": {
+      "libelle": "Isolation / porte / joint",
+      "causes": "Porte ouverte ou mal fermée, joint de porte abîmé, panneau ou isolation dégradé.",
+      "consequences": "Entrée d'air chaud et humide, givrage rapide, fonctionnement continu, remontée de température.",
+      "actions_depannage": [
+        "Fermer la porte",
+        "Contrôler et remplacer le joint",
+        "Inspecter l'isolation"
+      ],
+      "empreinte": "c0062d16"
+    },
+    "F9": {
+      "libelle": "Sous-tension / coupure secteur",
+      "causes": "Réseau instable, chute de tension, coupure d'alimentation.",
+      "consequences": "Surintensité et échauffement du moteur, arrêt du froid, perte de marchandise si prolongée.",
+      "actions_depannage": [
+        "Vérifier la tension",
+        "Installer un régulateur ou une protection de tension",
+        "Prévoir un secours"
+      ],
+      "empreinte": "1a10b98f"
+    },
+    "F10": {
+      "libelle": "Défaut capteur",
+      "causes": "Sonde débranchée ou coupée, convertisseur en défaut, mesure hors plage.",
+      "consequences": "Diagnostic non fiable sur les règles utilisant cette voie.",
+      "actions_depannage": [
+        "Contrôler le câblage et la sonde signalée",
+        "Remplacer si nécessaire"
+      ],
+      "empreinte": "fa8e4f73"
+    }
+  }
+}

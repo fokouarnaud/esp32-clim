@@ -17,11 +17,11 @@
 <path class="instr-arc" d="{{ c.arc_pression }}"/>
 {% for g in c.graduations %}<line class="instr-grad{% if g.majeure %} instr-grad-majeure{% endif %}" x1="{{ g.x1 }}" y1="{{ g.y1 }}" x2="{{ g.x2 }}" y2="{{ g.y2 }}"/>{% endfor %}
 {% for t in c.chiffres %}<text class="instr-chiffre" x="{{ t.x }}" y="{{ t.y }}">{{ t.texte }}</text>{% endfor %}
-<path class="instr-arc-t instr-arc-t-{{ instrument.type }}" d="{{ c.arc_temperature }}"/>
+{% if not c.sans_t %}<path class="instr-arc-t instr-arc-t-{{ instrument.type }}" d="{{ c.arc_temperature }}"/>{% endif %}
 {% for t in c.temperatures %}<line class="instr-grad-t" x1="{{ t.x1 }}" y1="{{ t.y1 }}" x2="{{ t.x2 }}" y2="{{ t.y2 }}"/>{% if t.texte %}<text class="instr-chiffre-t" x="{{ t.x }}" y="{{ t.y }}">{{ t.texte }}</text>{% endif %}{% endfor %}
 <text class="instr-unite-cadran" x="100" y="128">bar</text>
-<text class="instr-legende" x="100" y="141">°C {{ c.fluide }} · {{ c.cote_texte }}</text>
-<text class="instr-legende" x="100" y="152">{% translate "à titre indicatif" %}</text>
+{% if not c.sans_t %}<text class="instr-legende" x="100" y="141">°C {{ c.fluide }} · {{ c.cote_texte }}</text>
+<text class="instr-legende" x="100" y="152">{% translate "à titre indicatif" %}</text>{% endif %}
 <g class="instr-aiguille" data-angle="{{ c.angle }}">
   <line x1="{{ c.queue.x }}" y1="{{ c.queue.y }}" x2="{{ c.pointe.x }}" y2="{{ c.pointe.y }}"/>
 </g>

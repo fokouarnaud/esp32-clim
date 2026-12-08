@@ -205,8 +205,8 @@
   "F10": {
    "gestes": [
     {
-     "libelle": "Read on the CF-DDF display which channel is reported invalid",
-     "explication_erreur": "Start with the CF-DDF display: it tells which probe is silent. The refrigeration circuit itself is sound."
+     "libelle": "Read on the monitoring display which channel is reported invalid",
+     "explication_erreur": "Start with the monitoring display: it tells which probe is silent. The refrigeration circuit itself is sound."
     },
     {
      "explication_erreur": "Check the wiring of the probe reported by the display, not another one."
@@ -215,7 +215,7 @@
      "explication_erreur": "Replace the probe only after checking its wiring: an unplugged wire does not justify a replacement."
     }
    ],
-   "empreinte": "51952cd8"
+   "empreinte": "2f6bb47c"
   }
  }
 }

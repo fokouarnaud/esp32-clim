@@ -17,8 +17,10 @@ from django.views.decorators.http import require_GET, require_POST
 from . import donnees, presentation, service_intervention, services
 from .logique.atelier import COTES, RELEVES_PANNE, lire_nombre
 from .logique.examen import bilan_examen, exporter_csv, ordre_examen
+from .logique.apprentissage import TYPES_TEST, exporter_tests_csv
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, ORGANES_TERRAIN, niveau
 from .logique.notation import Indice, noter_manche, ouvrir_indice
+from .logique.temps_virtuel import cout_indice
 from .logique.progression import niveau_debloque
 from .models import Examen, IndiceOuvert, Intervention, Manche
 
@@ -105,7 +107,7 @@ def indice(request, pk):
         ok, _ = ouvrir_indice(e.etat, i, donnees.regles())
     if ok and not deja:  # en atelier, mesurer, toucher et regarder sont gratuits (G23)
         IndiceOuvert.objects.get_or_create(manche=m, famille=famille, cible=cible, defaults={
-            "ordre": len(e.etat.indices), "cout": 0 if atelier else donnees.regles()["cout_par_famille"][famille]})
+            "ordre": len(e.etat.indices), "cout": 0 if atelier else cout_indice(e.etat.indices, i, donnees.regles())})
     onglet = request.POST.get("onglet", famille)
     if not request.headers.get("HX-Request"):
         return redirect(f"{reverse('manche', args=[m.pk])}?onglet={onglet}")
@@ -150,10 +152,15 @@ def reponse(request, pk):
     note = noter_manche(e.etat, defaut, action, m.duree_s, donnees.regles(), donnees.catalogue())
     m.defaut_choisi, m.action_choisie = defaut, action[:200]
     m.etoiles, m.points, m.action_ok = note.etoiles, note.points, note.action_ok
+    grille = {k.removeprefix("grille_"): v for k, v in request.POST.items()
+              if k.startswith("grille_") and k.removeprefix("grille_") in presentation.GRILLE and v in ("H", "N", "B")}
+    if grille:  # US-H3.16 : grille de symptômes des paires (raisonnement, sans effet sur les étoiles)
+        m.calculs = {**(m.calculs or {}), "grille": grille}
     if services.est_atelier(m):
         m.calculs = {**(m.calculs or {}), "saisies": services.saisies_atelier(request.POST, m)}
         m.etoiles = services.etoiles_de_l_atelier(e, note.defaut_ok, note.action_ok)
     m.save()
+    services.mettre_a_jour_revision(request.user, e.tiree.diagnostic_attendu, note.defaut_ok)  # US-H3.21
     if m.examen_id is None:
         services.enregistrer_resultat(request, m.niveau_code, m.etoiles)
         return redirect("resultat", m.pk)
@@ -165,7 +172,8 @@ def reponse(request, pk):
     ex.fin = timezone.now()
     ex.etoiles = services.etoiles_examen(bilan_examen(services.manches_passees(ex)))
     ex.save()
-    services.enregistrer_resultat(request, "EX", ex.etoiles)
+    if not ex.test:  # US-H3.22 : un pré-test ou un post-test ne compte pas comme l'examen
+        services.enregistrer_resultat(request, "EX", ex.etoiles)
     return redirect("bilan", ex.pk)
 
 
@@ -188,6 +196,36 @@ def demarrer_examen(request):
                                **services.proprietaire(request))
     m = Manche.objects.create(niveau_code="EX", graine=graine, examen=ex, rang=0, **services.proprietaire(request))
     return redirect("manche", m.pk)
+
+
+@require_POST
+@login_required
+def demarrer_test(request, type_):
+    """US-H3.22 : pré-test (une fois) puis post-test (après le pré-test), examen court ; un test en cours reprend."""
+    if type_ not in TYPES_TEST:
+        raise Http404
+    en_cours = Manche.objects.filter(utilisateur=request.user, examen__test=type_, examen__fin__isnull=True,
+                                     fin__isnull=True).order_by("-debut").first()
+    if en_cours:
+        return redirect("manche", en_cours.pk)
+    faits = services.tests_apprentissage(request.user)
+    if (type_ == "pre" and faits["pre"]) or (type_ == "post" and not faits["pre"]):
+        return redirect("carte")
+    graine = services.nouvelle_graine()
+    ex = Examen.objects.create(graine=graine, test=type_, **services.proprietaire(request),
+                               ordre=ordre_examen(graine, donnees.regles()["apprentissage"]["nb_manches_test"]))
+    m = Manche.objects.create(niveau_code="EX", graine=graine, examen=ex, rang=0, **services.proprietaire(request))
+    return redirect("manche", m.pk)
+
+
+@require_GET
+@login_required
+def tests_csv(request):
+    """US-H3.22 : l'élève exporte ses propres tests, sous son identifiant seulement."""
+    texte = exporter_tests_csv(services.lignes_tests(request.user), request.user.get_username())
+    r = HttpResponse(texte, content_type="text/csv; charset=utf-8")
+    r["Content-Disposition"] = 'attachment; filename="tests_apprentissage.csv"'
+    return r
 
 
 @require_GET
@@ -299,3 +337,322 @@ def controle_conclure(request, pk):
         if not c.juste:
             messages.error(request, presentation.refus_controle(c))
     return redirect(f"{reverse('intervention', args=[i.pk])}#controle")
+
+
+# ------------------------------------------------------------------ questions éclair (US-H3.19)
+def _question_eclair(graine: int):
+    from .logique.eclair import generer_question, idees_recues
+    _, reference = donnees.series()
+    return generer_question(graine, donnees.catalogue(), reference, donnees.regles()["eclair"], idees_recues())
+
+
+@require_GET
+@login_required
+def eclair(request):
+    """Nouvelle question : graine tirée au hasard, puis adresse rejouable (même graine = même question, NJ4)."""
+    import secrets
+    return redirect("eclair_question", graine=secrets.randbelow(2**31 - 1) + 1)
+
+
+@require_GET
+@login_required
+def recherche(request):
+    """US-H3.30 : pannes compatibles avec les tendances choisies (critères inconnus ignorés)."""
+    criteres = {g: request.GET[g] for g in GRANDEURS if request.GET.get(g) in ("H", "N", "B")}
+    return render(request, "enquetes/recherche.html", presentation.recherche(criteres))
+
+
+@require_GET
+@login_required
+def fiches(request):
+    """US-H3.30 : les 11 fiches dépliées, imprimables (PDF par le navigateur)."""
+    return render(request, "enquetes/fiches.html", {"fiches": [presentation.fiche(c) for c in CODES_CAS]})
+
+
+@require_GET
+@login_required
+def tableau(request):
+    """US-H3.26 : nouvel exercice de tableau des symptômes, adresse rejouable (même graine = même exercice)."""
+    import secrets
+    return redirect("tableau_exercice", graine=secrets.randbelow(2**31 - 1) + 1)
+
+
+@login_required
+def tableau_exercice(request, graine: int):
+    from .logique.tableau import TENDANCES, corriger, generer_tableau
+    t = generer_tableau(graine, donnees.catalogue(), donnees.regles()["tableau"])
+    if request.method == "GET":
+        return render(request, "enquetes/tableau.html", presentation.tableau(t))
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    grandeurs = {l["grandeur"] for l in t.lignes}
+    if t.type == "completer":
+        saisie = {g: request.POST.get(f"t_{g}", "") for g in grandeurs}
+        if any(v not in TENDANCES for v in saisie.values()):
+            return HttpResponseBadRequest()
+    else:
+        saisie = set(request.POST.getlist("fausses"))
+        if not saisie <= grandeurs:
+            return HttpResponseBadRequest()
+    return render(request, "enquetes/tableau.html", presentation.tableau(t, saisie, corriger(t, saisie)))
+
+
+@login_required
+def eclair_question(request, graine: int):
+    import time
+    q = _question_eclair(graine)
+    cle, duree = f"eclair_{graine}", donnees.regles()["eclair"]["duree_s"]
+    if request.method == "GET":
+        request.session[cle] = time.time()  # chrono côté serveur (session en base) : aucun état dans le navigateur
+        return render(request, "enquetes/eclair.html", presentation.question_eclair(q, duree))
+    if request.method != "POST":
+        return HttpResponse(status=405)
+    choisi = request.POST.get("choix", "")
+    if choisi not in q.choix:
+        return HttpResponseBadRequest()
+    debut = request.session.get(cle)
+    tardif = debut is None or time.time() - debut > duree
+    compte = services.enregistrer_reponse_eclair(request.user, q, choisi == q.reponse, tardif)
+    contexte = {**presentation.retour_eclair(q, choisi, tardif), "bilan": services.bilan_eclair(request.user),
+                "compte": compte}
+    if request.headers.get("HX-Request"):
+        return render(request, "enquetes/_eclair_retour.html", contexte)
+    return render(request, "enquetes/eclair.html", {**presentation.question_eclair(q, duree), "retour": contexte})
+
+
+# ------------------------------------------------------------------ jeu P/T éclair (US-H4.2)
+@require_GET
+@login_required
+def pt(request):
+    return render(request, "enquetes/pt.html", presentation.accueil_pt(request))
+
+
+@require_POST
+@login_required
+def pt_demarrer(request):
+    import secrets
+    from .models import PartiePT
+    p = PartiePT.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("pt_partie", p.pk)
+
+
+@login_required
+def pt_partie(request, pk):
+    from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt, serie_pt
+    from .models import PartiePT
+    p = get_object_or_404(PartiePT, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["pt"]
+        k = len(p.reponses)
+        rang = request.POST.get("rang")
+        if p.fin is None and (rang is None or rang == str(k)):  # double appui : la question est déjà répondue
+            q = serie_pt(p.graine, donnees.catalogue(), r)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "reponse": q.reponse, "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("pt_partie", p.pk)
+    return render(request, "enquetes/pt_partie.html", presentation.partie_pt(p))
+
+
+# ------------------------------------------------------------------ jeu Mise en service (US-H4.3)
+@require_GET
+@login_required
+def mes(request):
+    return render(request, "enquetes/mes.html", presentation.accueil_mes(request))
+
+
+def _demarrer_procedure(request, jeu: str, url_partie: str):
+    import secrets
+    from .models import PartieMES
+    p = PartieMES.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1, jeu=jeu)
+    return redirect(url_partie, p.pk)
+
+
+@require_POST
+@login_required
+def mes_demarrer(request):
+    return _demarrer_procedure(request, "mes", "mes_partie")
+
+
+@login_required
+def mes_partie(request, pk):
+    return _jouer_procedure(request, pk, "mes", "mes_partie")
+
+
+# ------------------------------------------------------------------ Pose du boîtier (US-H4.6, G37)
+@require_GET
+@login_required
+def montage(request):
+    return render(request, "enquetes/mes.html", presentation.accueil_mes(request, "montage"))
+
+
+@require_POST
+@login_required
+def montage_demarrer(request):
+    return _demarrer_procedure(request, "montage", "montage_partie")
+
+
+@login_required
+def montage_partie(request, pk):
+    return _jouer_procedure(request, pk, "montage", "montage_partie")
+
+
+def _jouer_procedure(request, pk, jeu: str, url_partie: str):
+    from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+
+    from .logique.intervention import intervention_terminee, jouer_geste, noter_intervention
+    from .logique.mise_en_service import procedure_mes
+    from .models import PartieMES
+    p = get_object_or_404(PartieMES, pk=pk, utilisateur=request.user, jeu=jeu)
+    if request.method == "POST":
+        proc = procedure_mes(presentation.sources_procedure(jeu)[0](), donnees.catalogue())
+        code = request.POST.get("geste", "")[:40]
+        meme_appui = request.POST.get("rang") == str(len(p.faits)) and p.dernier.get("code") == code and not p.dernier.get("juste")
+        if p.fin is None and request.POST.get("rang") in (None, str(len(p.faits))) and not meme_appui:
+            ok, _explication = jouer_geste(proc, tuple(p.faits), code)
+            if ok:
+                p.faits = [*p.faits, code]
+            elif any(g.code == code for g in proc):
+                p.erreurs += 1
+            p.dernier = {"code": code, "juste": ok}
+            if intervention_terminee(proc, tuple(p.faits)):
+                p.fin, p.etoiles = timezone.now(), noter_intervention(p.erreurs, donnees.regles())
+            p.save()
+        return redirect(url_partie, p.pk)
+    return render(request, "enquetes/mes_partie.html", presentation.partie_mes(p))
+
+
+# ------------------------------------------------------------------ jeu Écran de surveillance (US-H4.4, G34)
+@require_GET
+@login_required
+def ecran(request):
+    return render(request, "enquetes/ecran.html", presentation.accueil_ecran(request))
+
+
+@require_POST
+@login_required
+def ecran_demarrer(request):
+    import secrets
+    from .models import PartieEcran
+    p = PartieEcran.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("ecran_partie", p.pk)
+
+
+@login_required
+def ecran_partie(request, pk):
+    from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt
+    from .models import PartieEcran
+    p = get_object_or_404(PartieEcran, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["ecran"]
+        k = len(p.reponses)
+        if p.fin is None and request.POST.get("rang") in (None, str(k)):  # double appui ignoré
+            q = presentation.questions_ecran(p)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("ecran_partie", p.pk)
+    return render(request, "enquetes/ecran_partie.html", presentation.partie_ecran(p))
+
+
+# ------------------------------------------------------------------ diagramme P-h (US-H3.29, G34)
+@require_GET
+@login_required
+def diagramme_ph(request, pk):
+    m = _manche(request, pk)
+    if m.fin is None:  # tracé après la réponse seulement : le cycle trahirait la panne
+        return HttpResponse(status=409)
+    return render(request, "enquetes/_diagramme_ph.html", presentation.diagramme_ph(services.enquete(m)))
+
+
+# ------------------------------------------------------------------ application installable (US-H3.31, P-18)
+_FICHIERS_VERSION = ("enquetes/kit.css", "enquetes/jeu.css", "enquetes/jeu.js", "enquetes/htmx-2.0.11.min.js",
+                     "enquetes/sw.js")
+
+
+@require_GET
+def manifeste(request):
+    import json
+
+    from django.templatetags.static import static
+    from django.utils.translation import get_language
+    from django.utils.translation import gettext as _
+    m = {"name": _("Enquêtes au capillaire"), "short_name": _("Enquêtes"),
+         "description": _("Jeu d'enquêtes pour apprendre à reconnaître les défauts F1 à F10 d'une armoire frigorifique négative à tube capillaire."),
+         "lang": (get_language() or "fr")[:2], "start_url": "/", "scope": "/", "display": "standalone",
+         "background_color": "#101412", "theme_color": "#0b7a4b",
+         "icons": [{"src": static(f"enquetes/icones/icone-{n}.png"), "sizes": f"{n}x{n}", "type": "image/png",
+                    "purpose": "any"} for n in (192, 512)]}
+    return HttpResponse(json.dumps(m, ensure_ascii=False), content_type="application/manifest+json; charset=utf-8")
+
+
+@require_GET
+def service_worker(request):
+    import hashlib
+
+    from django.contrib.staticfiles import finders
+
+    from .templatetags.version import empreinte
+    version = hashlib.sha256("".join(empreinte(f) for f in _FICHIERS_VERSION).encode()).hexdigest()[:12]
+    js = open(finders.find("enquetes/sw.js"), encoding="utf-8").read()
+    js = js.replace("__VERSION__", version).replace("__HORS_LIGNE__", reverse("hors_ligne"))
+    r = HttpResponse(js, content_type="text/javascript; charset=utf-8")
+    r["Service-Worker-Allowed"] = "/"
+    r["Cache-Control"] = "no-cache"
+    return r
+
+
+@require_GET
+def hors_ligne(request):
+    return render(request, "enquetes/hors_ligne.html")
+
+
+# ------------------------------------------------------------------ Électricité du groupe (US-H4.5, G36)
+@require_GET
+@login_required
+def elec(request):
+    return render(request, "enquetes/elec.html", presentation.accueil_elec(request))
+
+
+@require_POST
+@login_required
+def elec_demarrer(request):
+    import secrets
+    from .models import PartieElec
+    p = PartieElec.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("elec_partie", p.pk)
+
+
+@login_required
+def elec_partie(request, pk):
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt
+    from .models import PartieElec
+    p = get_object_or_404(PartieElec, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["electricite"]
+        k = len(p.reponses)
+        if p.fin is None and request.POST.get("rang") in (None, str(k)):  # double appui ignoré
+            q = presentation.questions_elec(p)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("elec_partie", p.pk)
+    return render(request, "enquetes/elec_partie.html", presentation.partie_elec(p))

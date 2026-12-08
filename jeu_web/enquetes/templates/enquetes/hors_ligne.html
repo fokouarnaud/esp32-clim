@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block bandeau_reseau %}{% endblock %}
+{% block contenu %}
+<section class="hors-ligne" data-hors-ligne-page>
+  <h1>{% translate "Pas de réseau" %}</h1>
+  <p>{% translate "Les pages déjà ouvertes restent lisibles. Pour jouer et gagner des étoiles, reconnectez-vous." %}</p>
+  <p><a class="bouton bouton-principal" href="{% url 'accueil' %}">{% translate "Accueil" %}</a></p>
+</section>
+{% endblock %}

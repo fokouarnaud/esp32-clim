@@ -3,6 +3,7 @@
 <section class="enquete" aria-labelledby="titre-enquete">
   <div class="enquete-barre">
     <h1 id="titre-enquete" class="enquete-titre">{{ titre }}</h1>
+    {% if manche.lisibilite %}<p class="lisibilite" data-lisibilite="{{ manche.lisibilite }}">{% if manche.lisibilite == "lisible" %}{% translate "Cas plus net, pour reprendre la main." %}{% else %}{% translate "Cas plus fin : les écarts sont plus faibles." %}{% endif %}</p>{% endif %}
     {% if not atelier %}
     {% include "enquetes/_jauge.html" %}
     <span class="chrono" data-chrono data-debut="{{ debut }}" aria-label="{% translate "Temps écoulé" %}"></span>

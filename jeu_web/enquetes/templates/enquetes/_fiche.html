@@ -1,17 +1,17 @@
-{% load i18n %}<article class="fiche">
+{% load i18n %}<article class="fiche"{% if ouvert %} id="fiche-{{ fiche.code }}"{% endif %}>
   <h2 class="fiche-titre">{{ fiche.titre }}</h2>
   <section class="fiche-bloc"><h3>{% translate "Ce qui se passe" %}</h3><p>{{ fiche.physique }}</p></section>
-  <section class="fiche-bloc"><h3>{% translate "Les symptômes attendus" %}</h3>
+  <details class="fiche-bloc fiche-symptomes"{% if ouvert %} open{% endif %}><summary><h3>{% blocktranslate with a=fiche.code b=fiche.confusable %}Symptômes : {{ a }} face à {{ b }}{% endblocktranslate %}</h3></summary>
     <table class="symptomes">
       <thead><tr><th scope="col">{% translate "Grandeur" %}</th><th scope="col" translate="no">{{ fiche.code }}</th><th scope="col" translate="no">{{ fiche.confusable }}</th></tr></thead>
       <tbody>{% for l in fiche.symptomes %}<tr data-accord="{% if l.accord %}oui{% else %}non{% endif %}"><td>{{ l.grandeur }}</td><td>{{ l.a }}</td><td>{{ l.b }}{% if not l.accord %} ≠{% endif %}</td></tr>{% endfor %}</tbody>
     </table>
-  </section>
+  </details>
   <section class="fiche-bloc"><h3>{% translate "Comment trancher" %}</h3><p>{{ fiche.trancher }}</p></section>
   <section class="fiche-bloc"><h3>{% translate "Le dépannage" %}</h3><ol>{% for a in fiche.actions %}<li>{{ a }}</li>{% endfor %}</ol></section>
   {% if fiche.notions %}<section class="fiche-bloc fiche-notions"><h3>{% translate "Les notions à retenir" %}</h3>
     <p class="champ-aide">{% translate "Rappelez-vous chaque notion avant de l'ouvrir : c'est ce qui la fait tenir." %}</p>
-    {% for n in fiche.notions %}<details class="notion"><summary><h4>{{ n.titre }}</h4></summary><p>{{ n.texte }}</p></details>{% endfor %}
+    {% for n in fiche.notions %}<details class="notion"{% if ouvert %} open{% endif %}><summary><h4>{{ n.titre }}</h4></summary><p>{{ n.texte }}</p></details>{% endfor %}
   </section>{% endif %}
-  <section class="fiche-bloc fiche-idee"><h3>{% translate "Idée reçue" %}</h3><p class="idee-affirmation">{{ fiche.idee }}</p><details class="notion"><summary>{% translate "Vrai ou faux ? Voir la réponse" %}</summary><p>{{ fiche.correction }}</p></details></section>
+  <section class="fiche-bloc fiche-idee"><h3>{% translate "Idée reçue" %}</h3><p class="idee-affirmation">{{ fiche.idee }}</p><details class="notion"{% if ouvert %} open{% endif %}><summary>{% translate "Vrai ou faux ? Voir la réponse" %}</summary><p>{{ fiche.correction }}</p></details></section>
 </article>

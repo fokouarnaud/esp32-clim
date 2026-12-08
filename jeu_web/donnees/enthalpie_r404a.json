@@ -1,0 +1,218 @@
+{
+ "fluide": "R404A",
+ "source": "CoolProp 8.1.0, saturation (rosée Q=1, bulle Q=0)",
+ "unites": {
+  "p": "bar absolu",
+  "h": "kJ/kg",
+  "cp": "kJ/(kg.°C)"
+ },
+ "lignes": [
+  {
+   "t_c": -50,
+   "p_rosee_abs_bar": 0.81009,
+   "p_bulle_abs_bar": 0.84236,
+   "h_liq_kj": 134.56,
+   "h_vap_kj": 337.44,
+   "cp_liq_kj": 1.2454,
+   "cp_vap_kj": 0.7705
+  },
+  {
+   "t_c": -45,
+   "p_rosee_abs_bar": 1.03652,
+   "p_bulle_abs_bar": 1.07399,
+   "h_liq_kj": 140.82,
+   "h_vap_kj": 340.47,
+   "cp_liq_kj": 1.2547,
+   "cp_vap_kj": 0.7879
+  },
+  {
+   "t_c": -40,
+   "p_rosee_abs_bar": 1.3098,
+   "p_bulle_abs_bar": 1.35289,
+   "h_liq_kj": 147.13,
+   "h_vap_kj": 343.48,
+   "cp_liq_kj": 1.265,
+   "cp_vap_kj": 0.806
+  },
+  {
+   "t_c": -35,
+   "p_rosee_abs_bar": 1.63621,
+   "p_bulle_abs_bar": 1.68531,
+   "h_liq_kj": 153.49,
+   "h_vap_kj": 346.46,
+   "cp_liq_kj": 1.2762,
+   "cp_vap_kj": 0.825
+  },
+  {
+   "t_c": -30,
+   "p_rosee_abs_bar": 2.02234,
+   "p_bulle_abs_bar": 2.07783,
+   "h_liq_kj": 159.92,
+   "h_vap_kj": 349.4,
+   "cp_liq_kj": 1.2884,
+   "cp_vap_kj": 0.845
+  },
+  {
+   "t_c": -25,
+   "p_rosee_abs_bar": 2.47512,
+   "p_bulle_abs_bar": 2.53734,
+   "h_liq_kj": 166.4,
+   "h_vap_kj": 352.3,
+   "cp_liq_kj": 1.3016,
+   "cp_vap_kj": 0.8662
+  },
+  {
+   "t_c": -20,
+   "p_rosee_abs_bar": 3.0018,
+   "p_bulle_abs_bar": 3.07103,
+   "h_liq_kj": 172.96,
+   "h_vap_kj": 355.14,
+   "cp_liq_kj": 1.3159,
+   "cp_vap_kj": 0.8888
+  },
+  {
+   "t_c": -15,
+   "p_rosee_abs_bar": 3.60991,
+   "p_bulle_abs_bar": 3.68641,
+   "h_liq_kj": 179.59,
+   "h_vap_kj": 357.93,
+   "cp_liq_kj": 1.3316,
+   "cp_vap_kj": 0.913
+  },
+  {
+   "t_c": -10,
+   "p_rosee_abs_bar": 4.3073,
+   "p_bulle_abs_bar": 4.39124,
+   "h_liq_kj": 186.3,
+   "h_vap_kj": 360.64,
+   "cp_liq_kj": 1.3487,
+   "cp_vap_kj": 0.9391
+  },
+  {
+   "t_c": -5,
+   "p_rosee_abs_bar": 5.10209,
+   "p_bulle_abs_bar": 5.19359,
+   "h_liq_kj": 193.1,
+   "h_vap_kj": 363.28,
+   "cp_liq_kj": 1.3674,
+   "cp_vap_kj": 0.9675
+  },
+  {
+   "t_c": 0,
+   "p_rosee_abs_bar": 6.00273,
+   "p_bulle_abs_bar": 6.10181,
+   "h_liq_kj": 200.0,
+   "h_vap_kj": 365.82,
+   "cp_liq_kj": 1.3882,
+   "cp_vap_kj": 0.9986
+  },
+  {
+   "t_c": 5,
+   "p_rosee_abs_bar": 7.01796,
+   "p_bulle_abs_bar": 7.12455,
+   "h_liq_kj": 207.0,
+   "h_vap_kj": 368.25,
+   "cp_liq_kj": 1.4114,
+   "cp_vap_kj": 1.033
+  },
+  {
+   "t_c": 10,
+   "p_rosee_abs_bar": 8.15688,
+   "p_bulle_abs_bar": 8.27078,
+   "h_liq_kj": 214.12,
+   "h_vap_kj": 370.57,
+   "cp_liq_kj": 1.4375,
+   "cp_vap_kj": 1.0715
+  },
+  {
+   "t_c": 15,
+   "p_rosee_abs_bar": 9.42893,
+   "p_bulle_abs_bar": 9.54985,
+   "h_liq_kj": 221.36,
+   "h_vap_kj": 372.74,
+   "cp_liq_kj": 1.4672,
+   "cp_vap_kj": 1.1151
+  },
+  {
+   "t_c": 20,
+   "p_rosee_abs_bar": 10.84398,
+   "p_bulle_abs_bar": 10.97146,
+   "h_liq_kj": 228.74,
+   "h_vap_kj": 374.75,
+   "cp_liq_kj": 1.5015,
+   "cp_vap_kj": 1.1652
+  },
+  {
+   "t_c": 25,
+   "p_rosee_abs_bar": 12.41235,
+   "p_bulle_abs_bar": 12.5458,
+   "h_liq_kj": 236.29,
+   "h_vap_kj": 376.56,
+   "cp_liq_kj": 1.5417,
+   "cp_vap_kj": 1.224
+  },
+  {
+   "t_c": 30,
+   "p_rosee_abs_bar": 14.1449,
+   "p_bulle_abs_bar": 14.28356,
+   "h_liq_kj": 244.02,
+   "h_vap_kj": 378.15,
+   "cp_liq_kj": 1.5898,
+   "cp_vap_kj": 1.2946
+  },
+  {
+   "t_c": 35,
+   "p_rosee_abs_bar": 16.05317,
+   "p_bulle_abs_bar": 16.19606,
+   "h_liq_kj": 251.96,
+   "h_vap_kj": 379.47,
+   "cp_liq_kj": 1.6487,
+   "cp_vap_kj": 1.3818
+  },
+  {
+   "t_c": 40,
+   "p_rosee_abs_bar": 18.14949,
+   "p_bulle_abs_bar": 18.29543,
+   "h_liq_kj": 260.15,
+   "h_vap_kj": 380.46,
+   "cp_liq_kj": 1.7231,
+   "cp_vap_kj": 1.4933
+  },
+  {
+   "t_c": 45,
+   "p_rosee_abs_bar": 20.44728,
+   "p_bulle_abs_bar": 20.5948,
+   "h_liq_kj": 268.66,
+   "h_vap_kj": 381.02,
+   "cp_liq_kj": 1.8211,
+   "cp_vap_kj": 1.6428
+  },
+  {
+   "t_c": 50,
+   "p_rosee_abs_bar": 22.96147,
+   "p_bulle_abs_bar": 23.1087,
+   "h_liq_kj": 277.55,
+   "h_vap_kj": 381.03,
+   "cp_liq_kj": 1.9577,
+   "cp_vap_kj": 1.8563
+  },
+  {
+   "t_c": 55,
+   "p_rosee_abs_bar": 25.70934,
+   "p_bulle_abs_bar": 25.85376,
+   "h_liq_kj": 286.96,
+   "h_vap_kj": 380.28,
+   "cp_liq_kj": 2.1656,
+   "cp_vap_kj": 2.1902
+  },
+  {
+   "t_c": 60,
+   "p_rosee_abs_bar": 28.71219,
+   "p_bulle_abs_bar": 28.85,
+   "h_liq_kj": 297.13,
+   "h_vap_kj": 378.4,
+   "cp_liq_kj": 2.5312,
+   "cp_vap_kj": 2.793
+  }
+ ]
+}

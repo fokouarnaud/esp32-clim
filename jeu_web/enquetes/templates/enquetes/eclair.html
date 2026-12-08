@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair" id="eclair" aria-labelledby="titre-eclair">
+  <p class="eclair-tete"><span aria-hidden="true">⚡</span> {% blocktranslate with d=duree_s %}Question éclair · {{ d }} s{% endblocktranslate %}</p>
+  <div class="eclair-chrono" style="--duree: {{ duree_s }}s" aria-hidden="true"><span></span></div>
+  <h1 id="titre-eclair">{{ enonce }}</h1>
+  {% if retour %}{% include "enquetes/_eclair_retour.html" with juste=retour.juste tardif=retour.tardif choisi=retour.choisi reponse=retour.reponse explication=retour.explication pourquoi=retour.pourquoi q=retour.q bilan=retour.bilan compte=retour.compte %}{% else %}
+  <form class="eclair-choix" method="post" action="{% url 'eclair_question' q.graine %}" hx-post="{% url 'eclair_question' q.graine %}" hx-target="this" hx-swap="outerHTML">{% csrf_token %}
+    {% for c in choix %}<button class="bouton" type="submit" name="choix" value="{{ c.code }}">{{ c.libelle }}</button>{% endfor %}
+  </form>{% endif %}
+  <p class="eclair-pied"><a href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a></p>
+</section>
+{% endblock %}

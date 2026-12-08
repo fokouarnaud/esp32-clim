@@ -8,7 +8,7 @@ def jeu(request):
     return {
         "progres": presentation.progres(request),
         "a_valider": presentation.contenu_a_valider(),  # US-H3.9 : bandeau du pied de page
-        "couts": donnees.regles()["cout_par_famille"],  # aide : coûts des indices lus dans regles_jeu.json
+        "temps": donnees.regles()["temps_virtuel"],  # aide : durées des gestes lues dans regles_jeu.json (US-H3.24)
         "textes_js": {
             "mdp_afficher": _("Afficher"), "mdp_masquer": _("Masquer"), "envoi": _("Envoi en cours…"),
             "zoom": _("Zoom évaporateur"),
@@ -18,6 +18,7 @@ def jeu(request):
             "inspecter": _("%(organe)s : Entrée pour l'inspecter"),
             "legende_titre": _("Légende : flux et toucher"), "legende_aria": _("Légende de la figure"),
             "legende_toucher": _("Au toucher : %(teinte)s"),
+            "repere_toucher": _("Organe déjà touché"), "repere_visuel": _("Organe déjà regardé"),
             "organe": {k: str(v) for k, v in textes.ORGANES.items()},
             "phase": {k: str(v) for k, v in textes.PHASES.items()},
             "teinte": {k: str(v) for k, v in textes.TEINTE_COURT.items()},

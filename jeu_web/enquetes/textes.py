@@ -114,8 +114,11 @@ def texte_defaut(code: str) -> dict | None:
     fr = donnees.defaut(code)
     if fr is None:
         return None
-    en = donnees.catalogue_en().get(code)
-    return en if langue() == "en" and en else fr
+    if langue() == "en":
+        en = donnees.catalogue_en().get(code)
+        return en or fr
+    accentue = donnees.catalogue_fr().get(code)  # US-H3.18 : seulement si l'empreinte suit le firmware
+    return accentue if accentue and accentue.get("empreinte") == empreinte_defaut(fr) else fr
 
 
 def libelle_cas(code: str) -> str:
@@ -142,9 +145,12 @@ def procedure_affichee(code: str, proc) -> list[dict]:
     """Gestes de la procédure dans la langue active : catalogue_en pour les gestes du catalogue,
     interventions_en.json pour les gestes rédigés et les explications (le français reste la référence)."""
     lignes = [{"code": g.code, "libelle": g.libelle, "explication": g.explication_erreur} for g in proc]
-    if langue() != "en":
-        return lignes
     actions = actions_affichees(code)
+    if langue() != "en":  # US-H3.18 : gestes du catalogue accentués
+        for ligne, g in zip(lignes, proc):
+            if g.du_catalogue:
+                ligne["libelle"] = actions[int(g.code.split("_")[1])]
+        return lignes
     traduits = donnees.interventions_en()["procedures"].get(code, {}).get("gestes", [])
     for ligne, g, t in zip(lignes, proc, traduits):
         ligne["explication"] = t["explication_erreur"]

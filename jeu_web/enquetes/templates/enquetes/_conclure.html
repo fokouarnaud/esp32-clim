@@ -1,4 +1,16 @@
 {% load i18n %}<h2 class="conclusion-titre">{% if atelier and not atelier.comparer %}{% translate "Ce cycle est-il sain ?" %}{% else %}{% translate "Votre diagnostic" %}{% endif %}</h2>
+        {% if grille %}
+        <fieldset class="tournee grille-saisie">
+          <legend class="champ-label">{% translate "Votre grille de symptômes" %}</legend>
+          <p class="champ-aide">{% translate "Comme sur la fiche de dépannage : pour chaque grandeur, haut, normal ou bas par rapport à l'armoire saine." %}</p>
+          {% for g in grille %}
+          <fieldset class="choix-organe choix-comparer">
+            <legend class="champ-label">{{ g.libelle }}</legend>
+            <div class="choix-options">{% for v, lib in g.choix %}<label class="bascule"><input type="radio" name="{{ g.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
+          </fieldset>
+          {% endfor %}
+        </fieldset>
+        {% endif %}
         {% if paire %}
         <fieldset class="choix-organe choix-paire">
           <legend class="champ-label">{% translate "Défaut" %}</legend>

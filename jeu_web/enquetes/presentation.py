@@ -17,10 +17,13 @@ from .logique.intervention import ARMOIRE, etat_figure_intervention, gestes_par_
 from .logique.atelier import QUESTIONS, SENSATIONS, TENDANCES_SAISIES, organes_tournee
 from .logique.examen import bilan_examen
 from .logique.modele import CODES_CAS, FAMILLES_INDICE, GRANDEURS, NIVEAUX, ORGANES_TERRAIN
-from .logique.notation import ACTION_AUCUNE
+from .logique.notation import ACTION_AUCUNE, Indice
+from .logique.temps_virtuel import budget, cout_indice
 from .logique.progression import niveau_debloque
 from .logique.etat_figure import etat_figure, profil_titre
 
+# US-H3.16 : grille de symptômes du terrain (tableau HP / BP / SH / SC des fiches de dépannage, + courant compresseur)
+GRILLE = ("BP", "HP", "SH", "SC", "I_CMP")
 GROUPES = (("bases", "bases"), ("defaut", "defaut"), ("paire", "paire"), ("examen", "examen"))
 
 
@@ -86,6 +89,33 @@ def catalogue_jeux() -> list[dict]:
         "faits": [ngettext("%(n)s niveau", "%(n)s niveaux", len(NIVEAUX)) % {"n": len(NIVEAUX)},
                   _("11 cas : NORMAL et F1 à F10"),
                   _("Examen de %(n)s manches") % {"n": regles["nb_manches_examen"]}],
+    }, {
+        "cle": "pt", "url": reverse("pt"), "instrument": apercu_pt(),  # US-H4.2 : jeu distinct, tables P/T
+        "titre": _("P/T éclair"),
+        "resume": _("Lire une Tsat sur la table pression / température, ou l'inverse : rosée côté BP, bulle côté HP."),
+        "faits": [_("%(n)s questions") % {"n": regles["pt"]["nb_questions"]},
+                  ngettext("%(n)s fluide", "%(n)s fluides", len(donnees.catalogue()["fluides_pt"]))
+                  % {"n": len(donnees.catalogue()["fluides_pt"])}],
+    }, {
+        "cle": "mes", "url": reverse("mes"), "instrument": apercu_pt(),  # US-H4.3 : manifold, vide, charge, contrôle
+        "titre": _("Mise en service"),
+        "resume": _("Remettre une armoire en froid dans le bon ordre : étanchéité, vide, charge à la masse, contrôle."),
+        "faits": [_("%(n)s gestes") % {"n": len(donnees.mise_en_service()["gestes"])}, _("Ordre du terrain")],
+    }, {
+        "cle": "ecran", "url": reverse("ecran"),  # US-H4.4 (G34) : l'écran OLED du boîtier
+        "titre": _("Écran de surveillance"),
+        "resume": _("Lire l'écran de l'armoire : ce qu'il signale, la première action, la sonde muette."),
+        "faits": [_("%(n)s questions") % {"n": donnees.regles()["ecran"]["nb_questions"]}, _("11 cas : NORMAL et F1 à F10")],
+    }, {
+        "cle": "elec", "url": reverse("elec"),  # US-H4.5 (G36) : multimètre, pinces, coupure, protections
+        "titre": _("Électricité du groupe"),
+        "resume": _("Lire le multimètre et les pinces, savoir quand le compresseur est coupé, comprendre les protections."),
+        "faits": [_("%(n)s questions") % {"n": donnees.regles()["electricite"]["nb_questions"]}, _("Multimètre et pinces")],
+    }, {
+        "cle": "montage", "url": reverse("montage"),  # US-H4.6 (G37) : pose du boîtier de surveillance
+        "titre": _("Pose du boîtier"),
+        "resume": _("Poser le boîtier de surveillance sur une armoire en service, sans danger et dans l'ordre."),
+        "faits": [_("%(n)s gestes") % {"n": len(donnees.montage()["gestes"])}, _("Ordre du terrain")],
     }]
 
 
@@ -134,7 +164,44 @@ def carte(request) -> dict:
             })
         groupes.append({"titre": titres[cle][0], "aide": titres[cle][1], "tuiles": tuiles})
     return {"groupes": groupes, "suivant": suivant.code, "deja_commence": "N0" in p,
-            "figure": figure_reference()}
+            "figure": figure_reference(),
+            "bilan_eclair": services.bilan_eclair(request.user) if request.user.is_authenticated else None,
+            "a_revoir": _a_revoir(request, p, seuil),
+            "tests": _tests(request)}
+
+
+def _tests(request) -> dict | None:
+    """US-H3.22 : pré-test, post-test et gain de l'élève (lui seul)."""
+    if not request.user.is_authenticated:
+        return None
+    t = services.tests_apprentissage(request.user)
+    return {"pre": t["pre"] and t["pre"]["score_pct"], "post": t["post"] and t["post"]["score_pct"], "gain": t["gain"],
+            "fait_pre": bool(t["pre"]), "fait_post": bool(t["post"]),
+            "nb": donnees.regles()["apprentissage"]["nb_manches_test"]}
+
+
+def _a_revoir(request, p: dict, seuil: int) -> list[dict]:
+    """US-H3.21 : pannes ratées dues aujourd'hui, chacune avec le niveau qui la fait rejouer (s'il est ouvert)."""
+    from .logique.revision import niveau_du_cas
+    if not request.user.is_authenticated:
+        return []
+    file = []
+    for cas in services.a_revoir_aujourdhui(request.user):
+        code = niveau_du_cas(cas)
+        if niveau_debloque(p, code, seuil):
+            # la révision ne dévoile pas la panne : « Panne n° k » (N0 : son titre)
+            libelle = _("Panne n° %(k)s") % {"k": code[1:]} if code != "N0" else textes.titre_niveau(next(n for n in NIVEAUX if n.code == code))
+            file.append({"cas": cas, "niveau": code, "libelle": libelle})
+    return file
+
+
+def _cout_famille(f: str, regles: dict) -> str:
+    tv = regles["temps_virtuel"]
+    if f == "visuel":
+        return _("%(n)s min") % {"n": tv["regarder_min"]}
+    if f == "toucher":
+        return _("%(n)s min") % {"n": tv["toucher_min"]}
+    return _("%(a)s à %(b)s min") % {"a": tv["pression_min"], "b": tv["raccordement_min"] + tv["pince_min"]}
 
 
 # ------------------------------------------------------------------ enquête
@@ -156,13 +223,13 @@ def _resume(e: services.Enquete, famille: str, cible: str) -> str:
 def annonce(contexte: dict, indice, ok: bool, deja: bool) -> str:
     e = contexte["enquete"]
     if not ok:
-        return _("Plus assez de points pour cet indice.")
+        return _("Plus assez de temps pour ce geste.")
     if deja:
         return _("Déjà relevé. %(resume)s") % {"resume": _resume(e, indice.famille, indice.cible)}
     if contexte.get("atelier"):
         return _resume(e, indice.famille, indice.cible)
-    return _("−%(cout)s pts. %(resume)s") % {"cout": donnees.regles()["cout_par_famille"][indice.famille],
-                                            "resume": _resume(e, indice.famille, indice.cible)}
+    cout = next((i.cout for i in e.manche.indices.all() if (i.famille, i.cible) == (indice.famille, indice.cible)), 0)
+    return _("+%(cout)s min. %(resume)s") % {"cout": cout, "resume": _resume(e, indice.famille, indice.cible)}
 
 
 def _journal(e: services.Enquete) -> list[dict]:
@@ -209,7 +276,7 @@ def _releves_atelier() -> dict:
             "I_CMP": (_("Pince ampèremétrique sur le compresseur"), "A", 2),
             "I_VEV": (_("Pince ampèremétrique sur le ventilateur évaporateur"), "A", 2),
             "U_SEC": (_("Multimètre sur l'alimentation (tension secteur)"), "V", 0),
-            "CFDDF": (_("Écran du CF-DDF (voies de surveillance)"), "", 0)}
+            "CFDDF": (_("Écran de surveillance de l'armoire (voies de mesure)"), "", 0)}
 
 
 def _questions_atelier() -> dict:
@@ -436,6 +503,7 @@ def correction_atelier(e: services.Enquete) -> dict:
                "demarche": demarches[q]} for q in QUESTIONS]
     tournee = services.corriger_tournee(e)
     titres = {"toucher": _("Toucher : la tournée des mains"), "regarder": _("Regarder : givre et ventilateurs")}
+    regle_dite = False
     for famille, ct in tournee.items():
         points = []
         for p in ct.points:
@@ -443,11 +511,13 @@ def correction_atelier(e: services.Enquete) -> dict:
             etat = (_("pas fait") if not p.fait else _("juste") if p.juste else _("faux"))
             points.append(_("%(organe)s : %(attendu)s (vous : %(saisie)s, %(etat)s)") % {
                 "organe": textes.ORGANES[p.organe], "attendu": nommer(p.attendu),
-                "saisie": _("non renseigné") if p.saisie is None else nommer(p.saisie) if p.saisie in (
+                "saisie": "—" if p.saisie is None else nommer(p.saisie) if p.saisie in (
                     SENSATIONS if famille == "toucher" else _choix_regarder(p.organe)) else p.saisie, "etat": etat})
+        dire = not ct.juste and not regle_dite  # la règle n'est dite qu'une fois, là où elle sert
+        regle_dite = regle_dite or dire
         lignes.append({"nom": famille, "libelle": titres[famille], "juste": ct.juste,
                        "verdict": _("Juste") if ct.juste else _("Faux"), "points": points,
-                       "demarche": _("Un relevé ne compte que si l'organe a été touché ou regardé sur la figure.")})
+                       "demarche": _("Un relevé ne compte que si l'organe a été touché ou regardé sur la figure.") if dire else ""})
     comparer = services.corriger_comparer(e)
     if comparer is not None:
         lignes.append(_ligne_comparer(e, comparer))
@@ -476,8 +546,8 @@ def _ligne_comparer(e: services.Enquete, c) -> dict:
         points.append(_("%(grandeur)s : %(valeur)s contre %(sain)s → %(attendu)s (vous : %(saisie)s, %(etat)s)") % {
             "grandeur": _libelle_comparer(p.organe), "valeur": f"{f(valeur, dec)} {unite}",
             "sain": f"{f(fiche[p.organe]['moyenne'], dec)} {unite}", "attendu": _tendances_saisies()[p.attendu],
-            "saisie": _tendances_saisies()[p.saisie] if p.saisie in TENDANCES_SAISIES else _("non renseigné"), "etat": etat})
-    demarche = [_("Une grandeur monte (↑) ou baisse (↓) quand son écart à la fiche de mise en service dépasse l'écart toléré ; sinon elle est normale (=). On ne compare que ce qu'on a mesuré.")]
+            "saisie": _tendances_saisies()[p.saisie] if p.saisie in TENDANCES_SAISIES else "—", "etat": etat})
+    demarche = [_("↑ ou ↓ si l'écart à la mise en service dépasse l'écart toléré, sinon =. Seul ce qui a été mesuré se compare.")]
     if "APP_CD" in fiche:
         demarche.append(_("Approche condenseur = Tsat condensation − T_ACO (air qui entre dans le condenseur)."))
     if "DT_REF" in fiche:
@@ -501,13 +571,21 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     ouverts = {(i.famille, i.cible) for i in e.etat.indices}
     panneaux = []
     for f in familles:
-        cout = 0 if en_atelier else regles["cout_par_famille"][f]  # atelier : gestes gratuits (G23)
-        panneaux.append({"famille": f, "libelle": textes.FAMILLES[f], "cout": cout, "actif": f == onglet,
-                         "choix": [{"cible": c, "libelle": lib, "deja": (f, c) in ouverts,
-                                    "desactive": (f, c) not in ouverts and cout > e.etat.points} for c, lib in cibles[f]]})
+        choix = []
+        for c, lib in cibles[f]:
+            # atelier : gestes gratuits (G23) ; ailleurs, temps virtuel du geste (US-H3.24)
+            cout = 0 if en_atelier else cout_indice(e.etat.indices, Indice(f, c), regles)
+            choix.append({"cible": c, "libelle": lib, "deja": (f, c) in ouverts,
+                          "cout": _("%(n)s min") % {"n": cout} if cout else "",
+                          "desactive": (f, c) not in ouverts and cout > e.etat.points})
+        onglet_cout = "" if en_atelier else _cout_famille(f, regles)
+        panneaux.append({"famille": f, "libelle": textes.FAMILLES[f], "cout": onglet_cout, "actif": f == onglet,
+                         "choix": choix})
     m = e.manche
     examen = m.examen if m.examen_id else None
-    titre = (_("Examen : manche %(i)s sur %(n)s") % {"i": m.rang + 1, "n": len(examen.ordre)} if examen
+    gabarit = {"pre": _("Pré-test : manche %(i)s sur %(n)s"), "post": _("Post-test : manche %(i)s sur %(n)s")}.get(
+        examen.test, _("Examen : manche %(i)s sur %(n)s")) if examen else ""
+    titre = (gabarit % {"i": m.rang + 1, "n": len(examen.ordre)} if examen
              else f"{e.niveau.code} · {_('Panne à identifier')}" if services.compare_au_sain(m)  # G26 : rien ne trahit le défaut
              else f"{e.niveau.code} · {textes.titre_niveau(e.niveau)}")
     actions = [(ACTION_AUCUNE, _("Aucune intervention : fonctionnement normal"))]
@@ -516,10 +594,15 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
     revele = {"toucher": sorted(c for f, c in ouverts if f == "toucher"),
               "visuel": sorted(c for f, c in ouverts if f == "visuel")}
     return {
-        "enquete": e, "manche": m, "titre": titre, "points": e.etat.points, "budget": regles["budget_points"],
-        "remplie": f"{e.etat.points / regles['budget_points']:.3f}", "panneaux": panneaux, "onglet": onglet,
+        "enquete": e, "manche": m, "titre": titre, "points": e.etat.points, "budget": budget(regles),
+        "minutes": budget(regles) - e.etat.points,
+        "remplie": f"{e.etat.points / budget(regles):.3f}", "panneaux": panneaux, "onglet": onglet,
         "journal": _journal(e), "debut": int((examen.debut if examen else m.debut).timestamp() * 1000),
         "cas": [(c, textes.libelle_cas(c)) for c in CODES_CAS], "actions": actions,
+        # US-H3.16 : en paire, la grille de symptômes se remplit avant de conclure (un appui par grandeur)
+        "grille": ([{"nom": f"grille_{g}", "libelle": textes.GRANDEURS[g],
+                     "choix": [(t, f"{textes.FLECHE[t]} {textes.TENDANCE_COURT[t]}") for t in "HNB"]} for g in GRILLE]
+                   if e.niveau.type == "paire" and not examen else None),
         # paire « F1 ou F6 ? » : la réponse se prend entre les deux défauts annoncés, d'un appui
         "paire": ([(c, textes.libelle_cas(c)) for c in e.niveau.cas_possibles]
                   if e.niveau.type == "paire" and not examen else None),
@@ -539,13 +622,80 @@ def fiche(code: str) -> dict:
         ta, tb = (a["symptomes"][g] if a else "N"), (b["symptomes"][g] if b else "N")
         lignes.append({"grandeur": textes.GRANDEURS[g], "a": textes.SYMBOLE[ta], "b": textes.SYMBOLE[tb], "accord": ta == tb})
     return {
-        "titre": _("Fiche : %(cas)s") % {"cas": textes.libelle_cas(code)}, "code": code, "confusable": confusable,
+        "titre": _("Fiche %(cas)s") % {"cas": textes.libelle_cas(code)}, "code": code, "confusable": confusable,
         "physique": f["physique"],
         "trancher": _("Face à %(cas)s : %(critere)s") % {"cas": textes.libelle_cas(confusable), "critere": f["trancher"]["critere"]},
         "idee": _("« %(affirmation)s »") % {"affirmation": f["idee_recue"]["affirmation"]},
         "correction": f["idee_recue"]["correction"], "symptomes": lignes, "actions": textes.actions_affichees(code),
         "notions": f.get("notions", []),  # NORMAL : bulle / rosée, quel côté, SC (affichées après la réponse)
     }
+
+
+def _compatibles(grille: dict) -> list[str]:
+    from .logique.recherche import compatibles
+    return compatibles(grille, donnees.catalogue())
+
+
+def grille_resultat(e: services.Enquete) -> dict | None:
+    """US-H3.16 : grille de l'élève face au codage du moteur sur la série et aux lignes de la matrice du firmware.
+    Paires : la grille saisie ; tournées N1–N10 : les réponses de l'étape « comparer ». Rien en N0 ni à l'examen."""
+    m = e.manche
+    if m.examen_id is not None:
+        return None
+    calculs = m.calculs or {}
+    if e.niveau.type == "paire" and calculs.get("grille"):
+        vous, grandeurs = calculs["grille"], list(GRILLE)
+    elif services.compare_au_sain(m):
+        grandeurs = services.grandeurs_a_comparer(m)
+        vous = {g: (calculs.get("saisies", {}).get(f"comparer_{g}") or "") for g in grandeurs}
+    else:
+        return None
+    cas, choisi = e.tiree.diagnostic_attendu, m.defaut_choisi or ""
+    matrice = lambda code: (donnees.defaut(code)["symptomes"] if code not in ("", "NORMAL") else {})
+    m_cas, m_choisi = matrice(cas), matrice(choisi)
+
+    def mesure_txt(t):
+        return f"{textes.FLECHE[t]} {textes.TENDANCE_COURT[t]}" if t in textes.FLECHE else _("non renseigné")
+
+    lignes = []
+    for g in grandeurs:
+        v, mes = vous.get(g, ""), e.tendances.get(g, "N")
+        a, b = m_cas.get(g, "N"), m_choisi.get(g, "N")
+        lignes.append({"code": g, "libelle": textes.GRANDEURS[g], "juste": v == mes,
+                       "vous": (v, mesure_txt(v) if v else _("— non renseigné")),
+                       "mesure": (mes, mesure_txt(mes)),
+                       "panne": (a, str(textes.SYMBOLE[a])), "choisie": (b, str(textes.SYMBOLE[b]))})
+    return {"lignes": lignes, "cas": cas, "choisi": choisi or cas,
+            "compatibles_vous": _compatibles({g: vous.get(g, "") for g in grandeurs}),
+            "compatibles_mesure": _compatibles({g: e.tendances.get(g, "N") for g in grandeurs})}
+
+
+def valeur_repere(r: dict, grandeurs: dict) -> float | None:
+    """Valeur d'un repère de terrain (US-H3.17) : somme signée des grandeurs du moteur ; None si une voie est invalide."""
+    valeurs = [grandeurs.get(g) for g in r["termes"]]
+    if any(v is None for v in valeurs):
+        return None
+    return sum(c * v for c, v in zip(r["termes"].values(), valeurs))
+
+
+def decimales_repere(r: dict) -> int:
+    return 1 if r["unite"] == "°C" else 0  # au dixième de degré comme les pinces ; tension au volt
+
+
+def reperes(e: services.Enquete) -> list[dict]:
+    """Repères de terrain affichés dans la correction, avec la valeur relevée pendant la manche."""
+    langue, f = textes.langue(), textes.formater
+    lignes = []
+    for r in donnees.reperes_terrain()["reperes"]:
+        v = valeur_repere(r, e.tiree.grandeurs)
+        decimales = decimales_repere(r)
+        dedans = v is not None and r["ecart_min"] <= v <= r["ecart_max"]
+        lignes.append({"code": r["code"], "libelle": r["libelle"][langue], "unite": r["unite"],
+                       "plage": _("%(min)s à %(max)s %(unite)s") % {"min": f(r["ecart_min"], 0), "max": f(r["ecart_max"], 0),
+                                                                   "unite": r["unite"]},
+                       "valeur": f(v, decimales) if v is not None else _("invalide"), "dedans": dedans, "invalide": v is None,
+                       "source": r["source"][langue]})
+    return lignes
 
 
 def resultat(request, e: services.Enquete) -> dict:
@@ -559,16 +709,16 @@ def resultat(request, e: services.Enquete) -> dict:
                    else _("Le défaut est juste mais l'action ne règle pas la panne.")]
         if not note.voie_invalide_vue:
             raisons.append(_("Une voie était invalide et vous ne l'avez pas vérifiée : toujours repérer la sonde muette d'abord."))
-        if correction is None:  # en atelier, la note vient des calculs, pas des points
-            raisons.append(_("Il vous reste %(pct)s %% des points.") % {"pct": note.pourcentage})
+        if correction is None:  # en atelier, la note vient des calculs ; ailleurs, du temps virtuel (US-H3.24)
+            raisons.append(_("%(n)s min sur le terrain.") % {"n": note.minutes})
             if note.etoiles == 2:  # dire ce qui manque pour la 3e étoile (donne envie de rejouer)
                 r = donnees.regles()
-                if note.pourcentage < r["bareme_etoiles"]["seuil_3"]:
-                    raisons.append(_("Pour 3 étoiles, gardez au moins %(seuil)s %% des points : ouvrez d'abord l'indice qui tranche.")
-                                   % {"seuil": r["bareme_etoiles"]["seuil_3"]})
+                if note.minutes > r["temps_virtuel"]["seuil_3_min"]:
+                    raisons.append(_("Pour 3 étoiles, %(seuil)s min au plus : faites d'abord le geste qui tranche.")
+                                   % {"seuil": r["temps_virtuel"]["seuil_3_min"]})
                 else:
                     raisons.append(_("Pour 3 étoiles, répondez en moins de %(min)s min.") % {"min": r["temps_cible_s"] // 60})
-        titre = _("Bien vu : %(cas)s") % {"cas": textes.libelle_cas(cas)}
+        titre = _("Bien vu ! %(cas)s") % {"cas": textes.libelle_cas(cas)}
     else:
         raisons = [_("Vous avez répondu %(cas)s.") % {"cas": textes.libelle_cas(m.defaut_choisi)}]
         titre = _("C'était %(cas)s") % {"cas": textes.libelle_cas(cas)}
@@ -584,9 +734,10 @@ def resultat(request, e: services.Enquete) -> dict:
         else:
             manque = ngettext("Encore %(n)s étoile pour ouvrir %(code)s.", "Encore %(n)s étoiles pour ouvrir %(code)s.",
                               reste) % {"n": reste, "code": n.code}
-    return {"manche": m, "etoiles": etoiles(m.etoiles or 0), "titre": titre, "detail": " ".join(raisons),
+    grille = grille_resultat(e)
+    return {"manche": m, "grille": grille, "etoiles": etoiles(m.etoiles or 0), "titre": titre, "detail": " ".join(raisons),
             "suivant": suivant, "manque": manque,
-            "fiche": fiche(cas), "figure": _figure(e.figure), "correction": correction,
+            "fiche": fiche(cas), "figure": _figure(e.figure), "correction": correction, "reperes": reperes(e),
             "intervenir": m.examen_id is None and note.defaut_ok and bool(service_intervention.procedure_de(m)),
             "difficultes": DIFFICULTES}
 
@@ -601,7 +752,10 @@ def contenu_a_valider() -> bool:
     """US-H3.9 : vrai tant que fiches, indices terrain, gestes rédigés ou leurs traductions n'ont pas été relus par l'encadreur."""
     fichiers = (donnees.interventions(), donnees.interventions_en(), donnees.fiches_meta("fr"), donnees.fiches_meta("en"))
     indices = [i for familles in donnees.indices_terrain()["indices"].values() for i in familles.values()]
-    return not all(f.get("valide_encadreur") for f in (*fichiers, *indices))
+    reperes = donnees.reperes_terrain()["reperes"]
+    temps = [donnees.regles()["temps_virtuel"], donnees.mise_en_service(), donnees.mise_en_service_en(),  # US-H3.24, H4.3
+             donnees.electricite(), donnees.montage(), donnees.montage_en()]  # US-H4.5, H4.6
+    return not all(f.get("valide_encadreur") for f in (*fichiers, *indices, *reperes, *temps))
 
 
 def _melanger(lignes: list, graine: int) -> list:
@@ -689,8 +843,521 @@ def bilan(request, ex) -> dict:
             choisi = next(c for c in CODES_CAS if c != r and b["confusion"][r][c])
             revoir.append({"code": r, "libelle": textes.libelle_cas(r), "niveau": niv.code,
                            "detail": _("Vous avez répondu %(cas)s.") % {"cas": choisi}})
-    return {"examen": ex, "revoir": revoir, "bonnes": b["bonnes"], "total": b["total"], "score": b["score_pct"],
+    test = None
+    if ex.test:  # US-H3.22 : titre du test et, au post-test, le gain sur le pré-test
+        t = services.tests_apprentissage(request.user)
+        test = {"titre": _("Pré-test") if ex.test == "pre" else _("Post-test"), "type": ex.test,
+                "gain": t["gain"] if ex.test == "post" else None,
+                "pre": t["pre"] and t["pre"]["score_pct"]}
+    return {"examen": ex, "test": test, "revoir": revoir, "bonnes": b["bonnes"], "total": b["total"], "score": b["score_pct"],
             "duree": _("%(min)s min %(s)s") % {"min": b["duree_s"] // 60, "s": f"{int(b['duree_s'] % 60):02d}"},
             "codes": CODES_CAS, "lignes": lignes,
             "note": ngettext("Examen noté %(n)s étoile sur 3 (%(etoiles)s)", "Examen noté %(n)s étoiles sur 3 (%(etoiles)s)", n)
             % {"n": n, "etoiles": "★" * n + "☆" * (3 - n)}}
+
+
+# ------------------------------------------------------------------ recherche par symptôme (US-H3.30)
+def recherche(criteres: dict) -> dict:
+    lignes = [{"code": g, "libelle": textes.GRANDEURS[g], "valeur": criteres.get(g, ""),
+               "choix": [("", "—")] + [(t, f"{textes.FLECHE[t]} {textes.TENDANCE_COURT[t]}") for t in "HNB"]}
+              for g in GRANDEURS]
+    pannes = [{"code": c, "libelle": textes.libelle_cas(c)} for c in _compatibles(criteres)]
+    nb = ngettext("%(n)s panne compatible", "%(n)s pannes compatibles", len(pannes)) % {"n": len(pannes)}
+    return {"lignes": lignes, "pannes": pannes, "criteres": criteres, "nb_pannes": nb}
+
+
+# ------------------------------------------------------------------ tableau des symptômes (US-H3.26)
+def _fleche(t: str) -> str:
+    return f"{textes.FLECHE[t]} {textes.TENDANCE_COURT[t]}"
+
+
+def tableau(t, saisie=None, correction=None) -> dict:
+    consigne = (_("Cochez la tendance de chaque grandeur.") if t.type == "completer"
+                else _("Cochez les lignes fausses (de 0 à 3)."))
+    lignes = []
+    for l in t.lignes:
+        g = l["grandeur"]
+        ligne = {"grandeur": g, "libelle": textes.GRANDEURS[g], "attendu": _fleche(l["attendu"]),
+                 "choix": [(x, _fleche(x)) for x in "HNB"]}
+        if t.type == "erreurs":
+            ligne["affiche"] = _fleche(l["affiche"])
+        if correction:
+            ligne["ok"] = correction.lignes[g]
+            ligne["saisie"] = saisie.get(g) if t.type == "completer" else (g in saisie)
+        lignes.append(ligne)
+    return {"t": t, "panne": textes.libelle_cas(t.defaut), "consigne": consigne, "lignes": lignes, "correction": correction}
+
+
+# ------------------------------------------------------------------ questions éclair (US-H3.19)
+def _voies_eclair() -> dict:
+    return {"T_REF": _("la température de refoulement (T_REF)"), "I_CMP": _("le courant du moteur de compression (I_CMP)"),
+            "U_SEC": _("la tension d'alimentation du groupe (U_SEC)"), "T_LIQ": _("la température du liquide avant détente (T_LIQ)"),
+            "T_EVI": _("la température du fluide juste après la détente (T_EVI)"),
+            "I_VEV": _("le courant du ventilateur qui brasse l'air de l'enceinte (I_VEV)"),
+            "T_ASP": _("la température de la vapeur qui retourne au compresseur (T_ASP)")}
+
+
+def _choix_air() -> dict:
+    return {"chaud": _("Plus chaud"), "froid": _("Plus froid"), "egal": _("À la même température")}
+
+
+def _libelle_choix(q, c: str) -> str:
+    if q.type == "tsat":
+        return _("%(t)s °C") % {"t": textes.formater(int(c), 0)}
+    if q.type == "impossible":
+        return textes.libelle_cas(c)
+    if q.type == "organe":
+        return str(textes.ORGANES[c])
+    if q.type == "vraifaux":
+        return _("Vrai") if c == "vrai" else _("Faux")
+    return _choix_air()[c]
+
+
+def _enonce_eclair(q) -> str:
+    c = q.cible
+    if q.type == "tsat":
+        cote = _("rosée, côté BP") if c["cote"] == "rosee" else _("bulle, côté HP")
+        return _("Manifold en %(fluide)s : %(p)s bar relatif (%(cote)s). Quelle est la Tsat ?") % {
+            "fluide": c["fluide"], "p": textes.formater(c["p_rel"], 2), "cote": cote}
+    if q.type == "impossible":
+        return _("Sur l'armoire, %(g)s est %(t)s. Quelle panne est impossible ?") % {
+            "g": textes.GRANDEURS[c["grandeur"]], "t": textes.TENDANCE[c["tendance"]]}
+    if q.type == "organe":
+        return _("Vous devez relever %(voie)s. Sur quel organe ?") % {"voie": _voies_eclair()[c["voie"]]}
+    if q.type == "vraifaux":
+        if c["source"] == "idee":
+            return _("Vrai ou faux ? « %(a)s »") % {"a": textes.fiche(c["cas"])["idee_recue"]["affirmation"]}
+        return _("Vrai ou faux ? En %(cas)s : %(g)s %(t)s.") % {
+            "cas": c["cas"], "g": textes.GRANDEURS[c["grandeur"]], "t": textes.TENDANCE[c["tendance"]]}
+    organe = _("du condenseur") if c["organe"] == "CDS" else _("de l'évaporateur")
+    return _("L'air qui traverse les ailettes %(organe)s en ressort…") % {"organe": organe}
+
+
+def _explication_eclair(q) -> str:
+    c = q.cible
+    if q.type == "tsat":
+        cote = _("rosée") if c["cote"] == "rosee" else _("bulle")
+        return _("Table P/T du %(fluide)s, point de %(cote)s : %(p)s bar relatif → %(t)s °C.") % {
+            "fluide": c["fluide"], "cote": cote, "p": textes.formater(c["p_rel"], 2), "t": textes.formater(int(q.reponse), 0)}
+    if q.type == "impossible":
+        oppose = {"H": "B", "B": "H"}[c["tendance"]]
+        return _("%(cas)s donne %(g)s %(t)s : il ne peut pas expliquer la mesure.") % {
+            "cas": q.reponse, "g": textes.GRANDEURS[c["grandeur"]], "t": textes.TENDANCE[oppose]}
+    if q.type == "organe":
+        return _("%(voie)s se relève sur l'organe « %(organe)s ».") % {"voie": c["voie"], "organe": textes.ORGANES[q.reponse]}
+    if q.type == "vraifaux":
+        if c["source"] == "idee":
+            return _premiere_phrase(textes.fiche(c["cas"])["idee_recue"]["correction"])
+        vraie = q.cible["tendance"] if q.reponse == "vrai" else {"H": "B", "B": "H"}[q.cible["tendance"]]
+        return _("En %(cas)s : %(g)s %(t)s.") % {"cas": c["cas"], "g": textes.GRANDEURS[c["grandeur"]],
+                                                    "t": textes.TENDANCE[vraie]}
+    if c["organe"] == "CDS":
+        return _("Le condenseur rejette la chaleur du fluide : l'air en sort plus chaud qu'il n'est entré.")
+    return _("L'évaporateur prend la chaleur de l'air de l'enceinte : l'air soufflé en sort plus froid.")
+
+
+def _premiere_phrase(texte: str) -> str:
+    return texte.split(". ")[0].rstrip(".") + "."
+
+
+def _pourquoi_eclair(q) -> str | None:
+    """US-H3.27 (P-29) : second niveau, replié — suite de la correction et physique de la fiche."""
+    if q.type != "vraifaux":
+        return None
+    f = textes.fiche(q.cible["cas"])
+    if q.cible["source"] == "idee":
+        suite = f["idee_recue"]["correction"].split(". ", 1)
+        return (suite[1] if len(suite) > 1 else "") + (" " if len(suite) > 1 else "") + f["physique"]
+    return f["physique"]
+
+
+def question_eclair(q, duree_s: int) -> dict:
+    return {"q": q, "enonce": _enonce_eclair(q), "duree_s": duree_s,
+            "choix": [{"code": c, "libelle": _libelle_choix(q, c)} for c in q.choix]}
+
+
+def retour_eclair(q, choisi: str, tardif: bool) -> dict:
+    return {"q": q, "juste": choisi == q.reponse, "tardif": tardif, "choisi": _libelle_choix(q, choisi),
+            "reponse": _libelle_choix(q, q.reponse), "explication": _explication_eclair(q),
+            "pourquoi": _pourquoi_eclair(q)}
+
+
+# ------------------------------------------------------------------ jeu P/T éclair (US-H4.2)
+def _signe(texte: str) -> str:
+    return texte.replace("-", "−")  # vrai signe moins (−15 °C), pas un trait d'union
+
+
+def _valeur_pt(texte: str, sens: str) -> str:
+    """Réponse affichée : une Tsat (°C) pour p_vers_t, une pression relative (bar) pour t_vers_p."""
+    if sens == "p_vers_t":
+        return _signe(f"{textes.formater(float(texte), 0)} °C")
+    return _signe(f"{textes.formater(float(texte), 2)} bar")
+
+
+def _cote_pt(cote: str) -> str:
+    return _("Côté BP · rosée") if cote == "rosee" else _("Côté HP · bulle")
+
+
+def _rappel_pt(q) -> str:
+    """« R22 · 20 °C (rosée) = 8,09 bar » : la question et sa réponse, en une ligne."""
+    t = q.reponse if q.sens == "p_vers_t" else str(q.donnee)
+    p = q.reponse if q.sens == "t_vers_p" else f"{q.donnee:.2f}"
+    point = _("rosée") if q.cote == "rosee" else _("bulle")
+    return f"{q.fluide} · {_valeur_pt(t, 'p_vers_t')} ({point}) = {_valeur_pt(p, 't_vers_p')}"
+
+
+def _question_pt(partie, k: int):
+    from .logique.pt import serie_pt
+    return serie_pt(partie.graine, donnees.catalogue(), donnees.regles()["pt"])[k]
+
+
+def partie_pt(partie) -> dict:
+    n = donnees.regles()["pt"]["nb_questions"]
+    k = len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        dernier = partie.reponses[-1]
+        retour = {"juste": dernier["juste"], "rappel": _rappel_pt(_question_pt(partie, k - 1))}
+    contexte = {"partie": partie, "n": n, "retour": retour, "fini": partie.fin is not None, "etapes": etapes}
+    if partie.fin is None:
+        q = _question_pt(partie, k)
+        choix = sorted(q.choix, key=float)  # on cherche un nombre sur une échelle : ordre croissant
+        contexte.update(rang=k, numero=k + 1, q=q, cote=_cote_pt(q.cote),
+                        choix=[(c, _valeur_pt(c, q.sens)) for c in choix])
+        if q.sens == "p_vers_t":
+            lu = _valeur_pt(f"{q.donnee:.2f}", "t_vers_p")
+            contexte.update(consigne=_("Quelle Tsat ?"), lu=lu,
+                            instrument=dessin_instruments.manometre_pt(q.cote, q.donnee, _("Manomètre : %(p)s") % {"p": lu}))
+        else:
+            contexte.update(consigne=_("Quelle pression au manomètre ?"), lu=_valeur_pt(str(q.donnee), "p_vers_t"))
+    else:
+        contexte["revoir"] = [{"rappel": _rappel_pt(q), "reponse": _valeur_pt(q.reponse, q.sens),
+                               "choisi": _valeur_pt(r["choix"], q.sens) if _est_nombre(r["choix"]) else "?"}
+                              for k2, r in enumerate(partie.reponses) if not r["juste"] for q in [_question_pt(partie, k2)]]
+    return contexte
+
+
+def _est_nombre(texte: str) -> bool:
+    try:
+        float(texte)
+        return True
+    except ValueError:
+        return False
+
+
+def apercu_pt() -> dict:
+    """Visuel de la fiche du catalogue : un vrai manomètre BP, aiguille à 2,5 bar."""
+    return dessin_instruments.manometre_pt("rosee", 2.5, _("Manomètre BP du manifold"))
+
+
+def accueil_pt(request) -> dict:
+    from .models import PartiePT
+    r = donnees.regles()["pt"]
+    meilleure = (PartiePT.objects.filter(utilisateur=request.user, fin__isnull=False)
+                 .order_by("-bonnes", "-fin").first())
+    return {"n": r["nb_questions"], "meilleure": meilleure, "instrument": apercu_pt(),
+            "fluides": ", ".join(sorted(donnees.catalogue()["fluides_pt"]))}
+
+
+
+# ------------------------------------------------------------------ jeu Mise en service (US-H4.3)
+def empreinte_mes(d: dict) -> str:
+    """FNV-1a du texte français des gestes rédigés : la traduction anglaise doit porter la même (test)."""
+    import json
+    return textes._fnv1a(json.dumps([[g.get("libelle", ""), g["explication_erreur"]] for g in d["gestes"]],
+                                    ensure_ascii=False, separators=(",", ":")))
+
+
+def sources_procedure(jeu: str):
+    """Jeux joués avec le moteur d'intervention : Mise en service (US-H4.3) et Pose du boîtier (US-H4.6)."""
+    return {"mes": (donnees.mise_en_service, donnees.mise_en_service_en), "montage": (donnees.montage, donnees.montage_en)}[jeu]
+
+
+def _textes_procedure(jeu: str, n: int) -> dict:
+    if jeu == "montage":
+        return {"titre": _("Pose du boîtier"), "fini_titre": _("Boîtier posé et vérifié"),
+                "intro": _("L'armoire tourne. Touchez les %(n)s gestes dans l'ordre pour poser le boîtier de surveillance "
+                           "sans danger. Chaque geste dans le mauvais ordre coûte une étoile.") % {"n": n},
+                "url_accueil": "montage", "url_demarrer": "montage_demarrer", "url_partie": "montage_partie"}
+    return {"titre": _("Mise en service"), "fini_titre": _("Armoire remise en froid"),
+            "intro": _("L'armoire est réparée, circuit vide. Touchez les %(n)s gestes dans l'ordre du terrain pour la "
+                       "remettre en froid. Chaque geste dans le mauvais ordre coûte une étoile.") % {"n": n},
+            "url_accueil": "mes", "url_demarrer": "mes_demarrer", "url_partie": "mes_partie"}
+
+
+def _gestes_mes(jeu: str = "mes"):
+    from django.utils.translation import get_language
+
+    from .logique.mise_en_service import procedure_mes
+    fr, en_ = sources_procedure(jeu)
+    proc = procedure_mes(fr(), donnees.catalogue())
+    en = en_()["gestes"] if (get_language() or "fr").startswith("en") else None
+    libelles, explications = {}, {}
+    for i, g in enumerate(proc):  # gestes du catalogue : libellé accentué de la langue active (US-H3.18)
+        if g.du_catalogue:
+            defaut, rang = g.code.split("_ACTION_")
+            libelles[g.code] = textes.actions_affichees(defaut)[int(rang)]
+        else:
+            libelles[g.code] = en[i]["libelle"] if en else g.libelle
+        explications[g.code] = en[i]["explication_erreur"] if en else g.explication_erreur
+    return proc, libelles, explications
+
+
+def partie_mes(partie) -> dict:
+    from .logique.mise_en_service import gestes_melanges
+    proc, libelles, explications = _gestes_mes(partie.jeu)
+    faits = list(partie.faits)
+    retour = None
+    if partie.dernier:
+        g = next((x for x in proc if x.code == partie.dernier["code"]), None)
+        if g is not None:
+            retour = {"juste": partie.dernier["juste"], "libelle": libelles[g.code],
+                      "explication": "" if partie.dernier["juste"] else explications[g.code]}
+    bilan = ngettext("%(e)s geste dans le mauvais ordre.", "%(e)s gestes dans le mauvais ordre.", partie.erreurs) % {
+        "e": partie.erreurs}
+    return {**_textes_procedure(partie.jeu, len(proc)),
+            "partie": partie, "n": len(proc), "fini": partie.fin is not None, "retour": retour, "bilan": bilan,
+            "faits": [libelles[c] for c in faits], "rang": len(faits),
+            "choix": [(g.code, libelles[g.code]) for g in gestes_melanges(proc, partie.graine) if g.code not in faits]}
+
+
+def accueil_mes(request, jeu: str = "mes") -> dict:
+    from .models import PartieMES
+    meilleure = (PartieMES.objects.filter(utilisateur=request.user, jeu=jeu, fin__isnull=False)
+                 .order_by("-etoiles", "erreurs", "-fin").first())
+    n = len(sources_procedure(jeu)[0]()["gestes"])
+    return {**_textes_procedure(jeu, n), "n": n, "meilleure": meilleure}
+
+
+
+# ------------------------------------------------------------------ jeu Écran de surveillance (US-H4.4, G34)
+def _voies_muettes() -> dict:
+    return {"P_BP": _("Transmetteur BP"), "P_HP": _("Transmetteur HP"), "T_AMB": _("Sonde de l'enceinte"),
+            "T_ASP": _("Sonde d'aspiration"), "T_LIQ": _("Sonde de la ligne liquide"), "I_CMP": _("Pince du compresseur")}
+
+
+def questions_ecran(partie) -> list:
+    from .logique.ecran import serie_ecran
+    series, _ref = donnees.series()
+    return serie_ecran(partie.graine, series, donnees.catalogue(), donnees.regles()["ecran"])
+
+
+def _ecran_affiche(q) -> dict:
+    """Lignes de l'écran OLED, comme sur le boîtier : « ---- » pour une mesure muette, jamais 0."""
+    def v(x, dec):
+        return "----" if x is None else _signe(textes.formater(x, dec))
+    return {"t_amb": v(q.ecran["T_AMB"], 1), "hp": v(q.ecran["P_HP"], 1), "bp": v(q.ecran["P_BP"], 1),
+            "etat": _("NORMAL") if q.ecran["etat"] == "NORMAL" else _("ALARME %(c)s") % {"c": q.ecran["etat"]},
+            "alarme": q.ecran["etat"] != "NORMAL"}
+
+
+def _libelle_choix_ecran(q, code: str) -> str:
+    if q.type == "voie":
+        return _voies_muettes()[code]
+    if q.type == "action":
+        return textes.actions_affichees(code)[0]
+    return textes.libelle_cas(code)
+
+
+def partie_ecran(partie) -> dict:
+    questions = questions_ecran(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        prec = questions[k - 1]
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _libelle_choix_ecran(prec, prec.reponse)}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        consigne = {"sens": _("Que signale l'écran ?"), "action": _("Quelle est la première action à faire ?"),
+                    "voie": _("Quelle mesure est muette ?")}[q.type]
+        contexte.update(rang=k, numero=k + 1, oled=_ecran_affiche(q), consigne=consigne,
+                        choix=[(c, _libelle_choix_ecran(q, c)) for c in q.choix])
+    else:
+        contexte["revoir"] = [{"rappel": f"{_ecran_affiche(q)['etat']} : {_libelle_choix_ecran(q, q.reponse)}",
+                               "reponse": _libelle_choix_ecran(q, q.reponse),
+                               "choisi": _libelle_choix_ecran(q, r["choix"]) if r["choix"] in q.choix else "?"}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_ecran(request) -> dict:
+    from .models import PartieEcran
+    meilleure = (PartieEcran.objects.filter(utilisateur=request.user, fin__isnull=False)
+                 .order_by("-bonnes", "-fin").first())
+    return {"n": donnees.regles()["ecran"]["nb_questions"], "meilleure": meilleure}
+
+
+
+# ------------------------------------------------------------------ diagramme P-h (US-H3.29, G34)
+def diagramme_ph(e: services.Enquete) -> dict:
+    """Cycle de la manche (circuit mesuré, G26) et cycle sain (série NORMAL au même instant), en coordonnées SVG."""
+    import math
+    from types import SimpleNamespace
+
+    from .logique.diagramme_ph import cycle, dome
+    from .logique.manche import circuit
+    series, _ref = donnees.series()
+    table, p_atm = donnees.enthalpie(), donnees.catalogue()["fluides_pt"]["R404A"]["p_atm_bar"]
+    t = circuit(e.tiree, series)
+    panne = cycle(SimpleNamespace(g=t.grandeurs, v=t.voies), table, p_atm)
+    normal = next(s for s in series if s.scenario_code == "NORMAL")
+    ech = next((x for x in normal.echantillons if x.t == t.instant_t), normal.echantillons[0])
+    sain = cycle(ech, table, p_atm)
+    d = dome(table)
+    tous = d["liquide"] + d["vapeur"] + panne["points"] + sain["points"]
+    h_min, h_max = min(h for h, _p in tous) - 10, max(h for h, _p in tous) + 10
+    lp_min, lp_max = math.log(min(p for _h, p in tous)) - 0.1, math.log(max(p for _h, p in tous)) + 0.1
+    X0, X1, Y0, Y1 = 46.0, 312.0, 12.0, 196.0
+
+    def xy(h, p):
+        return (f"{X0 + (h - h_min) / (h_max - h_min) * (X1 - X0):.1f}",
+                f"{Y1 - (math.log(p) - lp_min) / (lp_max - lp_min) * (Y1 - Y0):.1f}")
+
+    def trace(points, ferme=False):
+        pts = [xy(h, p) for h, p in points] + ([xy(*points[0])] if ferme else [])
+        return " ".join(f"{x},{y}" for x, y in pts)
+
+    graduations_p = [r + p_atm for r in (0, 1, 2, 5, 10, 20, 30) if lp_min <= math.log(r + p_atm) <= lp_max]  # bar relatif ronds
+    graduations_h = [h for h in range(100, 501, 50) if h_min <= h <= h_max]
+    est_panne = e.tiree.diagnostic_attendu != "NORMAL"
+    return {
+        "liquide": trace(d["liquide"]), "vapeur": trace(d["vapeur"]),  # courbes ouvertes : la table s'arrête avant le point critique
+        "sain": trace(sain["points"], True), "panne": trace(panne["points"], True) if est_panne else "",
+        "points_panne": [dict(zip(("x", "y"), xy(*pt)), n=i + 1) for i, pt in enumerate(panne["points"])] if est_panne else [],
+        "axes_p": [{"y": xy(h_min, p)[1], "texte": textes.formater(p - p_atm, 0)} for p in graduations_p],
+        "axes_h": [{"x": xy(h, math.exp(lp_min))[0], "texte": str(h)} for h in graduations_h],
+        "x0": X0, "x1": X1, "y0": Y0, "y1": Y1,
+        "aria": _("Diagramme enthalpique du R404A : cycle sain (évaporation %(es)s °C, condensation %(cs)s °C)%(suite)s.") % {
+            "es": _signe(textes.formater(sain["t_ev"], 0)), "cs": _signe(textes.formater(sain["t_cd"], 0)),
+            "suite": (_(" et cycle de cette manche (évaporation %(ep)s °C, condensation %(cp)s °C, SH %(sh)s °C, SC %(sc)s °C)") % {
+                "ep": _signe(textes.formater(panne["t_ev"], 0)), "cp": _signe(textes.formater(panne["t_cd"], 0)),
+                "sh": textes.formater(panne["sh"], 0), "sc": textes.formater(panne["sc"], 0)}) if est_panne else ""},
+        "est_panne": est_panne,
+    }
+
+
+
+# ------------------------------------------------------------------ Électricité du groupe (US-H4.5, G36)
+def questions_elec(partie) -> list:
+    from .logique.electricite import serie_elec
+    series, ref = donnees.series()
+    return serie_elec(partie.graine, series, ref, donnees.catalogue(), donnees.electricite(), donnees.regles()["electricite"])
+
+
+def _protection(code: str) -> tuple[dict, str]:
+    from django.utils.translation import get_language
+    langue = "en" if (get_language() or "fr").startswith("en") else "fr"
+    return next(i for i in donnees.electricite()["protections"] if i["code"] == code), langue
+
+
+def _avec_duree(texte: str) -> str:
+    """Durée avant redémarrage = anti-court-cycle du firmware, jamais écrite dans le texte."""
+    s = donnees.catalogue()["surete"]
+    return texte % {"min": textes.formater(s["anti_court_cycle_s"] / 60, 0)} if "%(min)s" in texte else texte
+
+
+def _libelle_choix_elec(q, c: str) -> str:
+    if q.type == "protection":
+        item, langue = _protection(q.protection)
+        if c == "0":
+            return _avec_duree(item["reponse"][langue])
+        return item["distracteurs"][int(c) - 1][langue] if c.isdigit() and 0 < int(c) <= len(item["distracteurs"]) else "?"
+    libelles = {
+        "tension": {"normale": _("Normale"), "basse": _("Basse, sans coupure"), "haute": _("Haute"),
+                    "coupe": _("Trop basse : le compresseur est coupé")},
+        "courant": {"H": _("Plus élevé"), "N": _("Comme à la mise en service"), "B": _("Plus faible")},
+        "ventilateur": {"marche": _("Le ventilateur tourne"), "arret": _("Le ventilateur est arrêté")},
+        "coupure": {"non": _("Non : alerte seulement"), "u_min": _("Oui : tension trop basse"),
+                    "hp_max": _("Oui : HP trop haute"), "i_max": _("Oui : courant trop fort")},
+    }[q.type]
+    return libelles.get(c, "?")
+
+
+def _rappel_elec(q) -> str:
+    if q.type == "protection":  # la bonne réponse, puis pourquoi
+        item, langue = _protection(q.protection)
+        return f"{_libelle_choix_elec(q, q.reponse)} {item['explication'][langue]}"
+    rappel = _libelle_choix_elec(q, q.reponse)
+    if q.type == "coupure":
+        s = donnees.catalogue()["surete"]
+        rappel += ". " + _("Coupure seulement si HP > %(hp)s bar, I > %(i)s A ou U < %(u)s V.") % {
+            "hp": textes.formater(s["hp_max_bar"], 0), "i": textes.formater(s["i_max_a"], 0), "u": textes.formater(s["u_min_v"], 0)}
+    return rappel
+
+
+def _situation_elec(q) -> str:
+    """Rappel de la question dans le bilan : la mesure lue, ou la question posée."""
+    m = q.mesures
+
+    def val(x, dec):
+        return "----" if x is None else textes.formater(x, dec)
+    if q.type == "protection":
+        item, langue = _protection(q.protection)
+        return item["question"][langue]
+    return {"tension": lambda: _("Secteur %(v)s V") % {"v": val(m["U_SEC"], 0)},
+            "courant": lambda: _("Compresseur %(v)s A") % {"v": val(m["I_CMP"], 1)},
+            "ventilateur": lambda: _("Ventilateur %(v)s A") % {"v": val(m["I_VEV"], 2)},
+            "coupure": lambda: " · ".join((_("HP %(v)s bar") % {"v": val(m["P_HP"], 1)}, _("%(v)s A") % {"v": val(m["I_CMP"], 1)},
+                                           _("%(v)s V") % {"v": val(m["U_SEC"], 0)}))}[q.type]()
+
+
+def _vue_question_elec(q) -> dict:
+    from .dessin_instruments import instrument
+
+    def val(x, dec):
+        return "----" if x is None else textes.formater(x, dec)
+    m = q.mesures
+    if q.type == "protection":
+        item, langue = _protection(q.protection)
+        return {"consigne": item["question"][langue]}
+    if q.type == "coupure":
+        return {"consigne": _("Le compresseur est-il coupé ?"),
+                "releves": [_("HP %(v)s bar") % {"v": val(m["P_HP"], 1)}, _("Compresseur %(v)s A") % {"v": val(m["I_CMP"], 1)},
+                            _("Secteur %(v)s V") % {"v": val(m["U_SEC"], 0)}]}
+    if q.type == "tension":
+        t = _("%(v)s V") % {"v": val(m["U_SEC"], 0)}
+        return {"consigne": _("Tension du secteur au multimètre :"),
+                "instrument": instrument("U_SEC", _("Multimètre"), t, m["U_SEC"], 0, "V")}
+    if q.type == "courant":
+        t = _("%(v)s A") % {"v": val(m["I_CMP"], 1)}
+        return {"consigne": _("Courant du compresseur (mise en service : %(n)s A) :") % {
+                    "n": textes.formater(donnees.catalogue()["moteur"]["courant_nominal_a"], 1)},
+                "instrument": instrument("I_CMP", _("Pince du compresseur"), t, m["I_CMP"], 1, "A")}
+    t = _("%(v)s A") % {"v": val(m["I_VEV"], 2)}
+    return {"consigne": _("Courant du ventilateur de l'évaporateur :"),
+            "instrument": instrument("I_VEV", _("Pince du ventilateur"), t, m["I_VEV"], 2, "A")}
+
+
+def partie_elec(partie) -> dict:
+    questions = questions_elec(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _rappel_elec(questions[k - 1])}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        contexte.update(rang=k, numero=k + 1, choix=[(c, _libelle_choix_elec(q, c)) for c in q.choix], **_vue_question_elec(q))
+    else:
+        contexte["revoir"] = [{"situation": _situation_elec(q), "rappel": _rappel_elec(q), "choisi": _libelle_choix_elec(q, r["choix"])}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_elec(request) -> dict:
+    from .models import PartieElec
+    meilleure = (PartieElec.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first())
+    return {"n": donnees.regles()["electricite"]["nb_questions"], "meilleure": meilleure}

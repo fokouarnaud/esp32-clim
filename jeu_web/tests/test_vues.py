@@ -81,7 +81,7 @@ def test_jouer_cree_une_manche_et_affiche_l_enquete(client):
     m = jouer(client, "P1")
     r = client.get(reverse("manche", args=[m.pk]))
     html = r.content.decode()
-    assert r.status_code == 200 and "100 / 100" in html and "data-figure" in html
+    assert r.status_code == 200 and "0 min sur le terrain" in html and "data-figure" in html  # US-H3.24
     from enquetes.presentation import figure_empreinte  # US-H3.32 : la figure est servie à part, une fois
     assert 'data-organe="EVA"' in client.get(reverse("figure", args=[figure_empreinte()])).content.decode()
     assert f"graine {m.graine}" in html
@@ -107,9 +107,10 @@ def test_ouvrir_un_indice_debite_et_renvoie_un_fragment_htmx(client):
     r = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}, **HTMX)
     html = r.content.decode()
     assert r.status_code == 200 and "<html" not in html
-    assert "95 / 100" in html and 'hx-swap-oob="true"' in html and "Sous-refroidissement" in html
+    # US-H3.24 : SC = raccorder le manifold (HP) + pince T_LIQ
+    assert "13 min sur le terrain" in html and 'hx-swap-oob="true"' in html and "Sous-refroidissement" in html
     r2 = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "SC"}, **HTMX)
-    assert "95 / 100" in r2.content.decode() and m.indices.count() == 1
+    assert "13 min sur le terrain" in r2.content.decode() and m.indices.count() == 1
 
 
 def test_un_indice_invalide_est_refuse(client):
@@ -211,13 +212,13 @@ def test_l_aide_a_un_bouton_fermer_en_haut(client):
 
 def test_l_aide_prend_les_couts_des_indices_dans_les_regles(client, settings):
     from enquetes import donnees
-    couts = donnees.regles()["cout_par_famille"]
-    regles = {**donnees.regles(), "cout_par_famille": {**couts, "visuel": 17}}
+    tv = donnees.regles()["temps_virtuel"]  # US-H3.24 : durées des gestes
+    regles = {**donnees.regles(), "temps_virtuel": {**tv, "regarder_min": 17}}
     donnees.regles.cache_clear() if hasattr(donnees.regles, "cache_clear") else None
     import unittest.mock as mock
     with mock.patch.object(donnees, "regles", return_value=regles):
         aide = _aide(client.get(reverse("carte")).content.decode())
-    assert "regarder 17" in aide
+    assert "regarder 17 min" in aide
 
 
 def test_l_aide_s_ouvre_sur_son_titre(client):

@@ -19,6 +19,7 @@ CHEMIN_MATRICE = "firmware/lib/ddf_core/src/ddf/diagnostic/matrice.cpp"
 CHEMIN_CATALOGUE = "firmware/lib/ddf_core/src/ddf/modele/modele.cpp"
 CHEMIN_DIAGNOSTIC = "firmware/lib/ddf_core/src/ddf/diagnostic/diagnostic.h"
 CHEMIN_SCENARIO = "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h"
+CHEMIN_SURETE = "firmware/lib/ddf_core/src/ddf/surete/surete.h"
 CHEMIN_TABLES = "firmware/lib/ddf_core/src/ddf/modele/tables_fluides.h"
 CHEMIN_THERMO = "firmware/lib/ddf_core/src/ddf/modele/thermo.cpp"
 FLUIDE_JEU = "R404A"  # fluide de l'armoire du jeu (MR22T)
@@ -71,6 +72,21 @@ def extraire_float(texte: str, nom: str) -> float:
     if m is None:
         raise ValueError(f"constante {nom} introuvable")
     return float(m.group(1))
+
+
+def extraire_entier(texte: str, nom: str) -> int:
+    """Lit « long nom = 300; » ou « int nom = 3; » dans un en-tête C++."""
+    m = re.search(rf"\b(?:long|int)\s+{nom}\s*=\s*(-?\d+)\s*;", texte)
+    if m is None:
+        raise ValueError(f"constante {nom} introuvable")
+    return int(m.group(1))
+
+
+def extraire_surete(texte: str) -> dict:
+    """Seuils de ParametresSurete (US-C1) : le jeu Électricité du groupe (US-H4.5, G36) les lit, jamais recopiés."""
+    return {"hp_max_bar": extraire_float(texte, "hpMaxBar"), "i_max_a": extraire_float(texte, "iMaxA"),
+            "u_min_v": extraire_float(texte, "uMinV"), "anti_court_cycle_s": extraire_entier(texte, "antiCourtCycleS"),
+            "max_coupures_par_heure": extraire_entier(texte, "maxCoupuresParHeure")}
 
 
 def _tableau_float(texte: str, nom: str) -> list[float]:
@@ -213,8 +229,9 @@ def construire(depot: Path) -> dict:
     return {
         "catalogue": {"version": VERSION_FORMAT,
                       "source": [CHEMIN_MATRICE, CHEMIN_CATALOGUE, CHEMIN_DIAGNOSTIC, CHEMIN_SCENARIO,
-                                 CHEMIN_TABLES, CHEMIN_THERMO],
+                                 CHEMIN_TABLES, CHEMIN_THERMO, CHEMIN_SURETE],
                       "grandeurs": list(GRANDEURS), "moteur": moteur, "defauts": defauts,
+                      "surete": extraire_surete((depot / CHEMIN_SURETE).read_text(encoding="utf-8")),
                       "table_saturation": table, "fluides_pt": fluides_pt},
         "series": {"version": VERSION_FORMAT, "source": [CHEMIN_SERIES, CHEMIN_RESULTATS],
                    "colonnes": list(COLONNES_SERIE),

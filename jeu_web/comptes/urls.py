@@ -9,7 +9,7 @@ urlpatterns = [
     path("connexion/", auth_views.LoginView.as_view(template_name="comptes/connexion.html",
                                                     authentication_form=ConnexionLimitee,
                                                     extra_context=visuel(lien_oubli=True)), name="connexion"),
-    path("deconnexion/", auth_views.LogoutView.as_view(), name="deconnexion"),
+    path("deconnexion/", views.Deconnexion.as_view(), name="deconnexion"),
     path("inscription/", views.inscription, name="inscription"),
     path("inscription/envoyee/", views.inscription_envoyee, name="inscription_envoyee"),
     path("verifier/<str:uidb64>/<str:jeton>/", views.verifier, name="verifier"),
