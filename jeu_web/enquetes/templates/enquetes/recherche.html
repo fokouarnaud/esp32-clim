@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="recherche" aria-labelledby="titre-recherche">
+  <h1 id="titre-recherche">{% translate "Recherche par symptôme" %}</h1>
+  <p class="tableau-consigne">{% translate "Choisissez ce que vous avez constaté ; la liste garde les pannes compatibles." %}</p>
+  <form method="get" action="{% url 'recherche' %}" class="recherche-form">
+    {% for l in lignes %}<label class="recherche-ligne"><span>{{ l.libelle }}</span>
+      <select name="{{ l.code }}">{% for code, lib in l.choix %}<option value="{{ code }}"{% if code == l.valeur %} selected{% endif %}>{{ lib }}</option>{% endfor %}</select></label>{% endfor %}
+    <button class="bouton bouton-principal" type="submit">{% translate "Filtrer" %}</button>
+  </form>
+  <h2>{{ nb_pannes }}</h2>
+  <ul class="recherche-pannes">{% for p in pannes %}<li data-cas="{{ p.code }}"><a href="{% url 'fiches' %}#fiche-{{ p.code }}">{{ p.libelle }}</a></li>{% endfor %}</ul>
+  <p class="eclair-pied"><a href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a></p>
+</section>
+{% endblock %}

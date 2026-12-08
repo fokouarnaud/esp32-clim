@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="fiches-toutes" aria-labelledby="titre-fiches">
+  <h1 id="titre-fiches">{% translate "Fiches de dépannage" %}</h1>
+  <p class="fiches-imprimer"><button class="bouton" type="button" onclick="window.print()">{% translate "Imprimer ou enregistrer en PDF" %}</button> <a href="{% url 'carte' %}">{% translate "Retour à la carte" %}</a></p>
+  {% for f in fiches %}{% include "enquetes/_fiche.html" with fiche=f ouvert=True %}{% endfor %}
+</section>
+{% endblock %}
