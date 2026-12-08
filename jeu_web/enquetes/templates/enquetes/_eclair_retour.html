@@ -1,0 +1,9 @@
+{% load i18n %}<div class="eclair-retour" role="status" data-juste="{% if juste %}oui{% else %}non{% endif %}" data-tardif="{% if tardif %}oui{% else %}non{% endif %}" data-reponse="{{ q.reponse }}">
+  <p class="eclair-verdict">{% if juste %}<span aria-hidden="true">✓</span> {% translate "Juste !" %}{% else %}<span aria-hidden="true">✗</span> {% blocktranslate with r=reponse %}À revoir : la réponse était « {{ r }} ».{% endblocktranslate %}{% endif %}{% if tardif %} <span class="eclair-tardif"><span aria-hidden="true">⏱</span> {% translate "Hors délai." %}</span>{% endif %}</p>
+  {% if not juste and q.type != "vraifaux" %}<p>{% blocktranslate with c=choisi %}Vous avez choisi « {{ c }} ».{% endblocktranslate %}</p>{% endif %}
+  <p>{{ explication }}</p>
+  {% if pourquoi %}<details class="eclair-pourquoi"><summary>{% translate "Pourquoi ?" %}</summary><p>{{ pourquoi }}</p></details>{% endif %}
+  {% include "enquetes/_serie.html" with celebrer=True %}
+  {% if not compte %}<p class="eclair-deja">{% translate "Question déjà posée : cette réponse ne compte pas." %}</p>{% endif %}
+  <a class="bouton bouton-principal" href="{% url 'eclair' %}">{% translate "Question suivante" %}</a>
+</div>
