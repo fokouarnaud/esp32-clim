@@ -1163,3 +1163,52 @@ def accueil_ecran(request) -> dict:
     meilleure = (PartieEcran.objects.filter(utilisateur=request.user, fin__isnull=False)
                  .order_by("-bonnes", "-fin").first())
     return {"n": donnees.regles()["ecran"]["nb_questions"], "meilleure": meilleure}
+
+
+
+# ------------------------------------------------------------------ diagramme P-h (US-H3.29, G34)
+def diagramme_ph(e: services.Enquete) -> dict:
+    """Cycle de la manche (circuit mesuré, G26) et cycle sain (série NORMAL au même instant), en coordonnées SVG."""
+    import math
+    from types import SimpleNamespace
+
+    from .logique.diagramme_ph import cycle, dome
+    from .logique.manche import circuit
+    series, _ref = donnees.series()
+    table, p_atm = donnees.enthalpie(), donnees.catalogue()["fluides_pt"]["R404A"]["p_atm_bar"]
+    t = circuit(e.tiree, series)
+    panne = cycle(SimpleNamespace(g=t.grandeurs, v=t.voies), table, p_atm)
+    normal = next(s for s in series if s.scenario_code == "NORMAL")
+    ech = next((x for x in normal.echantillons if x.t == t.instant_t), normal.echantillons[0])
+    sain = cycle(ech, table, p_atm)
+    d = dome(table)
+    tous = d["liquide"] + d["vapeur"] + panne["points"] + sain["points"]
+    h_min, h_max = min(h for h, _p in tous) - 10, max(h for h, _p in tous) + 10
+    lp_min, lp_max = math.log(min(p for _h, p in tous)) - 0.1, math.log(max(p for _h, p in tous)) + 0.1
+    X0, X1, Y0, Y1 = 46.0, 312.0, 12.0, 196.0
+
+    def xy(h, p):
+        return (f"{X0 + (h - h_min) / (h_max - h_min) * (X1 - X0):.1f}",
+                f"{Y1 - (math.log(p) - lp_min) / (lp_max - lp_min) * (Y1 - Y0):.1f}")
+
+    def trace(points, ferme=False):
+        pts = [xy(h, p) for h, p in points] + ([xy(*points[0])] if ferme else [])
+        return " ".join(f"{x},{y}" for x, y in pts)
+
+    graduations_p = [r + p_atm for r in (0, 1, 2, 5, 10, 20, 30) if lp_min <= math.log(r + p_atm) <= lp_max]  # bar relatif ronds
+    graduations_h = [h for h in range(100, 501, 50) if h_min <= h <= h_max]
+    est_panne = e.tiree.diagnostic_attendu != "NORMAL"
+    return {
+        "liquide": trace(d["liquide"]), "vapeur": trace(d["vapeur"]),  # courbes ouvertes : la table s'arrête avant le point critique
+        "sain": trace(sain["points"], True), "panne": trace(panne["points"], True) if est_panne else "",
+        "points_panne": [dict(zip(("x", "y"), xy(*pt)), n=i + 1) for i, pt in enumerate(panne["points"])] if est_panne else [],
+        "axes_p": [{"y": xy(h_min, p)[1], "texte": textes.formater(p - p_atm, 0)} for p in graduations_p],
+        "axes_h": [{"x": xy(h, math.exp(lp_min))[0], "texte": str(h)} for h in graduations_h],
+        "x0": X0, "x1": X1, "y0": Y0, "y1": Y1,
+        "aria": _("Diagramme enthalpique du R404A : cycle sain (évaporation %(es)s °C, condensation %(cs)s °C)%(suite)s.") % {
+            "es": _signe(textes.formater(sain["t_ev"], 0)), "cs": _signe(textes.formater(sain["t_cd"], 0)),
+            "suite": (_(" et cycle de cette manche (évaporation %(ep)s °C, condensation %(cp)s °C, SH %(sh)s °C, SC %(sc)s °C)") % {
+                "ep": _signe(textes.formater(panne["t_ev"], 0)), "cp": _signe(textes.formater(panne["t_cd"], 0)),
+                "sh": textes.formater(panne["sh"], 0), "sc": textes.formater(panne["sc"], 0)}) if est_panne else ""},
+        "est_panne": est_panne,
+    }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:46+0100\n"
+"POT-Creation-Date: 2026-12-08 20:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1114,6 +1114,22 @@ msgstr "What is the first thing to do?"
 msgid "Quelle mesure est muette ?"
 msgstr "Which reading is silent?"
 
+#, python-format
+msgid ""
+"Diagramme enthalpique du R404A : cycle sain (évaporation %(es)s °C, "
+"condensation %(cs)s °C)%(suite)s."
+msgstr ""
+"R404A pressure-enthalpy diagram: healthy cycle (evaporating %(es)s °C, "
+"condensing %(cs)s °C)%(suite)s."
+
+#, python-format
+msgid ""
+" et cycle de cette manche (évaporation %(ep)s °C, condensation %(cp)s °C,"
+" SH %(sh)s °C, SC %(sc)s °C)"
+msgstr ""
+" and this round's cycle (evaporating %(ep)s °C, condensing %(cp)s °C, SH "
+"%(sh)s °C, SC %(sc)s °C)"
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -1179,6 +1195,24 @@ msgstr "Repair action"
 
 msgid "Choisissez la première chose à faire sur place."
 msgstr "Pick the first thing to do on site."
+
+msgid "h (kJ/kg)"
+msgstr "h (kJ/kg)"
+
+# | msgid "bar relatif"
+msgid "bar rel."
+msgstr "bar gauge"
+
+msgid "Armoire saine"
+msgstr "Healthy cabinet"
+
+msgid ""
+"Cette manche : 1 aspiration, 2 refoulement, 3 sortie condenseur, 4 entrée"
+" évaporateur"
+msgstr "This round: 1 suction, 2 discharge, 3 condenser outlet, 4 evaporator inlet"
+
+msgid "Points estimés à partir des mesures ; à titre indicatif."
+msgstr "Points estimated from the readings; for guidance only."
 
 # | msgid "Juste"
 msgid "Juste !"
@@ -1802,6 +1836,12 @@ msgid ""
 "SH et SC mesurent l'éloignement par rapport à Tsat, une fois le "
 "changement d'état terminé."
 msgstr "SH and SC measure the distance from Tsat once the change of state is over."
+
+msgid "Diagramme enthalpique"
+msgstr "Pressure-enthalpy diagram"
+
+msgid "Afficher le diagramme"
+msgstr "Show the diagram"
 
 msgid "Compléter la ligne"
 msgstr "Complete the row"

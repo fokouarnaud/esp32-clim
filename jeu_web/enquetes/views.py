@@ -540,3 +540,13 @@ def ecran_partie(request, pk):
             p.save()
         return redirect("ecran_partie", p.pk)
     return render(request, "enquetes/ecran_partie.html", presentation.partie_ecran(p))
+
+
+# ------------------------------------------------------------------ diagramme P-h (US-H3.29, G34)
+@require_GET
+@login_required
+def diagramme_ph(request, pk):
+    m = _manche(request, pk)
+    if m.fin is None:  # tracé après la réponse seulement : le cycle trahirait la panne
+        return HttpResponse(status=409)
+    return render(request, "enquetes/_diagramme_ph.html", presentation.diagramme_ph(services.enquete(m)))

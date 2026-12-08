@@ -63,6 +63,10 @@
     {% endif %}
     {% if grille and not correction %}{% include "enquetes/_grille.html" %}{% endif %}
     {% if reperes %}{% include "enquetes/_reperes.html" %}{% endif %}
+    <details class="ph" hx-get="{% url 'diagramme_ph' manche.pk %}" hx-trigger="toggle once" hx-target="find .ph-contenu">
+      <summary><h2>{% translate "Diagramme enthalpique" %}</h2></summary>
+      <div class="ph-contenu"><a href="{% url 'diagramme_ph' manche.pk %}">{% translate "Afficher le diagramme" %}</a></div>
+    </details>
     {% include "enquetes/_fiche.html" %}
     </div>
   </div>

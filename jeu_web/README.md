@@ -217,6 +217,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   Tests `tests/test_mise_en_service.py`.
 - **US-H4.4 Écran de surveillance** (G34) : jeu distinct (`/jeux/ecran/`), écran OLED du boîtier tiré des séries
   (« ---- » pour une mesure muette), 8 questions : signal, première action, mesure muette. Tests `tests/test_jeu_ecran.py`.
+- **US-H3.29 Diagramme enthalpique** (G34) : table R404A générée par CoolProp (`outils/extraire_enthalpie.py --verifier`,
+  Python avec CoolProp), cycle sain et cycle de la manche tracés en SVG côté serveur après la réponse. Tests `tests/test_diagramme_ph.py`.
 
 ## Déployer (PythonAnywhere)
 

@@ -888,6 +888,8 @@ avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P�
 - **US‑H3.29 (C) Diagramme enthalpique (P‑12)** — En tant qu'élève, je veux voir le cycle sain et le cycle en panne
   sur le diagramme P‑h.
   - CA : tracé côté serveur depuis les tables du firmware (§3 : aucun modèle en JavaScript).
+  - Livrée le 08/12/2026 (G34) : enthalpies d'une table R404A générée par CoolProp (`jeu_web/outils/extraire_enthalpie.py`,
+    `--verifier`), bloc « Diagramme enthalpique » du résultat, chargé à l'ouverture.
 - **US‑H3.30 (C) Recherche par symptôme et fiches imprimables (P‑15, P‑16)** — En tant qu'élève ou formateur, je
   veux retrouver les pannes compatibles avec un symptôme et imprimer les fiches.
   - CA : lues dans la matrice générée ; PDF des 11 fiches générées depuis les JSON.

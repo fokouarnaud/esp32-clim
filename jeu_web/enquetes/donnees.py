@@ -53,6 +53,12 @@ def mise_en_service() -> dict:
 
 
 @cache
+def enthalpie() -> dict:
+    """Table R404A générée par CoolProp hors ligne (US-H3.29, G34) : diagramme P-h tracé côté serveur."""
+    return _lire("enthalpie_r404a.json")
+
+
+@cache
 def mise_en_service_en() -> dict:
     return _lire("mise_en_service_en.json")
 

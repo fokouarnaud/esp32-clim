@@ -1,0 +1,17 @@
+{% load i18n %}<figure class="ph-figure">
+<svg class="ph-svg" viewBox="0 0 320 226" role="img" aria-label="{{ aria }}"><title>{{ aria }}</title>
+  {% for a in axes_p %}<line class="ph-grille" x1="{{ x0 }}" x2="{{ x1 }}" y1="{{ a.y }}" y2="{{ a.y }}"/><text class="ph-axe" x="{{ x0|add:-4 }}" y="{{ a.y }}" text-anchor="end" dominant-baseline="middle">{{ a.texte }}</text>{% endfor %}
+  {% for a in axes_h %}<line class="ph-grille" x1="{{ a.x }}" x2="{{ a.x }}" y1="{{ y0 }}" y2="{{ y1 }}"/><text class="ph-axe" x="{{ a.x }}" y="{{ y1|add:12 }}" text-anchor="middle">{{ a.texte }}</text>{% endfor %}
+  <text class="ph-axe" x="179" y="223" text-anchor="middle">{% translate "h (kJ/kg)" %}</text>
+  <text class="ph-axe" x="4" y="8">{% translate "bar rel." %}</text>
+  <polyline class="ph-dome" points="{{ liquide }}"/><polyline class="ph-dome" points="{{ vapeur }}"/>
+  <polyline class="ph-cycle ph-sain" data-cycle="sain" points="{{ sain }}"/>
+  {% if est_panne %}<polyline class="ph-cycle ph-panne" data-cycle="panne" points="{{ panne }}"/>
+  {% for p in points_panne %}<circle class="ph-point" cx="{{ p.x }}" cy="{{ p.y }}" r="3"/><text class="ph-num" x="{{ p.x }}" y="{{ p.y }}" dx="5" dy="-4">{{ p.n }}</text>{% endfor %}{% endif %}
+</svg>
+<figcaption>
+  <span class="ph-legende"><span class="ph-trait ph-trait-sain" aria-hidden="true"></span>{% translate "Armoire saine" %}</span>
+  {% if est_panne %}<span class="ph-legende"><span class="ph-trait ph-trait-panne" aria-hidden="true"></span>{% translate "Cette manche : 1 aspiration, 2 refoulement, 3 sortie condenseur, 4 entrée évaporateur" %}</span>{% endif %}
+  <span class="ph-note">{% translate "Points estimés à partir des mesures ; à titre indicatif." %}</span>
+</figcaption>
+</figure>

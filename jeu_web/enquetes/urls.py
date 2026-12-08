@@ -13,6 +13,7 @@ urlpatterns = [
     path("manche/<uuid:pk>/etape/", views.etape, name="etape"),
     path("manche/<uuid:pk>/reponse/", views.reponse, name="reponse"),
     path("manche/<uuid:pk>/resultat/", views.resultat, name="resultat"),
+    path("manche/<uuid:pk>/diagramme-ph/", views.diagramme_ph, name="diagramme_ph"),
     path("manche/<uuid:pk>/intervenir/", views.intervenir, name="intervenir"),
     path("intervention/<uuid:pk>/", views.intervention, name="intervention"),
     path("intervention/<uuid:pk>/geste/", views.geste, name="geste"),
