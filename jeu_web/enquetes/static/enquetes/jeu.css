@@ -815,3 +815,11 @@ form.langues, form.compte { margin: 0; }
 .mes-choix .bouton { min-height: 52px; justify-content: flex-start; text-align: left; white-space: normal; }
 .mes-faits h2 { font-size: 1rem; margin: 0 0 6px; }
 .mes-faits ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; color: var(--sourdine); }
+
+/* ------------------------------------------------------------------ jeu Écran de surveillance (US-H4.4) */
+.oled { justify-self: center; width: min(100%, 300px); aspect-ratio: 2 / 1; display: grid; align-content: center; gap: 2px;
+  padding: 12px 16px; border-radius: 6px; border: 6px solid #2b2b2e; background: #050607; color: #9ad8ff;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .95rem; line-height: 1.25; }
+.oled-grand { font-size: 1.45rem; font-weight: 700; }
+.oled-etat { margin-top: 4px; font-weight: 700; }
+.oled[data-alarme="oui"] .oled-etat { color: #ffd36b; }

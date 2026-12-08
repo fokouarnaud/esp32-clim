@@ -144,3 +144,16 @@ class PartieMES(models.Model):
     erreurs = models.PositiveSmallIntegerField(default=0)
     dernier = models.JSONField(default=dict, blank=True)  # retour du dernier appui : {"code", "juste"}
     etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieEcran(models.Model):
+    """Partie du jeu « Écran de surveillance » (US-H4.4, G34) ; questions tirées de la graine ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_ecran")
+    graine = models.PositiveIntegerField()
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
+    bonnes = models.PositiveSmallIntegerField(default=0)
+    etoiles = models.PositiveSmallIntegerField(default=0)

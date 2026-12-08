@@ -101,6 +101,11 @@ def catalogue_jeux() -> list[dict]:
         "titre": _("Mise en service"),
         "resume": _("Remettre une armoire en froid dans le bon ordre : étanchéité, vide, charge à la masse, contrôle."),
         "faits": [_("%(n)s gestes") % {"n": len(donnees.mise_en_service()["gestes"])}, _("Ordre du terrain")],
+    }, {
+        "cle": "ecran", "url": reverse("ecran"),  # US-H4.4 (G34) : l'écran OLED du boîtier
+        "titre": _("Écran de surveillance"),
+        "resume": _("Lire l'écran de l'armoire : ce qu'il signale, la première action, la sonde muette."),
+        "faits": [_("%(n)s questions") % {"n": donnees.regles()["ecran"]["nb_questions"]}, _("11 cas : NORMAL et F1 à F10")],
     }]
 
 
@@ -1095,3 +1100,66 @@ def accueil_mes(request) -> dict:
     meilleure = (PartieMES.objects.filter(utilisateur=request.user, fin__isnull=False)
                  .order_by("-etoiles", "erreurs", "-fin").first())
     return {"n": len(donnees.mise_en_service()["gestes"]), "meilleure": meilleure}
+
+
+
+# ------------------------------------------------------------------ jeu Écran de surveillance (US-H4.4, G34)
+def _voies_muettes() -> dict:
+    return {"P_BP": _("Transmetteur BP"), "P_HP": _("Transmetteur HP"), "T_AMB": _("Sonde de l'enceinte"),
+            "T_ASP": _("Sonde d'aspiration"), "T_LIQ": _("Sonde de la ligne liquide"), "I_CMP": _("Pince du compresseur")}
+
+
+def questions_ecran(partie) -> list:
+    from .logique.ecran import serie_ecran
+    series, _ref = donnees.series()
+    return serie_ecran(partie.graine, series, donnees.catalogue(), donnees.regles()["ecran"])
+
+
+def _ecran_affiche(q) -> dict:
+    """Lignes de l'écran OLED, comme sur le boîtier : « ---- » pour une mesure muette, jamais 0."""
+    def v(x, dec):
+        return "----" if x is None else _signe(textes.formater(x, dec))
+    return {"t_amb": v(q.ecran["T_AMB"], 1), "hp": v(q.ecran["P_HP"], 1), "bp": v(q.ecran["P_BP"], 1),
+            "etat": _("NORMAL") if q.ecran["etat"] == "NORMAL" else _("ALARME %(c)s") % {"c": q.ecran["etat"]},
+            "alarme": q.ecran["etat"] != "NORMAL"}
+
+
+def _libelle_choix_ecran(q, code: str) -> str:
+    if q.type == "voie":
+        return _voies_muettes()[code]
+    if q.type == "action":
+        return textes.actions_affichees(code)[0]
+    return textes.libelle_cas(code)
+
+
+def partie_ecran(partie) -> dict:
+    questions = questions_ecran(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        prec = questions[k - 1]
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _libelle_choix_ecran(prec, prec.reponse)}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        consigne = {"sens": _("Que signale l'écran ?"), "action": _("Quelle est la première action à faire ?"),
+                    "voie": _("Quelle mesure est muette ?")}[q.type]
+        contexte.update(rang=k, numero=k + 1, oled=_ecran_affiche(q), consigne=consigne,
+                        choix=[(c, _libelle_choix_ecran(q, c)) for c in q.choix])
+    else:
+        contexte["revoir"] = [{"rappel": f"{_ecran_affiche(q)['etat']} : {_libelle_choix_ecran(q, q.reponse)}",
+                               "reponse": _libelle_choix_ecran(q, q.reponse),
+                               "choisi": _libelle_choix_ecran(q, r["choix"]) if r["choix"] in q.choix else "?"}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_ecran(request) -> dict:
+    from .models import PartieEcran
+    meilleure = (PartieEcran.objects.filter(utilisateur=request.user, fin__isnull=False)
+                 .order_by("-bonnes", "-fin").first())
+    return {"n": donnees.regles()["ecran"]["nb_questions"], "meilleure": meilleure}

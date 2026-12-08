@@ -215,6 +215,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
 - **US-H4.3 Mise en service** : jeu distinct (`/jeux/mise-en-service/`), 7 gestes dans l'ordre du terrain
   (`donnees/mise_en_service.json`, vide et charge référencés au catalogue), moteur d'intervention d'US-H3.11.
   Tests `tests/test_mise_en_service.py`.
+- **US-H4.4 Écran de surveillance** (G34) : jeu distinct (`/jeux/ecran/`), écran OLED du boîtier tiré des séries
+  (« ---- » pour une mesure muette), 8 questions : signal, première action, mesure muette. Tests `tests/test_jeu_ecran.py`.
 
 ## Déployer (PythonAnywhere)
 

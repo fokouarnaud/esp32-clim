@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load i18n %}
 {% block contenu %}
 <section class="eclair pt" id="pt" aria-labelledby="titre-pt">
-  <ol class="pt-progres" aria-label="{% if fini %}{% blocktranslate with b=partie.bonnes %}{{ b }} bonnes réponses sur {{ n }}{% endblocktranslate %}{% else %}{% blocktranslate with i=numero %}Question {{ i }} sur {{ n }}{% endblocktranslate %}{% endif %}">
+  <ol class="pt-progres" style="grid-template-columns: repeat({{ n }}, 1fr)" aria-label="{% if fini %}{% blocktranslate with b=partie.bonnes %}{{ b }} bonnes réponses sur {{ n }}{% endblocktranslate %}{% else %}{% blocktranslate with i=numero %}Question {{ i }} sur {{ n }}{% endblocktranslate %}{% endif %}">
     {% for e in etapes %}<li data-etat="{{ e.etat }}" aria-hidden="true">{% if e.etat == "juste" %}✓{% elif e.etat == "faux" %}✗{% endif %}</li>{% endfor %}
   </ol>
   {% if fini %}

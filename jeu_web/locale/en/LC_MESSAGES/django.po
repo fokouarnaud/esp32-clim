@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:28+0100\n"
+"POT-Creation-Date: 2026-12-08 20:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -295,6 +295,17 @@ msgstr "%(n)s steps"
 # | msgid "Repères de terrain"
 msgid "Ordre du terrain"
 msgstr "Field order"
+
+# | msgid "Écran du CF-DDF (voies de surveillance)"
+msgid "Écran de surveillance"
+msgstr "Monitoring screen"
+
+msgid ""
+"Lire l'écran de l'armoire : ce qu'il signale, la première action, la "
+"sonde muette."
+msgstr ""
+"Read the cabinet screen: what it reports, the first action, the silent "
+"sensor."
 
 #, python-format
 msgid "Panne n° %(k)s"
@@ -1064,6 +1075,45 @@ msgid_plural "%(e)s gestes dans le mauvais ordre."
 msgstr[0] "%(e)s step out of order."
 msgstr[1] "%(e)s steps out of order."
 
+msgid "Transmetteur BP"
+msgstr "LP transmitter"
+
+msgid "Transmetteur HP"
+msgstr "HP transmitter"
+
+# | msgid "Thermomètre dans l'enceinte"
+msgid "Sonde de l'enceinte"
+msgstr "Cabinet sensor"
+
+# | msgid "Ligne d'aspiration"
+msgid "Sonde d'aspiration"
+msgstr "Suction sensor"
+
+# | msgid "Légende de la figure"
+msgid "Sonde de la ligne liquide"
+msgstr "Liquid line sensor"
+
+# | msgid "Courant compresseur"
+msgid "Pince du compresseur"
+msgstr "Compressor clamp"
+
+msgid "NORMAL"
+msgstr "NORMAL"
+
+#, python-format
+msgid "ALARME %(c)s"
+msgstr "ALARM %(c)s"
+
+msgid "Que signale l'écran ?"
+msgstr "What does the screen report?"
+
+# | msgid "Concluez : le défaut et la première chose à faire sur place."
+msgid "Quelle est la première action à faire ?"
+msgstr "What is the first thing to do?"
+
+msgid "Quelle mesure est muette ?"
+msgstr "Which reading is silent?"
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -1515,6 +1565,78 @@ msgstr "Reset progress"
 msgid "Question éclair · %(d)s s"
 msgstr "Quick question · %(d)s s"
 
+#, python-format
+msgid ""
+"%(n)s questions : l'écran du boîtier de surveillance affiche la "
+"température de l'enceinte, HP, BP et l'état. Lisez ce qu'il signale et "
+"dites quoi faire."
+msgstr ""
+"%(n)s questions: the monitoring box screen shows the cabinet temperature,"
+" HP, LP and the status. Read what it reports and say what to do."
+
+#, python-format
+msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
+msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
+
+# | msgid "Commencer ici"
+msgid "Commencer"
+msgstr "Start"
+
+# | msgid "Catalogue des jeux"
+msgid "Catalogue"
+msgstr "Catalogue"
+
+# | msgid "%(b)s / %(n)s bonnes réponses"
+#, python-format
+msgid "%(b)s bonnes réponses sur %(n)s"
+msgstr "%(b)s correct answers out of %(n)s"
+
+# | msgid "Examen : manche %(i)s sur %(n)s"
+# | msgid "Pré-test : manche %(i)s sur %(n)s"
+# | msgid "P/T éclair · question %(i)s sur %(n)s"
+#, python-format
+msgid "Question %(i)s sur %(n)s"
+msgstr "Question %(i)s of %(n)s"
+
+#, python-format
+msgid "%(b)s / %(n)s bonnes réponses"
+msgstr "%(b)s / %(n)s correct answers"
+
+# | msgid "%(n)s étoile sur 3"
+# | msgid_plural "%(n)s étoiles sur 3"
+#, python-format
+msgid "%(e)s étoiles sur 3"
+msgstr "%(e)s stars out of 3"
+
+# | msgid "Continuer : %(code)s"
+#, python-format
+msgid "vous : %(c)s"
+msgstr "you: %(c)s"
+
+# | msgid "Trouver l'erreur"
+msgid "Aucune erreur."
+msgstr "No mistakes."
+
+# | msgid "À jouer"
+msgid "Rejouer"
+msgstr "Play again"
+
+#, python-format
+msgid "Écran : enceinte %(t)s °C, HP %(hp)s bar, BP %(bp)s bar, %(e)s"
+msgstr "Screen: cabinet %(t)s °C, HP %(hp)s bar, LP %(bp)s bar, %(e)s"
+
+# | msgid "Condenseur, HP %(p)s bar"
+#, python-format
+msgid "HP %(v)s bar"
+msgstr "HP %(v)s bar"
+
+#, python-format
+msgid "BP %(v)s bar"
+msgstr "LP %(v)s bar"
+
+msgid "Quitter"
+msgstr "Quit"
+
 msgid "Cas plus net, pour reprendre la main."
 msgstr "A clearer case, to get back on track."
 
@@ -1600,14 +1722,6 @@ msgstr ""
 msgid "Meilleur résultat : %(e)s ★"
 msgstr "Best result: %(e)s ★"
 
-# | msgid "Commencer ici"
-msgid "Commencer"
-msgstr "Start"
-
-# | msgid "Catalogue des jeux"
-msgid "Catalogue"
-msgstr "Catalogue"
-
 # | msgid "Pas encore mesuré"
 msgid "Pas encore"
 msgstr "Not yet"
@@ -1615,25 +1729,12 @@ msgstr "Not yet"
 msgid "Armoire remise en froid"
 msgstr "Cabinet back to cold"
 
-# | msgid "%(n)s étoile sur 3"
-# | msgid_plural "%(n)s étoiles sur 3"
-#, python-format
-msgid "%(e)s étoiles sur 3"
-msgstr "%(e)s stars out of 3"
-
 #, python-format
 msgid "Geste %(i)s sur %(n)s : lequel vient maintenant ?"
 msgstr "Step %(i)s of %(n)s: which comes next?"
 
 msgid "Déjà fait"
 msgstr "Done so far"
-
-# | msgid "À jouer"
-msgid "Rejouer"
-msgstr "Play again"
-
-msgid "Quitter"
-msgstr "Quit"
 
 #, python-format
 msgid ""
@@ -1656,34 +1757,10 @@ msgstr "High side"
 msgid "point de bulle : le liquide saturé qui sort du condenseur"
 msgstr "bubble point: the saturated liquid leaving the condenser"
 
-#, python-format
-msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
-msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
-
-# | msgid "%(b)s / %(n)s bonnes réponses"
-#, python-format
-msgid "%(b)s bonnes réponses sur %(n)s"
-msgstr "%(b)s correct answers out of %(n)s"
-
-# | msgid "Examen : manche %(i)s sur %(n)s"
-# | msgid "Pré-test : manche %(i)s sur %(n)s"
-# | msgid "P/T éclair · question %(i)s sur %(n)s"
-#, python-format
-msgid "Question %(i)s sur %(n)s"
-msgstr "Question %(i)s of %(n)s"
-
-#, python-format
-msgid "%(b)s / %(n)s bonnes réponses"
-msgstr "%(b)s / %(n)s correct answers"
-
 # | msgid "Votre réponse : %(saisie)s · attendu : %(attendu)s"
 #, python-format
 msgid "réponse : %(r)s · vous : %(c)s"
 msgstr "answer: %(r)s · you: %(c)s"
-
-# | msgid "Trouver l'erreur"
-msgid "Aucune erreur."
-msgstr "No mistakes."
 
 msgid "Tsat"
 msgstr "Tsat"
@@ -2150,9 +2227,6 @@ msgstr "Let's go"
 
 #~ msgid "%(cout)s pts"
 #~ msgstr "%(cout)s pts"
-
-#~ msgid "Écran du CF-DDF (voies de surveillance)"
-#~ msgstr "CF-DDF screen (monitoring channels)"
 
 #~ msgid "Les symptômes attendus"
 #~ msgstr "Expected symptoms"
