@@ -227,6 +227,9 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   service (`PartieMES.jeu`), gestes sourcés dans `donnees/montage.json` + `montage_en.json`. Tests `tests/test_montage.py`.
 - **US-H3.28 Mise en scène (légère, G38)** : la figure désigne les organes déjà touchés (rond plein) ou regardés (anneau),
   repères fixes sans animation. Tests `tests/test_mise_en_scene.py`.
+- **Relecture et essai élèves** (DoD US-H3, critères 6 et 7) : `outils/dossier_relecture.py [--verifier]` génère
+  `docs/relecture/relecture_encadreur.md` (tous les contenus « à valider », une case chacun) ; protocole d'essai dans
+  `docs/relecture/protocole_essai_eleves.md`. Tests `tests/test_dossier_relecture.py`.
 
 ## Déployer (PythonAnywhere)
 
