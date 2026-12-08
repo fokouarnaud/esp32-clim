@@ -157,3 +157,16 @@ class PartieEcran(models.Model):
     reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
     bonnes = models.PositiveSmallIntegerField(default=0)
     etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieElec(models.Model):
+    """Partie du jeu « Électricité du groupe » (US-H4.5, G36) ; questions tirées de la graine ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_elec")
+    graine = models.PositiveIntegerField()
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
+    bonnes = models.PositiveSmallIntegerField(default=0)
+    etoiles = models.PositiveSmallIntegerField(default=0)

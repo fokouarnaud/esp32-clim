@@ -106,6 +106,11 @@ def catalogue_jeux() -> list[dict]:
         "titre": _("Écran de surveillance"),
         "resume": _("Lire l'écran de l'armoire : ce qu'il signale, la première action, la sonde muette."),
         "faits": [_("%(n)s questions") % {"n": donnees.regles()["ecran"]["nb_questions"]}, _("11 cas : NORMAL et F1 à F10")],
+    }, {
+        "cle": "elec", "url": reverse("elec"),  # US-H4.5 (G36) : multimètre, pinces, coupure, protections
+        "titre": _("Électricité du groupe"),
+        "resume": _("Lire le multimètre et les pinces, savoir quand le compresseur est coupé, comprendre les protections."),
+        "faits": [_("%(n)s questions") % {"n": donnees.regles()["electricite"]["nb_questions"]}, _("Multimètre et pinces")],
     }]
 
 
@@ -743,7 +748,8 @@ def contenu_a_valider() -> bool:
     fichiers = (donnees.interventions(), donnees.interventions_en(), donnees.fiches_meta("fr"), donnees.fiches_meta("en"))
     indices = [i for familles in donnees.indices_terrain()["indices"].values() for i in familles.values()]
     reperes = donnees.reperes_terrain()["reperes"]
-    temps = [donnees.regles()["temps_virtuel"], donnees.mise_en_service(), donnees.mise_en_service_en()]  # US-H3.24, H4.3
+    temps = [donnees.regles()["temps_virtuel"], donnees.mise_en_service(), donnees.mise_en_service_en(),  # US-H3.24, H4.3
+             donnees.electricite()]  # US-H4.5
     return not all(f.get("valide_encadreur") for f in (*fichiers, *indices, *reperes, *temps))
 
 
@@ -1212,3 +1218,121 @@ def diagramme_ph(e: services.Enquete) -> dict:
                 "sh": textes.formater(panne["sh"], 0), "sc": textes.formater(panne["sc"], 0)}) if est_panne else ""},
         "est_panne": est_panne,
     }
+
+
+
+# ------------------------------------------------------------------ Électricité du groupe (US-H4.5, G36)
+def questions_elec(partie) -> list:
+    from .logique.electricite import serie_elec
+    series, ref = donnees.series()
+    return serie_elec(partie.graine, series, ref, donnees.catalogue(), donnees.electricite(), donnees.regles()["electricite"])
+
+
+def _protection(code: str) -> tuple[dict, str]:
+    from django.utils.translation import get_language
+    langue = "en" if (get_language() or "fr").startswith("en") else "fr"
+    return next(i for i in donnees.electricite()["protections"] if i["code"] == code), langue
+
+
+def _avec_duree(texte: str) -> str:
+    """Durée avant redémarrage = anti-court-cycle du firmware, jamais écrite dans le texte."""
+    s = donnees.catalogue()["surete"]
+    return texte % {"min": textes.formater(s["anti_court_cycle_s"] / 60, 0)} if "%(min)s" in texte else texte
+
+
+def _libelle_choix_elec(q, c: str) -> str:
+    if q.type == "protection":
+        item, langue = _protection(q.protection)
+        if c == "0":
+            return _avec_duree(item["reponse"][langue])
+        return item["distracteurs"][int(c) - 1][langue] if c.isdigit() and 0 < int(c) <= len(item["distracteurs"]) else "?"
+    libelles = {
+        "tension": {"normale": _("Normale"), "basse": _("Basse, sans coupure"), "haute": _("Haute"),
+                    "coupe": _("Trop basse : le compresseur est coupé")},
+        "courant": {"H": _("Plus élevé"), "N": _("Comme à la mise en service"), "B": _("Plus faible")},
+        "ventilateur": {"marche": _("Le ventilateur tourne"), "arret": _("Le ventilateur est arrêté")},
+        "coupure": {"non": _("Non : alerte seulement"), "u_min": _("Oui : tension trop basse"),
+                    "hp_max": _("Oui : HP trop haute"), "i_max": _("Oui : courant trop fort")},
+    }[q.type]
+    return libelles.get(c, "?")
+
+
+def _rappel_elec(q) -> str:
+    if q.type == "protection":  # la bonne réponse, puis pourquoi
+        item, langue = _protection(q.protection)
+        return f"{_libelle_choix_elec(q, q.reponse)} {item['explication'][langue]}"
+    rappel = _libelle_choix_elec(q, q.reponse)
+    if q.type == "coupure":
+        s = donnees.catalogue()["surete"]
+        rappel += ". " + _("Coupure seulement si HP > %(hp)s bar, I > %(i)s A ou U < %(u)s V.") % {
+            "hp": textes.formater(s["hp_max_bar"], 0), "i": textes.formater(s["i_max_a"], 0), "u": textes.formater(s["u_min_v"], 0)}
+    return rappel
+
+
+def _situation_elec(q) -> str:
+    """Rappel de la question dans le bilan : la mesure lue, ou la question posée."""
+    m = q.mesures
+
+    def val(x, dec):
+        return "----" if x is None else textes.formater(x, dec)
+    if q.type == "protection":
+        item, langue = _protection(q.protection)
+        return item["question"][langue]
+    return {"tension": lambda: _("Secteur %(v)s V") % {"v": val(m["U_SEC"], 0)},
+            "courant": lambda: _("Compresseur %(v)s A") % {"v": val(m["I_CMP"], 1)},
+            "ventilateur": lambda: _("Ventilateur %(v)s A") % {"v": val(m["I_VEV"], 2)},
+            "coupure": lambda: " · ".join((_("HP %(v)s bar") % {"v": val(m["P_HP"], 1)}, _("%(v)s A") % {"v": val(m["I_CMP"], 1)},
+                                           _("%(v)s V") % {"v": val(m["U_SEC"], 0)}))}[q.type]()
+
+
+def _vue_question_elec(q) -> dict:
+    from .dessin_instruments import instrument
+
+    def val(x, dec):
+        return "----" if x is None else textes.formater(x, dec)
+    m = q.mesures
+    if q.type == "protection":
+        item, langue = _protection(q.protection)
+        return {"consigne": item["question"][langue]}
+    if q.type == "coupure":
+        return {"consigne": _("Le compresseur est-il coupé ?"),
+                "releves": [_("HP %(v)s bar") % {"v": val(m["P_HP"], 1)}, _("Compresseur %(v)s A") % {"v": val(m["I_CMP"], 1)},
+                            _("Secteur %(v)s V") % {"v": val(m["U_SEC"], 0)}]}
+    if q.type == "tension":
+        t = _("%(v)s V") % {"v": val(m["U_SEC"], 0)}
+        return {"consigne": _("Tension du secteur au multimètre :"),
+                "instrument": instrument("U_SEC", _("Multimètre"), t, m["U_SEC"], 0, "V")}
+    if q.type == "courant":
+        t = _("%(v)s A") % {"v": val(m["I_CMP"], 1)}
+        return {"consigne": _("Courant du compresseur (mise en service : %(n)s A) :") % {
+                    "n": textes.formater(donnees.catalogue()["moteur"]["courant_nominal_a"], 1)},
+                "instrument": instrument("I_CMP", _("Pince du compresseur"), t, m["I_CMP"], 1, "A")}
+    t = _("%(v)s A") % {"v": val(m["I_VEV"], 2)}
+    return {"consigne": _("Courant du ventilateur de l'évaporateur :"),
+            "instrument": instrument("I_VEV", _("Pince du ventilateur"), t, m["I_VEV"], 2, "A")}
+
+
+def partie_elec(partie) -> dict:
+    questions = questions_elec(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _rappel_elec(questions[k - 1])}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        contexte.update(rang=k, numero=k + 1, choix=[(c, _libelle_choix_elec(q, c)) for c in q.choix], **_vue_question_elec(q))
+    else:
+        contexte["revoir"] = [{"situation": _situation_elec(q), "rappel": _rappel_elec(q), "choisi": _libelle_choix_elec(q, r["choix"])}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_elec(request) -> dict:
+    from .models import PartieElec
+    meilleure = (PartieElec.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first())
+    return {"n": donnees.regles()["electricite"]["nb_questions"], "meilleure": meilleure}

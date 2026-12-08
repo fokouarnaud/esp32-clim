@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:08+0100\n"
+"POT-Creation-Date: 2026-12-08 21:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -306,6 +306,19 @@ msgid ""
 msgstr ""
 "Read the cabinet screen: what it reports, the first action, the silent "
 "sensor."
+
+msgid "Électricité du groupe"
+msgstr "Unit electrics"
+
+msgid ""
+"Lire le multimètre et les pinces, savoir quand le compresseur est coupé, "
+"comprendre les protections."
+msgstr ""
+"Read the multimeter and the clamps, know when the compressor is cut off, "
+"understand the protections."
+
+msgid "Multimètre et pinces"
+msgstr "Multimeter and clamps"
 
 #, python-format
 msgid "Panne n° %(k)s"
@@ -1130,6 +1143,111 @@ msgstr ""
 " and this round's cycle (evaporating %(ep)s °C, condensing %(cp)s °C, SH "
 "%(sh)s °C, SC %(sc)s °C)"
 
+# | msgctxt "tendance"
+# | msgid "normal"
+msgid "Normale"
+msgstr "Normal"
+
+msgid "Basse, sans coupure"
+msgstr "Low, no cut-off"
+
+msgid "Haute"
+msgstr "High"
+
+msgid "Trop basse : le compresseur est coupé"
+msgstr "Too low: the compressor is cut off"
+
+msgid "Plus élevé"
+msgstr "Higher"
+
+# | msgid "Comparer à la mise en service"
+msgid "Comme à la mise en service"
+msgstr "As at commissioning"
+
+# | msgid "froid"
+# | msgid "Plus froid"
+msgid "Plus faible"
+msgstr "Lower"
+
+# | msgid "Ventilateur condenseur"
+msgid "Le ventilateur tourne"
+msgstr "The fan is running"
+
+# | msgid "L'hélice est arrêtée"
+msgid "Le ventilateur est arrêté"
+msgstr "The fan has stopped"
+
+# | msgid "Écart refoulement"
+msgid "Non : alerte seulement"
+msgstr "No: alert only"
+
+msgid "Oui : tension trop basse"
+msgstr "Yes: voltage too low"
+
+msgid "Oui : HP trop haute"
+msgstr "Yes: HP too high"
+
+msgid "Oui : courant trop fort"
+msgstr "Yes: current too high"
+
+#, python-format
+msgid "Coupure seulement si HP > %(hp)s bar, I > %(i)s A ou U < %(u)s V."
+msgstr "Cut-off only if HP > %(hp)s bar, I > %(i)s A or U < %(u)s V."
+
+#, python-format
+msgid "Secteur %(v)s V"
+msgstr "Mains %(v)s V"
+
+# | msgid "Compresseur"
+#, python-format
+msgid "Compresseur %(v)s A"
+msgstr "Compressor %(v)s A"
+
+# | msgid "Secteur %(v)s V"
+#, python-format
+msgid "Ventilateur %(v)s A"
+msgstr "Fan %(v)s A"
+
+# | msgid "Condenseur, HP %(p)s bar"
+#, python-format
+msgid "HP %(v)s bar"
+msgstr "HP %(v)s bar"
+
+# | msgid "Condenseur, HP %(p)s bar"
+# | msgid "HP %(v)s bar"
+#, python-format
+msgid "%(v)s A"
+msgstr "%(v)s A"
+
+# | msgid "Condenseur, HP %(p)s bar"
+# | msgid "HP %(v)s bar"
+#, python-format
+msgid "%(v)s V"
+msgstr "%(v)s V"
+
+msgid "Le compresseur est-il coupé ?"
+msgstr "Is the compressor cut off?"
+
+# | msgid "Tension secteur"
+msgid "Tension du secteur au multimètre :"
+msgstr "Mains voltage on the multimeter:"
+
+msgid "Multimètre"
+msgstr "Multimeter"
+
+#, python-format
+msgid "Courant du compresseur (mise en service : %(n)s A) :"
+msgstr "Compressor current (commissioning: %(n)s A):"
+
+# | msgid "Courant ventilateur évap."
+msgid "Courant du ventilateur de l'évaporateur :"
+msgstr "Evaporator fan current:"
+
+# | msgid "Courant compresseur"
+# | msgid "Pince du compresseur"
+msgid "Pince du ventilateur"
+msgstr "Fan clamp"
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -1659,17 +1777,20 @@ msgstr "Play again"
 msgid "Écran : enceinte %(t)s °C, HP %(hp)s bar, BP %(bp)s bar, %(e)s"
 msgstr "Screen: cabinet %(t)s °C, HP %(hp)s bar, LP %(bp)s bar, %(e)s"
 
-# | msgid "Condenseur, HP %(p)s bar"
-#, python-format
-msgid "HP %(v)s bar"
-msgstr "HP %(v)s bar"
-
 #, python-format
 msgid "BP %(v)s bar"
 msgstr "LP %(v)s bar"
 
 msgid "Quitter"
 msgstr "Quit"
+
+#, python-format
+msgid ""
+"%(n)s questions : lisez le multimètre et les pinces, dites si le "
+"compresseur est coupé et à quoi sert chaque protection."
+msgstr ""
+"%(n)s questions: read the multimeter and the clamps, say whether the "
+"compressor is cut off and what each protection is for."
 
 msgid "Cas plus net, pour reprendre la main."
 msgstr "A clearer case, to get back on track."

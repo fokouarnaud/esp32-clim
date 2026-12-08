@@ -47,6 +47,12 @@ def defaut(code: str) -> dict | None:
 
 
 @cache
+def electricite() -> dict:
+    """Protections du schéma de puissance (US-H4.5, G36), sourcées, à valider par l'encadreur."""
+    return _lire("electricite.json")
+
+
+@cache
 def mise_en_service() -> dict:
     """Gestes de la mise en service (US-H4.3) ; vide et charge référencés dans le catalogue, jamais recopiés."""
     return _lire("mise_en_service.json")

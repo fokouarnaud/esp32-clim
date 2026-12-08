@@ -221,6 +221,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   Python avec CoolProp), cycle sain et cycle de la manche tracés en SVG côté serveur après la réponse. Tests `tests/test_diagramme_ph.py`.
 - **US-H3.31 Hors ligne** : application installable (`/manifest.webmanifest`, `/sw.js`), pages déjà vues relisibles sans
   réseau, rien n'est joué hors ligne (G19) ; la déconnexion vide le cache. Tests `tests/test_hors_ligne.py`.
+- **US-H4.5 Électricité du groupe** (G36) : jeu distinct (`/jeux/electricite/`), multimètre et pinces lus dans les séries,
+  coupure selon les seuils de sûreté extraits du firmware, protections sourcées (`donnees/electricite.json`). Tests `tests/test_jeu_electricite.py`.
 
 ## Déployer (PythonAnywhere)
 

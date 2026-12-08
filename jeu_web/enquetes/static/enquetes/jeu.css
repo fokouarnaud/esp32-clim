@@ -845,3 +845,8 @@ form.langues, form.compte { margin: 0; }
 /* ------------------------------------------------------------------ hors ligne (US-H3.31) */
 .bandeau-hors-ligne { margin: 0; padding: 8px 16px; text-align: center; font-size: .9rem; background: var(--anatomy-faint); color: var(--anatomy-strong); }
 .hors-ligne { display: grid; gap: 12px; max-width: 40ch; }
+
+/* ------------------------------------------------------------------ Électricité du groupe (US-H4.5) */
+.elec-releves { list-style: none; margin: 0; padding: 12px 14px; display: grid; gap: 4px; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--anatomy-faint); border-radius: 12px; font-weight: 620; }
+.elec-situation { display: block; font-weight: 650; color: var(--anatomy-strong); }

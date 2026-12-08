@@ -89,6 +89,7 @@ def test_le_bandeau_reste_tant_qu_un_repere_n_est_pas_relu(monkeypatch):
     monkeypatch.setattr(donnees, "reperes_terrain", lambda: reperes)
     monkeypatch.setattr(donnees, "mise_en_service", lambda: {"valide_encadreur": True})  # US-H4.3
     monkeypatch.setattr(donnees, "mise_en_service_en", lambda: {"valide_encadreur": True})
+    monkeypatch.setattr(donnees, "electricite", lambda: {"valide_encadreur": True})  # US-H4.5
     assert presentation.contenu_a_valider() is True
     reperes["reperes"][0].update(valide_encadreur=True, date_relecture="2026-12-10")
     assert presentation.contenu_a_valider() is False

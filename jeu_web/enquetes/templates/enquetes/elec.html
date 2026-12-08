@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair pt" aria-labelledby="titre-elec">
+  <h1 id="titre-elec">{% translate "Électricité du groupe" %}</h1>
+  <p>{% blocktranslate %}{{ n }} questions : lisez le multimètre et les pinces, dites si le compresseur est coupé et à quoi sert chaque protection.{% endblocktranslate %}</p>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'elec_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+</section>
+{% endblock %}

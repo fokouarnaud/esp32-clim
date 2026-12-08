@@ -6,7 +6,8 @@
   "firmware/lib/ddf_core/src/ddf/diagnostic/diagnostic.h",
   "firmware/lib/ddf_core/src/ddf/acquisition/scenario.h",
   "firmware/lib/ddf_core/src/ddf/modele/tables_fluides.h",
-  "firmware/lib/ddf_core/src/ddf/modele/thermo.cpp"
+  "firmware/lib/ddf_core/src/ddf/modele/thermo.cpp",
+  "firmware/lib/ddf_core/src/ddf/surete/surete.h"
  ],
  "grandeurs": [
   "BP",
@@ -277,6 +278,13 @@
    }
   }
  ],
+ "surete": {
+  "hp_max_bar": 26.0,
+  "i_max_a": 8.0,
+  "u_min_v": 180.0,
+  "anti_court_cycle_s": 300,
+  "max_coupures_par_heure": 3
+ },
  "table_saturation": {
   "fluide": "R404A",
   "t_min_c": -50.0,

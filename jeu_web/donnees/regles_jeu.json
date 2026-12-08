@@ -39,6 +39,7 @@
   "tableau": { "nb_grandeurs": 5, "max_erreurs": 3 },
   "pt": { "nb_questions": 10, "nb_choix": 4, "ecart_noeuds": 1, "etoiles": [5, 7, 9],
           "plage_c": { "rosee": [-45, 10], "bulle": [20, 60] } },
+  "electricite": { "nb_questions": 8, "nb_choix": 4, "etoiles": [4, 6, 8] },
   "ecran": { "nb_questions": 8, "nb_choix": 4, "etoiles": [4, 6, 8] },
   "temps_virtuel": {
     "budget_min": 60, "regarder_min": 1, "toucher_min": 2, "pince_min": 3, "raccordement_min": 10, "pression_min": 1,
