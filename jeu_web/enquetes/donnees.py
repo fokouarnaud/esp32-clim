@@ -47,6 +47,17 @@ def defaut(code: str) -> dict | None:
 
 
 @cache
+def mise_en_service() -> dict:
+    """Gestes de la mise en service (US-H4.3) ; vide et charge référencés dans le catalogue, jamais recopiés."""
+    return _lire("mise_en_service.json")
+
+
+@cache
+def mise_en_service_en() -> dict:
+    return _lire("mise_en_service_en.json")
+
+
+@cache
 def interventions() -> dict:
     """Gestes intermédiaires rédigés (US-H3.11) ; les gestes du catalogue y sont référencés, jamais recopiés."""
     return _lire("interventions.json")

@@ -96,6 +96,11 @@ def catalogue_jeux() -> list[dict]:
         "faits": [_("%(n)s questions") % {"n": regles["pt"]["nb_questions"]},
                   ngettext("%(n)s fluide", "%(n)s fluides", len(donnees.catalogue()["fluides_pt"]))
                   % {"n": len(donnees.catalogue()["fluides_pt"])}],
+    }, {
+        "cle": "mes", "url": reverse("mes"), "instrument": apercu_pt(),  # US-H4.3 : manifold, vide, charge, contrôle
+        "titre": _("Mise en service"),
+        "resume": _("Remettre une armoire en froid dans le bon ordre : étanchéité, vide, charge à la masse, contrôle."),
+        "faits": [_("%(n)s gestes") % {"n": len(donnees.mise_en_service()["gestes"])}, _("Ordre du terrain")],
     }]
 
 
@@ -733,7 +738,7 @@ def contenu_a_valider() -> bool:
     fichiers = (donnees.interventions(), donnees.interventions_en(), donnees.fiches_meta("fr"), donnees.fiches_meta("en"))
     indices = [i for familles in donnees.indices_terrain()["indices"].values() for i in familles.values()]
     reperes = donnees.reperes_terrain()["reperes"]
-    temps = [donnees.regles()["temps_virtuel"]]  # US-H3.24 : durées provisoires des gestes (G33)
+    temps = [donnees.regles()["temps_virtuel"], donnees.mise_en_service(), donnees.mise_en_service_en()]  # US-H3.24, H4.3
     return not all(f.get("valide_encadreur") for f in (*fichiers, *indices, *reperes, *temps))
 
 
@@ -1040,3 +1045,53 @@ def accueil_pt(request) -> dict:
                  .order_by("-bonnes", "-fin").first())
     return {"n": r["nb_questions"], "meilleure": meilleure, "instrument": apercu_pt(),
             "fluides": ", ".join(sorted(donnees.catalogue()["fluides_pt"]))}
+
+
+
+# ------------------------------------------------------------------ jeu Mise en service (US-H4.3)
+def empreinte_mes(d: dict) -> str:
+    """FNV-1a du texte français des gestes rédigés : la traduction anglaise doit porter la même (test)."""
+    import json
+    return textes._fnv1a(json.dumps([[g.get("libelle", ""), g["explication_erreur"]] for g in d["gestes"]],
+                                    ensure_ascii=False, separators=(",", ":")))
+
+
+def _gestes_mes():
+    from django.utils.translation import get_language
+
+    from .logique.mise_en_service import procedure_mes
+    proc = procedure_mes(donnees.mise_en_service(), donnees.catalogue())
+    en = donnees.mise_en_service_en()["gestes"] if (get_language() or "fr").startswith("en") else None
+    libelles, explications = {}, {}
+    for i, g in enumerate(proc):  # gestes du catalogue : libellé accentué de la langue active (US-H3.18)
+        if g.du_catalogue:
+            defaut, rang = g.code.split("_ACTION_")
+            libelles[g.code] = textes.actions_affichees(defaut)[int(rang)]
+        else:
+            libelles[g.code] = en[i]["libelle"] if en else g.libelle
+        explications[g.code] = en[i]["explication_erreur"] if en else g.explication_erreur
+    return proc, libelles, explications
+
+
+def partie_mes(partie) -> dict:
+    from .logique.mise_en_service import gestes_melanges
+    proc, libelles, explications = _gestes_mes()
+    faits = list(partie.faits)
+    retour = None
+    if partie.dernier:
+        g = next((x for x in proc if x.code == partie.dernier["code"]), None)
+        if g is not None:
+            retour = {"juste": partie.dernier["juste"], "libelle": libelles[g.code],
+                      "explication": "" if partie.dernier["juste"] else explications[g.code]}
+    bilan = ngettext("%(e)s geste dans le mauvais ordre.", "%(e)s gestes dans le mauvais ordre.", partie.erreurs) % {
+        "e": partie.erreurs}
+    return {"partie": partie, "n": len(proc), "fini": partie.fin is not None, "retour": retour, "bilan": bilan,
+            "faits": [libelles[c] for c in faits], "rang": len(faits),
+            "choix": [(g.code, libelles[g.code]) for g in gestes_melanges(proc, partie.graine) if g.code not in faits]}
+
+
+def accueil_mes(request) -> dict:
+    from .models import PartieMES
+    meilleure = (PartieMES.objects.filter(utilisateur=request.user, fin__isnull=False)
+                 .order_by("-etoiles", "erreurs", "-fin").first())
+    return {"n": len(donnees.mise_en_service()["gestes"]), "meilleure": meilleure}

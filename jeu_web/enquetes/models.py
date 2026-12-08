@@ -130,3 +130,17 @@ class PartiePT(models.Model):
     reponses = models.JSONField(default=list)  # [{"choix", "reponse", "juste"}], dans l'ordre des questions
     bonnes = models.PositiveSmallIntegerField(default=0)
     etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieMES(models.Model):
+    """Partie du jeu « Mise en service » (US-H4.3) : gestes faits dans l'ordre, erreurs, étoiles ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_mes")
+    graine = models.PositiveIntegerField()  # ordre de présentation des gestes
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    faits = models.JSONField(default=list)
+    erreurs = models.PositiveSmallIntegerField(default=0)
+    dernier = models.JSONField(default=dict, blank=True)  # retour du dernier appui : {"code", "juste"}
+    etoiles = models.PositiveSmallIntegerField(default=0)

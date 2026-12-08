@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "source": "English translation of mise_en_service.json. « empreinte » = FNV-1a of the French steps: tests fail if the French changes.",
+ "valide_encadreur": false,
+ "empreinte": "bd10e7f9",
+ "gestes": [
+  {
+   "libelle": "Connect the manifold to the HP and LP Schrader valves",
+   "explication_erreur": "Everything goes through the manifold: without it, no nitrogen, no vacuum, no charge and no pressure reading."
+  },
+  {
+   "libelle": "Pressurise the circuit with dry nitrogen and check the pressure holds (soapy water on the joints)",
+   "explication_erreur": "Tightness is proven under nitrogen, before the vacuum: a small leak does not show under vacuum, and moist air gets in later."
+  },
+  {
+   "explication_erreur": "The vacuum is pulled on a tight circuit emptied of its nitrogen; it removes moisture and non-condensables before charging."
+  },
+  {
+   "explication_erreur": "Charging before the vacuum leaves moisture and non-condensables: HP too high, acid, ice in the capillary. R404A is charged as liquid, on the scale."
+  },
+  {
+   "libelle": "Switch the power back on and start the unit",
+   "explication_erreur": "Starting a compressor without charge deprives it of the refrigerant that cools it: it overheats and can fail."
+  },
+  {
+   "libelle": "Once stable, read LP, HP, superheat, subcooling and current",
+   "explication_erreur": "The readings mean nothing before start-up and before the cycle has stabilised."
+  },
+  {
+   "libelle": "Remove the manifold and refit the valve caps",
+   "explication_erreur": "The manifold comes off last, once the check is done: every connection loses a little refrigerant."
+  }
+ ]
+}

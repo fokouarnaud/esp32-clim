@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 20:22+0100\n"
+"POT-Creation-Date: 2026-12-08 20:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -274,6 +274,27 @@ msgid "%(n)s fluide"
 msgid_plural "%(n)s fluides"
 msgstr[0] "%(n)s refrigerant"
 msgstr[1] "%(n)s refrigerants"
+
+msgid "Mise en service"
+msgstr "Commissioning"
+
+msgid ""
+"Remettre une armoire en froid dans le bon ordre : étanchéité, vide, "
+"charge à la masse, contrôle."
+msgstr ""
+"Bring a cabinet back to cold in the right order: tightness, vacuum, "
+"weighed charge, check."
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+# | msgid "%(n)s questions"
+#, python-format
+msgid "%(n)s gestes"
+msgstr "%(n)s steps"
+
+# | msgid "Repères de terrain"
+msgid "Ordre du terrain"
+msgstr "Field order"
 
 #, python-format
 msgid "Panne n° %(k)s"
@@ -1037,6 +1058,12 @@ msgstr "What does the gauge read?"
 msgid "Manomètre BP du manifold"
 msgstr "Manifold low-side gauge"
 
+#, python-format
+msgid "%(e)s geste dans le mauvais ordre."
+msgid_plural "%(e)s gestes dans le mauvais ordre."
+msgstr[0] "%(e)s step out of order."
+msgstr[1] "%(e)s steps out of order."
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -1552,14 +1579,61 @@ msgstr ""
 msgid "Relevé"
 msgstr "Reading"
 
-msgid "Mise en service"
-msgstr "Commissioning"
-
 msgid "Valider la remise en service"
 msgstr "Confirm the return to service"
 
 msgid "Gestes réalisés"
 msgstr "Steps done"
+
+#, python-format
+msgid ""
+"L'armoire est réparée, circuit vide. Touchez les %(n)s gestes dans "
+"l'ordre du terrain pour la remettre en froid. Chaque geste dans le "
+"mauvais ordre coûte une étoile."
+msgstr ""
+"The cabinet is repaired and the circuit is empty. Tap the %(n)s steps in "
+"field order to bring it back to cold. Each step out of order costs a "
+"star."
+
+# | msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
+#, python-format
+msgid "Meilleur résultat : %(e)s ★"
+msgstr "Best result: %(e)s ★"
+
+# | msgid "Commencer ici"
+msgid "Commencer"
+msgstr "Start"
+
+# | msgid "Catalogue des jeux"
+msgid "Catalogue"
+msgstr "Catalogue"
+
+# | msgid "Pas encore mesuré"
+msgid "Pas encore"
+msgstr "Not yet"
+
+msgid "Armoire remise en froid"
+msgstr "Cabinet back to cold"
+
+# | msgid "%(n)s étoile sur 3"
+# | msgid_plural "%(n)s étoiles sur 3"
+#, python-format
+msgid "%(e)s étoiles sur 3"
+msgstr "%(e)s stars out of 3"
+
+#, python-format
+msgid "Geste %(i)s sur %(n)s : lequel vient maintenant ?"
+msgstr "Step %(i)s of %(n)s: which comes next?"
+
+msgid "Déjà fait"
+msgstr "Done so far"
+
+# | msgid "À jouer"
+msgid "Rejouer"
+msgstr "Play again"
+
+msgid "Quitter"
+msgstr "Quit"
 
 #, python-format
 msgid ""
@@ -1586,14 +1660,6 @@ msgstr "bubble point: the saturated liquid leaving the condenser"
 msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
 msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
 
-# | msgid "Commencer ici"
-msgid "Commencer"
-msgstr "Start"
-
-# | msgid "Catalogue des jeux"
-msgid "Catalogue"
-msgstr "Catalogue"
-
 # | msgid "%(b)s / %(n)s bonnes réponses"
 #, python-format
 msgid "%(b)s bonnes réponses sur %(n)s"
@@ -1610,12 +1676,6 @@ msgstr "Question %(i)s of %(n)s"
 msgid "%(b)s / %(n)s bonnes réponses"
 msgstr "%(b)s / %(n)s correct answers"
 
-# | msgid "%(n)s étoile sur 3"
-# | msgid_plural "%(n)s étoiles sur 3"
-#, python-format
-msgid "%(e)s étoiles sur 3"
-msgstr "%(e)s stars out of 3"
-
 # | msgid "Votre réponse : %(saisie)s · attendu : %(attendu)s"
 #, python-format
 msgid "réponse : %(r)s · vous : %(c)s"
@@ -1625,15 +1685,8 @@ msgstr "answer: %(r)s · you: %(c)s"
 msgid "Aucune erreur."
 msgstr "No mistakes."
 
-# | msgid "À jouer"
-msgid "Rejouer"
-msgstr "Play again"
-
 msgid "Tsat"
 msgstr "Tsat"
-
-msgid "Quitter"
-msgstr "Quit"
 
 msgid ""
 "Choisissez ce que vous avez constaté ; la liste garde les pannes "

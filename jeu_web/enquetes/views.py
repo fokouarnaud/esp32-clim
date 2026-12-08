@@ -458,3 +458,46 @@ def pt_partie(request, pk):
             p.save()
         return redirect("pt_partie", p.pk)
     return render(request, "enquetes/pt_partie.html", presentation.partie_pt(p))
+
+
+# ------------------------------------------------------------------ jeu Mise en service (US-H4.3)
+@require_GET
+@login_required
+def mes(request):
+    return render(request, "enquetes/mes.html", presentation.accueil_mes(request))
+
+
+@require_POST
+@login_required
+def mes_demarrer(request):
+    import secrets
+    from .models import PartieMES
+    p = PartieMES.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("mes_partie", p.pk)
+
+
+@login_required
+def mes_partie(request, pk):
+    from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+
+    from .logique.intervention import intervention_terminee, jouer_geste, noter_intervention
+    from .logique.mise_en_service import procedure_mes
+    from .models import PartieMES
+    p = get_object_or_404(PartieMES, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        proc = procedure_mes(donnees.mise_en_service(), donnees.catalogue())
+        code = request.POST.get("geste", "")[:40]
+        meme_appui = request.POST.get("rang") == str(len(p.faits)) and p.dernier.get("code") == code and not p.dernier.get("juste")
+        if p.fin is None and request.POST.get("rang") in (None, str(len(p.faits))) and not meme_appui:
+            ok, _explication = jouer_geste(proc, tuple(p.faits), code)
+            if ok:
+                p.faits = [*p.faits, code]
+            elif any(g.code == code for g in proc):
+                p.erreurs += 1
+            p.dernier = {"code": code, "juste": ok}
+            if intervention_terminee(proc, tuple(p.faits)):
+                p.fin, p.etoiles = timezone.now(), noter_intervention(p.erreurs, donnees.regles())
+            p.save()
+        return redirect("mes_partie", p.pk)
+    return render(request, "enquetes/mes_partie.html", presentation.partie_mes(p))

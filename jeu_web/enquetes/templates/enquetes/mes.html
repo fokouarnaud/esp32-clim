@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block contenu %}
+<section class="eclair pt" aria-labelledby="titre-mes">
+  <h1 id="titre-mes">{% translate "Mise en service" %}</h1>
+  <p>{% blocktranslate %}L'armoire est réparée, circuit vide. Touchez les {{ n }} gestes dans l'ordre du terrain pour la remettre en froid. Chaque geste dans le mauvais ordre coûte une étoile.{% endblocktranslate %}</p>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with e=meilleure.etoiles %}Meilleur résultat : {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'mes_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+</section>
+{% endblock %}

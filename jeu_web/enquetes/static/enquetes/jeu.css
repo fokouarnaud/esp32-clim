@@ -808,3 +808,10 @@ form.langues, form.compte { margin: 0; }
 .jeu-apercu-instrument { display: grid; place-items: center; padding: 18px; }
 .jeu-apercu-instrument .instrument { width: 150px; }
 @media (max-width: 420px) { .pt-intro { grid-template-columns: 1fr; justify-items: center; } }
+
+/* ------------------------------------------------------------------ jeu Mise en service (US-H4.3) */
+.mes h1 { font-size: 1.15rem; }
+.mes-choix { display: grid; gap: 10px; }
+.mes-choix .bouton { min-height: 52px; justify-content: flex-start; text-align: left; white-space: normal; }
+.mes-faits h2 { font-size: 1rem; margin: 0 0 6px; }
+.mes-faits ol { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; color: var(--sourdine); }

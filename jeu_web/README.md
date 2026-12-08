@@ -212,6 +212,9 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   plus ; durées provisoires « à valider par l'encadreur ». Tests `tests/test_temps_virtuel.py`. US-H3.25 reportée.
 - **US-H4.2 P/T éclair** : jeu distinct (`/jeux/pt/`), 10 questions sur les tables P/T de tous les fluides (nœuds de
   `fluides_pt`, rosée côté BP, bulle côté HP), retour immédiat, étoiles à 5, 7 et 9. Tests `tests/test_jeu_pt.py`.
+- **US-H4.3 Mise en service** : jeu distinct (`/jeux/mise-en-service/`), 7 gestes dans l'ordre du terrain
+  (`donnees/mise_en_service.json`, vide et charge référencés au catalogue), moteur d'intervention d'US-H3.11.
+  Tests `tests/test_mise_en_service.py`.
 
 ## Déployer (PythonAnywhere)
 

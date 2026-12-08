@@ -867,7 +867,8 @@ avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P�
   - H4.1 (S) accueil en gamme : Bases, Dépannage, Diagnostic, Électricité, Mise en service ;
   - H4.2 (S) **P/T éclair** (tous les fluides de `tables_fluides.h`), livré le 08/12/2026 (rosée côté BP de −45 à +10 °C,
     bulle côté HP de +20 à +60 °C, nœuds de la table seulement) ; H4.3 (S) **Mise en service** (manifold,
-    vide, étanchéité, charge à la masse, tournée de contrôle ; réutilise US‑H3.11) ;
+    vide, étanchéité, charge à la masse, tournée de contrôle ; réutilise US‑H3.11), livré le 08/12/2026 en procédure
+    ordonnée de 7 gestes (contenu « à valider par l'encadreur ») ;
   - H4.4 (S) **Écran du CF‑DDF** (voies invalides, alarmes) ; H4.5 (S) **Électricité du groupe** (plaque, U, I,
     relais, protection ; sources `livre.pdf`, validation encadreur) ; H4.6 (C) **Montage de l'armoire**.
   - Jeux suivants du catalogue, **après** la fin complète du jeu actuel (G32) : réfrigérateur / congélateur à
