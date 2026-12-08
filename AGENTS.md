@@ -118,6 +118,38 @@ Ordre de priorité = ordre de livraison.
     capillaire ; détendeur thermostatique à égalisation interne puis externe ; climatiseur split (P‑23) ;
     chambre froide positive (P‑24) ; choix du fluide par catégorie (HFC, HFO, HC, CO₂…). Ces sujets restent
     exclus du jeu actuel.
+  - **Jeu « Fluides, huiles et moteurs » (US‑H5, G35, 08/12/2026, demande de l'utilisateur)** : jeu **distinct**
+    du catalogue, qui élargit le « choix du fluide par catégorie » (G32) aux huiles et au moteur du compresseur.
+    Public : élèves APC. Détail : **PRD‑8.10**. Objectifs, par ordre de livraison :
+    1. **Catégories de fluides** : CFC, HCFC, HFC, HFO, HC, CO₂ (R744) ; corps pur, mélange azéotropique (R502,
+       R507A) ou zéotropique (R404A, R407C, R410A) et **glissement de température** ; statut (ancien, transition,
+       définitif) et pourquoi (couche d'ozone, effet de serre : protocoles de Montréal et de Kigali) ; groupe de
+       sécurité (A1, A2L, A3).
+    2. **Huile selon le fluide** (tableau « choix de l'huile en fonction du réfrigérant », `livre.pdf` p. 59) :
+       minérale, alkylbenzène (AB), polyolester (POE), polyalkylène glycol (PAG) ; POE très hygroscopique ;
+       retour d'huile ; **rétrofit** (passage d'un HCFC à un HFC : huile, filtre, charge).
+    3. **Gestes de terrain** : charger un zéotrope **en phase liquide** (sinon la charge se fractionne) ; lire la
+       rosée côté BP et la bulle côté HP (lien avec P/T éclair) ; identifier le fluide (plaque, étiquette, jamais la
+       seule couleur) ; récupérer avant d'ouvrir (F‑gas) ; précautions des HC (inflammables) et du CO₂ (hautes
+       pressions) ; **vidange d'huile** (seringue, gravité, dépression, pression) et sa procédure (isoler
+       électriquement, isoler le compresseur ou récupérer le fluide, flexible au fond du carter, aspirer, tirer au
+       vide, nouvelle huile par aspiration, remise en service).
+    4. **Moteur du compresseur et cheval‑vapeur (CV)** : 1 CV ≈ 736 W de puissance mécanique ; puissance de plaque
+       en CV ou en W ; puissance absorbée et puissance frigorifique ; ordre de grandeur du courant en monophasé ;
+       bornes commun (C), marche (R) et démarrage (S), relais de démarrage, condensateur, protecteur thermique ;
+       contrôle à l'ohmmètre (C‑R + C‑S = R‑S) ; plage d'application (LBP, MBP, HBP) ; **implications** :
+       remplacer à CV, fluide, plage et tension identiques, comparer le courant mesuré à la plaque, calibre de
+       protection, démarrage difficile sous tension basse (lien avec F9).
+    5. **Figures `anatomy` interactives** : compresseur hermétique en coupe (carter et niveau d'huile, bobinages,
+       bornes C/R/S, relais, condensateur, protecteur, plaque signalétique), bouteille de charge (phases liquide et
+       vapeur, tube plongeur), tube d'évaporateur comparant un corps pur et un zéotrope (température qui monte le
+       long du glissement), seringue de vidange d'huile.
+    - **Données** : propriétés des fluides (température d'ébullition, glissement, pressions) **générées par
+      CoolProp** par un outil de `jeu_web/outils/` contrôlé par `--verifier` (comme G34) ; catégories, huiles et
+      statuts dans un JSON **sourcé** (`livre.pdf` p. 59, réglementation), « à valider par l'encadreur ». Numéros
+      ASHRAE seulement, **aucun nom commercial** (Forane, Isceon…). Le firmware n'est pas modifié.
+    - **Écarts du livre à faire trancher par l'encadreur** : statut « Transition / 2015 » du R22 et des mélanges
+      à HCFC, à actualiser pour le Cameroun ; méthode « seringue » listée deux fois dans la vidange d'huile.
 
 **P2 — Phase 2 : IA embarquée + cloud de support (release `v2.0.0`)**
 10. Dataset **hybride** : réel étiqueté (sain + F3/F5/F8/F9/F10), simulé calibré (F1/F2/F6/F7),
@@ -913,6 +945,101 @@ avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P�
 4. Effet mesuré : US‑H3.22 alimente le Ch5 ; sans essai élèves, le dire explicitement.
 5. Rapport `jeu_web/etat_de_l_art/` mis à jour quand une proposition est livrée ou abandonnée.
 
+#### PRD‑8.10 Jeu « Fluides, huiles et moteurs » (US‑H5.1 à US‑H5.8), ajouté le 08/12/2026 (G35)
+
+**Problème et valeur.** Sur le terrain, l'élève rencontre plusieurs fluides (R22 encore présent, R404A, R134a,
+R290…) et plusieurs compresseurs. Les erreurs coûteuses sont connues : charger un zéotrope en vapeur, mélanger
+huile minérale et HFC, rétrofiter sans changer l'huile, remplacer un compresseur par un modèle de CV ou de plage
+d'application différente. Le jeu fait raisonner sur la **catégorie du fluide**, l'**huile** et la **plaque du
+moteur**, figures à l'appui. Indicateurs clés : **taux de bon choix d'huile** et **taux de bon compresseur de
+remplacement**, avant / après entraînement.
+
+**Personas** : ceux de PRD‑8.2 ; le formateur valide les données sourcées.
+
+**User Stories**
+
+- **US‑H5.1 (M¹) Données sourcées et générées** — En tant que formateur, je veux des données de fluides justes et
+  traçables, afin que le jeu n'enseigne aucune erreur.
+  - CA1 : `jeu_web/outils/extraire_fluides.py` produit `jeu_web/donnees/fluides.json` par CoolProp (température
+    d'ébullition à 1,013 bar, glissement à pression donnée, pressions de rosée et de bulle) ; `--verifier` échoue
+    si le JSON est périmé ; CoolProp n'est jamais appelé par une page (calcul hors ligne).
+  - CA2 : `jeu_web/donnees/fluides_huiles.json` : catégorie, type (pur, azéotrope, zéotrope), statut, huile(s),
+    application, groupe de sécurité ; chaque ligne porte `source` et `valide_encadreur`.
+  - CA3 : test de cohérence : un mélange déclaré zéotropique a un glissement CoolProp > 0,5 °C, un corps pur ou
+    un azéotrope ≤ 0,5 °C ; un écart échoue et se liste pour l'encadreur.
+- **US‑H5.2 (M¹) Classer les fluides** — En tant qu'élève, je veux ranger un fluide dans sa famille et son type,
+  afin de savoir ce qu'il implique sur le terrain.
+  - CA : questions générées (fluide → catégorie, pur / azéotrope / zéotrope, statut, sécurité) ; figure du tube
+    d'évaporateur : température constante (pur) ou qui monte (zéotrope, glissement lu dans `fluides.json`).
+- **US‑H5.3 (M¹) Choisir l'huile** — En tant qu'élève, je veux associer fluide et application à la bonne huile,
+  afin de ne pas détruire un compresseur.
+  - CA : réponse attendue lue dans `fluides_huiles.json` ; chaque erreur reçoit sa conséquence (huile non miscible
+    qui ne revient pas, POE qui absorbe l'humidité, acidité).
+- **US‑H5.4 (S) Charger sur le terrain** — En tant qu'élève, je veux choisir la phase de charge selon le fluide,
+  afin d'éviter le fractionnement d'un zéotrope.
+  - CA : figure `anatomy` de la bouteille (phases liquide et vapeur, tube plongeur ou bouteille retournée) ;
+    zéotrope chargé en vapeur = refusé et expliqué ; HC : précautions d'inflammabilité ; CO₂ : pressions.
+- **US‑H5.5 (S) Rétrofit et vidange d'huile** — En tant qu'élève, je veux exécuter la vidange et le rétrofit dans
+  l'ordre, afin de reproduire le geste du technicien.
+  - CA : procédure ordonnée jouée avec le moteur d'intervention (US‑H3.11, comme US‑H4.3) ; méthodes de vidange
+    du livre ; figure de la seringue et du carter ; gestes « à valider par l'encadreur ».
+- **US‑H5.6 (M¹) Moteur et cheval‑vapeur** — En tant qu'élève, je veux lire la plaque d'un compresseur et relier
+  CV, watts et courant, afin de juger une mesure à la pince.
+  - CA1 : conversions CV ↔ W (constante nommée, 1 CV = 735,5 W) ; ordre de grandeur du courant en monophasé
+    I ≈ P / (U · cos φ · η), facteurs dans `regles_jeu.json`, marqués « ordre de grandeur ».
+  - CA2 : figure `anatomy` du compresseur en coupe : bornes C, R, S cliquables ; mesures ohmiques générées
+    (C‑R + C‑S = R‑S) ; trouver le commun et le démarrage.
+- **US‑H5.7 (S) Remplacer un compresseur** — En tant qu'élève, je veux choisir le compresseur de remplacement
+  parmi plusieurs plaques, afin de ne pas monter un appareil inadapté.
+  - CA : plaques génériques (CV, fluide, LBP / MBP / HBP, tension) ; une seule convient ; chaque écart expliqué
+    (CV trop faible : froid insuffisant ; plage HBP sur une armoire négative : moteur mal refroidi…).
+- **US‑H5.8 (C) Sécurité par catégorie** — En tant qu'élève, je veux connaître les précautions de chaque famille,
+  afin de travailler sans danger.
+  - CA : groupe de sécurité, charge limitée des HC, pressions du CO₂, récupération obligatoire ; contenu sourcé.
+
+¹ « M » au sein de US‑H5 : obligatoire pour déclarer US‑H5 Done, sans effet sur `v1.0.0`.
+
+**Modélisation logique des données** (vocabulaire PRD‑4 et PRD‑8.4)
+
+```
+CategorieFluide 1──* Fluide 1──* CompatibiliteHuile *──1 Huile
+Fluide 1──1 ProprietesFluide (CoolProp) ; PlaqueCompresseur *──1 Fluide
+PartieFluides *──1 Utilisateur ; PartieFluides 1──* ReponseFluide
+```
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **CategorieFluide** | `code` PK (CFC, HCFC, HFC, HFO, HC, R744), libelle, effet (ozone, serre), statut | JSON sourcé |
+| **Fluide** | `ashrae` PK (R22, R404A…), categorie FK, type (pur / azeotrope / zeotrope), composition[], securite (A1, A2L, A3), application[] | Numéro ASHRAE seulement, aucun nom commercial |
+| **ProprietesFluide** | `ashrae` PK, t_ebullition_c, glissement_c, rosee / bulle (bar relatif) | Généré par CoolProp, `--verifier` |
+| **Huile** | `code` PK (MIN, AB, POE, PAG), libelle, hygroscopique (bool) | JSON sourcé |
+| **CompatibiliteHuile** | (`ashrae`, `huile`) PK, application, source, valide_encadreur | Tableau du livre p. 59 |
+| **PlaqueCompresseur** | `id` PK, puissance_cv, puissance_w, fluide FK, plage (LBP / MBP / HBP), tension_v, courant_a | Générique, aucune marque |
+| **PartieFluides** | `id` UUID PK, utilisateur FK, graine, type de jeu, reponses JSON, bonnes, etoiles | SQLite (G19) |
+
+**Exigences non fonctionnelles** : NJ1 à NJ14 s'appliquent, plus :
+
+| Code | Exigence |
+|------|----------|
+| NJ15 | CoolProp seulement dans les outils hors ligne ; aucune propriété thermodynamique calculée par une page ni en JavaScript |
+| NJ16 | Aucun nom commercial ni marque de fluide, d'huile ou de compresseur à l'écran |
+| NJ17 | Contenus de sécurité (inflammabilité, hautes pressions, récupération) relus par l'encadreur avant publication |
+
+**Jalons** (après la fin du jeu actuel, G32, sauf décision de l'utilisateur ; jamais devant une US **M** de `v1.0.0`)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JF1 | Données CoolProp + JSON sourcé + test de cohérence | US‑H5.1 |
+| JF2 | Classer les fluides, choisir l'huile, figure du tube | US‑H5.2, US‑H5.3 |
+| JF3 | Moteur et CV, figure du compresseur en coupe, remplacement | US‑H5.6, US‑H5.7 |
+| JF4 | Charge, rétrofit et vidange, sécurité | US‑H5.4, US‑H5.5, US‑H5.8 |
+
+**Definition of Done** : celle de PRD‑8.7 (US‑H3.x) s'applique, plus :
+1. `extraire_fluides.py --verifier` vert ; test de cohérence glissement / type vert.
+2. Chaque réponse attendue traçable jusqu'à `fluides.json` ou `fluides_huiles.json` (test).
+3. Figures `anatomy` capturées à 360 × 740 et 1366 × 768, jouables au clavier, animations coupées si demandé.
+4. Données sourcées relues par l'encadreur, ou bandeau « contenu en cours de validation ».
+
 ---
 
 ## Registre des questions du grill (Q1–Q28)
@@ -986,6 +1113,7 @@ avant / après** à l'examen. Source : `jeu_web/etat_de_l_art/` (propositions P�
 | G32 | Autres installations et fluides (07/12/2026, demande de l'utilisateur : « P‑23 et P‑24 seront d'autres jeux du catalogue ; finissons d'abord complètement la chambre froide négative ; plus tard congélateur / réfrigérateur à capillaire, détendeur thermostatique à égalisation externe, interne, choix des gaz comme CO₂ ou par catégorie HFC ») ? | **Jeu actuel d'abord**, jusqu'à US‑H3 Done (PRD‑8.7) ; puis **jeux distincts** du catalogue, chacun avec ses séries et son PRD : réfrigérateur / congélateur à capillaire, détendeur thermostatique (égalisation interne, externe), climatiseur split, chambre froide positive, choix du fluide par catégorie (HFC, HFO, HC, CO₂). Révise le hors‑scope §3 (exclus du jeu actuel, permis comme jeux futurs) et G31 |
 | G33 | Temps virtuel et ligne liquide (08/12/2026, réponses de l'utilisateur : « durées provisoires », puis « annule et fais le choix recommandé » pour US‑H3.25) ? | **US‑H3.24 livrée** : dans les paires et l'examen, le temps virtuel remplace les points (P‑25, état de l'art Kotza). Regarder 1 min, toucher 2 min, pince (température, courant, tension) 3 min par voie, première pression 10 min (raccorder et purger le manifold, coûteux comme en G30) puis 1 min par pression ; une voie déjà relevée ne coûte rien. Budget 60 min ; 2 étoiles à 35 min au plus, 3 étoiles à 20 min au plus et dans le temps réel cible. Durées dans `regles_jeu.json` (`temps_virtuel`), **estimation provisoire à valider par l'encadreur**. Les tournées N0–N10 restent gratuites. **US‑H3.25 reportée** jusqu'à une évolution du modèle de `simulation/` (température avant et après le filtre) |
 | G34 | Écran du boîtier et diagramme P‑h (08/12/2026, réponses de l'utilisateur) ? | **US‑H4.4** s'appelle « **Écran de surveillance** » à l'écran (règle d'UX : aucun terme interne comme « CF‑DDF ») ; il montre l'écran OLED du boîtier (T ambiance, HP / BP, état, code défaut, voie invalide) et fait lire ce qu'il affiche. **US‑H3.29** : les enthalpies viennent d'une **table R404A générée par CoolProp** par un outil de `jeu_web/outils/` (comme le diagramme du rapport), contrôlée par `--verifier` ; le diagramme reste tracé côté serveur, le firmware n'est pas modifié, aucun modèle en JavaScript |
+| G35 | Jeu sur les fluides, les huiles et le moteur (08/12/2026, demande de l'utilisateur : « un jeu ou simulation avec anatomy sur les catégories de fluide HFC etc. et leurs spécificités, comment les utiliser sur le terrain, la notion de moteur et de CV et leur implication sur le terrain », avec la page 59 de `livre.pdf`) ? | **Nouveau jeu distinct US‑H5** (GOALS §1 P1‑bis, **PRD‑8.10**) : catégories et types de fluides, glissement, huile selon le fluide, gestes de charge, rétrofit et vidange d'huile, moteur du compresseur (CV, W, courant, bornes C/R/S, plage LBP / MBP / HBP) et remplacement ; figures `anatomy` ; propriétés générées par CoolProp hors ligne, catégories et huiles sourcées (`livre.pdf` p. 59), noms commerciaux exclus. Il prend la place du « choix du fluide par catégorie » de G32. Ordre de codage : après la fin du jeu actuel (G32), sauf décision contraire de l'utilisateur |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site
