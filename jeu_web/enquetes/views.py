@@ -441,7 +441,7 @@ def pt_partie(request, pk):
     from django.shortcuts import get_object_or_404
     from django.utils import timezone
 
-    from .logique.pt import etoiles_pt, question_pt
+    from .logique.pt import etoiles_pt, serie_pt
     from .models import PartiePT
     p = get_object_or_404(PartiePT, pk=pk, utilisateur=request.user)
     if request.method == "POST":
@@ -449,7 +449,7 @@ def pt_partie(request, pk):
         k = len(p.reponses)
         rang = request.POST.get("rang")
         if p.fin is None and (rang is None or rang == str(k)):  # double appui : la question est déjà répondue
-            q = question_pt(p.graine + k, donnees.catalogue(), r)
+            q = serie_pt(p.graine, donnees.catalogue(), r)[k]
             juste = request.POST.get("choix") == q.reponse
             p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "reponse": q.reponse, "juste": juste}]
             p.bonnes += juste

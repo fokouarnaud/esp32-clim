@@ -766,3 +766,45 @@ form.langues, form.compte { margin: 0; }
   .fiches-toutes .fiche { break-inside: avoid-page; break-after: page; }
   details > summary { list-style: none; }
 }
+
+/* ------------------------------------------------------------------ jeu P/T éclair (US-H4.2) */
+.pt { font-variant-numeric: tabular-nums; grid-template-columns: minmax(0, 1fr); } /* jamais plus large que l'écran */
+.pt-progres { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pt-progres li { height: 22px; display: grid; place-items: center; border-radius: 4px; font-size: .75rem; font-weight: 700;
+  border: 1px solid var(--anatomy-faint); color: var(--anatomy-strong); }
+.pt-progres li[data-etat="juste"] { background: var(--accent-doux); border-color: var(--accent); }
+.pt-progres li[data-etat="faux"] { border-color: var(--danger); color: var(--danger); }
+.pt-progres li[data-etat="courant"] { border: 2px solid var(--anatomy-strong); }
+.pt-retour { display: grid; gap: 2px; padding: 10px 12px; border-left: 4px solid var(--accent); border-radius: var(--rayon-ctrl); background: var(--anatomy-card); }
+.pt-retour[data-juste="non"] { border-left-color: var(--danger); }
+.pt-retour .pt-rappel { color: var(--sourdine); }
+.pt-carte { display: grid; justify-items: center; gap: 6px; padding: 14px; border: 1px solid var(--anatomy-faint); border-radius: var(--rayon); background: var(--anatomy-card); text-align: center; }
+.pt-contexte { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; color: var(--sourdine); }
+.pt-fluide { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--anatomy-faint); color: var(--anatomy-strong); font-weight: 700; }
+.pt-cadran .instrument { width: min(150px, 46vw); margin: 0 auto; }
+.pt-lu { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.pt-lu-grand { font-size: 2rem; line-height: 1.2; padding: 12px 0 4px; }
+.pt-lu-titre { font-size: 1rem; color: var(--sourdine); font-weight: 600; }
+.pt .pt-carte h1 { font-size: 1.1rem; }
+.pt-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pt-choix .bouton { min-height: 52px; justify-content: center; font-size: 1.05rem; font-weight: 700; }
+.pt-pied { margin: 0; text-align: center; }
+.lien-discret { color: var(--sourdine); text-underline-offset: 3px; }
+.lien-discret:visited { color: var(--sourdine); }
+.pt-score { font-size: 1.5rem; }
+.pt-etoiles { margin: 0; font-size: 1.6rem; color: var(--accent); letter-spacing: 4px; }
+.pt-revoir h2 { font-size: 1rem; margin: 0 0 6px; }
+.pt-revoir ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.pt-revoir li { display: grid; gap: 2px; padding: 8px 12px; border-left: 4px solid var(--danger); border-radius: var(--rayon-ctrl); background: var(--anatomy-card); }
+.pt-choisi { color: var(--sourdine); font-size: .9rem; }
+.pt-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pt-intro { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+.pt-intro p { margin: 0 0 8px; }
+.pt-regle { margin: 0 0 8px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+.pt-regle dt { font-weight: 700; }
+.pt-regle dd { margin: 0; color: var(--sourdine); }
+.pt-fluides { color: var(--sourdine); font-size: .9rem; }
+.pt-meilleure { margin: 0; font-weight: 600; }
+.jeu-apercu-instrument { display: grid; place-items: center; padding: 18px; }
+.jeu-apercu-instrument .instrument { width: 150px; }
+@media (max-width: 420px) { .pt-intro { grid-template-columns: 1fr; justify-items: center; } }

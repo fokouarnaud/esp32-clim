@@ -7,7 +7,7 @@ import pytest
 from django.urls import reverse
 
 from enquetes import donnees
-from enquetes.logique.pt import etoiles_pt, question_pt
+from enquetes.logique.pt import etoiles_pt, question_pt, serie_pt
 from enquetes.models import PartiePT
 
 from .test_vues import _connecte
@@ -45,6 +45,13 @@ def test_reponse_tiree_de_la_table_et_choix_distincts(g):
     assert len(q.choix) == len(set(q.choix)) == REGLES["nb_choix"] and q.reponse in q.choix
 
 
+@pytest.mark.parametrize("g", range(1, 60))
+def test_une_partie_ne_pose_jamais_deux_fois_le_meme_point(g):
+    serie = serie_pt(g, donnees.catalogue(), REGLES)
+    assert len(serie) == REGLES["nb_questions"] == len({(q.fluide, q.cote, q.noeud) for q in serie})
+    assert serie == serie_pt(g, donnees.catalogue(), REGLES)
+
+
 def test_etoiles_selon_le_score():
     assert [etoiles_pt(n, REGLES) for n in (0, 4, 5, 7, 9, 10)] == [0, 0, 1, 2, 3, 3]
 
@@ -65,7 +72,7 @@ def test_une_partie_complete_puis_le_bilan(client):
     client = _connecte(client)
     p = _partie(client)
     for k in range(REGLES["nb_questions"]):
-        q = question_pt(p.graine + k, donnees.catalogue(), REGLES)
+        q = serie_pt(p.graine, donnees.catalogue(), REGLES)[k]
         client.post(reverse("pt_partie", args=[p.pk]), {"choix": q.reponse if k < 8 else "faux"})
     p.refresh_from_db()
     assert p.fin is not None and p.bonnes == 8 and p.etoiles == 2
@@ -77,7 +84,7 @@ def test_une_partie_complete_puis_le_bilan(client):
 def test_on_ne_repond_pas_deux_fois_a_la_meme_question(client):
     client = _connecte(client)
     p = _partie(client)
-    q = question_pt(p.graine, donnees.catalogue(), REGLES)
+    q = serie_pt(p.graine, donnees.catalogue(), REGLES)[0]
     client.post(reverse("pt_partie", args=[p.pk]), {"choix": q.reponse, "rang": 0})
     client.post(reverse("pt_partie", args=[p.pk]), {"choix": q.reponse, "rang": 0})  # double appui
     p.refresh_from_db()
@@ -100,6 +107,68 @@ def test_l_accueil_presente_le_jeu_pt_et_le_meilleur_score(client):
     assert 'data-jeu="pt"' in html and reverse("pt") in html
     p = _partie(client)
     for k in range(REGLES["nb_questions"]):
-        q = question_pt(p.graine + k, donnees.catalogue(), REGLES)
+        q = serie_pt(p.graine, donnees.catalogue(), REGLES)[k]
         client.post(reverse("pt_partie", args=[p.pk]), {"choix": q.reponse})
     assert "10 / 10" in client.get(reverse("pt")).content.decode()
+
+
+# ------------------------------------------------------------------ UX (critique du 08/12/2026)
+def _graine_de_sens(sens):
+    return next(g for g in range(1, 500) if _q(g).sens == sens)
+
+
+@pytest.mark.django_db
+def test_question_pression_montre_un_manometre_sans_echelle_de_temperature(client):
+    client = _connecte(client)
+    g = _graine_de_sens("p_vers_t")
+    p = _partie(client)
+    p.graine = g
+    p.save()
+    html = client.get(reverse("pt_partie", args=[p.pk])).content.decode()
+    q = serie_pt(g, donnees.catalogue(), REGLES)[0]
+    assert 'data-instrument="manometre_' in html  # le manomètre lu, comme sur le terrain
+    assert "instr-chiffre-t" not in html and "à titre indicatif" not in html  # l'échelle °C donnerait la réponse
+    assert f'data-fluide="{q.fluide}"' in html
+
+
+@pytest.mark.django_db
+def test_les_choix_sont_rangés_dans_l_ordre_croissant_avec_un_vrai_signe_moins(client):
+    client = _connecte(client)
+    p = _partie(client)
+    g = next(g for g in range(1, 500) if _q(g).sens == "p_vers_t" and min(float(c) for c in _q(g).choix) < 0)
+    p.graine = g
+    p.save()
+    html = client.get(reverse("pt_partie", args=[p.pk])).content.decode()
+    import re
+    valeurs = re.findall(r'name="choix" value="([^"]+)"', html)
+    assert valeurs == sorted(valeurs, key=float)  # on cherche un nombre sur une échelle : ordre croissant
+    libelles = re.findall(r'name="choix" value="[^"]+">([^<]+)</button>', html)
+    assert any(l.startswith("−") for l in libelles) and not any("-" in l for l in libelles)
+
+
+@pytest.mark.django_db
+def test_progression_retour_et_bilan_des_erreurs(client):
+    client = _connecte(client)
+    p = _partie(client)
+    q0 = serie_pt(p.graine, donnees.catalogue(), REGLES)[0]
+    faux = next(c for c in q0.choix if c != q0.reponse)
+    client.post(reverse("pt_partie", args=[p.pk]), {"choix": faux, "rang": 0})
+    html = client.get(reverse("pt_partie", args=[p.pk])).content.decode()
+    assert html.count('data-etat="faux"') == 1 and html.count('data-etat="courant"') == 1
+    assert html.count('data-etat="a-venir"') == REGLES["nb_questions"] - 2
+    retour = html.split('class="pt-retour', 1)[1].split("</div>", 1)[0]
+    assert q0.fluide in retour  # le retour rappelle la question à laquelle il répond
+    for k in range(1, REGLES["nb_questions"]):
+        q = serie_pt(p.graine, donnees.catalogue(), REGLES)[k]
+        client.post(reverse("pt_partie", args=[p.pk]), {"choix": q.reponse, "rang": k})
+    html = client.get(reverse("pt_partie", args=[p.pk])).content.decode()
+    revoir = html.split('class="pt-revoir', 1)[1].split("</ul>", 1)[0]
+    assert revoir.count("<li") == 1 and q0.fluide in revoir
+
+
+@pytest.mark.django_db
+def test_la_fiche_du_catalogue_montre_un_manometre(client):
+    client = _connecte(client)
+    html = client.get(reverse("accueil")).content.decode()
+    fiche = html.split('data-jeu="pt"', 1)[1].split("</article>", 1)[0]
+    assert 'data-instrument="manometre_' in fiche

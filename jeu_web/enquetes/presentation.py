@@ -90,7 +90,7 @@ def catalogue_jeux() -> list[dict]:
                   _("11 cas : NORMAL et F1 à F10"),
                   _("Examen de %(n)s manches") % {"n": regles["nb_manches_examen"]}],
     }, {
-        "cle": "pt", "url": reverse("pt"),  # US-H4.2 : jeu distinct, tables P/T de tous les fluides
+        "cle": "pt", "url": reverse("pt"), "instrument": apercu_pt(),  # US-H4.2 : jeu distinct, tables P/T
         "titre": _("P/T éclair"),
         "resume": _("Lire une Tsat sur la table pression / température, ou l'inverse : rosée côté BP, bulle côté HP."),
         "faits": [_("%(n)s questions") % {"n": regles["pt"]["nb_questions"]},
@@ -962,40 +962,75 @@ def retour_eclair(q, choisi: str, tardif: bool) -> dict:
 
 
 # ------------------------------------------------------------------ jeu P/T éclair (US-H4.2)
-def _nombre(texte: str) -> str:
-    from django.utils.translation import get_language
-    return texte.replace(".", ",") if (get_language() or "fr").startswith("fr") else texte
+def _signe(texte: str) -> str:
+    return texte.replace("-", "−")  # vrai signe moins (−15 °C), pas un trait d'union
 
 
 def _valeur_pt(texte: str, sens: str) -> str:
     """Réponse affichée : une Tsat (°C) pour p_vers_t, une pression relative (bar) pour t_vers_p."""
-    return f"{_nombre(texte)} °C" if sens == "p_vers_t" else f"{_nombre(texte)} bar"
+    if sens == "p_vers_t":
+        return _signe(f"{textes.formater(float(texte), 0)} °C")
+    return _signe(f"{textes.formater(float(texte), 2)} bar")
 
 
-def enonce_pt(q) -> str:
-    point = _("rosée, côté BP") if q.cote == "rosee" else _("bulle, côté HP")
-    if q.sens == "p_vers_t":
-        return _("%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?") % {
-            "f": q.fluide, "p": _nombre(f"{q.donnee:.2f}"), "point": point}
-    return _("%(f)s : Tsat = %(t)s °C (%(point)s). Quelle pression lit le manomètre ?") % {
-        "f": q.fluide, "t": q.donnee, "point": point}
+def _cote_pt(cote: str) -> str:
+    return _("Côté BP · rosée") if cote == "rosee" else _("Côté HP · bulle")
+
+
+def _rappel_pt(q) -> str:
+    """« R22 · 20 °C (rosée) = 8,09 bar » : la question et sa réponse, en une ligne."""
+    t = q.reponse if q.sens == "p_vers_t" else str(q.donnee)
+    p = q.reponse if q.sens == "t_vers_p" else f"{q.donnee:.2f}"
+    point = _("rosée") if q.cote == "rosee" else _("bulle")
+    return f"{q.fluide} · {_valeur_pt(t, 'p_vers_t')} ({point}) = {_valeur_pt(p, 't_vers_p')}"
+
+
+def _question_pt(partie, k: int):
+    from .logique.pt import serie_pt
+    return serie_pt(partie.graine, donnees.catalogue(), donnees.regles()["pt"])[k]
 
 
 def partie_pt(partie) -> dict:
-    from .logique.pt import question_pt
-    r = donnees.regles()["pt"]
-    n, k = r["nb_questions"], len(partie.reponses)
-    retour = None
-    if k:
-        dernier = partie.reponses[-1]
-        prec = question_pt(partie.graine + k - 1, donnees.catalogue(), r)
-        retour = {"juste": dernier["juste"], "reponse": _valeur_pt(prec.reponse, prec.sens)}
-    contexte = {"partie": partie, "n": n, "retour": retour, "fini": partie.fin is not None}
+    n = donnees.regles()["pt"]["nb_questions"]
+    k = len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
     if partie.fin is None:
-        q = question_pt(partie.graine + k, donnees.catalogue(), r)
-        contexte.update(rang=k, numero=k + 1, enonce=enonce_pt(q),
-                        choix=[(c, _valeur_pt(c, q.sens)) for c in q.choix])
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        dernier = partie.reponses[-1]
+        retour = {"juste": dernier["juste"], "rappel": _rappel_pt(_question_pt(partie, k - 1))}
+    contexte = {"partie": partie, "n": n, "retour": retour, "fini": partie.fin is not None, "etapes": etapes}
+    if partie.fin is None:
+        q = _question_pt(partie, k)
+        choix = sorted(q.choix, key=float)  # on cherche un nombre sur une échelle : ordre croissant
+        contexte.update(rang=k, numero=k + 1, q=q, cote=_cote_pt(q.cote),
+                        choix=[(c, _valeur_pt(c, q.sens)) for c in choix])
+        if q.sens == "p_vers_t":
+            lu = _valeur_pt(f"{q.donnee:.2f}", "t_vers_p")
+            contexte.update(consigne=_("Quelle Tsat ?"), lu=lu,
+                            instrument=dessin_instruments.manometre_pt(q.cote, q.donnee, _("Manomètre : %(p)s") % {"p": lu}))
+        else:
+            contexte.update(consigne=_("Quelle pression au manomètre ?"), lu=_valeur_pt(str(q.donnee), "p_vers_t"))
+    else:
+        contexte["revoir"] = [{"rappel": _rappel_pt(q), "reponse": _valeur_pt(q.reponse, q.sens),
+                               "choisi": _valeur_pt(r["choix"], q.sens) if _est_nombre(r["choix"]) else "?"}
+                              for k2, r in enumerate(partie.reponses) if not r["juste"] for q in [_question_pt(partie, k2)]]
     return contexte
+
+
+def _est_nombre(texte: str) -> bool:
+    try:
+        float(texte)
+        return True
+    except ValueError:
+        return False
+
+
+def apercu_pt() -> dict:
+    """Visuel de la fiche du catalogue : un vrai manomètre BP, aiguille à 2,5 bar."""
+    return dessin_instruments.manometre_pt("rosee", 2.5, _("Manomètre BP du manifold"))
 
 
 def accueil_pt(request) -> dict:
@@ -1003,5 +1038,5 @@ def accueil_pt(request) -> dict:
     r = donnees.regles()["pt"]
     meilleure = (PartiePT.objects.filter(utilisateur=request.user, fin__isnull=False)
                  .order_by("-bonnes", "-fin").first())
-    return {"n": r["nb_questions"], "meilleure": meilleure,
+    return {"n": r["nb_questions"], "meilleure": meilleure, "instrument": apercu_pt(),
             "fluides": ", ".join(sorted(donnees.catalogue()["fluides_pt"]))}

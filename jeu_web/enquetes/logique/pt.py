@@ -61,3 +61,15 @@ def question_pt(graine: int, catalogue: dict, regles: dict) -> QuestionPT:
 
 def etoiles_pt(bonnes: int, regles: dict) -> int:
     return sum(bonnes >= s for s in regles["etoiles"])
+
+
+def serie_pt(graine: int, catalogue: dict, regles: dict) -> list[QuestionPT]:
+    """Les questions d'une partie : graines graine, graine + 1… en sautant un point de table déjà posé."""
+    vues, serie, g = set(), [], graine
+    while len(serie) < regles["nb_questions"]:
+        q = question_pt(g, catalogue, regles)
+        if (q.fluide, q.cote, q.noeud) not in vues:
+            vues.add((q.fluide, q.cote, q.noeud))
+            serie.append(q)
+        g += 1
+    return serie

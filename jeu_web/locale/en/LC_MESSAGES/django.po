@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:56+0100\n"
+"POT-Creation-Date: 2026-12-08 20:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1017,13 +1017,25 @@ msgstr ""
 "The evaporator takes heat from the cabinet air: the blown air leaves "
 "colder."
 
-#, python-format
-msgid "%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?"
-msgstr "%(f)s: the gauge reads %(p)s bar. What is the Tsat (%(point)s)?"
+msgid "Côté BP · rosée"
+msgstr "Low side · dew point"
+
+msgid "Côté HP · bulle"
+msgstr "High side · bubble point"
+
+msgid "Quelle Tsat ?"
+msgstr "What is the Tsat?"
 
 #, python-format
-msgid "%(f)s : Tsat = %(t)s °C (%(point)s). Quelle pression lit le manomètre ?"
-msgstr "%(f)s: Tsat = %(t)s °C (%(point)s). What does the gauge read?"
+msgid "Manomètre : %(p)s"
+msgstr "Gauge: %(p)s"
+
+msgid "Quelle pression au manomètre ?"
+msgstr "What does the gauge read?"
+
+# | msgid "BP au manifold"
+msgid "Manomètre BP du manifold"
+msgstr "Manifold low-side gauge"
 
 msgid "Appli P/T"
 msgstr "P/T app"
@@ -1551,11 +1563,24 @@ msgstr "Steps done"
 
 #, python-format
 msgid ""
-"%(n)s questions : lisez une Tsat à partir de la pression du manomètre, ou"
-" l'inverse. Fluides : %(fluides)s."
-msgstr ""
-"%(n)s questions: read a Tsat from the gauge pressure, or the reverse. "
-"Refrigerants: %(fluides)s."
+"%(n)s questions : la pression lue au manomètre donne la Tsat, et "
+"inversement."
+msgstr "%(n)s questions: the gauge pressure gives the Tsat, and the reverse."
+
+# | msgid "rosée, côté BP"
+msgid "Côté BP"
+msgstr "Low side"
+
+msgid "point de rosée : la vapeur saturée qui sort de l'évaporateur"
+msgstr "dew point: the saturated vapour leaving the evaporator"
+
+# | msgid "bulle, côté HP"
+msgid "Côté HP"
+msgstr "High side"
+
+# | msgid "SC élevé : le liquide s'accumule dans le condenseur."
+msgid "point de bulle : le liquide saturé qui sort du condenseur"
+msgstr "bubble point: the saturated liquid leaving the condenser"
 
 #, python-format
 msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
@@ -1565,9 +1590,21 @@ msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
 msgid "Commencer"
 msgstr "Start"
 
-# | msgid "Retour à la carte"
-msgid "Retour au catalogue"
-msgstr "Back to the catalogue"
+# | msgid "Catalogue des jeux"
+msgid "Catalogue"
+msgstr "Catalogue"
+
+# | msgid "%(b)s / %(n)s bonnes réponses"
+#, python-format
+msgid "%(b)s bonnes réponses sur %(n)s"
+msgstr "%(b)s correct answers out of %(n)s"
+
+# | msgid "Examen : manche %(i)s sur %(n)s"
+# | msgid "Pré-test : manche %(i)s sur %(n)s"
+# | msgid "P/T éclair · question %(i)s sur %(n)s"
+#, python-format
+msgid "Question %(i)s sur %(n)s"
+msgstr "Question %(i)s of %(n)s"
 
 #, python-format
 msgid "%(b)s / %(n)s bonnes réponses"
@@ -1579,15 +1616,21 @@ msgstr "%(b)s / %(n)s correct answers"
 msgid "%(e)s étoiles sur 3"
 msgstr "%(e)s stars out of 3"
 
+# | msgid "Votre réponse : %(saisie)s · attendu : %(attendu)s"
+#, python-format
+msgid "réponse : %(r)s · vous : %(c)s"
+msgstr "answer: %(r)s · you: %(c)s"
+
+# | msgid "Trouver l'erreur"
+msgid "Aucune erreur."
+msgstr "No mistakes."
+
 # | msgid "À jouer"
 msgid "Rejouer"
 msgstr "Play again"
 
-# | msgid "Examen : manche %(i)s sur %(n)s"
-# | msgid "Pré-test : manche %(i)s sur %(n)s"
-#, python-format
-msgid "P/T éclair · question %(i)s sur %(n)s"
-msgstr "P/T quick-fire · question %(i)s of %(n)s"
+msgid "Tsat"
+msgstr "Tsat"
 
 msgid "Quitter"
 msgstr "Quit"
@@ -2023,6 +2066,25 @@ msgstr ""
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid "%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?"
+#~ msgstr "%(f)s: the gauge reads %(p)s bar. What is the Tsat (%(point)s)?"
+
+#~ msgid "%(f)s : Tsat = %(t)s °C (%(point)s). Quelle pression lit le manomètre ?"
+#~ msgstr "%(f)s: Tsat = %(t)s °C (%(point)s). What does the gauge read?"
+
+#~ msgid ""
+#~ "%(n)s questions : lisez une Tsat à"
+#~ " partir de la pression du manomètre,"
+#~ " ou l'inverse. Fluides : %(fluides)s."
+#~ msgstr ""
+#~ "%(n)s questions: read a Tsat from "
+#~ "the gauge pressure, or the reverse. "
+#~ "Refrigerants: %(fluides)s."
+
+# | msgid "Retour à la carte"
+#~ msgid "Retour au catalogue"
+#~ msgstr "Back to the catalogue"
 
 #~ msgid "Il vous reste %(pct)s %% des points."
 #~ msgstr "You kept %(pct)s %% of your points."

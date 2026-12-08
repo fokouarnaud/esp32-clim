@@ -33,7 +33,7 @@
           {% if j.apercu_clair %}<picture class="jeu-apercu">
             <source media="(prefers-color-scheme: dark)" srcset="{% static_v j.apercu_sombre %}">
             <img src="{% static_v j.apercu_clair %}" width="1040" height="520" loading="lazy" decoding="async" alt="{{ j.apercu_alt }}">
-          </picture>{% endif %}
+          </picture>{% elif j.instrument %}<div class="jeu-apercu jeu-apercu-instrument">{% include "enquetes/_instrument.html" with instrument=j.instrument %}</div>{% endif %}
           <div class="jeu-texte">
           <h3 id="jeu-{{ j.cle }}">{{ j.titre }}</h3>
           <p>{{ j.resume }}</p>

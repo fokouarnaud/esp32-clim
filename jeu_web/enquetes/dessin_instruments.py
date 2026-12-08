@@ -74,3 +74,11 @@ def instrument(voie: str, quoi: str, texte: str, valeur: float | None, decimales
     if regle["type"].startswith("manometre"):
         contexte["cadran"] = _manometre(regle, valeur)
     return contexte
+
+
+def manometre_pt(cote: str, p_rel: float | None, aria: str) -> dict:
+    """Jeu P/T éclair (US-H4.2) : manomètre BP (rosée) ou HP (bulle) sans échelle de température, qui donnerait la réponse."""
+    voie = "P_BP" if cote == "rosee" else "P_HP"
+    regle = {**regle_instrument(voie, donnees.regles()["instruments"], donnees.catalogue()["fluides_pt"]), "temperature": []}
+    cadran = {**_manometre(regle, p_rel), "sans_t": True, "arc_temperature": ""}
+    return {"type": regle["type"], "voie": voie, "aria": aria, "cadran": cadran}
