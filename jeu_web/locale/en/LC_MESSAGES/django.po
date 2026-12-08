@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 19:44+0100\n"
+"POT-Creation-Date: 2026-12-08 19:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -250,6 +250,30 @@ msgstr "11 cases: NORMAL and F1 to F10"
 #, python-format
 msgid "Examen de %(n)s manches"
 msgstr "%(n)s-round exam"
+
+msgid "P/T éclair"
+msgstr "P/T quick-fire"
+
+msgid ""
+"Lire une Tsat sur la table pression / température, ou l'inverse : rosée "
+"côté BP, bulle côté HP."
+msgstr ""
+"Read a saturation temperature from the pressure / temperature table, or "
+"the reverse: dew point on the low side, bubble point on the high side."
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+#, python-format
+msgid "%(n)s questions"
+msgstr "%(n)s questions"
+
+# | msgid "%(n)s niveau"
+# | msgid_plural "%(n)s niveaux"
+#, python-format
+msgid "%(n)s fluide"
+msgid_plural "%(n)s fluides"
+msgstr[0] "%(n)s refrigerant"
+msgstr[1] "%(n)s refrigerants"
 
 #, python-format
 msgid "Panne n° %(k)s"
@@ -993,6 +1017,14 @@ msgstr ""
 "The evaporator takes heat from the cabinet air: the blown air leaves "
 "colder."
 
+#, python-format
+msgid "%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?"
+msgstr "%(f)s: the gauge reads %(p)s bar. What is the Tsat (%(point)s)?"
+
+#, python-format
+msgid "%(f)s : Tsat = %(t)s °C (%(point)s). Quelle pression lit le manomètre ?"
+msgstr "%(f)s: Tsat = %(t)s °C (%(point)s). What does the gauge read?"
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -1516,6 +1548,49 @@ msgstr "Confirm the return to service"
 
 msgid "Gestes réalisés"
 msgstr "Steps done"
+
+#, python-format
+msgid ""
+"%(n)s questions : lisez une Tsat à partir de la pression du manomètre, ou"
+" l'inverse. Fluides : %(fluides)s."
+msgstr ""
+"%(n)s questions: read a Tsat from the gauge pressure, or the reverse. "
+"Refrigerants: %(fluides)s."
+
+#, python-format
+msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
+msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
+
+# | msgid "Commencer ici"
+msgid "Commencer"
+msgstr "Start"
+
+# | msgid "Retour à la carte"
+msgid "Retour au catalogue"
+msgstr "Back to the catalogue"
+
+#, python-format
+msgid "%(b)s / %(n)s bonnes réponses"
+msgstr "%(b)s / %(n)s correct answers"
+
+# | msgid "%(n)s étoile sur 3"
+# | msgid_plural "%(n)s étoiles sur 3"
+#, python-format
+msgid "%(e)s étoiles sur 3"
+msgstr "%(e)s stars out of 3"
+
+# | msgid "À jouer"
+msgid "Rejouer"
+msgstr "Play again"
+
+# | msgid "Examen : manche %(i)s sur %(n)s"
+# | msgid "Pré-test : manche %(i)s sur %(n)s"
+#, python-format
+msgid "P/T éclair · question %(i)s sur %(n)s"
+msgstr "P/T quick-fire · question %(i)s of %(n)s"
+
+msgid "Quitter"
+msgstr "Quit"
 
 msgid ""
 "Choisissez ce que vous avez constaté ; la liste garde les pannes "

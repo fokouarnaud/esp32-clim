@@ -418,3 +418,43 @@ def eclair_question(request, graine: int):
     if request.headers.get("HX-Request"):
         return render(request, "enquetes/_eclair_retour.html", contexte)
     return render(request, "enquetes/eclair.html", {**presentation.question_eclair(q, duree), "retour": contexte})
+
+
+# ------------------------------------------------------------------ jeu P/T éclair (US-H4.2)
+@require_GET
+@login_required
+def pt(request):
+    return render(request, "enquetes/pt.html", presentation.accueil_pt(request))
+
+
+@require_POST
+@login_required
+def pt_demarrer(request):
+    import secrets
+    from .models import PartiePT
+    p = PartiePT.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("pt_partie", p.pk)
+
+
+@login_required
+def pt_partie(request, pk):
+    from django.shortcuts import get_object_or_404
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt, question_pt
+    from .models import PartiePT
+    p = get_object_or_404(PartiePT, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["pt"]
+        k = len(p.reponses)
+        rang = request.POST.get("rang")
+        if p.fin is None and (rang is None or rang == str(k)):  # double appui : la question est déjà répondue
+            q = question_pt(p.graine + k, donnees.catalogue(), r)
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "reponse": q.reponse, "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("pt_partie", p.pk)
+    return render(request, "enquetes/pt_partie.html", presentation.partie_pt(p))

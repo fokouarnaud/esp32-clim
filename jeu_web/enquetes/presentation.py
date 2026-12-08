@@ -89,6 +89,13 @@ def catalogue_jeux() -> list[dict]:
         "faits": [ngettext("%(n)s niveau", "%(n)s niveaux", len(NIVEAUX)) % {"n": len(NIVEAUX)},
                   _("11 cas : NORMAL et F1 à F10"),
                   _("Examen de %(n)s manches") % {"n": regles["nb_manches_examen"]}],
+    }, {
+        "cle": "pt", "url": reverse("pt"),  # US-H4.2 : jeu distinct, tables P/T de tous les fluides
+        "titre": _("P/T éclair"),
+        "resume": _("Lire une Tsat sur la table pression / température, ou l'inverse : rosée côté BP, bulle côté HP."),
+        "faits": [_("%(n)s questions") % {"n": regles["pt"]["nb_questions"]},
+                  ngettext("%(n)s fluide", "%(n)s fluides", len(donnees.catalogue()["fluides_pt"]))
+                  % {"n": len(donnees.catalogue()["fluides_pt"])}],
     }]
 
 
@@ -952,3 +959,49 @@ def retour_eclair(q, choisi: str, tardif: bool) -> dict:
     return {"q": q, "juste": choisi == q.reponse, "tardif": tardif, "choisi": _libelle_choix(q, choisi),
             "reponse": _libelle_choix(q, q.reponse), "explication": _explication_eclair(q),
             "pourquoi": _pourquoi_eclair(q)}
+
+
+# ------------------------------------------------------------------ jeu P/T éclair (US-H4.2)
+def _nombre(texte: str) -> str:
+    from django.utils.translation import get_language
+    return texte.replace(".", ",") if (get_language() or "fr").startswith("fr") else texte
+
+
+def _valeur_pt(texte: str, sens: str) -> str:
+    """Réponse affichée : une Tsat (°C) pour p_vers_t, une pression relative (bar) pour t_vers_p."""
+    return f"{_nombre(texte)} °C" if sens == "p_vers_t" else f"{_nombre(texte)} bar"
+
+
+def enonce_pt(q) -> str:
+    point = _("rosée, côté BP") if q.cote == "rosee" else _("bulle, côté HP")
+    if q.sens == "p_vers_t":
+        return _("%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?") % {
+            "f": q.fluide, "p": _nombre(f"{q.donnee:.2f}"), "point": point}
+    return _("%(f)s : Tsat = %(t)s °C (%(point)s). Quelle pression lit le manomètre ?") % {
+        "f": q.fluide, "t": q.donnee, "point": point}
+
+
+def partie_pt(partie) -> dict:
+    from .logique.pt import question_pt
+    r = donnees.regles()["pt"]
+    n, k = r["nb_questions"], len(partie.reponses)
+    retour = None
+    if k:
+        dernier = partie.reponses[-1]
+        prec = question_pt(partie.graine + k - 1, donnees.catalogue(), r)
+        retour = {"juste": dernier["juste"], "reponse": _valeur_pt(prec.reponse, prec.sens)}
+    contexte = {"partie": partie, "n": n, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = question_pt(partie.graine + k, donnees.catalogue(), r)
+        contexte.update(rang=k, numero=k + 1, enonce=enonce_pt(q),
+                        choix=[(c, _valeur_pt(c, q.sens)) for c in q.choix])
+    return contexte
+
+
+def accueil_pt(request) -> dict:
+    from .models import PartiePT
+    r = donnees.regles()["pt"]
+    meilleure = (PartiePT.objects.filter(utilisateur=request.user, fin__isnull=False)
+                 .order_by("-bonnes", "-fin").first())
+    return {"n": r["nb_questions"], "meilleure": meilleure,
+            "fluides": ", ".join(sorted(donnees.catalogue()["fluides_pt"]))}

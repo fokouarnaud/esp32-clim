@@ -37,6 +37,8 @@
   "apprentissage": { "nb_manches_test": 6 },
   "adaptatif": { "fenetre": 2, "part": 0.34 },
   "tableau": { "nb_grandeurs": 5, "max_erreurs": 3 },
+  "pt": { "nb_questions": 10, "nb_choix": 4, "ecart_noeuds": 1, "etoiles": [5, 7, 9],
+          "plage_c": { "rosee": [-45, 10], "bulle": [20, 60] } },
   "temps_virtuel": {
     "budget_min": 60, "regarder_min": 1, "toucher_min": 2, "pince_min": 3, "raccordement_min": 10, "pression_min": 1,
     "seuil_2_min": 35, "seuil_3_min": 20,

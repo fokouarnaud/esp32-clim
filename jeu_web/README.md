@@ -210,6 +210,8 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
 - **US-H3.24 Temps virtuel** (G33) : dans les paires et l'examen, chaque geste coûte son temps de terrain (`temps_virtuel` :
   regarder 1, toucher 2, pince 3, manifold 10 puis 1 min par pression) au lieu de points ; étoiles à 35 et 20 min au
   plus ; durées provisoires « à valider par l'encadreur ». Tests `tests/test_temps_virtuel.py`. US-H3.25 reportée.
+- **US-H4.2 P/T éclair** : jeu distinct (`/jeux/pt/`), 10 questions sur les tables P/T de tous les fluides (nœuds de
+  `fluides_pt`, rosée côté BP, bulle côté HP), retour immédiat, étoiles à 5, 7 et 9. Tests `tests/test_jeu_pt.py`.
 
 ## Déployer (PythonAnywhere)
 

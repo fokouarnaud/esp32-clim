@@ -117,3 +117,16 @@ class Revision(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["utilisateur", "cas_code"], name="une_revision_par_cas")]
+
+
+class PartiePT(models.Model):
+    """Partie du jeu « P/T éclair » (US-H4.2) : questions tirées de graine, graine + 1… ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_pt")
+    graine = models.PositiveIntegerField()
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    reponses = models.JSONField(default=list)  # [{"choix", "reponse", "juste"}], dans l'ordre des questions
+    bonnes = models.PositiveSmallIntegerField(default=0)
+    etoiles = models.PositiveSmallIntegerField(default=0)
