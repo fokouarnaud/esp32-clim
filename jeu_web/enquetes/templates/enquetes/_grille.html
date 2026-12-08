@@ -1,0 +1,15 @@
+{% load i18n %}<section class="grille-symptomes" aria-labelledby="titre-grille">
+  <h2 id="titre-grille">{% translate "Grille de dépannage" %}</h2>
+  <p class="bilan-aide">{% translate "Votre grille face aux mesures et aux symptômes de chaque panne." %}</p>
+  <div class="tableau-defile"><table class="grille-table">
+    <thead><tr><th scope="col">{% translate "Grandeur" %}</th><th scope="col">{% translate "Vous" %}</th><th scope="col">{% translate "Mesuré" %}</th><th scope="col" translate="no">{{ grille.cas }}</th><th scope="col" translate="no">{% blocktranslate with code=grille.choisi %}{{ code }} (vous){% endblocktranslate %}</th><th scope="col"><span class="sr-seul">{% translate "Verdict" %}</span></th></tr></thead>
+    <tbody>{% for l in grille.lignes %}<tr data-grandeur="{{ l.code }}">
+      <th scope="row">{{ l.libelle }}</th>
+      <td data-t="{{ l.vous.0 }}">{{ l.vous.1 }}</td><td data-t="{{ l.mesure.0 }}">{{ l.mesure.1 }}</td>
+      <td data-t="{{ l.panne.0 }}">{{ l.panne.1 }}</td><td data-t="{{ l.choisie.0 }}">{{ l.choisie.1 }}</td>
+      <td class="grille-verdict" data-juste="{% if l.juste %}oui{% else %}non{% endif %}">{% if l.juste %}✓ <span class="sr-seul">{% translate "juste" %}</span>{% else %}✗ <span class="sr-seul">{% translate "à revoir" %}</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="grille-lecture">{% blocktranslate with liste=grille.compatibles_vous|join:", " %}Pannes compatibles avec votre grille : {{ liste }}.{% endblocktranslate %}
+  {% blocktranslate with liste=grille.compatibles_mesure|join:", " %}Avec les mesures : {{ liste }}.{% endblocktranslate %}</p>
+</section>
