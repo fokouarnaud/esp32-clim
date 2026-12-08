@@ -1,0 +1,8 @@
+{% load i18n %}<section class="reperes" aria-labelledby="titre-reperes">
+  <h2 id="titre-reperes">{% translate "Repères de terrain" %}</h2>
+  <p class="bilan-aide">{% translate "Ordres de grandeur d'une armoire négative saine." %}</p>
+  <ul class="reperes-liste">{% for r in reperes %}
+    <li data-repere="{{ r.code }}" data-dedans="{% if r.dedans %}oui{% else %}non{% endif %}"><strong>{{ r.libelle }}</strong> : {{ r.plage }} · <span class="repere-valeur">{% if r.invalide %}<span aria-hidden="true">✕</span> {% translate "voie invalide" %}{% elif r.dedans %}<span aria-hidden="true">✓</span> {% blocktranslate with valeur=r.valeur unite=r.unite %}ici {{ valeur }} {{ unite }}{% endblocktranslate %}{% else %}<span aria-hidden="true">⚠</span> {% blocktranslate with valeur=r.valeur unite=r.unite %}ici {{ valeur }} {{ unite }}, hors repère{% endblocktranslate %}{% endif %}</span></li>{% endfor %}
+  </ul>
+  <details class="repere-sources"><summary>{% translate "Sources" %}</summary><ul>{% for r in reperes %}<li>{{ r.libelle }} : {{ r.source }}</li>{% endfor %}</ul></details>
+</section>
