@@ -1018,6 +1018,22 @@ remplacement**, avant / après entraînement.
 - **US‑H5.8 (C) Sécurité par catégorie** — En tant qu'élève, je veux connaître les précautions de chaque famille,
   afin de travailler sans danger.
   - CA : groupe de sécurité, charge limitée des HC, pressions du CO₂, récupération obligatoire ; contenu sourcé.
+- **US‑H5.9 (S) Banc de sélection du compresseur** (G41) — En tant qu'élève, je veux choisir le fluide, l'huile et le
+  compresseur (CV, plage LBP / MBP / HBP) de l'armoire et voir le circuit réagir, afin de comprendre les conséquences
+  d'un mauvais choix sur tout le circuit.
+  - CA1 : figure `anatomy` interactive du circuit complet sur un banc (compresseur avec voyant d'huile et plaque,
+    condenseur et ventilateur, capillaire, évaporateur dans l'armoire, manomètres BP / HP, pince) ; elle montre le
+    point de fonctionnement : aiguilles BP / HP, courant, givre, huile qui reste dans l'évaporateur si elle n'est pas
+    miscible, temps de marche.
+  - CA2 : point d'équilibre calculé **hors ligne par CoolProp** (`outils/extraire_selection.py`, `--verifier`) : la
+    puissance du compresseur (cylindrée, rendement volumétrique et isentropique) rencontre celle de l'évaporateur
+    (UA × écart) et du condenseur ; la page ne fait que lire le tableau (NJ15).
+  - CA3 : conséquences lues dans le tableau : puissance trop faible = armoire qui ne descend pas à −18 °C ; trop forte =
+    BP trop basse, cycles courts, condenseur et capillaire sous‑dimensionnés ; plage HBP en froid négatif = moteur mal
+    refroidi ; huile non miscible = huile piégée, compresseur qui manque d'huile ; vitesse dans l'aspiration pour le
+    retour d'huile.
+  - CA4 : besoin frigorifique de l'armoire, tailles d'échangeurs et rendements : **estimations sourcées**, « à valider
+    par l'encadreur » ; plaques génériques, aucune marque (NJ16).
 
 ¹ « M » au sein de US‑H5 : obligatoire pour déclarer US‑H5 Done, sans effet sur `v1.0.0`.
 
@@ -1055,6 +1071,7 @@ PartieFluides *──1 Utilisateur ; PartieFluides 1──* ReponseFluide
 | JF2 | Classer les fluides, choisir l'huile, figure du tube | US‑H5.2, US‑H5.3 |
 | JF3 | Moteur et CV, figure du compresseur en coupe, remplacement | US‑H5.6, US‑H5.7 |
 | JF4 | Charge, rétrofit et vidange, sécurité | US‑H5.4, US‑H5.5, US‑H5.8 |
+| JF5 | Banc de sélection du compresseur (G41), avant JF3 sur demande de l'utilisateur | US‑H5.9 |
 
 **Definition of Done** : celle de PRD‑8.7 (US‑H3.x) s'applique, plus :
 1. `extraire_fluides.py --verifier` vert ; test de cohérence glissement / type vert.
@@ -1213,6 +1230,7 @@ surchauffe dans la plage**, avant / après entraînement.
 | G38 | Mise en scène (US‑H3.28, 08/12/2026 ; choix recommandé pris pendant la boucle « continu », à confirmer par l'utilisateur) ? | **Version légère seulement**, au nom de NJ14 (fluidité d'abord) : la figure **désigne les organes déjà touchés (rond plein) ou regardés (anneau)**, repères fixes sans animation, légende FR / EN. Mains, ruban du sens de l'air, pince posée, loupes sur les vannes et oscillation d'affichage **non faits** : à reprendre seulement sur demande de l'utilisateur, avec une mesure de fluidité (US‑H3.32) |
 | G39 | Catalogue, quiz et vignettes (08/12/2026, demande de l'utilisateur : « les quiz ne sont pas des jeux ; améliorer la vignette du jeu capillaire avec un bon SVG ; regrouper les quiz avec une vignette commune ; créer le jeu du détendeur thermostatique à égalisation externe après celui des huiles ; au total 4 jeux au catalogue en incluant les quiz ») ? | **4 entrées** : Enquêtes au capillaire, **Quiz du technicien** (page `/quiz/` qui regroupe P/T éclair, Mise en service, Écran de surveillance, Électricité du groupe, Pose du boîtier), Fluides, huiles et moteurs (US‑H5), **Détendeur thermostatique à égalisation externe** (nouveau jeu **US‑H6**, PRD‑8.11, après US‑H5). Vignettes **SVG `anatomy`** statiques, deux thèmes, générées par `outils/vignettes.mjs` (`--verifier`) ; capture d'écran de la carte retirée. Jeu non livré : « En préparation », sans lien. Révise G32 (le détendeur thermostatique devient le jeu n° 4) |
 | G40 | Données du jeu des fluides (US‑H5.1, 09/12/2026, choix pris pendant la boucle « continu », à confirmer par l'utilisateur) ? | **13 fluides** calculés par CoolProp (`outils/extraire_fluides.py`, `--verifier`) : R12, R22, R134a, R404A, R407C, R410A, R507A, R32, R1234yf, R1234ze(E), R290, R600a, R744. R502 et R448A **écartés** (absents de CoolProp). Type **« quasi‑azéotrope »** ajouté pour le R410A (série 400, glissement 0,08 °C à 1,013 bar). CO₂ : pas de température d'ébullition à 1,013 bar (il sublime, point triple 5,2 bar) ni de bulle à 40 °C (au‑dessus du point critique, 31 °C). Huiles, statut, sécurité et PRP dans `fluides_huiles.json`, sourcés (livre photographié p. 59, ASHRAE 34, Montréal, Kigali, GIEC AR4), « à relire par l'encadreur » |
+| G41 | Simulation `anatomy` du choix de l'huile et du compresseur (09/12/2026, demande de l'utilisateur : « la simulation avec anatomy skill ? choisir l'huile, moteur compresseur et CV compresseur et conséquence sur dimensionnement du circuit ») ? | **Nouvelle US‑H5.9, jalon JF5, codée en premier** : banc de sélection interactif (figure `anatomy` du circuit de l'armoire). L'élève choisit fluide, huile, compresseur (CV, plage) ; le point de fonctionnement (BP, HP, Tsat, puissance frigorifique, courant, temps de marche, retour d'huile) vient d'un tableau **généré par CoolProp hors ligne** (modèle de compresseur à cylindrée, évaporateur et condenseur à UA fixes), jamais calculé par la page. Données d'armoire et rendements estimés, sourcés, « à valider par l'encadreur ». Les questions de JF2 restent ; JF3 (bornes C / R / S, plaque) suit |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site

@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "description": "Banc de sélection du compresseur (US-H5.9, G41) : armoire, échangeurs et compresseurs génériques. Estimations sourcées, à valider par l'encadreur. Les points de fonctionnement sont calculés par outils/extraire_selection.py (CoolProp).",
+ "source": "Ordres de grandeur d'une armoire négative à capillaire (dossier technique livre.pdf, groupe 1/2 CV R404A) ; enveloppes d'application LBP / MBP / HBP et rendements usuels des compresseurs hermétiques à piston (cours de froid, documentation constructeur générique) ; vitesses de retour d'huile : règle usuelle 4 m/s en horizontal, 7,5 m/s en montée ; estimation, à valider par l'encadreur",
+ "valide_encadreur": false,
+ "armoire": {"t_consigne_c": -18, "t_ambiante_c": 32, "besoin_w": 420, "ua_evap_w_k": 70, "ua_cond_w_k": 60},
+ "compresseur": {"vitesse_tr_min": 2900, "espace_mort": 0.04, "exposant_detente": 1.1, "rendement_isentropique": 0.6,
+                 "rendement_moteur": 0.8, "cos_phi": 0.8, "tension_v": 220, "t_cond_plaque_c": 55,
+                 "facteur_plaque": 2.0},
+ "plages": {
+  "LBP": {"t_evap_max_c": -10, "t_evap_min_c": -35},
+  "MBP": {"t_evap_max_c": 0, "t_evap_min_c": -20},
+  "HBP": {"t_evap_max_c": 10, "t_evap_min_c": -10}
+ },
+ "puissances_cv": ["1/4", "1/3", "1/2", "3/4", "1"],
+ "fluides": ["R404A", "R134a", "R290", "R22"],
+ "origine": {"fluide": "R404A", "huile": "POE", "plage": "LBP", "cv": "1/2"},
+ "aspiration": {"diametre_int_mm": 7.9, "v_min_horizontal_m_s": 4.0, "v_min_montee_m_s": 7.5},
+ "seuils": {"ecart_consigne_c": 0.5, "temps_marche_min": 0.75, "ecart_dimensionnement": 0.2, "bp_min_bar": 0.2},
+ "etoiles_essais": [1, 2, 3]
+}
