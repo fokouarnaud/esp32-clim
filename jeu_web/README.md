@@ -240,6 +240,11 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   hors ligne) produit `donnees/fluides.json` depuis la liste de `donnees/fluides_huiles.json` (catégories, types,
   huiles, statut, sécurité, sourcés). Tests `tests/test_fluides_donnees.py`.
 
+- **US-H5.9 Banc de sélection du compresseur (G41)** : `/jeux/fluides/banc/`. Points de fonctionnement générés par
+  `python outils/extraire_selection.py [--verifier]` (CoolProp, ≈ 1 min) depuis `donnees/banc_selection.json` ;
+  figure par `node outils/banc_figure.mjs [--verifier]` (SVG par thème dans `enquetes/static/enquetes/banc/`,
+  ancrages du calque vivant dans `donnees/banc_figure.json`). Tests `tests/test_banc_selection.py`.
+
 ## Déployer (PythonAnywhere)
 
 Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :

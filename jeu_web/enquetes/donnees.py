@@ -59,6 +59,24 @@ def fluides_props() -> dict:
 
 
 @cache
+def banc_selection() -> dict:
+    """Armoire, échangeurs, compresseurs génériques et seuils du banc de sélection (US-H5.9), estimés, sourcés."""
+    return _lire("banc_selection.json")
+
+
+@cache
+def selection() -> dict:
+    """Points de fonctionnement du banc, calculés par CoolProp hors ligne (outils/extraire_selection.py)."""
+    return _lire("selection.json")
+
+
+@cache
+def banc_figure() -> dict:
+    """Ancrages des parties vivantes de la figure du banc (outils/banc_figure.mjs)."""
+    return _lire("banc_figure.json")
+
+
+@cache
 def electricite() -> dict:
     """Protections du schéma de puissance (US-H4.5, G36), sourcées, à valider par l'encadreur."""
     return _lire("electricite.json")

@@ -17,5 +17,5 @@
  "origine": {"fluide": "R404A", "huile": "POE", "plage": "LBP", "cv": "1/2"},
  "aspiration": {"diametre_int_mm": 7.9, "v_min_horizontal_m_s": 4.0, "v_min_montee_m_s": 7.5},
  "seuils": {"ecart_consigne_c": 0.5, "temps_marche_min": 0.75, "ecart_dimensionnement": 0.2, "bp_min_bar": 0.2},
- "etoiles_essais": [1, 2, 3]
+ "etoiles_essais": [2, 4]
 }

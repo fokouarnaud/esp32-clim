@@ -1476,3 +1476,113 @@ def accueil_fluides(request) -> dict:
     from .models import PartieFluides
     meilleure = PartieFluides.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first()
     return {"n": donnees.regles()["fluides"]["nb_questions"], "meilleure": meilleure}
+
+
+# ------------------------------------------------------------------ Banc de sélection du compresseur (US-H5.9, G41)
+def _angle_aiguille(jauge: dict, valeur: float) -> float:
+    """Angle de l'aiguille (rad, 0 = midi) : linéaire sur l'échelle, en butée au-delà."""
+    v = min(max(valeur, jauge["min"]), jauge["max"])
+    return -jauge["course"] + 2 * jauge["course"] * (v - jauge["min"]) / (jauge["max"] - jauge["min"])
+
+
+def _plan(a: dict, x: float, z: float) -> tuple[float, float]:
+    """Point du plan d'un ancrage (c + x·ux + z·uz), en coordonnées de la figure."""
+    return (a["c"][0] + x * a["ux"][0] + z * a["uz"][0], a["c"][1] + x * a["ux"][1] + z * a["uz"][1])
+
+
+def _poly(points) -> str:
+    return " ".join(f"{x:.2f},{y:.2f}" for x, y in points)
+
+
+def _calque_banc(point: dict, choix, codes: list[str]) -> str:
+    """Calque vivant posé sur la figure statique : valeurs lues dans le point de fonctionnement, rien n'est calculé."""
+    import math
+
+    from django.utils.html import escape
+    f = donnees.banc_figure()
+    out = [f'<svg class="banc-calque" viewBox="0 0 {f["viewBox"][0]} {f["viewBox"][1]}" aria-hidden="true">']
+    for code, valeur in (("BP", point["bp_bar"]), ("HP", point["hp_bar"])):
+        j, a = f["jauges"][code], _angle_aiguille(f["jauges"][code], valeur)
+        bout, queue = _plan(j, math.sin(a) * j["r"], math.cos(a) * j["r"]), _plan(j, -math.sin(a) * 2.5, -math.cos(a) * 2.5)
+        out.append(f'<line data-aiguille="{code}" class="banc-aiguille" x1="{queue[0]:.2f}" y1="{queue[1]:.2f}" '
+                   f'x2="{bout[0]:.2f}" y2="{bout[1]:.2f}"/><circle class="banc-moyeu" cx="{j["c"][0]}" cy="{j["c"][1]}" r="1.3"/>')
+    # huile au voyant : basse si elle reste dans le circuit (non miscible ou mauvais retour)
+    v = f["voyant"]
+    niveau = -0.65 if {"huile", "retour_huile"} & set(codes) else 0.1
+    arc = [(math.cos(t), math.sin(t)) for t in (math.pi + i * math.pi / 24 for i in range(49))]
+    bas = [(x * v["r"], z * v["r"]) for x, z in arc if z * v["r"] <= niveau * v["r"]]
+    out.append(f'<polygon class="banc-huile" points="{_poly(_plan(v, x, z) for x, z in bas)}"/>')
+    if "huile" in codes:  # huile piégée dans le bac de l'évaporateur
+        b = f["bac"]
+        out.append(f'<polygon class="banc-huile" data-huile-piegee points="'
+                   f'{_poly(_plan(b, math.cos(t) * b["rx"], math.sin(t) * b["ry"]) for t in (i * math.pi / 18 for i in range(36)))}"/>')
+    t = f["textes"]
+    led = "coupure" if "hp_coupure" in codes else ("alerte" if codes else "ok")
+    ecran2 = {"coupure": _("COUPURE HP"), "alerte": _("ALERTE"), "ok": _("OK")}[led]
+    for cle, texte in (("plaque", f"{choix.cv} CV {choix.plage}"), ("pince", f"{textes.formater(point['courant_a'], 1)} A"),
+                       ("ecran1", f"{textes.formater(point['t_armoire_c'], 1)} °C  {round(point['temps_marche'] * 100)} %"),
+                       ("ecran2", ecran2)):
+        out.append(f'<text class="banc-txt" data-texte="{cle}" transform="{t[cle]["transform"]}" font-size="{t[cle]["size"]}" '
+                   f'text-anchor="{t[cle]["anchor"]}">{escape(texte)}</text>')
+    out.append(f'<circle class="banc-led" data-led="{led}" cx="{f["led"]["c"][0]}" cy="{f["led"]["c"][1]}" r="{f["led"]["r"]}"/></svg>')
+    return "".join(out)
+
+
+def _texte_consequence(c, choix) -> str:
+    v, fo = c.valeurs, donnees.banc_selection()["origine"]["fluide"]
+    fmt = textes.formater
+    if c.code == "huile":
+        return donnees.fluides_huiles()["regle_huile"][v["categorie"]][_langue()]
+    return {
+        "trop_petit": lambda: _("Trop petit : l'armoire ne descend qu'à %(t)s °C au lieu de %(c)s °C, le compresseur ne s'arrête jamais.")
+        % {"t": fmt(v["t"], 1), "c": fmt(v["consigne"], 0)},
+        "trop_gros": lambda: _("Trop gros : il ne tourne que %(m)s %% du temps. Cycles courts, évaporation à %(te)s °C : plus de givre et un moteur qui s'use.")
+        % {"m": round(v["marche"] * 100), "te": fmt(v["te"], 1)},
+        "hp_coupure": lambda: _("HP à %(hp)s bar, au-dessus de %(max)s bar : le boîtier coupe le compresseur.")
+        % {"hp": fmt(v["hp"], 1), "max": fmt(v["max"], 0)},
+        "hors_plage": lambda: _("Un compresseur %(p)s travaille entre %(min)s et %(max)s °C d'évaporation, ici %(te)s °C : le gaz aspiré ne refroidit plus assez le moteur.")
+        % {"p": v["plage"], "min": fmt(v["min"], 0), "max": fmt(v["max"], 0), "te": fmt(v["te"], 1)},
+        "bp_vide": lambda: _("BP à %(bp)s bar, presque le vide : la moindre fuite fait entrer de l'air et de l'humidité.") % {"bp": fmt(v["bp"], 2)},
+        "retour_huile": lambda: _("%(v)s m/s dans l'aspiration, sous %(min)s m/s : l'huile remonte mal vers le compresseur.")
+        % {"v": fmt(v["v"], 1), "min": fmt(v["min"], 1)},
+        "condenseur": lambda: _("Le condenseur doit évacuer %(r)s W au lieu de %(ref)s W : il est trop petit, la HP monte.")
+        % {"r": v["rejet"], "ref": v["ref"]},
+        "capillaire": lambda: _("Le capillaire a été calculé pour %(ref)s g/s de %(fo)s, ici %(d)s g/s de %(f)s : il faut le recalculer.")
+        % {"ref": fmt(v["ref"], 1), "fo": fo, "d": fmt(v["debit"], 1), "f": choix.fluide},
+    }[c.code]()
+
+
+def partie_banc(partie) -> dict:
+    from .logique.selection import Choix, consequences, point_de
+    banc, fh = donnees.banc_selection(), donnees.fluides_huiles()
+    dernier = partie.essais[-1] if partie.essais else None
+    choix = Choix(**{k: dernier[k] for k in ("fluide", "huile", "plage", "cv")}) if dernier else None
+    contexte = {"partie": partie, "fini": partie.fin is not None, "nb_essais": len(partie.essais),
+                "consigne": textes.formater(banc["armoire"]["t_consigne_c"], 0),
+                "groupes": [
+                    ("fluide", _("Fluide"), [(f, f) for f in banc["fluides"]]),
+                    ("huile", _("Huile"), [(h, fh["huiles"][h]["libelle"][_langue()]) for h in fh["huiles"]]),
+                    ("plage", _("Plage d'application"), [(p, p) for p in banc["plages"]]),
+                    ("cv", _("Puissance (CV)"), [(c, c) for c in banc["puissances_cv"]])],
+                "courant": choix.__dict__ if choix else {}}
+    if choix:
+        p = point_de(choix, donnees.selection())
+        cons = consequences(choix, banc, donnees.selection(), fh, donnees.catalogue())
+        fmt = textes.formater
+        contexte.update(
+            calque=_calque_banc(p, choix, [c.code for c in cons]),
+            consequences=[{"code": c.code, "texte": _texte_consequence(c, choix)} for c in cons],
+            mesures=[(_("BP"), _("%(v)s bar") % {"v": fmt(p["bp_bar"], 2)}), (_("HP"), _("%(v)s bar") % {"v": fmt(p["hp_bar"], 1)}),
+                     (_("Évaporation"), f"{fmt(p['t_evap_c'], 1)} °C"), (_("Condensation"), f"{fmt(p['t_cond_c'], 1)} °C"),
+                     (_("Armoire"), f"{fmt(p['t_armoire_c'], 1)} °C"), (_("Temps de marche"), f"{round(p['temps_marche'] * 100)} %"),
+                     (_("Froid produit"), f"{p['puissance_froid_w']} W"), (_("Puissance absorbée"), f"{p['puissance_absorbee_w']} W"),
+                     (_("Courant"), f"{fmt(p['courant_a'], 1)} A"), (_("Cylindrée"), f"{fmt(p['cylindree_cm3'], 1)} cm³")])
+    contexte["historique"] = [{"libelle": f"{e['fluide']} · {fh['huiles'][e['huile']]['libelle'][_langue()]} · {e['plage']} · {e['cv']} CV",
+                               "n": len(e["codes"])} for e in partie.essais]
+    return contexte
+
+
+def accueil_banc(request) -> dict:
+    from .models import PartieBanc
+    meilleure = PartieBanc.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-etoiles", "-fin").first()
+    return {"meilleure": meilleure, "consigne": donnees.banc_selection()["armoire"]["t_consigne_c"]}

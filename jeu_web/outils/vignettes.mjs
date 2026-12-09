@@ -17,8 +17,8 @@ const LEGER = { steps: 36, smooth: { rows: 3, error: 0.9 } };
 const HAUTEUR = 300;
 
 /** Atelier de dessin d'une vignette : projection, liste peinte par profondeur, banc commun. */
-function atelier(extremes, { azimuth = 40, pad = 18 } = {}) {
-  const P = k.fitProjection(extremes, LARGEUR, HAUTEUR, { pad, azimuth });
+export function atelier(extremes, { azimuth = 40, pad = 18, largeur = LARGEUR, hauteur = HAUTEUR } = {}) {
+  const P = k.fitProjection(extremes, largeur, hauteur, { pad, azimuth });
   const V = G.viewOf(P);
   const items = [];
   const at = (p) => k.iso(p, P);
@@ -62,9 +62,9 @@ function atelier(extremes, { azimuth = 40, pad = 18 } = {}) {
     items.sort((a, b) => a.key - b.key);
     const body = [fond, items.map((i) => i.svg).join("")];
     return Object.fromEntries([["clair", "light"], ["sombre", "dark"]].map(([nom, standalone]) =>
-      [nom, k.figureSvg({ width: LARGEUR, height: HAUTEUR, label, body, standalone }) + "\n"]));
+      [nom, k.figureSvg({ width: largeur, height: hauteur, label, body, standalone }) + "\n"]));
   };
-  return { P, at, put, S, L, D, tube, fil, banc, rendre };
+  return { P, at, put, S, L, D, tube, fil, banc, rendre, items };
 }
 
 // ------------------------------------------------------------------ 1. Enquêtes au capillaire

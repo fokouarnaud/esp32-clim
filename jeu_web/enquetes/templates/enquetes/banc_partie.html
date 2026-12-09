@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block titre %}{% translate "Banc de sélection du compresseur" %}{% endblock %}
+{% block contenu %}
+<section class="banc" id="banc" aria-labelledby="titre-banc">
+  <h1 id="titre-banc">{% if fini %}{% blocktranslate count n=nb_essais with c=consigne %}Armoire à {{ c }} °C en {{ n }} essai{% plural %}Armoire à {{ c }} °C en {{ n }} essais{% endblocktranslate %}{% else %}{% translate "Banc de sélection du compresseur" %}{% endif %}</h1>
+  {% if fini %}<p class="etoiles pt-etoiles" aria-label="{% blocktranslate with e=partie.etoiles %}{{ e }} étoiles sur 3{% endblocktranslate %}">{% for i in "123" %}{% if forloop.counter <= partie.etoiles %}★{% else %}☆{% endif %}{% endfor %}</p>
+  <p>{% translate "Même fluide, même huile, même plage, même puissance que le groupe d'origine : c'est la règle du remplacement." %}</p>{% endif %}
+  <div class="banc-figure">
+    <picture><source srcset="{% static 'enquetes/banc/banc-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/banc/banc-clair.svg' %}" width="760" height="470" decoding="async" alt="{% translate 'Banc : condenseur, compresseur, capillaire, armoire en coupe avec son évaporateur, manifold BP et HP, pince ampèremétrique et boîtier de surveillance.' %}"></picture>
+    {% if calque %}{{ calque|safe }}{% endif %}
+  </div>
+  {% if consequences is not None and nb_essais %}
+  <div class="banc-resultat">
+    {% if consequences %}<ul class="banc-consequences" aria-label="{% translate 'Conséquences' %}">{% for c in consequences %}<li data-consequence="{{ c.code }}"><span aria-hidden="true">✗</span> {{ c.texte }}</li>{% endfor %}</ul>
+    {% else %}<p class="banc-ok"><span aria-hidden="true">✓</span> {% translate "Aucune alarme : l'armoire tient sa consigne." %}</p>{% endif %}
+    <dl class="banc-mesures">{% for t, v in mesures %}<div><dt>{{ t }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+  </div>
+  {% endif %}
+  {% if not fini %}
+  <form class="banc-choix" method="post" action="{% url 'banc_partie' partie.pk %}" hx-post="{% url 'banc_partie' partie.pk %}" hx-target="#banc" hx-select="#banc" hx-swap="outerHTML">{% csrf_token %}
+    {% for nom, titre, options in groupes %}<fieldset><legend>{{ titre }}</legend>
+      {% for code, libelle in options %}<label class="banc-option"><input type="radio" name="{{ nom }}" value="{{ code }}" required{% for k, v in courant.items %}{% if k == nom and v == code %} checked{% endif %}{% endfor %}><span>{{ libelle }}</span></label>{% endfor %}
+    </fieldset>{% endfor %}
+    <button class="bouton bouton-principal" type="submit">{% translate "Mettre en marche" %}</button>
+  </form>
+  {% endif %}
+  {% if historique %}<details class="banc-historique"{% if fini %} open{% endif %}><summary>{% blocktranslate count n=nb_essais %}{{ n }} essai{% plural %}{{ n }} essais{% endblocktranslate %}</summary>
+    <ol>{% for e in historique %}<li>{{ e.libelle }} : {% if e.n %}{% blocktranslate count n=e.n %}{{ n }} alarme{% plural %}{{ n }} alarmes{% endblocktranslate %}{% else %}{% translate "aucune alarme" %}{% endif %}</li>{% endfor %}</ol></details>{% endif %}
+  <div class="pt-actions">
+    {% if fini %}<form method="post" action="{% url 'banc_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Rejouer" %}</button></form>{% endif %}
+    <a class="bouton" href="{% url 'fluides' %}">{% translate "Fluides, huiles et moteurs" %}</a>
+  </div>
+</section>
+{% endblock %}

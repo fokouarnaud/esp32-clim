@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block titre %}{% translate "Banc de sélection du compresseur" %}{% endblock %}
+{% block contenu %}
+<section class="eclair pt banc-accueil" aria-labelledby="titre-banc">
+  <h1 id="titre-banc">{% translate "Banc de sélection du compresseur" %}</h1>
+  <p>{% blocktranslate %}Le compresseur de l'armoire est hors service. Choisissez le fluide, l'huile, la plage et la puissance du remplaçant, mettez en marche et lisez le circuit : l'armoire doit tenir {{ consigne }} °C sans alarme.{% endblocktranslate %}</p>
+  <p class="pt-pied">{% translate "Moins d'essais, plus d'étoiles." %}</p>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate count n=meilleure.essais|length with e=meilleure.etoiles %}Meilleur résultat : {{ n }} essai · {{ e }} ★{% plural %}Meilleur résultat : {{ n }} essais · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'banc_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'fluides' %}">{% translate "Retour" %}</a>
+  </div>
+</section>
+{% endblock %}
