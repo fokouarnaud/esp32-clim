@@ -236,6 +236,10 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   « En préparation ». Vignettes SVG `anatomy` générées par `node outils/vignettes.mjs [--verifier]` dans
   `enquetes/static/enquetes/vignettes/` (un fichier par thème, chargé en différé). Tests `tests/test_catalogue_g39.py`.
 
+- **US-H5.1 Données des fluides (G40)** : `python outils/extraire_fluides.py [--verifier]` (Python avec CoolProp,
+  hors ligne) produit `donnees/fluides.json` depuis la liste de `donnees/fluides_huiles.json` (catégories, types,
+  huiles, statut, sécurité, sourcés). Tests `tests/test_fluides_donnees.py`.
+
 ## Déployer (PythonAnywhere)
 
 Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :
