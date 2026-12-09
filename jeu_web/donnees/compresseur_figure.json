@@ -1,0 +1,36 @@
+{
+ "viewBox": [
+  480,
+  360
+ ],
+ "textes": {
+  "plaque1": {
+   "transform": "matrix(2.735 0.993 0 2.927 171.058 197.271)",
+   "size": 3.2,
+   "anchor": "middle"
+  },
+  "plaque2": {
+   "transform": "matrix(2.735 0.993 0 2.927 171.058 210.736)",
+   "size": 3.2,
+   "anchor": "middle"
+  }
+ },
+ "reperes": {
+  "huile": [
+   249.9,
+   219.1
+  ],
+  "bobinage": [
+   240,
+   130.8
+  ],
+  "plaque": [
+   171.3,
+   207.7
+  ],
+  "bornes": [
+   346.5,
+   190.3
+  ]
+ }
+}

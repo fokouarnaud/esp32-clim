@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 02:31+0100\n"
+"POT-Creation-Date: 2026-12-09 04:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -394,6 +394,25 @@ msgid ""
 "et dans l'ordre."
 msgstr "Fit the monitoring box on a running cabinet, safely and in order."
 
+# | msgid "Panne n° %(k)s"
+# | msgid "la panne n° 10"
+msgid "la panne n° 10"
+msgstr "fault no. 10"
+
+# | msgid "L'examen"
+msgid "l'examen"
+msgstr "the exam"
+
+# | msgid "Nouveau mot de passe : Enquêtes au capillaire"
+#, python-format
+msgid "Se débloque en atteignant %(etape)s des Enquêtes au capillaire."
+msgstr "Unlocks when you reach %(etape)s in Capillary investigations."
+
+# | msgid "%(gagnees)s / %(total)s étoiles"
+#, python-format
+msgid "%(faits)s / %(total)s niveaux réussis"
+msgstr "%(faits)s / %(total)s levels passed"
+
 #, python-format
 msgid "Panne n° %(k)s"
 msgstr "Fault no. %(k)s"
@@ -423,9 +442,8 @@ msgstr "The exam"
 msgid "%(n)s manches tirées au hasard, NORMAL compris. Chronométré."
 msgstr "%(n)s rounds drawn at random, NORMAL included. Timed."
 
-#, python-format
-msgid "Verrouillé, %(n)s ★ en %(niveau)s"
-msgstr "Locked, %(n)s ★ in %(niveau)s"
+msgid "Verrouillé"
+msgstr "Locked"
 
 # | msgid "%(min)s min %(s)s"
 #, python-format
@@ -1547,6 +1565,116 @@ msgstr "Current"
 msgid "Cylindrée"
 msgstr "Displacement"
 
+msgid "OL (infini)"
+msgstr "OL (infinite)"
+
+msgid "Bobinages sains"
+msgstr "Windings sound"
+
+msgid "Bobinage de marche coupé"
+msgstr "Run winding open"
+
+msgid "Bobinage de démarrage coupé"
+msgstr "Start winding open"
+
+# | msgid "Bonjour %(nom)s,"
+#, python-format
+msgid "Borne %(n)s"
+msgstr "Terminal %(n)s"
+
+#, python-format
+msgid "Plaque : %(cv)s CV. Puissance mécanique ?"
+msgstr "Nameplate: %(cv)s hp. Mechanical power?"
+
+#, python-format
+msgid "Compresseur de %(cv)s CV sous %(u)s V : courant de marche, à peu près ?"
+msgstr "%(cv)s hp compressor on %(u)s V: running current, roughly?"
+
+msgid "Bornes non marquées. Laquelle est le commun (C) ?"
+msgstr "Unmarked terminals. Which one is common (C)?"
+
+msgid "Bornes non marquées. Laquelle est le démarrage (S) ?"
+msgstr "Unmarked terminals. Which one is start (S)?"
+
+msgid "Ohmmètre sur les bornes repérées : les bobinages sont…"
+msgstr "Ohmmeter on the marked terminals: the windings are…"
+
+#, python-format
+msgid "1 CV = %(cvw)s W : %(cv)s × %(cvw)s ≈ %(w)s W."
+msgstr "1 metric hp = %(cvw)s W: %(cv)s × %(cvw)s ≈ %(w)s W."
+
+#, python-format
+msgid ""
+"I ≈ P / (rendement × U × cos φ) = %(w)s / (%(eta)s × %(u)s × %(phi)s) ≈ "
+"%(i)s A. Ordre de grandeur : la plaque fait foi."
+msgstr ""
+"I ≈ P / (efficiency × U × cos φ) = %(w)s / (%(eta)s × %(u)s × %(phi)s) ≈ "
+"%(i)s A. Order of magnitude: the nameplate rules."
+
+msgid "C–R + C–S = R–S : les deux bobinages sont sains."
+msgstr "C–R + C–S = R–S: both windings are sound."
+
+msgid "C–R ouvert : le bobinage de marche est coupé, le moteur ne tourne pas."
+msgstr "C–R open: the run winding is broken, the motor does not turn."
+
+msgid ""
+"C–S ouvert : le bobinage de démarrage est coupé, le moteur grogne sans "
+"démarrer."
+msgstr "C–S open: the start winding is broken, the motor hums without starting."
+
+#, python-format
+msgid ""
+"La plus grande lecture, %(a)s–%(b)s = %(v)s, traverse les deux bobinages "
+"(R–S) : la borne qui n'y est pas, %(c)s, est le commun."
+msgstr ""
+"The highest reading, %(a)s–%(b)s = %(v)s, goes through both windings "
+"(R–S): the terminal not in it, %(c)s, is common."
+
+#, python-format
+msgid ""
+"Depuis le commun, la plus grande résistance (%(v)s) mène au démarrage : "
+"borne %(s)s."
+msgstr "From common, the higher resistance (%(v)s) leads to start: terminal %(s)s."
+
+msgid ""
+"Compresseur hermétique en coupe : huile au fond du carter, ressorts, "
+"stator et bobinages, cylindre, boîte à bornes, relais, condensateur et "
+"plaque signalétique."
+msgstr ""
+"Hermetic compressor, cutaway: oil in the sump, springs, stator and "
+"windings, cylinder, terminal box, relay, capacitor and nameplate."
+
+msgid ""
+"Bouteille de fluide frigorigène sur la balance de charge, robinet double "
+"liquide et vapeur."
+msgstr "Refrigerant cylinder on the charging scale, dual liquid and vapour valve."
+
+msgid ""
+"Tube d'évaporateur à ailettes, une pince thermométrique à l'entrée et une"
+" à la sortie."
+msgstr ""
+"Finned evaporator tube, one clamp thermometer at the inlet and one at the"
+" outlet."
+
+# | msgid "Huile"
+msgid "Huile : ?"
+msgstr "Oil: ?"
+
+msgid "Compresseur sur son banc, vu en coupe ou carter ouvert."
+msgstr "Compressor on its bench, cut away or with its casing open."
+
+msgid "Comment ce compresseur comprime-t-il le gaz ?"
+msgstr "How does this compressor compress the gas?"
+
+msgid "Hermétique, semi-hermétique ou ouvert ?"
+msgstr "Hermetic, semi-hermetic or open?"
+
+msgid "Quel est l'organe repéré ?"
+msgstr "Which part is marked?"
+
+msgid "Le moteur de ce compresseur a grillé. Que faites-vous ?"
+msgstr "This compressor's motor has burnt out. What do you do?"
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -2043,20 +2171,65 @@ msgstr "Continue: %(code)s"
 msgid "Commencer : %(code)s"
 msgstr "Start: %(code)s"
 
-msgid "Questions éclair (20 s)"
-msgstr "Quick questions (20 s)"
+#, python-format
+msgid "Ou d'abord le pré-test (%(n)s pannes)"
+msgstr "Or take the pre-test first (%(n)s faults)"
+
+# | msgid "À revoir"
+msgid "À revoir aujourd'hui"
+msgstr "To review today"
+
+# | msgid "%(code)s : %(libelle)s"
+#, python-format
+msgid "Rejouer %(code)s · %(libelle)s"
+msgstr "Replay %(code)s · %(libelle)s"
+
+msgid "Continuer ici"
+msgstr "Continue here"
+
+msgid "Commencer ici"
+msgstr "Start here"
+
+msgid "niveau conseillé"
+msgstr "suggested level"
+
+msgid "À jouer"
+msgstr "To play"
+
+msgid "Réviser"
+msgstr "Revise"
+
+# | msgid "Questions éclair (20 s)"
+msgid "Questions éclair"
+msgstr "Quick questions"
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+# | msgid "%(n)s questions"
+msgid "20 s par question"
+msgstr "20 s per question"
 
 # | msgid "Votre grille de symptômes"
 msgid "Tableau des symptômes"
 msgstr "Symptom table"
 
+# | msgid "Compléter la ligne"
+msgid "Compléter une panne"
+msgstr "Fill in a fault"
+
 msgid "Recherche par symptôme"
 msgstr "Search by symptom"
+
+msgid "Quelles pannes possibles ?"
+msgstr "Which faults are possible?"
 
 # | msgid "Fiche : %(cas)s"
 # | msgid "Fiche %(cas)s"
 msgid "Fiches"
 msgstr "Sheets"
+
+msgid "À imprimer"
+msgstr "To print"
 
 msgid "Mesurer vos progrès"
 msgstr "Measure your progress"
@@ -2085,53 +2258,28 @@ msgstr "Retake the post-test"
 msgid "Passer le post-test"
 msgstr "Take the post-test"
 
-# | msgid "À revoir"
-msgid "À revoir aujourd'hui"
-msgstr "To review today"
-
-# | msgid "%(code)s : %(libelle)s"
-#, python-format
-msgid "Rejouer %(code)s · %(libelle)s"
-msgstr "Replay %(code)s · %(libelle)s"
-
-msgid "Continuer ici"
-msgstr "Continue here"
-
-msgid "Commencer ici"
-msgstr "Start here"
-
-msgid "niveau conseillé"
-msgstr "suggested level"
-
-msgid "À jouer"
-msgstr "To play"
-
 msgid "Effacer toutes les étoiles gagnées ?"
 msgstr "Erase all the stars earned?"
 
 msgid "Recommencer la progression"
 msgstr "Reset progress"
 
-#, python-format
-msgid "Question éclair · %(d)s s"
-msgstr "Quick question · %(d)s s"
+# | msgid "Courant compresseur"
+# | msgid "Pince du compresseur"
+msgid "Types de compresseurs"
+msgstr "Compressor types"
 
 #, python-format
 msgid ""
-"%(n)s questions : l'écran du boîtier de surveillance affiche la "
-"température de l'enceinte, HP, BP et l'état. Lisez ce qu'il signale et "
-"dites quoi faire."
+"%(n)s questions : piston, rotatif, scroll ou vis ; hermétique, semi-"
+"hermétique ou ouvert ; et que faire quand le moteur grille."
 msgstr ""
-"%(n)s questions: the monitoring box screen shows the cabinet temperature,"
-" HP, LP and the status. Read what it reports and say what to do."
+"%(n)s questions: reciprocating, rotary, scroll or screw; hermetic, semi-"
+"hermetic or open; and what to do when the motor burns out."
 
 #, python-format
 msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
 msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
-
-# | msgid "Catalogue des jeux"
-msgid "Catalogue"
-msgstr "Catalogue"
 
 # | msgid "%(b)s / %(n)s bonnes réponses"
 #, python-format
@@ -2158,6 +2306,26 @@ msgstr "you: %(c)s"
 msgid "Aucune erreur."
 msgstr "No mistakes."
 
+# | msgid "Catalogue des jeux"
+msgid "Catalogue"
+msgstr "Catalogue"
+
+msgid "Quitter"
+msgstr "Quit"
+
+#, python-format
+msgid "Question éclair · %(d)s s"
+msgstr "Quick question · %(d)s s"
+
+#, python-format
+msgid ""
+"%(n)s questions : l'écran du boîtier de surveillance affiche la "
+"température de l'enceinte, HP, BP et l'état. Lisez ce qu'il signale et "
+"dites quoi faire."
+msgstr ""
+"%(n)s questions: the monitoring box screen shows the cabinet temperature,"
+" HP, LP and the status. Read what it reports and say what to do."
+
 #, python-format
 msgid "Écran : enceinte %(t)s °C, HP %(hp)s bar, BP %(bp)s bar, %(e)s"
 msgstr "Screen: cabinet %(t)s °C, HP %(hp)s bar, LP %(bp)s bar, %(e)s"
@@ -2165,9 +2333,6 @@ msgstr "Screen: cabinet %(t)s °C, HP %(hp)s bar, LP %(bp)s bar, %(e)s"
 #, python-format
 msgid "BP %(v)s bar"
 msgstr "LP %(v)s bar"
-
-msgid "Quitter"
-msgstr "Quit"
 
 #, python-format
 msgid ""
@@ -2205,14 +2370,6 @@ msgstr "Troubleshooting sheets"
 msgid "Imprimer ou enregistrer en PDF"
 msgstr "Print or save as PDF"
 
-#, python-format
-msgid ""
-"%(n)s questions : la famille d'un fluide, mélange ou corps pur, son "
-"statut, sa sécurité et la bonne huile."
-msgstr ""
-"%(n)s questions: a refrigerant's family, blend or pure substance, its "
-"status, its safety group and the right oil."
-
 msgid ""
 "Remplacez le compresseur de l'armoire : fluide, huile, plage et CV. Le "
 "circuit montre les conséquences de votre choix."
@@ -2222,6 +2379,31 @@ msgstr ""
 
 msgid "Ouvrir le banc"
 msgstr "Open the bench"
+
+msgid "Moteur et cheval-vapeur"
+msgstr "Motor and horsepower"
+
+msgid "CV, watts et courant ; bornes C, R et S à l'ohmmètre."
+msgstr "Horsepower, watts and current; C, R and S terminals with the ohmmeter."
+
+# | msgid "Ouvrir le banc"
+msgid "Ouvrir"
+msgstr "Open"
+
+msgid "Piston, rotatif, scroll ou vis ; hermétique, semi-hermétique ou ouvert."
+msgstr "Reciprocating, rotary, scroll or screw; hermetic, semi-hermetic or open."
+
+# | msgid "Fluides, huiles et moteurs"
+msgid "Fluides et huiles"
+msgstr "Refrigerants and oils"
+
+#, python-format
+msgid ""
+"%(n)s questions : la famille d'un fluide, mélange ou corps pur, son "
+"statut, sa sécurité et la bonne huile."
+msgstr ""
+"%(n)s questions: a refrigerant's family, blend or pure substance, its "
+"status, its safety group and the right oil."
 
 # | msgid "Pas de givre"
 msgid "Pas de réseau"
@@ -2294,6 +2476,20 @@ msgstr "Step %(i)s of %(n)s: which comes next?"
 
 msgid "Déjà fait"
 msgstr "Done so far"
+
+#, python-format
+msgid ""
+"%(n)s questions : passer des CV aux watts, estimer le courant, trouver le"
+" commun et le démarrage à l'ohmmètre, repérer un bobinage coupé."
+msgstr ""
+"%(n)s questions: convert horsepower to watts, estimate the current, find "
+"common and start with the ohmmeter, spot an open winding."
+
+msgid "Lectures de l'ohmmètre"
+msgstr "Ohmmeter readings"
+
+msgid "Traversée de bornes du compresseur, trois broches numérotées 1, 2 et 3."
+msgstr "Compressor terminal feed-through, three pins numbered 1, 2 and 3."
 
 #, python-format
 msgid ""
@@ -2770,6 +2966,9 @@ msgstr ""
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid "Verrouillé, %(n)s ★ en %(niveau)s"
+#~ msgstr "Locked, %(n)s ★ in %(niveau)s"
 
 #~ msgid ""
 #~ "Aperçu de la carte des niveaux :"

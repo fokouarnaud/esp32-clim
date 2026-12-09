@@ -142,3 +142,33 @@ def reperes_terrain() -> dict:
 def catalogue_fr() -> dict:
     """Affichage accentué du catalogue firmware (US-H3.18) : mêmes textes, accents en plus, vérifiés par empreinte."""
     return _lire("catalogue_fr.json")["defauts"]
+
+
+@cache
+def bornes_figure() -> dict:
+    """Position des broches du gros plan des bornes (outils/bornes_figure.mjs), pour y poser les boutons."""
+    return _lire("bornes_figure.json")
+
+
+@cache
+def compresseur_figure() -> dict:
+    """Ancrages du calque de la coupe du compresseur (outils/compresseur_figure.mjs)."""
+    return _lire("compresseur_figure.json")
+
+
+@cache
+def fluides_figures() -> dict:
+    """Ancrages des calques de la bouteille et du tube d'évaporateur (outils/fluides_figures.mjs)."""
+    return _lire("fluides_figures.json")
+
+
+@cache
+def compresseurs_types() -> dict:
+    """Types de compresseurs (US-H5.10, G43) : technologies, enveloppes, organes, conduite si le moteur grille."""
+    return _lire("compresseurs_types.json")
+
+
+@cache
+def compresseurs_figures() -> dict:
+    """Repères des organes sur les coupes des types de compresseurs (outils/compresseurs_types.mjs)."""
+    return _lire("compresseurs_figures.json")

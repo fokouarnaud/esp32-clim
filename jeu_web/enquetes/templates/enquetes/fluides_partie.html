@@ -22,6 +22,7 @@
     <span class="pt-rappel">{{ retour.rappel }}</span>
   </div>{% endif %}
   <h1 id="titre-fluides">{{ consigne }}</h1>
+  {% if figure %}{% include "enquetes/_figure_question.html" %}{% endif %}
   <form class="mes-choix" method="post" action="{% url 'fluides_partie' partie.pk %}" hx-post="{% url 'fluides_partie' partie.pk %}" hx-target="#fluides" hx-select="#fluides" hx-swap="outerHTML">{% csrf_token %}
     <input type="hidden" name="rang" value="{{ rang }}">
     {% for code, libelle in choix %}<button class="bouton" type="submit" name="choix" value="{{ code }}">{{ libelle }}</button>{% endfor %}

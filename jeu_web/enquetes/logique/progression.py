@@ -24,3 +24,9 @@ def niveau_debloque(resultats: dict, code: str, etoiles_deblocage: int) -> bool:
     if n.prerequis is None:
         return True
     return resultats.get(n.prerequis, {}).get("meilleures_etoiles", 0) >= etoiles_deblocage
+
+
+def jeux_ouverts(resultats: dict, regles: dict) -> dict:
+    """G44 : un jeu du catalogue s'ouvre quand son niveau-clé des Enquêtes au capillaire est débloqué."""
+    seuil = regles["etoiles_deblocage"]
+    return {"capillaire": True, **{cle: niveau_debloque(resultats, code, seuil) for cle, code in regles["catalogue"].items()}}

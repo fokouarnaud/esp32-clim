@@ -29,7 +29,7 @@
     <ul class="catalogue-liste">
       {% for j in jeux %}
       <li>
-        <article class="jeu-fiche{% if not j.url %} jeu-fiche-bientot{% endif %}" data-jeu="{{ j.cle }}" aria-labelledby="jeu-{{ j.cle }}">
+        <article class="jeu-fiche{% if not j.url %} jeu-fiche-bientot{% endif %}{% if j.verrou %} jeu-fiche-verrou{% endif %}" data-jeu="{{ j.cle }}" aria-labelledby="jeu-{{ j.cle }}">
           <picture class="jeu-apercu">
             <source media="(prefers-color-scheme: dark)" srcset="{% static_v j.vignette.sombre %}">
             <img src="{% static_v j.vignette.clair %}" width="480" height="300" loading="lazy" decoding="async" alt="{{ j.vignette_alt }}">
@@ -39,6 +39,7 @@
           <p>{{ j.resume }}</p>
           {% if j.faits %}<ul class="jeu-faits">{% for f in j.faits %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
           {% if j.url %}<a class="bouton bouton-principal jeu-lien" href="{{ j.url }}">{% if j.cle == "quiz" %}{% translate "Voir les quiz" %}{% elif user.is_authenticated %}{% translate "Jouer" %}{% else %}{% translate "Se connecter pour jouer" %}{% endif %}</a>
+          {% elif j.verrou %}<div class="jeu-verrou" data-verrou="{{ j.verrou_code }}"><p><strong>{% translate "Verrouillé" %}</strong> {{ j.verrou }}</p>{% if user.is_authenticated %}<p class="jeu-verrou-avance">{{ j.verrou_avance }}</p>{% endif %}</div>
           {% else %}<p class="jeu-bientot">{% translate "En préparation" %}</p>{% endif %}
           </div>
         </article>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}
+{% block titre %}{% translate "Types de compresseurs" %}{% endblock %}
+{% block contenu %}
+<section class="eclair pt" aria-labelledby="titre-compresseurs">
+  <h1 id="titre-compresseurs">{% translate "Types de compresseurs" %}</h1>
+  <p>{% blocktranslate %}{{ n }} questions : piston, rotatif, scroll ou vis ; hermétique, semi-hermétique ou ouvert ; et que faire quand le moteur grille.{% endblocktranslate %}</p>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'compresseurs_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'fluides' %}">{% translate "Retour" %}</a>
+  </div>
+</section>
+{% endblock %}

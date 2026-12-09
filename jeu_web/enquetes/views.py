@@ -739,3 +739,79 @@ def banc_partie(request, pk):
             p.save()
         return redirect("banc_partie", p.pk)
     return render(request, "enquetes/banc_partie.html", presentation.partie_banc(p))
+
+
+# ------------------------------------------------------------------ Moteur et cheval-vapeur (US-H5.6)
+@require_GET
+@login_required
+def moteur(request):
+    return render(request, "enquetes/moteur.html", presentation.accueil_moteur(request))
+
+
+@require_POST
+@login_required
+def moteur_demarrer(request):
+    import secrets
+    from .models import PartieMoteur
+    p = PartieMoteur.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("moteur_partie", p.pk)
+
+
+@login_required
+def moteur_partie(request, pk):
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt
+    from .models import PartieMoteur
+    p = get_object_or_404(PartieMoteur, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["moteur"]
+        k = len(p.reponses)
+        if p.fin is None and request.POST.get("rang") in (None, str(k)):  # double appui ignoré
+            q = presentation.questions_moteur(p)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("moteur_partie", p.pk)
+    return render(request, "enquetes/moteur_partie.html", presentation.partie_moteur(p))
+
+
+# ------------------------------------------------------------------ Types de compresseurs (US-H5.10, G43)
+@require_GET
+@login_required
+def compresseurs(request):
+    return render(request, "enquetes/compresseurs.html", presentation.accueil_compresseurs(request))
+
+
+@require_POST
+@login_required
+def compresseurs_demarrer(request):
+    import secrets
+    from .models import PartieCompresseurs
+    p = PartieCompresseurs.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("compresseurs_partie", p.pk)
+
+
+@login_required
+def compresseurs_partie(request, pk):
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt
+    from .models import PartieCompresseurs
+    p = get_object_or_404(PartieCompresseurs, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["compresseurs"]
+        k = len(p.reponses)
+        if p.fin is None and request.POST.get("rang") in (None, str(k)):  # double appui ignoré
+            q = presentation.questions_compresseurs(p)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:24], "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("compresseurs_partie", p.pk)
+    return render(request, "enquetes/compresseurs_partie.html", presentation.partie_compresseurs(p))
