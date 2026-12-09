@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load i18n version %}
+{% block titre %}{% translate "Quiz du technicien" %}{% endblock %}
+{% block contenu %}
+<section class="carte quiz-page" aria-labelledby="titre-quiz">
+  <div class="quiz-tete">
+    <div>
+      <p class="fil"><a href="{% url 'accueil' %}#catalogue">{% translate "Catalogue des jeux" %}</a></p>
+      <h1 id="titre-quiz">{% translate "Quiz du technicien" %}</h1>
+      <p>{% translate "Des séries courtes, une réponse par question, la correction tout de suite." %}</p>
+    </div>
+    <picture class="quiz-vignette">
+      <source media="(prefers-color-scheme: dark)" srcset="{% static_v vignette.sombre %}">
+      <img src="{% static_v vignette.clair %}" width="480" height="300" decoding="async" alt="">
+    </picture>
+  </div>
+  <ul class="catalogue-liste">
+    {% for q in quiz %}
+    <li>
+      <article class="jeu-fiche" data-quiz="{{ q.cle }}" aria-labelledby="quiz-{{ q.cle }}">
+        <div class="jeu-texte">
+        <h2 id="quiz-{{ q.cle }}">{{ q.titre }}</h2>
+        <p>{{ q.resume }}</p>
+        <ul class="jeu-faits">{% for f in q.faits %}<li>{{ f }}</li>{% endfor %}</ul>
+        <a class="bouton bouton-principal jeu-lien" href="{{ q.url }}">{% if user.is_authenticated %}{% translate "Jouer" %}{% else %}{% translate "Se connecter pour jouer" %}{% endif %}</a>
+        </div>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

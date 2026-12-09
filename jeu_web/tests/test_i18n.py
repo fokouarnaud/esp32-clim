@@ -33,7 +33,8 @@ def catalogue_po():
 def _msgids_gabarit(texte: str) -> set:
     ids = {m.group(2) for m in re.finditer(r'{%\s*translate\s+(["\'])(.*?)\1\s*%}', texte)}
     for m in re.finditer(r"{%\s*blocktranslate[^%]*%}(.*?){%\s*endblocktranslate\s*%}", texte, re.S):
-        ids.add(re.sub(r"{{\s*(\w+)\s*}}", r"%(\1)s", m.group(1)))
+        singulier = re.split(r"{%\s*plural\s*%}", m.group(1))[0]  # pluriel : le singulier est la clé du catalogue
+        ids.add(re.sub(r"{{\s*(\w+)\s*}}", r"%(\1)s", singulier))
     return ids
 
 

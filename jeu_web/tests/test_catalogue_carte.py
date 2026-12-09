@@ -1,13 +1,10 @@
-"""Accueil : la carte d'un jeu du catalogue montre un aperçu réel du jeu et réagit comme une carte cliquable.
-
-Aperçu = capture de la carte des niveaux, servie en local (aucun CDN), une par thème (<picture>, le navigateur n'en
-charge qu'une) ; dimensions déclarées (pas de saut de mise en page) ; toute la carte mène au jeu ; survol et appui
-donnent un retour, coupé quand l'utilisateur demande moins d'animations (NJ3)."""
+"""Accueil : la carte d'un jeu du catalogue réagit comme une carte cliquable (la vignette est testée dans
+test_catalogue_g39.py) : toute la carte mène au jeu ; l'appui donne un retour, coupé quand l'utilisateur demande
+moins d'animations (NJ3)."""
 import re
 from pathlib import Path
 
 import pytest
-from django.contrib.staticfiles import finders
 from django.urls import reverse
 
 STATIQUE = Path(__file__).resolve().parents[1] / "enquetes" / "static" / "enquetes"
@@ -21,19 +18,6 @@ def html(client, db):
 
 def _fiche(html):
     return re.search(r'<article class="jeu-fiche".*?</article>', html, re.S).group(0)
-
-
-def test_la_carte_montre_un_apercu_reel_du_jeu_dans_chaque_theme(html):
-    fiche = _fiche(html)
-    assert "<picture" in fiche
-    assert re.search(r'<source media="\(prefers-color-scheme: dark\)" srcset="/static/enquetes/apercus/capillaire-sombre\.jpg\?v=[0-9a-f]{12}"', fiche)
-    img = re.search(r"<img [^>]*>", fiche).group(0)
-    assert re.search(r'src="/static/enquetes/apercus/capillaire-clair\.jpg\?v=[0-9a-f]{12}"', img)
-    assert re.search(r'width="\d+" height="\d+"', img) and 'loading="lazy"' in img and 'decoding="async"' in img
-    assert re.search(r'alt="[^"]{20,}"', img)  # l'aperçu dit ce qu'il montre
-    for nom in ("capillaire-clair.jpg", "capillaire-sombre.jpg"):
-        fichier = finders.find(f"enquetes/apercus/{nom}")
-        assert fichier and Path(fichier).stat().st_size < 150_000
 
 
 def test_toute_la_carte_mene_au_jeu(html):

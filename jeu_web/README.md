@@ -231,6 +231,20 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   `docs/relecture/relecture_encadreur.md` (tous les contenus « à valider », une case chacun) ; protocole d'essai dans
   `docs/relecture/protocole_essai_eleves.md`. Tests `tests/test_dossier_relecture.py`.
 
+- **Catalogue en 4 entrées (G39)** : Enquêtes au capillaire, Quiz du technicien (`/quiz/`, regroupe les 5 quiz),
+  Fluides, huiles et moteurs (US-H5) et Détendeur thermostatique à égalisation externe (US-H6), ces deux derniers
+  « En préparation ». Vignettes SVG `anatomy` générées par `node outils/vignettes.mjs [--verifier]` dans
+  `enquetes/static/enquetes/vignettes/` (un fichier par thème, chargé en différé). Tests `tests/test_catalogue_g39.py`.
+
+- **US-H5.1 Données des fluides (G40)** : `python outils/extraire_fluides.py [--verifier]` (Python avec CoolProp,
+  hors ligne) produit `donnees/fluides.json` depuis la liste de `donnees/fluides_huiles.json` (catégories, types,
+  huiles, statut, sécurité, sourcés). Tests `tests/test_fluides_donnees.py`.
+
+- **US-H5.9 Banc de sélection du compresseur (G41)** : `/jeux/fluides/banc/`. Points de fonctionnement générés par
+  `python outils/extraire_selection.py [--verifier]` (CoolProp, ≈ 1 min) depuis `donnees/banc_selection.json` ;
+  figure par `node outils/banc_figure.mjs [--verifier]` (SVG par thème dans `enquetes/static/enquetes/banc/`,
+  ancrages du calque vivant dans `donnees/banc_figure.json`). Tests `tests/test_banc_selection.py`.
+
 ## Déployer (PythonAnywhere)
 
 Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :

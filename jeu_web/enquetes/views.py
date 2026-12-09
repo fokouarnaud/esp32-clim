@@ -54,6 +54,13 @@ def accueil(request):
 
 
 @require_GET
+def quiz(request):
+    """Quiz du technicien (G39) : une entrée du catalogue, une page qui les regroupe. Lecture libre ;
+    chaque quiz demande un compte connecté, comme les jeux."""
+    return render(request, "enquetes/quiz.html", presentation.page_quiz(request))
+
+
+@require_GET
 @login_required
 def carte(request):
     contexte = presentation.carte(request)
@@ -656,3 +663,79 @@ def elec_partie(request, pk):
             p.save()
         return redirect("elec_partie", p.pk)
     return render(request, "enquetes/elec_partie.html", presentation.partie_elec(p))
+
+
+# ------------------------------------------------------------------ Fluides, huiles et moteurs (US-H5.2, US-H5.3)
+@require_GET
+@login_required
+def fluides(request):
+    return render(request, "enquetes/fluides.html", presentation.accueil_fluides(request))
+
+
+@require_POST
+@login_required
+def fluides_demarrer(request):
+    import secrets
+    from .models import PartieFluides
+    p = PartieFluides.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("fluides_partie", p.pk)
+
+
+@login_required
+def fluides_partie(request, pk):
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt
+    from .models import PartieFluides
+    p = get_object_or_404(PartieFluides, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["fluides"]
+        k = len(p.reponses)
+        if p.fin is None and request.POST.get("rang") in (None, str(k)):  # double appui ignoré
+            q = presentation.questions_fluides(p)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("fluides_partie", p.pk)
+    return render(request, "enquetes/fluides_partie.html", presentation.partie_fluides(p))
+
+
+# ------------------------------------------------------------------ Banc de sélection du compresseur (US-H5.9, G41)
+@require_GET
+@login_required
+def banc(request):
+    return render(request, "enquetes/banc.html", presentation.accueil_banc(request))
+
+
+@require_POST
+@login_required
+def banc_demarrer(request):
+    from .models import PartieBanc
+    return redirect("banc_partie", PartieBanc.objects.create(utilisateur=request.user).pk)
+
+
+@login_required
+def banc_partie(request, pk):
+    from django.http import HttpResponseBadRequest
+    from django.utils import timezone
+
+    from .logique.selection import Choix, choix_valide, consequences
+    from .models import PartieBanc
+    p = get_object_or_404(PartieBanc, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        choix = Choix(*(request.POST.get(c, "")[:12] for c in ("fluide", "huile", "plage", "cv")))
+        if not choix_valide(choix, donnees.banc_selection(), donnees.fluides_huiles()):
+            return HttpResponseBadRequest()
+        if p.fin is None:
+            codes = [c.code for c in consequences(choix, donnees.banc_selection(), donnees.selection(),
+                                                  donnees.fluides_huiles(), donnees.catalogue())]
+            p.essais = [*p.essais, {**choix.__dict__, "codes": codes}]
+            if not codes:
+                seuils = donnees.banc_selection()["etoiles_essais"]
+                p.fin, p.etoiles = timezone.now(), 1 + sum(len(p.essais) <= s for s in seuils)
+            p.save()
+        return redirect("banc_partie", p.pk)
+    return render(request, "enquetes/banc_partie.html", presentation.partie_banc(p))

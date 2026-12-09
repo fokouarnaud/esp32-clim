@@ -111,18 +111,18 @@ select, .champ-nombre {
 .accueil-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .carte-intro .accueil-actions .bouton { margin-top: 0; }
 .accueil-note { font-size: 0.95rem !important; color: var(--sourdine); }
-.catalogue-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.catalogue-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); } /* 4 entrées : 2 × 2 au bureau (G39) */
 .catalogue-liste > li { container-type: inline-size; }
 .jeu-fiche { position: relative; display: grid; gap: 0; align-content: start; height: 100%; overflow: hidden; border-radius: var(--rayon);
   background: var(--anatomy-card); border: 1px solid var(--anatomy-faint); box-shadow: var(--anatomy-lift);
   transition: border-color .2s ease, transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease; }
 .jeu-apercu { display: block; border-bottom: 1px solid var(--anatomy-faint); background: var(--anatomy-page); }
-.jeu-apercu img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: left top; } /* carte étroite : recadré, tuiles lisibles */
+.jeu-apercu img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: contain; } /* vignette SVG 480 × 300 (G39) */
 .jeu-texte { display: grid; gap: 10px; align-content: start; padding: 18px 20px 20px; }
 @container (min-width: 720px) {
   .jeu-fiche { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; }
   .jeu-apercu { border-bottom: 0; border-right: 1px solid var(--anatomy-faint); }
-  .jeu-apercu img { height: 100%; aspect-ratio: auto; min-height: 240px; }
+  .jeu-apercu { display: grid; place-items: center; }
   .jeu-texte { align-content: center; padding: 28px 32px; }
 }
 /* toute la carte mène au jeu : le lien principal s'étend sur la carte (un seul arrêt clavier) */
@@ -133,6 +133,18 @@ select, .champ-nombre {
 .jeu-fiche .jeu-lien, .jeu-fiche .jeu-lien:hover, .jeu-fiche .jeu-lien:active { filter: none; transform: none; } /* aucun effet au survol ; garde ::after rattaché à la carte */
 .jeu-fiche .jeu-lien:focus-visible { outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .jeu-fiche, .jeu-fiche:active { transition: none; transform: none; } }
+.jeu-fiche-bientot:active { transform: none; }
+.jeu-bientot { margin: 0; justify-self: start; padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--anatomy-mid);
+  color: var(--sourdine); font-weight: 600; font-size: .9rem; }
+/* page des quiz (G39) */
+.quiz-page { display: grid; gap: 24px; }
+.quiz-tete { display: grid; gap: 16px; align-items: center; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.quiz-tete h1 { margin: 4px 0 8px; }
+.quiz-tete p { margin: 0; }
+.quiz-tete .fil { font-size: .95rem; }
+.quiz-vignette img { display: block; width: 100%; height: auto; }
+.quiz-page .jeu-fiche h2 { font-size: 1.15rem; margin: 0; }
+@media (max-width: 640px) { .quiz-tete { grid-template-columns: 1fr; } .quiz-vignette { max-width: 320px; } }
 .jeu-fiche h3 { margin: 0; font-size: 1.15rem; }
 .jeu-fiche p { margin: 0; }
 .jeu-faits { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -856,3 +868,35 @@ form.langues, form.compte { margin: 0; }
 .jeu-repere[data-famille="toucher"] { fill: var(--anatomy-strong); stroke: var(--anatomy-card); stroke-width: 1.2; }
 .jeu-repere[data-famille="visuel"] { fill: none; stroke: var(--anatomy-strong); stroke-width: 1.6; }
 .legende-repere { width: 12px; height: 12px; flex: none; }
+
+/* ---------------------------------------------------------------- banc de sélection du compresseur (US-H5.9) */
+.banc { display: grid; gap: 1rem; max-width: 62rem; margin-inline: auto; }
+.banc > * { min-width: 0; }
+.banc-figure { position: relative; }
+.banc-figure img { display: block; width: 100%; height: auto; aspect-ratio: 760 / 470; }
+.banc-calque { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.banc-aiguille { stroke: var(--anatomy-strong); stroke-width: .9; stroke-linecap: round; }
+.banc-moyeu, .banc-txt { fill: var(--anatomy-strong); }
+.banc-txt { font-family: var(--mono); }
+.banc-huile { fill: var(--t-tiede); fill-opacity: .8; }
+.banc-led[data-led="ok"] { fill: var(--accent); }
+.banc-led[data-led="alerte"] { fill: var(--t-tiede); }
+.banc-led[data-led="coupure"] { fill: var(--danger); }
+.banc-resultat { display: grid; gap: .75rem; }
+.banc-consequences { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.banc-consequences li, .banc-ok { border-left: 3px solid var(--danger); padding: .4rem .6rem; margin: 0; }
+.banc-ok { border-left-color: var(--accent); }
+.banc-mesures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .4rem .9rem; margin: 0; }
+.banc-mesures div { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--anatomy-faint); padding-block: .2rem; }
+.banc-mesures dt { color: var(--sourdine); }
+.banc-mesures dd { margin: 0; font-variant-numeric: tabular-nums; }
+.banc-choix { display: grid; gap: .75rem; }
+.banc-choix fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.banc-choix legend { font-weight: 600; margin-bottom: .3rem; padding: 0; }
+.banc-option { position: relative; }
+.banc-option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.banc-option span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--anatomy-lo); border-radius: 999px; }
+.banc-option input:checked + span { border-color: var(--accent); background: var(--accent-doux); font-weight: 600; }
+.banc-option input:checked + span::before { content: "✓ "; white-space: pre; }
+.banc-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.banc-historique ol { margin: .4rem 0 0; padding-left: 1.4rem; }

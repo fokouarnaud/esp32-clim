@@ -1,0 +1,463 @@
+{
+ "version": 1,
+ "description": "Fluides du jeu « Fluides, huiles et moteurs » (US-H5, PRD-8.10) : rédigé et sourcé ; les propriétés physiques sont dans fluides.json (CoolProp).",
+ "seuil_glissement_c": 0.5,
+ "categories": {
+  "CFC": {
+   "fr": "Chlorofluorocarbures : chlore, détruisent l'ozone.",
+   "en": "Chlorofluorocarbons: contain chlorine, deplete ozone."
+  },
+  "HCFC": {
+   "fr": "Hydrochlorofluorocarbures : moins de chlore, encore nocifs pour l'ozone.",
+   "en": "Hydrochlorofluorocarbons: less chlorine, still harm ozone."
+  },
+  "HFC": {
+   "fr": "Hydrofluorocarbures : sans chlore, mais fort effet de serre.",
+   "en": "Hydrofluorocarbons: no chlorine, but strong global warming."
+  },
+  "HFO": {
+   "fr": "Hydrofluorooléfines : très faible effet de serre, souvent légèrement inflammables.",
+   "en": "Hydrofluoroolefins: very low global warming, often mildly flammable."
+  },
+  "HC": {
+   "fr": "Hydrocarbures : naturels, très inflammables.",
+   "en": "Hydrocarbons: natural, highly flammable."
+  },
+  "R744": {
+   "fr": "Dioxyde de carbone : naturel, ininflammable, hautes pressions.",
+   "en": "Carbon dioxide: natural, non-flammable, high pressures."
+  }
+ },
+ "huiles": {
+  "MIN": {
+   "libelle": {
+    "fr": "Huile minérale",
+    "en": "Mineral oil"
+   },
+   "hygroscopique": false
+  },
+  "AB": {
+   "libelle": {
+    "fr": "Alkylbenzène (AB)",
+    "en": "Alkylbenzene (AB)"
+   },
+   "hygroscopique": false
+  },
+  "POE": {
+   "libelle": {
+    "fr": "Polyolester (POE)",
+    "en": "Polyolester (POE)"
+   },
+   "hygroscopique": true
+  },
+  "PAG": {
+   "libelle": {
+    "fr": "Polyalkylène glycol (PAG)",
+    "en": "Polyalkylene glycol (PAG)"
+   },
+   "hygroscopique": true
+  }
+ },
+ "fluides": {
+  "R12": {
+   "categorie": "CFC",
+   "type": "pur",
+   "composition": [
+    [
+     "R12",
+     100
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "MIN"
+   ],
+   "statut": "interdit",
+   "prp": 10900,
+   "statut_texte": {
+    "fr": "Il détruit la couche d'ozone (protocole de Montréal).",
+    "en": "It depletes the ozone layer (Montreal Protocol)."
+   },
+   "application": {
+    "fr": "Anciens réfrigérateurs domestiques.",
+    "en": "Old domestic refrigerators."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R22": {
+   "categorie": "HCFC",
+   "type": "pur",
+   "composition": [
+    [
+     "R22",
+     100
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "MIN",
+    "AB"
+   ],
+   "statut": "transition",
+   "prp": 1810,
+   "statut_texte": {
+    "fr": "HCFC encore présent sur le terrain, retiré peu à peu (protocole de Montréal).",
+    "en": "HCFC still found in the field, being withdrawn (Montreal Protocol)."
+   },
+   "application": {
+    "fr": "Climatisation et froid commercial anciens.",
+    "en": "Older air conditioning and commercial refrigeration."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R134a": {
+   "categorie": "HFC",
+   "type": "pur",
+   "composition": [
+    [
+     "R134a",
+     100
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "POE",
+    "PAG"
+   ],
+   "statut": "transition",
+   "prp": 1430,
+   "statut_texte": {
+    "fr": "HFC sans effet sur l'ozone, réduit progressivement (Kigali) à cause de l'effet de serre.",
+    "en": "HFC, no ozone harm, being phased down (Kigali) for its global warming."
+   },
+   "application": {
+    "fr": "Froid domestique, froid commercial positif, climatisation automobile (PAG).",
+    "en": "Domestic and medium-temperature refrigeration, car air conditioning (PAG)."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R404A": {
+   "categorie": "HFC",
+   "type": "zeotrope",
+   "composition": [
+    [
+     "R125",
+     44
+    ],
+    [
+     "R143a",
+     52
+    ],
+    [
+     "R134a",
+     4
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "POE"
+   ],
+   "statut": "transition",
+   "prp": 3922,
+   "statut_texte": {
+    "fr": "HFC à très fort effet de serre : à remplacer dès que possible (Kigali).",
+    "en": "HFC with very high global warming: to be replaced (Kigali)."
+   },
+   "application": {
+    "fr": "Froid commercial négatif (armoires, chambres froides).",
+    "en": "Low-temperature commercial refrigeration."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R407C": {
+   "categorie": "HFC",
+   "type": "zeotrope",
+   "composition": [
+    [
+     "R32",
+     23
+    ],
+    [
+     "R125",
+     25
+    ],
+    [
+     "R134a",
+     52
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "POE"
+   ],
+   "statut": "transition",
+   "prp": 1774,
+   "statut_texte": {
+    "fr": "HFC, remplaçant du R22 en climatisation, réduit progressivement (Kigali).",
+    "en": "HFC replacing R22 in air conditioning, being phased down (Kigali)."
+   },
+   "application": {
+    "fr": "Climatisation (remplace le R22).",
+    "en": "Air conditioning (replaces R22)."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R410A": {
+   "categorie": "HFC",
+   "type": "quasi_azeotrope",
+   "composition": [
+    [
+     "R32",
+     50
+    ],
+    [
+     "R125",
+     50
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "POE"
+   ],
+   "statut": "transition",
+   "prp": 2088,
+   "statut_texte": {
+    "fr": "HFC à haute pression, réduit progressivement (Kigali).",
+    "en": "High-pressure HFC, being phased down (Kigali)."
+   },
+   "application": {
+    "fr": "Climatiseurs split et pompes à chaleur.",
+    "en": "Split air conditioners and heat pumps."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R507A": {
+   "categorie": "HFC",
+   "type": "azeotrope",
+   "composition": [
+    [
+     "R125",
+     50
+    ],
+    [
+     "R143a",
+     50
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "POE"
+   ],
+   "statut": "transition",
+   "prp": 3985,
+   "statut_texte": {
+    "fr": "HFC à très fort effet de serre : à remplacer dès que possible (Kigali).",
+    "en": "HFC with very high global warming: to be replaced (Kigali)."
+   },
+   "application": {
+    "fr": "Froid commercial négatif.",
+    "en": "Low-temperature commercial refrigeration."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R32": {
+   "categorie": "HFC",
+   "type": "pur",
+   "composition": [
+    [
+     "R32",
+     100
+    ]
+   ],
+   "securite": "A2L",
+   "huiles": [
+    "POE"
+   ],
+   "statut": "actuel",
+   "prp": 675,
+   "statut_texte": {
+    "fr": "HFC à effet de serre modéré, légèrement inflammable.",
+    "en": "HFC with moderate global warming, mildly flammable."
+   },
+   "application": {
+    "fr": "Climatiseurs split récents.",
+    "en": "Recent split air conditioners."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R1234yf": {
+   "categorie": "HFO",
+   "type": "pur",
+   "composition": [
+    [
+     "R1234yf",
+     100
+    ]
+   ],
+   "securite": "A2L",
+   "huiles": [
+    "PAG",
+    "POE"
+   ],
+   "statut": "actuel",
+   "prp": 4,
+   "statut_texte": {
+    "fr": "HFO à très faible effet de serre, légèrement inflammable.",
+    "en": "HFO with very low global warming, mildly flammable."
+   },
+   "application": {
+    "fr": "Climatisation automobile récente.",
+    "en": "Recent car air conditioning."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R1234ze(E)": {
+   "categorie": "HFO",
+   "type": "pur",
+   "composition": [
+    [
+     "R1234ze(E)",
+     100
+    ]
+   ],
+   "securite": "A2L",
+   "huiles": [
+    "POE"
+   ],
+   "statut": "actuel",
+   "prp": 7,
+   "statut_texte": {
+    "fr": "HFO à très faible effet de serre, légèrement inflammable.",
+    "en": "HFO with very low global warming, mildly flammable."
+   },
+   "application": {
+    "fr": "Refroidisseurs de liquide.",
+    "en": "Liquid chillers."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R290": {
+   "categorie": "HC",
+   "type": "pur",
+   "composition": [
+    [
+     "R290",
+     100
+    ]
+   ],
+   "securite": "A3",
+   "huiles": [
+    "MIN",
+    "AB",
+    "POE"
+   ],
+   "statut": "actuel",
+   "prp": 3,
+   "statut_texte": {
+    "fr": "Hydrocarbure (propane) : effet de serre négligeable, très inflammable, charge limitée.",
+    "en": "Hydrocarbon (propane): negligible global warming, highly flammable, limited charge."
+   },
+   "application": {
+    "fr": "Petits meubles frigorifiques et petits climatiseurs.",
+    "en": "Small refrigerated cabinets and small air conditioners."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R600a": {
+   "categorie": "HC",
+   "type": "pur",
+   "composition": [
+    [
+     "R600a",
+     100
+    ]
+   ],
+   "securite": "A3",
+   "huiles": [
+    "MIN",
+    "AB"
+   ],
+   "statut": "actuel",
+   "prp": 3,
+   "statut_texte": {
+    "fr": "Hydrocarbure (isobutane) : effet de serre négligeable, très inflammable, charge limitée.",
+    "en": "Hydrocarbon (isobutane): negligible global warming, highly flammable, limited charge."
+   },
+   "application": {
+    "fr": "Réfrigérateurs et congélateurs domestiques.",
+    "en": "Domestic refrigerators and freezers."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  },
+  "R744": {
+   "categorie": "R744",
+   "type": "pur",
+   "composition": [
+    [
+     "R744",
+     100
+    ]
+   ],
+   "securite": "A1",
+   "huiles": [
+    "POE",
+    "PAG"
+   ],
+   "statut": "actuel",
+   "prp": 1,
+   "statut_texte": {
+    "fr": "CO₂ : effet de serre de référence (1), ininflammable, pressions très élevées.",
+    "en": "CO₂: reference global warming (1), non-flammable, very high pressures."
+   },
+   "application": {
+    "fr": "Froid commercial en cycle transcritique.",
+    "en": "Commercial refrigeration in transcritical cycles."
+   },
+   "source": "Livre de froid photographié par l'utilisateur, p. 59 (« choix de l'huile en fonction du réfrigérant », 08/12/2026) ; ASHRAE 34 / ISO 817 (groupe de sécurité) ; protocole de Montréal (1987) et amendement de Kigali (2016) ; PRP : GIEC AR4 (règlement UE 517/2014, annexe I) ; à relire par l'encadreur",
+   "valide_encadreur": false
+  }
+ },
+ "valide_encadreur": false,
+ "ecarts_a_trancher": [
+  "Statut du R22 et des mélanges à HCFC (« Transition / 2015 » dans le livre) à actualiser pour le Cameroun (G35).",
+  "R410A : mélange de la série 400 au glissement quasi nul, classé « quasi-azéotrope » (G40)."
+ ],
+ "regle_huile": {
+  "CFC": {
+   "fr": "Les CFC se marient à l'huile minérale : une huile ester n'apporte rien et coûte cher.",
+   "en": "CFCs go with mineral oil: an ester oil adds nothing and costs more."
+  },
+  "HCFC": {
+   "fr": "Les HCFC se marient à l'huile minérale ou alkylbenzène ; un rétrofit vers un HFC impose de passer en POE.",
+   "en": "HCFCs go with mineral or alkylbenzene oil; a retrofit to an HFC requires POE."
+  },
+  "HFC": {
+   "fr": "Les HFC ne se mélangent pas à l'huile minérale : elle reste dans l'évaporateur et le compresseur manque d'huile. Il faut une huile POE (PAG en climatisation automobile).",
+   "en": "HFCs do not mix with mineral oil: it stays in the evaporator and the compressor runs short of oil. Use POE oil (PAG in car air conditioning)."
+  },
+  "HFO": {
+   "fr": "Les HFO demandent une huile POE ou PAG, comme les HFC : l'huile minérale ne revient pas au compresseur.",
+   "en": "HFOs need POE or PAG oil, like HFCs: mineral oil does not return to the compressor."
+  },
+  "HC": {
+   "fr": "Les hydrocarbures se mélangent bien à l'huile minérale ou alkylbenzène, et aussi au POE.",
+   "en": "Hydrocarbons mix well with mineral or alkylbenzene oil, and with POE too."
+  },
+  "R744": {
+   "fr": "Le CO₂ demande une huile POE ou PAG prévue pour ses très hautes pressions.",
+   "en": "CO₂ needs a POE or PAG oil made for its very high pressures."
+  }
+ }
+}

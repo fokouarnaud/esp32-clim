@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:54+0100\n"
+"POT-Creation-Date: 2026-12-09 02:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,11 +227,9 @@ msgstr[0] "%(n)s star out of 3"
 msgstr[1] "%(n)s stars out of 3"
 
 msgid ""
-"Aperçu de la carte des niveaux : les bases, puis dix pannes à ouvrir une "
-"à une."
-msgstr ""
-"Preview of the level map: the basics, then ten faults to unlock one by "
-"one."
+"Filtre déshydrateur, capillaire en spirale et évaporateur givré avec son "
+"ventilateur."
+msgstr "Filter drier, coiled capillary tube and frosted evaporator with its fan."
 
 msgid "Enquêtes au capillaire"
 msgstr "Capillary investigations"
@@ -257,6 +255,74 @@ msgstr "11 cases: NORMAL and F1 to F10"
 msgid "Examen de %(n)s manches"
 msgstr "%(n)s-round exam"
 
+msgid "Manifold à deux manomètres avec ses flexibles, et multimètre posé à plat."
+msgstr "Two-gauge manifold with its hoses, and a multimeter lying flat."
+
+# | msgid "Tournée du technicien"
+msgid "Quiz du technicien"
+msgstr "Technician quizzes"
+
+msgid ""
+"Des séries courtes pour réviser : table P/T, mise en service, écran de "
+"surveillance, électricité du groupe, pose du boîtier."
+msgstr ""
+"Short sets to revise: P/T chart, commissioning, monitoring screen, unit "
+"electrics, fitting the box."
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+#, python-format
+msgid "%(n)s quiz"
+msgid_plural "%(n)s quiz"
+msgstr[0] "%(n)s quiz"
+msgstr[1] "%(n)s quizzes"
+
+msgid ""
+"Bouteille de fluide, compresseur hermétique avec ses bornes et bidon "
+"d'huile."
+msgstr ""
+"Refrigerant cylinder, hermetic compressor with its terminals, and an oil "
+"can."
+
+msgid "Fluides, huiles et moteurs"
+msgstr "Refrigerants, oils and motors"
+
+msgid ""
+"Familles de fluides et glissement, huile selon le fluide, charge sur le "
+"terrain, moteur du compresseur et cheval-vapeur."
+msgstr ""
+"Refrigerant families and glide, oil for each refrigerant, charging in the"
+" field, compressor motor and horsepower."
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+#, python-format
+msgid "%(n)s questions"
+msgstr "%(n)s questions"
+
+# | msgid "%(n)s niveau"
+# | msgid_plural "%(n)s niveaux"
+# | msgid "%(n)s fluide"
+# | msgid_plural "%(n)s fluides"
+#, python-format
+msgid "%(n)s fluides"
+msgstr "%(n)s refrigerants"
+
+msgid ""
+"Détendeur thermostatique avec son bulbe sur l'aspiration et sa ligne "
+"d'égalisation."
+msgstr ""
+"Thermostatic expansion valve with its bulb on the suction line and its "
+"equaliser line."
+
+msgid "Détendeur thermostatique à égalisation externe"
+msgstr "Externally equalised thermostatic expansion valve"
+
+msgid ""
+"Bulbe, membrane et ressort : régler la surchauffe et reconnaître les "
+"pannes du détendeur."
+msgstr "Bulb, diaphragm and spring: set the superheat and recognise valve faults."
+
 msgid "P/T éclair"
 msgstr "P/T quick-fire"
 
@@ -266,12 +332,6 @@ msgid ""
 msgstr ""
 "Read a saturation temperature from the pressure / temperature table, or "
 "the reverse: dew point on the low side, bubble point on the high side."
-
-# | msgid "%(min)s min %(s)s"
-# | msgid "%(n)s min"
-#, python-format
-msgid "%(n)s questions"
-msgstr "%(n)s questions"
 
 # | msgid "%(n)s niveau"
 # | msgid_plural "%(n)s niveaux"
@@ -1291,11 +1351,204 @@ msgstr "Evaporator fan current:"
 msgid "Pince du ventilateur"
 msgstr "Fan clamp"
 
-msgid "Appli P/T"
-msgstr "P/T app"
+msgid "HC (hydrocarbure)"
+msgstr "HC (hydrocarbon)"
+
+msgid "CO₂ (fluide naturel)"
+msgstr "CO₂ (natural refrigerant)"
+
+msgid "Un corps pur"
+msgstr "A pure substance"
+
+msgid "Un mélange azéotrope"
+msgstr "An azeotropic blend"
+
+msgid "Un mélange quasi azéotrope"
+msgstr "A near-azeotropic blend"
+
+msgid "Un mélange zéotrope"
+msgstr "A zeotropic blend"
+
+# | msgid "Intervenir"
+msgid "Interdit"
+msgstr "Banned"
+
+msgid "En fin de vie"
+msgstr "Being phased out"
+
+# | msgid "À revoir"
+# | msgid "À revoir aujourd'hui"
+msgid "Utilisé aujourd'hui"
+msgstr "In use today"
+
+msgid "A1 : ininflammable"
+msgstr "A1: non-flammable"
+
+msgid "A2L : légèrement inflammable"
+msgstr "A2L: mildly flammable"
+
+msgid "A3 : très inflammable"
+msgstr "A3: highly flammable"
+
+msgid "Reste la même tout du long"
+msgstr "Stays the same all along"
+
+msgid "Monte le long du tube"
+msgstr "Rises along the tube"
+
+#, python-format
+msgid "À quelle famille appartient le %(f)s ?"
+msgstr "Which family does %(f)s belong to?"
+
+#, python-format
+msgid "Le %(f)s est :"
+msgstr "%(f)s is:"
+
+#, python-format
+msgid "Où en est le %(f)s ?"
+msgstr "What is the status of %(f)s?"
+
+#, python-format
+msgid "Groupe de sécurité du %(f)s :"
+msgstr "Safety group of %(f)s:"
+
+#, python-format
+msgid "Quelle huile pour un compresseur au %(f)s ?"
+msgstr "Which oil for a compressor running on %(f)s?"
+
+#, python-format
+msgid "Évaporateur au %(f)s, pression constante : la température du fluide…"
+msgstr "Evaporator on %(f)s, constant pressure: the refrigerant temperature…"
+
+#, python-format
+msgid "Glissement : %(g)s °C à la pression atmosphérique."
+msgstr "Glide: %(g)s °C at atmospheric pressure."
+
+msgid "COUPURE HP"
+msgstr "HP CUT-OUT"
+
+msgid "ALERTE"
+msgstr "ALERT"
+
+msgid "OK"
+msgstr "OK"
+
+#, python-format
+msgid ""
+"Trop petit : l'armoire ne descend qu'à %(t)s °C au lieu de %(c)s °C, le "
+"compresseur ne s'arrête jamais."
+msgstr ""
+"Too small: the cabinet only gets down to %(t)s °C instead of %(c)s °C, "
+"the compressor never stops."
+
+#, python-format
+msgid ""
+"Trop gros : il ne tourne que %(m)s %% du temps. Cycles courts, "
+"évaporation à %(te)s °C : plus de givre et un moteur qui s'use."
+msgstr ""
+"Too big: it only runs %(m)s %% of the time. Short cycles, evaporating at "
+"%(te)s °C: more frost and a motor that wears out."
+
+#, python-format
+msgid ""
+"HP à %(hp)s bar, au-dessus de %(max)s bar : le boîtier coupe le "
+"compresseur."
+msgstr "HP at %(hp)s bar, above %(max)s bar: the box cuts the compressor out."
+
+#, python-format
+msgid ""
+"Un compresseur %(p)s travaille entre %(min)s et %(max)s °C d'évaporation,"
+" ici %(te)s °C : le gaz aspiré ne refroidit plus assez le moteur."
+msgstr ""
+"An %(p)s compressor works between %(min)s and %(max)s °C evaporating, "
+"here %(te)s °C: the suction gas no longer cools the motor enough."
+
+#, python-format
+msgid ""
+"BP à %(bp)s bar, presque le vide : la moindre fuite fait entrer de l'air "
+"et de l'humidité."
+msgstr ""
+"LP at %(bp)s bar, nearly a vacuum: the smallest leak lets air and "
+"moisture in."
+
+#, python-format
+msgid ""
+"%(v)s m/s dans l'aspiration, sous %(min)s m/s : l'huile remonte mal vers "
+"le compresseur."
+msgstr ""
+"%(v)s m/s in the suction line, below %(min)s m/s: oil struggles to return"
+" to the compressor."
+
+#, python-format
+msgid ""
+"Le condenseur doit évacuer %(r)s W au lieu de %(ref)s W : il est trop "
+"petit, la HP monte."
+msgstr ""
+"The condenser must reject %(r)s W instead of %(ref)s W: it is too small, "
+"the HP rises."
+
+#, python-format
+msgid ""
+"Le capillaire a été calculé pour %(ref)s g/s de %(fo)s, ici %(d)s g/s de "
+"%(f)s : il faut le recalculer."
+msgstr ""
+"The capillary was sized for %(ref)s g/s of %(fo)s, here %(d)s g/s of "
+"%(f)s: it must be resized."
 
 msgid "Fluide"
 msgstr "Refrigerant"
+
+msgid "Huile"
+msgstr "Oil"
+
+# | msgid "Ligne d'aspiration"
+msgid "Plage d'application"
+msgstr "Application range"
+
+msgid "Puissance (CV)"
+msgstr "Power (hp)"
+
+msgid "BP"
+msgstr "LP"
+
+# | msgid "Condenseur, HP %(p)s bar"
+# | msgid "HP %(v)s bar"
+#, python-format
+msgid "%(v)s bar"
+msgstr "%(v)s bar"
+
+msgid "HP"
+msgstr "HP"
+
+# | msgid "Tsat évaporation"
+msgid "Évaporation"
+msgstr "Evaporating"
+
+# | msgid "Tsat condensation"
+msgid "Condensation"
+msgstr "Condensing"
+
+# | msgid "Armoire saine"
+msgid "Armoire"
+msgstr "Cabinet"
+
+msgid "Temps de marche"
+msgstr "Run time"
+
+msgid "Froid produit"
+msgstr "Cooling output"
+
+msgid "Puissance absorbée"
+msgstr "Power input"
+
+msgid "Courant"
+msgstr "Current"
+
+msgid "Cylindrée"
+msgstr "Displacement"
+
+msgid "Appli P/T"
+msgstr "P/T app"
 
 msgid "Choisir…"
 msgstr "Choose…"
@@ -1596,11 +1849,18 @@ msgstr "The cabinet running normally: the baseline for every investigation."
 msgid "Catalogue des jeux"
 msgstr "Game catalogue"
 
+msgid "Voir les quiz"
+msgstr "See the quizzes"
+
 msgid "Jouer"
 msgstr "Play"
 
 msgid "Se connecter pour jouer"
 msgstr "Sign in to play"
+
+# | msgid "Tsat évaporation"
+msgid "En préparation"
+msgstr "Coming soon"
 
 msgid "Pour commencer"
 msgstr "Getting started"
@@ -1625,6 +1885,102 @@ msgid ""
 msgstr ""
 "<strong>Play</strong>: each level you pass earns up to 3 stars, kept in "
 "your account."
+
+# | msgid "Courant compresseur"
+# | msgid "Pince du compresseur"
+msgid "Banc de sélection du compresseur"
+msgstr "Compressor selection bench"
+
+#, python-format
+msgid ""
+"Le compresseur de l'armoire est hors service. Choisissez le fluide, "
+"l'huile, la plage et la puissance du remplaçant, mettez en marche et "
+"lisez le circuit : l'armoire doit tenir %(consigne)s °C sans alarme."
+msgstr ""
+"The cabinet's compressor has failed. Choose the refrigerant, oil, range "
+"and power of the replacement, start it and read the circuit: the cabinet "
+"must hold %(consigne)s °C with no alarm."
+
+msgid "Moins d'essais, plus d'étoiles."
+msgstr "Fewer tries, more stars."
+
+# | msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
+# | msgid "Meilleur résultat : %(e)s ★"
+#, python-format
+msgid "Meilleur résultat : %(n)s essai · %(e)s ★"
+msgid_plural "Meilleur résultat : %(n)s essais · %(e)s ★"
+msgstr[0] "Best result: %(n)s try · %(e)s ★"
+msgstr[1] "Best result: %(n)s tries · %(e)s ★"
+
+# | msgid "Commencer ici"
+msgid "Commencer"
+msgstr "Start"
+
+msgid "Retour"
+msgstr "Back"
+
+#, python-format
+msgid "Armoire à %(c)s °C en %(n)s essai"
+msgid_plural "Armoire à %(c)s °C en %(n)s essais"
+msgstr[0] "Cabinet at %(c)s °C in %(n)s try"
+msgstr[1] "Cabinet at %(c)s °C in %(n)s tries"
+
+# | msgid "%(n)s étoile sur 3"
+# | msgid_plural "%(n)s étoiles sur 3"
+#, python-format
+msgid "%(e)s étoiles sur 3"
+msgstr "%(e)s stars out of 3"
+
+msgid ""
+"Même fluide, même huile, même plage, même puissance que le groupe "
+"d'origine : c'est la règle du remplacement."
+msgstr ""
+"Same refrigerant, same oil, same range, same power as the original unit: "
+"that is the replacement rule."
+
+msgid ""
+"Banc : condenseur, compresseur, capillaire, armoire en coupe avec son "
+"évaporateur, manifold BP et HP, pince ampèremétrique et boîtier de "
+"surveillance."
+msgstr ""
+"Bench: condenser, compressor, capillary, cut-away cabinet with its "
+"evaporator, LP and HP manifold, clamp meter and monitoring box."
+
+msgid "Conséquences"
+msgstr "Consequences"
+
+msgid "Aucune alarme : l'armoire tient sa consigne."
+msgstr "No alarm: the cabinet holds its set point."
+
+msgid "Mettre en marche"
+msgstr "Start up"
+
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+# | msgid "%(n)s questions"
+# | msgid "%(n)s gestes"
+#, python-format
+msgid "%(n)s essai"
+msgid_plural "%(n)s essais"
+msgstr[0] "%(n)s try"
+msgstr[1] "%(n)s tries"
+
+# | msgid "%(n)s niveau"
+# | msgid_plural "%(n)s niveaux"
+# | msgid "%(n)s fluide"
+# | msgid_plural "%(n)s fluides"
+#, python-format
+msgid "%(n)s alarme"
+msgid_plural "%(n)s alarmes"
+msgstr[0] "%(n)s alarm"
+msgstr[1] "%(n)s alarms"
+
+msgid "aucune alarme"
+msgstr "no alarm"
+
+# | msgid "À jouer"
+msgid "Rejouer"
+msgstr "Play again"
 
 msgid "Bilan de l'examen"
 msgstr "Exam report"
@@ -1773,10 +2129,6 @@ msgstr ""
 msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
 msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
 
-# | msgid "Commencer ici"
-msgid "Commencer"
-msgstr "Start"
-
 # | msgid "Catalogue des jeux"
 msgid "Catalogue"
 msgstr "Catalogue"
@@ -1797,12 +2149,6 @@ msgstr "Question %(i)s of %(n)s"
 msgid "%(b)s / %(n)s bonnes réponses"
 msgstr "%(b)s / %(n)s correct answers"
 
-# | msgid "%(n)s étoile sur 3"
-# | msgid_plural "%(n)s étoiles sur 3"
-#, python-format
-msgid "%(e)s étoiles sur 3"
-msgstr "%(e)s stars out of 3"
-
 # | msgid "Continuer : %(code)s"
 #, python-format
 msgid "vous : %(c)s"
@@ -1811,10 +2157,6 @@ msgstr "you: %(c)s"
 # | msgid "Trouver l'erreur"
 msgid "Aucune erreur."
 msgstr "No mistakes."
-
-# | msgid "À jouer"
-msgid "Rejouer"
-msgstr "Play again"
 
 #, python-format
 msgid "Écran : enceinte %(t)s °C, HP %(hp)s bar, BP %(bp)s bar, %(e)s"
@@ -1862,6 +2204,24 @@ msgstr "Troubleshooting sheets"
 
 msgid "Imprimer ou enregistrer en PDF"
 msgstr "Print or save as PDF"
+
+#, python-format
+msgid ""
+"%(n)s questions : la famille d'un fluide, mélange ou corps pur, son "
+"statut, sa sécurité et la bonne huile."
+msgstr ""
+"%(n)s questions: a refrigerant's family, blend or pure substance, its "
+"status, its safety group and the right oil."
+
+msgid ""
+"Remplacez le compresseur de l'armoire : fluide, huile, plage et CV. Le "
+"circuit montre les conséquences de votre choix."
+msgstr ""
+"Replace the cabinet's compressor: refrigerant, oil, range and horsepower."
+" The circuit shows the consequences of your choice."
+
+msgid "Ouvrir le banc"
+msgstr "Open the bench"
 
 # | msgid "Pas de givre"
 msgid "Pas de réseau"
@@ -1963,6 +2323,9 @@ msgstr "answer: %(r)s · you: %(c)s"
 
 msgid "Tsat"
 msgstr "Tsat"
+
+msgid "Des séries courtes, une réponse par question, la correction tout de suite."
+msgstr "Short sets, one answer per question, feedback straight away."
 
 msgid ""
 "Choisissez ce que vous avez constaté ; la liste garde les pannes "
@@ -2407,6 +2770,15 @@ msgstr ""
 
 msgid "C'est parti"
 msgstr "Let's go"
+
+#~ msgid ""
+#~ "Aperçu de la carte des niveaux :"
+#~ " les bases, puis dix pannes à "
+#~ "ouvrir une à une."
+#~ msgstr ""
+#~ "Preview of the level map: the "
+#~ "basics, then ten faults to unlock "
+#~ "one by one."
 
 #~ msgid "%(f)s : le manomètre lit %(p)s bar. Quelle Tsat (%(point)s) ?"
 #~ msgstr "%(f)s: the gauge reads %(p)s bar. What is the Tsat (%(point)s)?"

@@ -89,7 +89,8 @@ def test_l_ecran_affiche_les_mesures_et_jamais_un_zero_pour_une_voie_muette(clie
 def test_catalogue_et_isolation(client):
     client = _connecte(client)
     accueil = client.get(reverse("accueil")).content.decode()
-    assert 'data-jeu="ecran"' in accueil and "Écran de surveillance" in accueil
+    accueil = client.get(reverse("quiz")).content.decode()  # G39 : quiz regroupés
+    assert 'data-quiz="ecran"' in accueil and "Écran de surveillance" in accueil
     from django.contrib.auth import get_user_model
     autre = get_user_model().objects.create_user("autre_eleve_ec", email="autre_eleve_ec@exemple.cm", password="givre-capillaire-2026")
     p = PartieEcran.objects.create(utilisateur=autre, graine=3)

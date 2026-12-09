@@ -171,3 +171,27 @@ class PartieElec(models.Model):
     reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
     bonnes = models.PositiveSmallIntegerField(default=0)
     etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieFluides(models.Model):
+    """Partie du jeu « Fluides, huiles et moteurs » (US-H5.2, US-H5.3) ; questions tirées de la graine ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_fluides")
+    graine = models.PositiveIntegerField()
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
+    bonnes = models.PositiveSmallIntegerField(default=0)
+    etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieBanc(models.Model):
+    """Partie du banc de sélection du compresseur (US-H5.9, G41) : chaque mise en marche est un essai ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_banc")
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    essais = models.JSONField(default=list)  # [{"fluide", "huile", "plage", "cv", "codes"}]
+    etoiles = models.PositiveSmallIntegerField(default=0)
