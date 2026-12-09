@@ -22,6 +22,7 @@
     <span class="pt-rappel">{{ retour.rappel }}</span>
   </div>{% endif %}
   <h1 id="titre-moteur">{{ consigne }}</h1>
+  {% if figure %}{% include "enquetes/_figure_question.html" %}{% endif %}
   <form class="mes-choix" method="post" action="{% url 'moteur_partie' partie.pk %}" hx-post="{% url 'moteur_partie' partie.pk %}" hx-target="#moteur" hx-select="#moteur" hx-swap="outerHTML">{% csrf_token %}
     <input type="hidden" name="rang" value="{{ rang }}">
     {% if mesures %}<dl class="moteur-mesures" aria-label="{% translate "Lectures de l'ohmmètre" %}">{% for paire, v in mesures %}<div><dt>{{ paire }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}

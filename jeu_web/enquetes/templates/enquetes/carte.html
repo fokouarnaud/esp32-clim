@@ -9,16 +9,7 @@
       <form method="post" action="{% url 'jouer' suivant %}">{% csrf_token %}
         <button class="bouton bouton-principal" type="submit">{% if deja_commence %}{% blocktranslate with code=suivant %}Continuer : {{ code }}{% endblocktranslate %}{% else %}{% blocktranslate with code=suivant %}Commencer : {{ code }}{% endblocktranslate %}{% endif %}</button>
       </form>
-      <p class="carte-eclair"><a class="bouton" href="{% url 'eclair' %}"><span aria-hidden="true">⚡</span> {% translate "Questions éclair (20 s)" %}</a> <a class="bouton" href="{% url 'tableau' %}"><span aria-hidden="true">▦</span> {% translate "Tableau des symptômes" %}</a> <a class="bouton" href="{% url 'recherche' %}"><span aria-hidden="true">🔍</span> {% translate "Recherche par symptôme" %}</a> <a class="bouton" href="{% url 'fiches' %}"><span aria-hidden="true">🖨</span> {% translate "Fiches" %}</a></p>
-      {% if bilan_eclair and bilan_eclair.total %}{% include "enquetes/_serie.html" with bilan=bilan_eclair %}{% endif %}
-      {% if tests %}<section class="tests-appr" aria-labelledby="titre-tests"{% if tests.fait_pre %} data-pre="{{ tests.pre }}"{% endif %}{% if tests.fait_post %} data-post="{{ tests.post }}"{% endif %}{% if tests.gain is not None %} data-gain="{{ tests.gain }}"{% endif %}>
-        <h2 id="titre-tests">{% translate "Mesurer vos progrès" %}</h2>
-        {% if not tests.fait_pre %}<p>{% blocktranslate with n=tests.nb %}{{ n }} pannes, avant de vous entraîner.{% endblocktranslate %}</p>
-        <form method="post" action="{% url 'test_apprentissage' 'pre' %}">{% csrf_token %}<button class="bouton" type="submit">{% translate "Passer le pré-test" %}</button></form>
-        {% else %}<p>{% blocktranslate with pre=tests.pre|stringformat:"d"|add:" %" %}Pré-test : {{ pre }}{% endblocktranslate %}{% if tests.fait_post %} · {% blocktranslate with post=tests.post|stringformat:"d"|add:" %" g=tests.gain|stringformat:"+d" %}post-test : {{ post }} ({{ g }} points){% endblocktranslate %}{% endif %}</p>
-        <div class="tests-actions"><form method="post" action="{% url 'test_apprentissage' 'post' %}">{% csrf_token %}<button class="bouton" type="submit">{% if tests.fait_post %}{% translate "Repasser le post-test" %}{% else %}{% translate "Passer le post-test" %}{% endif %}</button></form>
-        <a class="bouton" href="{% url 'tests_csv' %}" download>{% translate "Exporter en CSV" %}</a></div>{% endif %}
-      </section>{% endif %}
+      {% if tests and not tests.fait_pre %}<form class="carte-pretest" method="post" action="{% url 'test_apprentissage' 'pre' %}">{% csrf_token %}<button class="lien-discret" type="submit">{% blocktranslate with n=tests.nb %}Ou d'abord le pré-test ({{ n }} pannes){% endblocktranslate %}</button></form>{% endif %}
       {% if a_revoir %}<section class="revision-jour" aria-labelledby="titre-a-revoir"><h2 id="titre-a-revoir">{% translate "À revoir aujourd'hui" %}</h2>
         <ul>{% for r in a_revoir %}<li data-cas="{{ r.cas }}"><form method="post" action="{% url 'jouer' r.niveau %}">{% csrf_token %}<button class="bouton" type="submit">{% blocktranslate with code=r.niveau libelle=r.libelle %}Rejouer {{ code }} · {{ libelle }}{% endblocktranslate %}</button></form></li>{% endfor %}</ul>
       </section>{% endif %}
@@ -49,9 +40,27 @@
       </ol>
     </section>
     {% endfor %}
-    <div class="resultat-actions">
+    <section class="reviser" aria-labelledby="titre-reviser">
+      <h2 id="titre-reviser">{% translate "Réviser" %}</h2>
+      <ul class="reviser-liste">
+        <li><a href="{% url 'eclair' %}"><strong>{% translate "Questions éclair" %}</strong><span>{% translate "20 s par question" %}</span></a></li>
+        <li><a href="{% url 'tableau' %}"><strong>{% translate "Tableau des symptômes" %}</strong><span>{% translate "Compléter une panne" %}</span></a></li>
+        <li><a href="{% url 'recherche' %}"><strong>{% translate "Recherche par symptôme" %}</strong><span>{% translate "Quelles pannes possibles ?" %}</span></a></li>
+        <li><a href="{% url 'fiches' %}"><strong>{% translate "Fiches" %}</strong><span>{% translate "À imprimer" %}</span></a></li>
+      </ul>
+      {% if bilan_eclair and bilan_eclair.total %}{% include "enquetes/_serie.html" with bilan=bilan_eclair %}{% endif %}
+    </section>
+    {% if tests and tests.fait_pre %}<section class="tests-appr" aria-labelledby="titre-tests"{% if tests.fait_pre %} data-pre="{{ tests.pre }}"{% endif %}{% if tests.fait_post %} data-post="{{ tests.post }}"{% endif %}{% if tests.gain is not None %} data-gain="{{ tests.gain }}"{% endif %}>
+        <h2 id="titre-tests">{% translate "Mesurer vos progrès" %}</h2>
+        {% if not tests.fait_pre %}<p>{% blocktranslate with n=tests.nb %}{{ n }} pannes, avant de vous entraîner.{% endblocktranslate %}</p>
+        <form method="post" action="{% url 'test_apprentissage' 'pre' %}">{% csrf_token %}<button class="bouton" type="submit">{% translate "Passer le pré-test" %}</button></form>
+        {% else %}<p>{% blocktranslate with pre=tests.pre|stringformat:"d"|add:" %" %}Pré-test : {{ pre }}{% endblocktranslate %}{% if tests.fait_post %} · {% blocktranslate with post=tests.post|stringformat:"d"|add:" %" g=tests.gain|stringformat:"+d" %}post-test : {{ post }} ({{ g }} points){% endblocktranslate %}{% endif %}</p>
+        <div class="tests-actions"><form method="post" action="{% url 'test_apprentissage' 'post' %}">{% csrf_token %}<button class="bouton" type="submit">{% if tests.fait_post %}{% translate "Repasser le post-test" %}{% else %}{% translate "Passer le post-test" %}{% endif %}</button></form>
+        <a class="bouton" href="{% url 'tests_csv' %}" download>{% translate "Exporter en CSV" %}</a></div>{% endif %}
+      </section>{% endif %}
+    <div class="carte-pied">
       <form method="post" action="{% url 'effacer' %}" data-confirmer="{% translate "Effacer toutes les étoiles gagnées ?" %}">{% csrf_token %}
-        <button class="bouton" type="submit">{% translate "Recommencer la progression" %}</button>
+        <button class="lien-discret" type="submit">{% translate "Recommencer la progression" %}</button>
       </form>
     </div>
   </div>

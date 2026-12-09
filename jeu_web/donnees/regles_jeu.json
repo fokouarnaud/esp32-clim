@@ -53,5 +53,6 @@
     "seuil_2_min": 35, "seuil_3_min": 20,
     "source": "Estimation provisoire de pratique de dépannage (raccorder et purger le manifold, poser une pince, toucher, regarder), G33 du 08/12/2026",
     "valide_encadreur": false
-  }
+  },
+  "catalogue": {"quiz": "N10", "fluides": "EX"}
 }

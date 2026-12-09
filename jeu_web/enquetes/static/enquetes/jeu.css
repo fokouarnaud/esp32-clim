@@ -886,10 +886,10 @@ form.langues, form.compte { margin: 0; }
 .banc-consequences { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .banc-consequences li, .banc-ok { border-left: 3px solid var(--danger); padding: .4rem .6rem; margin: 0; }
 .banc-ok { border-left-color: var(--accent); }
-.banc-mesures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .4rem .9rem; margin: 0; }
-.banc-mesures div { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--anatomy-faint); padding-block: .2rem; }
-.banc-mesures dt { color: var(--sourdine); }
-.banc-mesures dd { margin: 0; font-variant-numeric: tabular-nums; }
+.banc-mesures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 9rem), 1fr)); gap: 6px; margin: 0; }
+.banc-mesures div { display: grid; gap: 1px; padding: 6px 10px; border-radius: var(--rayon-ctrl); background: var(--anatomy-card); }
+.banc-mesures dt { color: var(--sourdine); font-size: .8rem; }
+.banc-mesures dd { margin: 0; font: 600 1rem var(--mono); font-variant-numeric: tabular-nums; }
 .banc-choix { display: grid; gap: .75rem; }
 .banc-choix fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .banc-choix legend { font-weight: 600; margin-bottom: .3rem; padding: 0; }
@@ -912,3 +912,40 @@ form.langues, form.compte { margin: 0; }
   border: 2px solid var(--accent); background: color-mix(in srgb, var(--anatomy-card) 70%, transparent);
   font: 600 1rem var(--mono); color: inherit; cursor: pointer; }
 .moteur-borne:hover, .moteur-borne:focus-visible { background: var(--accent-doux); outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Figures des questions (G42) : SVG statique mis en cache + calque vivant posé par le serveur */
+.fig-question { position: relative; margin: 0; max-width: 480px; width: 100%; }
+.fig-question img { display: block; width: 100%; height: auto; }
+.fig-calque { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fig-txt { fill: var(--anatomy-strong); font-family: var(--mono); font-weight: 700; }
+.fig-repere { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 5 3; }
+
+/* Accueil Fluides, huiles et moteurs (G42) : une ligne par activité, la figure de l'activité, une seule action */
+.activites-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.activite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border: 1px solid var(--anatomy-faint); border-radius: var(--rayon-ctrl); }
+.activite img { display: block; width: 100%; height: auto; max-height: 190px; object-fit: contain; }
+.activite h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.activite p { margin: 0 0 10px; }
+@media (min-width: 720px) {
+  .activite { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+  .activite img { max-height: 220px; }
+}
+
+/* Carte allégée : une action principale en tête, la révision sous les niveaux (critique du 09/12/2026) */
+.carte-pretest { margin: 10px 0 0; }
+.carte-pretest button, .carte-pied button { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; text-decoration: underline; cursor: pointer; }
+.reviser { margin-top: 28px; }
+.reviser h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.reviser-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 8px; }
+.reviser-liste a { display: grid; gap: 2px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--anatomy-faint); border-radius: var(--rayon-ctrl); color: inherit; text-decoration: none; }
+.reviser-liste a:hover, .reviser-liste a:focus-visible { border-color: var(--accent); }
+.reviser-liste span { color: var(--sourdine); font-size: .9rem; }
+.carte-pied { margin-top: 24px; }
+@media (max-width: 719px) { .carte-figure { display: none; } }
+
+/* G44 : jeu du catalogue pas encore ouvert : vignette estompée, condition écrite (jamais la couleur seule) */
+.jeu-fiche-verrou .jeu-apercu img { opacity: .45; filter: grayscale(1); }
+.jeu-verrou { padding: 10px 12px; border: 1px dashed var(--anatomy-mid); border-radius: var(--rayon-ctrl); }
+.jeu-verrou p { margin: 0; }
+.jeu-verrou strong { display: block; }
+.jeu-verrou-avance { margin-top: 4px !important; color: var(--sourdine); font-family: var(--mono); font-variant-numeric: tabular-nums; }

@@ -148,3 +148,15 @@ def catalogue_fr() -> dict:
 def bornes_figure() -> dict:
     """Position des broches du gros plan des bornes (outils/bornes_figure.mjs), pour y poser les boutons."""
     return _lire("bornes_figure.json")
+
+
+@cache
+def compresseur_figure() -> dict:
+    """Ancrages du calque de la coupe du compresseur (outils/compresseur_figure.mjs)."""
+    return _lire("compresseur_figure.json")
+
+
+@cache
+def fluides_figures() -> dict:
+    """Ancrages des calques de la bouteille et du tube d'évaporateur (outils/fluides_figures.mjs)."""
+    return _lire("fluides_figures.json")

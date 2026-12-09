@@ -40,9 +40,12 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "enquetes.verrous.VerrouJeuxMiddleware",  # G44 : jeux ouverts au fil de la progression
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+JEUX_PROGRESSIFS = True  # G44 ; coupé dans les tests qui jouent un jeu sans progression
 
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [{

@@ -1,0 +1,38 @@
+{
+ "bouteille": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "textes": {
+   "etiquette": {
+    "transform": "matrix(1.783 0 0 1.544 229.416 129.567)",
+    "size": 9,
+    "anchor": "middle"
+   },
+   "etiquette2": {
+    "transform": "matrix(1.783 0 0 1.544 229.416 142.695)",
+    "size": 3.6,
+    "anchor": "middle"
+   }
+  }
+ },
+ "tube": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "textes": {
+   "entree": {
+    "transform": "matrix(1.28 0.763 0 1.724 113.044 102.531)",
+    "size": 5,
+    "anchor": "middle"
+   },
+   "sortie": {
+    "transform": "matrix(1.28 0.763 0 1.724 292.219 209.297)",
+    "size": 5,
+    "anchor": "middle"
+   }
+  }
+ }
+}

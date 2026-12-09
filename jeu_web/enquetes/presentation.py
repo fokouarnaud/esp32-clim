@@ -154,7 +154,19 @@ def page_quiz(request) -> dict:
 
 
 def accueil(request) -> dict:
-    return {"jeux": catalogue_jeux(), "figure": figure_reference()}
+    from .verrous import ouverts
+    o, codes = ouverts(request), donnees.regles()["catalogue"]
+    prog, seuil = services.progression(request), donnees.regles()["etoiles_deblocage"]
+    jeux = catalogue_jeux()
+    for j in jeux:  # G44 : un jeu fermé garde sa fiche, sans lien, avec sa condition écrite
+        if not o.get(j["cle"], True):
+            etape = {"N10": _("la panne n° 10"), "EX": _("l'examen")}.get(codes[j["cle"]], codes[j["cle"]])
+            j["url"], j["verrou_code"] = None, codes[j["cle"]]
+            j["verrou"] = _("Se débloque en atteignant %(etape)s des Enquêtes au capillaire.") % {"etape": etape}
+            avant = [n.code for n in NIVEAUX][:[n.code for n in NIVEAUX].index(codes[j["cle"]])]
+            faits = sum(1 for c in avant if prog.get(c, {}).get("meilleures_etoiles", 0) >= seuil)
+            j["verrou_avance"] = _("%(faits)s / %(total)s niveaux réussis") % {"faits": faits, "total": len(avant)}
+    return {"jeux": jeux, "figure": figure_reference()}
 
 
 # ------------------------------------------------------------------ carte
@@ -194,7 +206,7 @@ def carte(request) -> dict:
                 "code": n.code, "titre": _titre_tuile(n, r), "ouvert": ouvert, "suivant": n.code == suivant.code,
                 "etoiles": etoiles(r["meilleures_etoiles"]) if r else None,
                 "reussi": bool(r) and r["meilleures_etoiles"] >= seuil,
-                "verrou": _("Verrouillé, %(n)s ★ en %(niveau)s") % {"n": seuil, "niveau": n.prerequis or ""},
+                "verrou": _("Verrouillé"),
             })
         groupes.append({"titre": titres[cle][0], "aide": titres[cle][1], "tuiles": tuiles})
     return {"groupes": groupes, "suivant": suivant.code, "deja_commence": "N0" in p,
@@ -1465,6 +1477,7 @@ def partie_fluides(partie) -> dict:
         q = questions[k]
         contexte.update(rang=k, numero=k + 1, consigne=_consigne_fluide(q),
                         choix=[(c, _libelle_choix_fluide(q, c)) for c in q.choix])
+        contexte["figure"] = figure_fluide(q)
     else:
         contexte["revoir"] = [{"situation": _consigne_fluide(q), "rappel": _rappel_fluide(q),
                                "choisi": _libelle_choix_fluide(q, r["choix"])}
@@ -1668,6 +1681,7 @@ def partie_moteur(partie) -> dict:
         q = questions[k]
         contexte.update(rang=k, numero=k + 1, consigne=_consigne_moteur(q), mesures=_mesures_moteur(q),
                         choix=[(c, _libelle_choix_moteur(q, c)) for c in q.choix])
+        contexte["figure"] = figure_moteur(q)
         if q.type in ("commun", "demarrage"):
             fig = donnees.bornes_figure()
             w, h = fig["viewBox"]
@@ -1686,3 +1700,57 @@ def accueil_moteur(request) -> dict:
     from .models import PartieMoteur
     meilleure = PartieMoteur.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first()
     return {"n": donnees.regles()["moteur"]["nb_questions"], "meilleure": meilleure}
+
+
+# ------------------------------------------------------------------ Figures des questions (G42)
+FIGURES = {  # nom → (dossier statique, taille, source des ancrages)
+    "coupe": ("compresseur/coupe", (480, 360)),
+    "bouteille": ("fluides/bouteille", (480, 300)),
+    "tube": ("fluides/tube", (480, 300)),
+}
+
+
+def _ancrages(nom: str) -> dict:
+    return donnees.compresseur_figure() if nom == "coupe" else donnees.fluides_figures()[nom]
+
+
+def figure_question(nom: str, ecrits: dict, repere: str | None = None) -> dict:
+    """Figure statique + calque vivant : textes écrits sur la plaque, l'étiquette ou les afficheurs, repère de l'organe
+    interrogé. Rien n'y donne la réponse : la page n'écrit que ce que l'élève lirait sur l'appareil."""
+    from django.utils.html import escape
+    f = _ancrages(nom)
+    w, h = f["viewBox"]
+    out = [f'<svg class="fig-calque" viewBox="0 0 {w} {h}" aria-hidden="true">']
+    if repere:
+        x, y = f["reperes"][repere]
+        out.append(f'<circle class="fig-repere" data-repere="{repere}" cx="{x}" cy="{y}" r="14"/>')
+    for cle, texte in ecrits.items():
+        t = f["textes"][cle]
+        out.append(f'<text class="fig-txt" data-texte="{cle}" transform="{t["transform"]}" font-size="{t["size"]}" '
+                   f'text-anchor="{t["anchor"]}">{escape(texte)}</text>')
+    out.append("</svg>")
+    alt = {"coupe": _("Compresseur hermétique en coupe : huile au fond du carter, ressorts, stator et bobinages, cylindre, "
+                      "boîte à bornes, relais, condensateur et plaque signalétique."),
+           "bouteille": _("Bouteille de fluide frigorigène sur la balance de charge, robinet double liquide et vapeur."),
+           "tube": _("Tube d'évaporateur à ailettes, une pince thermométrique à l'entrée et une à la sortie.")}[nom]
+    dossier, (lw, lh) = FIGURES[nom]
+    return {"clair": f"enquetes/{dossier}-clair.svg", "sombre": f"enquetes/{dossier}-sombre.svg", "largeur": lw, "hauteur": lh,
+            "alt": alt, "calque": "".join(out)}
+
+
+def _plaque(cv: str | None = None) -> dict:
+    o = donnees.banc_selection()["origine"]
+    return {"plaque1": o["fluide"], "plaque2": f"{cv or o['cv']} CV {o['plage']}"}
+
+
+def figure_fluide(q) -> dict:
+    if q.type == "huile":
+        return figure_question("coupe", {"plaque1": q.fluide, "plaque2": _("Huile : ?")}, "huile")
+    if q.type == "glissement":
+        return figure_question("tube", {"entree": "-- °C", "sortie": "-- °C"})
+    return figure_question("bouteille", {"etiquette": q.fluide})
+
+
+def figure_moteur(q) -> dict:
+    repere = {"watts": "plaque", "courant": "plaque", "commun": "bornes", "demarrage": "bornes", "bobinage": "bobinage"}[q.type]
+    return figure_question("coupe", _plaque(q.cv or None), repere)

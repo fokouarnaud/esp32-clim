@@ -1,19 +1,35 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n static %}
 {% block titre %}{% translate "Fluides, huiles et moteurs" %}{% endblock %}
 {% block contenu %}
-<section class="eclair pt" aria-labelledby="titre-fluides">
+<section class="eclair activites" aria-labelledby="titre-fluides">
   <h1 id="titre-fluides">{% translate "Fluides, huiles et moteurs" %}</h1>
-  <p>{% blocktranslate %}{{ n }} questions : la famille d'un fluide, mélange ou corps pur, son statut, sa sécurité et la bonne huile.{% endblocktranslate %}</p>
-  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
-  <div class="pt-actions">
-    <form method="post" action="{% url 'fluides_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
-    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
-  </div>
-  <h2>{% translate "Banc de sélection du compresseur" %}</h2>
-  <p>{% translate "Remplacez le compresseur de l'armoire : fluide, huile, plage et CV. Le circuit montre les conséquences de votre choix." %}</p>
-  <div class="pt-actions"><a class="bouton bouton-principal" href="{% url 'banc' %}">{% translate "Ouvrir le banc" %}</a></div>
-  <h2>{% translate "Moteur et cheval-vapeur" %}</h2>
-  <p>{% translate "CV, watts et courant ; bornes C, R et S à l'ohmmètre." %}</p>
-  <div class="pt-actions"><a class="bouton" href="{% url 'moteur' %}">{% translate "Ouvrir" %}</a></div>
+  <ul class="activites-liste">
+    <li class="activite" data-activite="banc">
+      <picture><source srcset="{% static 'enquetes/banc/banc-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/banc/banc-clair.svg' %}" width="760" height="470" loading="lazy" decoding="async" alt=""></picture>
+      <div>
+        <h2>{% translate "Banc de sélection du compresseur" %}</h2>
+        <p>{% translate "Remplacez le compresseur de l'armoire : fluide, huile, plage et CV. Le circuit montre les conséquences de votre choix." %}</p>
+        <a class="bouton bouton-principal" href="{% url 'banc' %}">{% translate "Ouvrir le banc" %}</a>
+      </div>
+    </li>
+    <li class="activite" data-activite="moteur">
+      <picture><source srcset="{% static 'enquetes/compresseur/coupe-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/compresseur/coupe-clair.svg' %}" width="480" height="360" loading="lazy" decoding="async" alt=""></picture>
+      <div>
+        <h2>{% translate "Moteur et cheval-vapeur" %}</h2>
+        <p>{% translate "CV, watts et courant ; bornes C, R et S à l'ohmmètre." %}</p>
+        <a class="bouton" href="{% url 'moteur' %}">{% translate "Ouvrir" %}</a>
+      </div>
+    </li>
+    <li class="activite" data-activite="fluides">
+      <picture><source srcset="{% static 'enquetes/fluides/bouteille-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/fluides/bouteille-clair.svg' %}" width="480" height="300" loading="lazy" decoding="async" alt=""></picture>
+      <div>
+        <h2>{% translate "Fluides et huiles" %}</h2>
+        <p>{% blocktranslate %}{{ n }} questions : la famille d'un fluide, mélange ou corps pur, son statut, sa sécurité et la bonne huile.{% endblocktranslate %}</p>
+        {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+        <form method="post" action="{% url 'fluides_demarrer' %}">{% csrf_token %}<button class="bouton" type="submit">{% translate "Commencer" %}</button></form>
+      </div>
+    </li>
+  </ul>
+  <p class="pt-pied"><a class="lien-discret" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a></p>
 </section>
 {% endblock %}

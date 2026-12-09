@@ -17,3 +17,9 @@ def regles():
 @pytest.fixture(scope="session")
 def jeu_series():
     return donnees.series()
+
+
+@pytest.fixture(autouse=True)
+def _jeux_tous_ouverts(settings):
+    """G44 : les tests d'un jeu le jouent sans la progression ; test_catalogue_progressif rallume la règle."""
+    settings.JEUX_PROGRESSIFS = False

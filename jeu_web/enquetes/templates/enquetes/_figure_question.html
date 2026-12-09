@@ -1,0 +1,4 @@
+{% load static %}<figure class="fig-question" style="aspect-ratio: {{ figure.largeur }} / {{ figure.hauteur }}">
+  <picture><source srcset="{% static figure.sombre %}" media="(prefers-color-scheme: dark)"><img src="{% static figure.clair %}" width="{{ figure.largeur }}" height="{{ figure.hauteur }}" decoding="async" alt="{{ figure.alt }}"></picture>
+  {{ figure.calque|safe }}
+</figure>
