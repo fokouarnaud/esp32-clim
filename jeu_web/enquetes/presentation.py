@@ -100,12 +100,13 @@ def catalogue_jeux() -> list[dict]:
                     "électricité du groupe, pose du boîtier."),
         "faits": [ngettext("%(n)s quiz", "%(n)s quiz", len(quiz_jeux())) % {"n": len(quiz_jeux())}],
     }, {
-        "cle": "fluides", "url": None, "vignette": _vignette("fluides"),  # US-H5, PRD-8.10
+        "cle": "fluides", "url": reverse("fluides"), "vignette": _vignette("fluides"),  # US-H5, PRD-8.10
         "vignette_alt": _("Bouteille de fluide, compresseur hermétique avec ses bornes et bidon d'huile."),
         "titre": _("Fluides, huiles et moteurs"),
         "resume": _("Familles de fluides et glissement, huile selon le fluide, charge sur le terrain, "
                     "moteur du compresseur et cheval-vapeur."),
-        "faits": [],
+        "faits": [_("%(n)s questions") % {"n": donnees.regles()["fluides"]["nb_questions"]},
+                  _("%(n)s fluides") % {"n": len(donnees.fluides_huiles()["fluides"])}],
     }, {
         "cle": "detendeur", "url": None, "vignette": _vignette("detendeur"),  # US-H6, PRD-8.11, après US-H5
         "vignette_alt": _("Détendeur thermostatique avec son bulbe sur l'aspiration et sa ligne d'égalisation."),
@@ -1394,3 +1395,84 @@ def accueil_elec(request) -> dict:
     from .models import PartieElec
     meilleure = (PartieElec.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first())
     return {"n": donnees.regles()["electricite"]["nb_questions"], "meilleure": meilleure}
+
+
+# ------------------------------------------------------------------ Fluides, huiles et moteurs (US-H5.2, US-H5.3)
+def questions_fluides(partie) -> list:
+    from .logique.fluides import serie_fluides
+    return serie_fluides(partie.graine, donnees.fluides_huiles(), donnees.fluides_props(), donnees.regles()["fluides"])
+
+
+def _langue() -> str:
+    from django.utils.translation import get_language
+    return "en" if (get_language() or "fr").startswith("en") else "fr"
+
+
+def _libelle_choix_fluide(q, c: str) -> str:
+    if q.type == "huile":
+        h = donnees.fluides_huiles()["huiles"].get(c)
+        return h["libelle"][_langue()] if h else "?"
+    libelles = {
+        "categorie": {"CFC": "CFC", "HCFC": "HCFC", "HFC": "HFC", "HFO": "HFO", "HC": _("HC (hydrocarbure)"),
+                      "R744": _("CO₂ (fluide naturel)")},
+        "type": {"pur": _("Un corps pur"), "azeotrope": _("Un mélange azéotrope"),
+                 "quasi_azeotrope": _("Un mélange quasi azéotrope"), "zeotrope": _("Un mélange zéotrope")},
+        "statut": {"interdit": _("Interdit"), "transition": _("En fin de vie"), "actuel": _("Utilisé aujourd'hui")},
+        "securite": {"A1": _("A1 : ininflammable"), "A2L": _("A2L : légèrement inflammable"), "A3": _("A3 : très inflammable")},
+        "glissement": {"constante": _("Reste la même tout du long"), "monte": _("Monte le long du tube")},
+    }[q.type]
+    return libelles.get(c, "?")
+
+
+def _consigne_fluide(q) -> str:
+    return {"categorie": _("À quelle famille appartient le %(f)s ?"),
+            "type": _("Le %(f)s est :"),
+            "statut": _("Où en est le %(f)s ?"),
+            "securite": _("Groupe de sécurité du %(f)s :"),
+            "huile": _("Quelle huile pour un compresseur au %(f)s ?"),
+            "glissement": _("Évaporateur au %(f)s, pression constante : la température du fluide…")}[q.type] % {"f": q.fluide}
+
+
+def _rappel_fluide(q) -> str:
+    redige, langue = donnees.fluides_huiles(), _langue()
+    f, props = redige["fluides"][q.fluide], donnees.fluides_props()["fluides"][q.fluide]
+    rappel = _libelle_choix_fluide(q, q.reponse) + "."
+    if q.type == "huile":
+        return f"{rappel} {redige['regle_huile'][f['categorie']][langue]}"
+    if q.type == "categorie":
+        return f"{rappel} {redige['categories'][f['categorie']][langue]}"
+    if q.type == "statut":
+        return f"{rappel} {f['statut_texte'][langue]}"
+    if q.type in ("type", "glissement"):
+        compo = ", ".join(f"{c} {textes.formater(x, 0)} %" for c, x in f["composition"]) if len(f["composition"]) > 1 else ""
+        gl = _("Glissement : %(g)s °C à la pression atmosphérique.") % {"g": textes.formater(props["glissement_c"], 1)}
+        return " ".join(x for x in (rappel, compo + ("." if compo else ""), gl) if x)
+    return f"{rappel} {f['application'][langue]}"
+
+
+def partie_fluides(partie) -> dict:
+    questions = questions_fluides(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _rappel_fluide(questions[k - 1])}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        contexte.update(rang=k, numero=k + 1, consigne=_consigne_fluide(q),
+                        choix=[(c, _libelle_choix_fluide(q, c)) for c in q.choix])
+    else:
+        contexte["revoir"] = [{"situation": _consigne_fluide(q), "rappel": _rappel_fluide(q),
+                               "choisi": _libelle_choix_fluide(q, r["choix"])}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_fluides(request) -> dict:
+    from .models import PartieFluides
+    meilleure = PartieFluides.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first()
+    return {"n": donnees.regles()["fluides"]["nb_questions"], "meilleure": meilleure}

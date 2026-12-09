@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}
+{% block titre %}{% translate "Fluides, huiles et moteurs" %}{% endblock %}
+{% block contenu %}
+<section class="eclair pt" aria-labelledby="titre-fluides">
+  <h1 id="titre-fluides">{% translate "Fluides, huiles et moteurs" %}</h1>
+  <p>{% blocktranslate %}{{ n }} questions : la famille d'un fluide, mélange ou corps pur, son statut, sa sécurité et la bonne huile.{% endblocktranslate %}</p>
+  {% if meilleure %}<p class="pt-meilleure">{% blocktranslate with b=meilleure.bonnes e=meilleure.etoiles %}Meilleur score : {{ b }} / {{ n }} · {{ e }} ★{% endblocktranslate %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'fluides_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Commencer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+</section>
+{% endblock %}

@@ -663,3 +663,41 @@ def elec_partie(request, pk):
             p.save()
         return redirect("elec_partie", p.pk)
     return render(request, "enquetes/elec_partie.html", presentation.partie_elec(p))
+
+
+# ------------------------------------------------------------------ Fluides, huiles et moteurs (US-H5.2, US-H5.3)
+@require_GET
+@login_required
+def fluides(request):
+    return render(request, "enquetes/fluides.html", presentation.accueil_fluides(request))
+
+
+@require_POST
+@login_required
+def fluides_demarrer(request):
+    import secrets
+    from .models import PartieFluides
+    p = PartieFluides.objects.create(utilisateur=request.user, graine=secrets.randbelow(2**31 - 1) + 1)
+    return redirect("fluides_partie", p.pk)
+
+
+@login_required
+def fluides_partie(request, pk):
+    from django.utils import timezone
+
+    from .logique.pt import etoiles_pt
+    from .models import PartieFluides
+    p = get_object_or_404(PartieFluides, pk=pk, utilisateur=request.user)
+    if request.method == "POST":
+        r = donnees.regles()["fluides"]
+        k = len(p.reponses)
+        if p.fin is None and request.POST.get("rang") in (None, str(k)):  # double appui ignoré
+            q = presentation.questions_fluides(p)[k]
+            juste = request.POST.get("choix") == q.reponse
+            p.reponses = [*p.reponses, {"choix": request.POST.get("choix", "")[:16], "juste": juste}]
+            p.bonnes += juste
+            if len(p.reponses) >= r["nb_questions"]:
+                p.fin, p.etoiles = timezone.now(), etoiles_pt(p.bonnes, r)
+            p.save()
+        return redirect("fluides_partie", p.pk)
+    return render(request, "enquetes/fluides_partie.html", presentation.partie_fluides(p))

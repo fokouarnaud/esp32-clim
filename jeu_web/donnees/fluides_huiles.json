@@ -75,8 +75,8 @@
    "statut": "interdit",
    "prp": 10900,
    "statut_texte": {
-    "fr": "Interdit : détruit la couche d'ozone (protocole de Montréal).",
-    "en": "Banned: depletes the ozone layer (Montreal Protocol)."
+    "fr": "Il détruit la couche d'ozone (protocole de Montréal).",
+    "en": "It depletes the ozone layer (Montreal Protocol)."
    },
    "application": {
     "fr": "Anciens réfrigérateurs domestiques.",
@@ -102,8 +102,8 @@
    "statut": "transition",
    "prp": 1810,
    "statut_texte": {
-    "fr": "En fin de vie : HCFC, encore présent sur le terrain, retrait progressif (protocole de Montréal).",
-    "en": "Being phased out: HCFC still found in the field (Montreal Protocol)."
+    "fr": "HCFC encore présent sur le terrain, retiré peu à peu (protocole de Montréal).",
+    "en": "HCFC still found in the field, being withdrawn (Montreal Protocol)."
    },
    "application": {
     "fr": "Climatisation et froid commercial anciens.",
@@ -433,5 +433,31 @@
  "ecarts_a_trancher": [
   "Statut du R22 et des mélanges à HCFC (« Transition / 2015 » dans le livre) à actualiser pour le Cameroun (G35).",
   "R410A : mélange de la série 400 au glissement quasi nul, classé « quasi-azéotrope » (G40)."
- ]
+ ],
+ "regle_huile": {
+  "CFC": {
+   "fr": "Les CFC se marient à l'huile minérale : une huile ester n'apporte rien et coûte cher.",
+   "en": "CFCs go with mineral oil: an ester oil adds nothing and costs more."
+  },
+  "HCFC": {
+   "fr": "Les HCFC se marient à l'huile minérale ou alkylbenzène ; un rétrofit vers un HFC impose de passer en POE.",
+   "en": "HCFCs go with mineral or alkylbenzene oil; a retrofit to an HFC requires POE."
+  },
+  "HFC": {
+   "fr": "Les HFC ne se mélangent pas à l'huile minérale : elle reste dans l'évaporateur et le compresseur manque d'huile. Il faut une huile POE (PAG en climatisation automobile).",
+   "en": "HFCs do not mix with mineral oil: it stays in the evaporator and the compressor runs short of oil. Use POE oil (PAG in car air conditioning)."
+  },
+  "HFO": {
+   "fr": "Les HFO demandent une huile POE ou PAG, comme les HFC : l'huile minérale ne revient pas au compresseur.",
+   "en": "HFOs need POE or PAG oil, like HFCs: mineral oil does not return to the compressor."
+  },
+  "HC": {
+   "fr": "Les hydrocarbures se mélangent bien à l'huile minérale ou alkylbenzène, et aussi au POE.",
+   "en": "Hydrocarbons mix well with mineral or alkylbenzene oil, and with POE too."
+  },
+  "R744": {
+   "fr": "Le CO₂ demande une huile POE ou PAG prévue pour ses très hautes pressions.",
+   "en": "CO₂ needs a POE or PAG oil made for its very high pressures."
+  }
+ }
 }

@@ -66,7 +66,7 @@ def test_quiz_regroupes_sur_une_page(accueil, client):
 
 def test_jeux_en_preparation_sans_lien(accueil):
     fiches = _fiches(accueil)
-    for cle in ("fluides", "detendeur"):
+    for cle in ("detendeur",):  # le jeu des fluides est ouvert depuis US-H5.2
         assert "En préparation" in fiches[cle]
         assert "<a " not in fiches[cle]
     assert "Détendeur thermostatique" in fiches["detendeur"] and "égalisation externe" in fiches["detendeur"]

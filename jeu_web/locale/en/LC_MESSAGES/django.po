@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:42+0100\n"
+"POT-Creation-Date: 2026-12-09 01:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -294,6 +294,20 @@ msgstr ""
 "Refrigerant families and glide, oil for each refrigerant, charging in the"
 " field, compressor motor and horsepower."
 
+# | msgid "%(min)s min %(s)s"
+# | msgid "%(n)s min"
+#, python-format
+msgid "%(n)s questions"
+msgstr "%(n)s questions"
+
+# | msgid "%(n)s niveau"
+# | msgid_plural "%(n)s niveaux"
+# | msgid "%(n)s fluide"
+# | msgid_plural "%(n)s fluides"
+#, python-format
+msgid "%(n)s fluides"
+msgstr "%(n)s refrigerants"
+
 msgid ""
 "Détendeur thermostatique avec son bulbe sur l'aspiration et sa ligne "
 "d'égalisation."
@@ -318,12 +332,6 @@ msgid ""
 msgstr ""
 "Read a saturation temperature from the pressure / temperature table, or "
 "the reverse: dew point on the low side, bubble point on the high side."
-
-# | msgid "%(min)s min %(s)s"
-# | msgid "%(n)s min"
-#, python-format
-msgid "%(n)s questions"
-msgstr "%(n)s questions"
 
 # | msgid "%(n)s niveau"
 # | msgid_plural "%(n)s niveaux"
@@ -1343,6 +1351,79 @@ msgstr "Evaporator fan current:"
 msgid "Pince du ventilateur"
 msgstr "Fan clamp"
 
+msgid "HC (hydrocarbure)"
+msgstr "HC (hydrocarbon)"
+
+msgid "CO₂ (fluide naturel)"
+msgstr "CO₂ (natural refrigerant)"
+
+msgid "Un corps pur"
+msgstr "A pure substance"
+
+msgid "Un mélange azéotrope"
+msgstr "An azeotropic blend"
+
+msgid "Un mélange quasi azéotrope"
+msgstr "A near-azeotropic blend"
+
+msgid "Un mélange zéotrope"
+msgstr "A zeotropic blend"
+
+# | msgid "Intervenir"
+msgid "Interdit"
+msgstr "Banned"
+
+msgid "En fin de vie"
+msgstr "Being phased out"
+
+# | msgid "À revoir"
+# | msgid "À revoir aujourd'hui"
+msgid "Utilisé aujourd'hui"
+msgstr "In use today"
+
+msgid "A1 : ininflammable"
+msgstr "A1: non-flammable"
+
+msgid "A2L : légèrement inflammable"
+msgstr "A2L: mildly flammable"
+
+msgid "A3 : très inflammable"
+msgstr "A3: highly flammable"
+
+msgid "Reste la même tout du long"
+msgstr "Stays the same all along"
+
+msgid "Monte le long du tube"
+msgstr "Rises along the tube"
+
+#, python-format
+msgid "À quelle famille appartient le %(f)s ?"
+msgstr "Which family does %(f)s belong to?"
+
+#, python-format
+msgid "Le %(f)s est :"
+msgstr "%(f)s is:"
+
+#, python-format
+msgid "Où en est le %(f)s ?"
+msgstr "What is the status of %(f)s?"
+
+#, python-format
+msgid "Groupe de sécurité du %(f)s :"
+msgstr "Safety group of %(f)s:"
+
+#, python-format
+msgid "Quelle huile pour un compresseur au %(f)s ?"
+msgstr "Which oil for a compressor running on %(f)s?"
+
+#, python-format
+msgid "Évaporateur au %(f)s, pression constante : la température du fluide…"
+msgstr "Evaporator on %(f)s, constant pressure: the refrigerant temperature…"
+
+#, python-format
+msgid "Glissement : %(g)s °C à la pression atmosphérique."
+msgstr "Glide: %(g)s °C at atmospheric pressure."
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -1921,6 +2002,14 @@ msgstr "Troubleshooting sheets"
 
 msgid "Imprimer ou enregistrer en PDF"
 msgstr "Print or save as PDF"
+
+#, python-format
+msgid ""
+"%(n)s questions : la famille d'un fluide, mélange ou corps pur, son "
+"statut, sa sécurité et la bonne huile."
+msgstr ""
+"%(n)s questions: a refrigerant's family, blend or pure substance, its "
+"status, its safety group and the right oil."
 
 # | msgid "Pas de givre"
 msgid "Pas de réseau"
