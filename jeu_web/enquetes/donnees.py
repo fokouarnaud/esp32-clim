@@ -142,3 +142,9 @@ def reperes_terrain() -> dict:
 def catalogue_fr() -> dict:
     """Affichage accentué du catalogue firmware (US-H3.18) : mêmes textes, accents en plus, vérifiés par empreinte."""
     return _lire("catalogue_fr.json")["defauts"]
+
+
+@cache
+def bornes_figure() -> dict:
+    """Position des broches du gros plan des bornes (outils/bornes_figure.mjs), pour y poser les boutons."""
+    return _lire("bornes_figure.json")

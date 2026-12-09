@@ -195,3 +195,16 @@ class PartieBanc(models.Model):
     fin = models.DateTimeField(null=True, blank=True)
     essais = models.JSONField(default=list)  # [{"fluide", "huile", "plage", "cv", "codes"}]
     etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieMoteur(models.Model):
+    """Partie du jeu « Moteur et cheval-vapeur » (US-H5.6) ; questions tirées de la graine ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_moteur")
+    graine = models.PositiveIntegerField()
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
+    bonnes = models.PositiveSmallIntegerField(default=0)
+    etoiles = models.PositiveSmallIntegerField(default=0)

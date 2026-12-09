@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load i18n static %}
+{% block titre %}{% translate "Moteur et cheval-vapeur" %}{% endblock %}
+{% block contenu %}
+<section class="eclair pt" id="moteur" aria-labelledby="titre-moteur">
+  <ol class="pt-progres" style="grid-template-columns: repeat({{ n }}, 1fr)" aria-label="{% if fini %}{% blocktranslate with b=partie.bonnes %}{{ b }} bonnes réponses sur {{ n }}{% endblocktranslate %}{% else %}{% blocktranslate with i=numero %}Question {{ i }} sur {{ n }}{% endblocktranslate %}{% endif %}">
+    {% for e in etapes %}<li data-etat="{{ e.etat }}" aria-hidden="true">{% if e.etat == "juste" %}✓{% elif e.etat == "faux" %}✗{% endif %}</li>{% endfor %}
+  </ol>
+  {% if fini %}
+  <h1 id="titre-moteur" class="pt-score">{% blocktranslate with b=partie.bonnes %}{{ b }} / {{ n }} bonnes réponses{% endblocktranslate %}</h1>
+  <p class="etoiles pt-etoiles" aria-label="{% blocktranslate with e=partie.etoiles %}{{ e }} étoiles sur 3{% endblocktranslate %}">{% for i in "123" %}{% if forloop.counter <= partie.etoiles %}★{% else %}☆{% endif %}{% endfor %}</p>
+  {% if revoir %}<div class="pt-revoir">
+    <h2>{% translate "À revoir" %}</h2>
+    <ul>{% for r in revoir %}<li><span class="elec-situation">{{ r.situation }}</span><span class="pt-rappel">{{ r.rappel }}</span><span class="pt-choisi">{% blocktranslate with c=r.choisi %}vous : {{ c }}{% endblocktranslate %}</span></li>{% endfor %}</ul>
+  </div>{% else %}<p>{% translate "Aucune erreur." %}</p>{% endif %}
+  <div class="pt-actions">
+    <form method="post" action="{% url 'moteur_demarrer' %}">{% csrf_token %}<button class="bouton bouton-principal" type="submit">{% translate "Rejouer" %}</button></form>
+    <a class="bouton" href="{% url 'accueil' %}#catalogue">{% translate "Catalogue" %}</a>
+  </div>
+  {% else %}
+  {% if retour %}<div class="pt-retour" role="status" data-juste="{% if retour.juste %}oui{% else %}non{% endif %}">
+    <strong>{% if retour.juste %}<span aria-hidden="true">✓</span> {% translate "Juste" %}{% else %}<span aria-hidden="true">✗</span> {% translate "À revoir" %}{% endif %}</strong>
+    <span class="pt-rappel">{{ retour.rappel }}</span>
+  </div>{% endif %}
+  <h1 id="titre-moteur">{{ consigne }}</h1>
+  <form class="mes-choix" method="post" action="{% url 'moteur_partie' partie.pk %}" hx-post="{% url 'moteur_partie' partie.pk %}" hx-target="#moteur" hx-select="#moteur" hx-swap="outerHTML">{% csrf_token %}
+    <input type="hidden" name="rang" value="{{ rang }}">
+    {% if mesures %}<dl class="moteur-mesures" aria-label="{% translate "Lectures de l'ohmmètre" %}">{% for paire, v in mesures %}<div><dt>{{ paire }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
+    {% if bornes %}<div class="moteur-bornes">
+      <picture><source srcset="{% static 'enquetes/moteur/bornes-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/moteur/bornes-clair.svg' %}" width="480" height="300" alt="{% translate "Traversée de bornes du compresseur, trois broches numérotées 1, 2 et 3." %}"></picture>
+      {% for b in bornes %}<button class="moteur-borne" type="submit" name="choix" value="{{ b.code }}" data-borne="{{ b.code }}" style="left: {{ b.x }}%; top: {{ b.y }}%" aria-label="{{ b.libelle }}">{{ b.code }}</button>{% endfor %}
+    </div>{% else %}
+    {% for code, libelle in choix %}<button class="bouton" type="submit" name="choix" value="{{ code }}">{{ libelle }}</button>{% endfor %}{% endif %}
+  </form>
+  <p class="pt-pied"><a class="lien-discret" href="{% url 'moteur' %}">{% translate "Quitter" %}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 02:31+0100\n"
+"POT-Creation-Date: 2026-12-09 03:13+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1547,6 +1547,77 @@ msgstr "Current"
 msgid "Cylindrée"
 msgstr "Displacement"
 
+msgid "OL (infini)"
+msgstr "OL (infinite)"
+
+msgid "Bobinages sains"
+msgstr "Windings sound"
+
+msgid "Bobinage de marche coupé"
+msgstr "Run winding open"
+
+msgid "Bobinage de démarrage coupé"
+msgstr "Start winding open"
+
+# | msgid "Bonjour %(nom)s,"
+#, python-format
+msgid "Borne %(n)s"
+msgstr "Terminal %(n)s"
+
+#, python-format
+msgid "Plaque : %(cv)s CV. Puissance mécanique ?"
+msgstr "Nameplate: %(cv)s hp. Mechanical power?"
+
+#, python-format
+msgid "Compresseur de %(cv)s CV sous %(u)s V : courant de marche, à peu près ?"
+msgstr "%(cv)s hp compressor on %(u)s V: running current, roughly?"
+
+msgid "Bornes non marquées. Laquelle est le commun (C) ?"
+msgstr "Unmarked terminals. Which one is common (C)?"
+
+msgid "Bornes non marquées. Laquelle est le démarrage (S) ?"
+msgstr "Unmarked terminals. Which one is start (S)?"
+
+msgid "Ohmmètre sur les bornes repérées : les bobinages sont…"
+msgstr "Ohmmeter on the marked terminals: the windings are…"
+
+#, python-format
+msgid "1 CV = %(cvw)s W : %(cv)s × %(cvw)s ≈ %(w)s W."
+msgstr "1 metric hp = %(cvw)s W: %(cv)s × %(cvw)s ≈ %(w)s W."
+
+#, python-format
+msgid ""
+"I ≈ P / (rendement × U × cos φ) = %(w)s / (%(eta)s × %(u)s × %(phi)s) ≈ "
+"%(i)s A. Ordre de grandeur : la plaque fait foi."
+msgstr ""
+"I ≈ P / (efficiency × U × cos φ) = %(w)s / (%(eta)s × %(u)s × %(phi)s) ≈ "
+"%(i)s A. Order of magnitude: the nameplate rules."
+
+msgid "C–R + C–S = R–S : les deux bobinages sont sains."
+msgstr "C–R + C–S = R–S: both windings are sound."
+
+msgid "C–R ouvert : le bobinage de marche est coupé, le moteur ne tourne pas."
+msgstr "C–R open: the run winding is broken, the motor does not turn."
+
+msgid ""
+"C–S ouvert : le bobinage de démarrage est coupé, le moteur grogne sans "
+"démarrer."
+msgstr "C–S open: the start winding is broken, the motor hums without starting."
+
+#, python-format
+msgid ""
+"La plus grande lecture, %(a)s–%(b)s = %(v)s, traverse les deux bobinages "
+"(R–S) : la borne qui n'y est pas, %(c)s, est le commun."
+msgstr ""
+"The highest reading, %(a)s–%(b)s = %(v)s, goes through both windings "
+"(R–S): the terminal not in it, %(c)s, is common."
+
+#, python-format
+msgid ""
+"Depuis le commun, la plus grande résistance (%(v)s) mène au démarrage : "
+"borne %(s)s."
+msgstr "From common, the higher resistance (%(v)s) leads to start: terminal %(s)s."
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -2223,6 +2294,16 @@ msgstr ""
 msgid "Ouvrir le banc"
 msgstr "Open the bench"
 
+msgid "Moteur et cheval-vapeur"
+msgstr "Motor and horsepower"
+
+msgid "CV, watts et courant ; bornes C, R et S à l'ohmmètre."
+msgstr "Horsepower, watts and current; C, R and S terminals with the ohmmeter."
+
+# | msgid "Ouvrir le banc"
+msgid "Ouvrir"
+msgstr "Open"
+
 # | msgid "Pas de givre"
 msgid "Pas de réseau"
 msgstr "No network"
@@ -2294,6 +2375,20 @@ msgstr "Step %(i)s of %(n)s: which comes next?"
 
 msgid "Déjà fait"
 msgstr "Done so far"
+
+#, python-format
+msgid ""
+"%(n)s questions : passer des CV aux watts, estimer le courant, trouver le"
+" commun et le démarrage à l'ohmmètre, repérer un bobinage coupé."
+msgstr ""
+"%(n)s questions: convert horsepower to watts, estimate the current, find "
+"common and start with the ohmmeter, spot an open winding."
+
+msgid "Lectures de l'ohmmètre"
+msgstr "Ohmmeter readings"
+
+msgid "Traversée de bornes du compresseur, trois broches numérotées 1, 2 et 3."
+msgstr "Compressor terminal feed-through, three pins numbered 1, 2 and 3."
 
 #, python-format
 msgid ""

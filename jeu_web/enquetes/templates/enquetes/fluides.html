@@ -12,5 +12,8 @@
   <h2>{% translate "Banc de sélection du compresseur" %}</h2>
   <p>{% translate "Remplacez le compresseur de l'armoire : fluide, huile, plage et CV. Le circuit montre les conséquences de votre choix." %}</p>
   <div class="pt-actions"><a class="bouton bouton-principal" href="{% url 'banc' %}">{% translate "Ouvrir le banc" %}</a></div>
+  <h2>{% translate "Moteur et cheval-vapeur" %}</h2>
+  <p>{% translate "CV, watts et courant ; bornes C, R et S à l'ohmmètre." %}</p>
+  <div class="pt-actions"><a class="bouton" href="{% url 'moteur' %}">{% translate "Ouvrir" %}</a></div>
 </section>
 {% endblock %}

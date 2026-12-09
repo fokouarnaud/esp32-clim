@@ -245,6 +245,9 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
   figure par `node outils/banc_figure.mjs [--verifier]` (SVG par thème dans `enquetes/static/enquetes/banc/`,
   ancrages du calque vivant dans `donnees/banc_figure.json`). Tests `tests/test_banc_selection.py`.
 
+- **US-H5.6 Moteur et cheval-vapeur** : `/jeux/fluides/moteur/`, 8 questions (CV → W, courant, bornes C / R / S,
+  bobinage coupé). Gros plan des bornes par `node outils/bornes_figure.mjs [--verifier]`. Tests `tests/test_jeu_moteur.py`.
+
 ## Déployer (PythonAnywhere)
 
 Sur le serveur, `.env` à côté de `manage.py` (jamais dans git) :

@@ -1586,3 +1586,103 @@ def accueil_banc(request) -> dict:
     from .models import PartieBanc
     meilleure = PartieBanc.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-etoiles", "-fin").first()
     return {"meilleure": meilleure, "consigne": donnees.banc_selection()["armoire"]["t_consigne_c"]}
+
+
+# ------------------------------------------------------------------ Moteur et cheval-vapeur (US-H5.6)
+def questions_moteur(partie) -> list:
+    from .logique.moteur import serie_moteur
+    return serie_moteur(partie.graine, donnees.banc_selection(), donnees.regles()["moteur"])
+
+
+def _ohm(v) -> str:
+    return _("OL (infini)") if v is None else f"{textes.formater(v, 1)} Ω"
+
+
+def _libelle_choix_moteur(q, c: str) -> str:
+    if q.type == "watts":
+        return f"{c} W"
+    if q.type == "courant":
+        return f"{textes.formater(float(c), 1)} A"
+    if q.type == "bobinage":
+        return {"sain": _("Bobinages sains"), "marche": _("Bobinage de marche coupé"),
+                "demarrage": _("Bobinage de démarrage coupé")}[c]
+    return _("Borne %(n)s") % {"n": c}
+
+
+def _consigne_moteur(q) -> str:
+    c = donnees.banc_selection()["compresseur"]
+    return {"watts": _("Plaque : %(cv)s CV. Puissance mécanique ?"),
+            "courant": _("Compresseur de %(cv)s CV sous %(u)s V : courant de marche, à peu près ?"),
+            "commun": _("Bornes non marquées. Laquelle est le commun (C) ?"),
+            "demarrage": _("Bornes non marquées. Laquelle est le démarrage (S) ?"),
+            "bobinage": _("Ohmmètre sur les bornes repérées : les bobinages sont…")}[q.type] % {"cv": q.cv, "u": c["tension_v"]}
+
+
+def _mesures_moteur(q) -> list:
+    if q.type == "bobinage":
+        return [(k.replace("-", "–"), _ohm(v)) for k, v in q.mesures.items()]
+    if q.type in ("commun", "demarrage"):
+        return [(f"{k[0]}–{k[1]}", _ohm(v)) for k, v in q.mesures.items()]
+    return []
+
+
+def _rappel_moteur(q) -> str:
+    from fractions import Fraction
+
+    from .logique.moteur import CV_W, watts
+    c = donnees.banc_selection()["compresseur"]
+    if q.type == "watts":
+        return _("1 CV = %(cvw)s W : %(cv)s × %(cvw)s ≈ %(w)s W.") % {"cvw": textes.formater(CV_W, 1), "cv": q.cv, "w": watts(q.cv)}
+    if q.type == "courant":
+        return _("I ≈ P / (rendement × U × cos φ) = %(w)s / (%(eta)s × %(u)s × %(phi)s) ≈ %(i)s A. Ordre de grandeur : la plaque fait foi.") % {
+            "w": watts(q.cv), "eta": textes.formater(c["rendement_moteur"], 1), "u": c["tension_v"],
+            "phi": textes.formater(c["cos_phi"], 1), "i": textes.formater(float(q.reponse), 1)}
+    if q.type == "bobinage":
+        return {"sain": _("C–R + C–S = R–S : les deux bobinages sont sains."),
+                "marche": _("C–R ouvert : le bobinage de marche est coupé, le moteur ne tourne pas."),
+                "demarrage": _("C–S ouvert : le bobinage de démarrage est coupé, le moteur grogne sans démarrer.")}[q.reponse]
+    m = q.mesures
+    rs = max(m, key=m.get)
+    commun = ({"1", "2", "3"} - set(rs)).pop()
+    cs = max((k for k in m if commun in k), key=m.get)
+    s = (set(cs) - {commun}).pop()
+    texte = _("La plus grande lecture, %(a)s–%(b)s = %(v)s, traverse les deux bobinages (R–S) : la borne qui n'y est pas, %(c)s, est le commun.") % {
+        "a": rs[0], "b": rs[1], "v": _ohm(m[rs]), "c": commun}
+    if q.type == "demarrage":
+        texte += " " + _("Depuis le commun, la plus grande résistance (%(v)s) mène au démarrage : borne %(s)s.") % {"v": _ohm(m[cs]), "s": s}
+    return texte
+
+
+def partie_moteur(partie) -> dict:
+    questions = questions_moteur(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _rappel_moteur(questions[k - 1])}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        contexte.update(rang=k, numero=k + 1, consigne=_consigne_moteur(q), mesures=_mesures_moteur(q),
+                        choix=[(c, _libelle_choix_moteur(q, c)) for c in q.choix])
+        if q.type in ("commun", "demarrage"):
+            fig = donnees.bornes_figure()
+            w, h = fig["viewBox"]
+            contexte["bornes"] = [{"code": c, "libelle": _libelle_choix_moteur(q, c),
+                                   "x": textes.formater(100 * fig["broches"][c][0] / w, 2).replace(",", "."),
+                                   "y": textes.formater(100 * fig["broches"][c][1] / h, 2).replace(",", ".")}
+                                  for c in sorted(q.choix)]
+    else:
+        contexte["revoir"] = [{"situation": _consigne_moteur(q), "rappel": _rappel_moteur(q),
+                               "choisi": _libelle_choix_moteur(q, r["choix"]) if r["choix"] in q.choix else "?"}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_moteur(request) -> dict:
+    from .models import PartieMoteur
+    meilleure = PartieMoteur.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first()
+    return {"n": donnees.regles()["moteur"]["nb_questions"], "meilleure": meilleure}

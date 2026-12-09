@@ -900,3 +900,15 @@ form.langues, form.compte { margin: 0; }
 .banc-option input:checked + span::before { content: "✓ "; white-space: pre; }
 .banc-option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .banc-historique ol { margin: .4rem 0 0; padding-left: 1.4rem; }
+
+/* Moteur et cheval-vapeur (US-H5.6) : lectures de l'ohmmètre et broches touchables posées sur le gros plan */
+.moteur-mesures { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.moteur-mesures div { padding: 8px 12px; border: 1px solid var(--anatomy-faint); border-radius: var(--rayon-ctrl); font-family: var(--mono); }
+.moteur-mesures dt { font-size: .8rem; color: var(--sourdine); }
+.moteur-mesures dd { margin: 0; font-size: 1.1rem; }
+.moteur-bornes { position: relative; max-width: 480px; }
+.moteur-bornes img { display: block; width: 100%; height: auto; aspect-ratio: 480 / 300; }
+.moteur-borne { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  border: 2px solid var(--accent); background: color-mix(in srgb, var(--anatomy-card) 70%, transparent);
+  font: 600 1rem var(--mono); color: inherit; cursor: pointer; }
+.moteur-borne:hover, .moteur-borne:focus-visible { background: var(--accent-doux); outline: 2px solid var(--accent); outline-offset: 2px; }
