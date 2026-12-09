@@ -208,3 +208,16 @@ class PartieMoteur(models.Model):
     reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
     bonnes = models.PositiveSmallIntegerField(default=0)
     etoiles = models.PositiveSmallIntegerField(default=0)
+
+
+class PartieCompresseurs(models.Model):
+    """Partie du jeu « Types de compresseurs » (US-H5.10, G43) ; questions tirées de la graine ; en base (G19)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="parties_compresseurs")
+    graine = models.PositiveIntegerField()
+    debut = models.DateTimeField(auto_now_add=True)
+    fin = models.DateTimeField(null=True, blank=True)
+    reponses = models.JSONField(default=list)  # [{"choix", "juste"}], dans l'ordre des questions
+    bonnes = models.PositiveSmallIntegerField(default=0)
+    etoiles = models.PositiveSmallIntegerField(default=0)

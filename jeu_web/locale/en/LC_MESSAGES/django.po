@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 04:19+0100\n"
+"POT-Creation-Date: 2026-12-09 04:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1660,6 +1660,21 @@ msgstr ""
 msgid "Huile : ?"
 msgstr "Oil: ?"
 
+msgid "Compresseur sur son banc, vu en coupe ou carter ouvert."
+msgstr "Compressor on its bench, cut away or with its casing open."
+
+msgid "Comment ce compresseur comprime-t-il le gaz ?"
+msgstr "How does this compressor compress the gas?"
+
+msgid "Hermétique, semi-hermétique ou ouvert ?"
+msgstr "Hermetic, semi-hermetic or open?"
+
+msgid "Quel est l'organe repéré ?"
+msgstr "Which part is marked?"
+
+msgid "Le moteur de ce compresseur a grillé. Que faites-vous ?"
+msgstr "This compressor's motor has burnt out. What do you do?"
+
 msgid "Appli P/T"
 msgstr "P/T app"
 
@@ -2249,26 +2264,22 @@ msgstr "Erase all the stars earned?"
 msgid "Recommencer la progression"
 msgstr "Reset progress"
 
-#, python-format
-msgid "Question éclair · %(d)s s"
-msgstr "Quick question · %(d)s s"
+# | msgid "Courant compresseur"
+# | msgid "Pince du compresseur"
+msgid "Types de compresseurs"
+msgstr "Compressor types"
 
 #, python-format
 msgid ""
-"%(n)s questions : l'écran du boîtier de surveillance affiche la "
-"température de l'enceinte, HP, BP et l'état. Lisez ce qu'il signale et "
-"dites quoi faire."
+"%(n)s questions : piston, rotatif, scroll ou vis ; hermétique, semi-"
+"hermétique ou ouvert ; et que faire quand le moteur grille."
 msgstr ""
-"%(n)s questions: the monitoring box screen shows the cabinet temperature,"
-" HP, LP and the status. Read what it reports and say what to do."
+"%(n)s questions: reciprocating, rotary, scroll or screw; hermetic, semi-"
+"hermetic or open; and what to do when the motor burns out."
 
 #, python-format
 msgid "Meilleur score : %(b)s / %(n)s · %(e)s ★"
 msgstr "Best score: %(b)s / %(n)s · %(e)s ★"
-
-# | msgid "Catalogue des jeux"
-msgid "Catalogue"
-msgstr "Catalogue"
 
 # | msgid "%(b)s / %(n)s bonnes réponses"
 #, python-format
@@ -2295,6 +2306,26 @@ msgstr "you: %(c)s"
 msgid "Aucune erreur."
 msgstr "No mistakes."
 
+# | msgid "Catalogue des jeux"
+msgid "Catalogue"
+msgstr "Catalogue"
+
+msgid "Quitter"
+msgstr "Quit"
+
+#, python-format
+msgid "Question éclair · %(d)s s"
+msgstr "Quick question · %(d)s s"
+
+#, python-format
+msgid ""
+"%(n)s questions : l'écran du boîtier de surveillance affiche la "
+"température de l'enceinte, HP, BP et l'état. Lisez ce qu'il signale et "
+"dites quoi faire."
+msgstr ""
+"%(n)s questions: the monitoring box screen shows the cabinet temperature,"
+" HP, LP and the status. Read what it reports and say what to do."
+
 #, python-format
 msgid "Écran : enceinte %(t)s °C, HP %(hp)s bar, BP %(bp)s bar, %(e)s"
 msgstr "Screen: cabinet %(t)s °C, HP %(hp)s bar, LP %(bp)s bar, %(e)s"
@@ -2302,9 +2333,6 @@ msgstr "Screen: cabinet %(t)s °C, HP %(hp)s bar, LP %(bp)s bar, %(e)s"
 #, python-format
 msgid "BP %(v)s bar"
 msgstr "LP %(v)s bar"
-
-msgid "Quitter"
-msgstr "Quit"
 
 #, python-format
 msgid ""
@@ -2361,6 +2389,9 @@ msgstr "Horsepower, watts and current; C, R and S terminals with the ohmmeter."
 # | msgid "Ouvrir le banc"
 msgid "Ouvrir"
 msgstr "Open"
+
+msgid "Piston, rotatif, scroll ou vis ; hermétique, semi-hermétique ou ouvert."
+msgstr "Reciprocating, rotary, scroll or screw; hermetic, semi-hermetic or open."
 
 # | msgid "Fluides, huiles et moteurs"
 msgid "Fluides et huiles"

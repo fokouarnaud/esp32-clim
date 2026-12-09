@@ -20,6 +20,14 @@
         <a class="bouton" href="{% url 'moteur' %}">{% translate "Ouvrir" %}</a>
       </div>
     </li>
+    <li class="activite" data-activite="compresseurs">
+      <picture><source srcset="{% static 'enquetes/compresseurs/rotatif-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/compresseurs/rotatif-clair.svg' %}" width="480" height="300" loading="lazy" decoding="async" alt=""></picture>
+      <div>
+        <h2>{% translate "Types de compresseurs" %}</h2>
+        <p>{% translate "Piston, rotatif, scroll ou vis ; hermétique, semi-hermétique ou ouvert." %}</p>
+        <a class="bouton" href="{% url 'compresseurs' %}">{% translate "Ouvrir" %}</a>
+      </div>
+    </li>
     <li class="activite" data-activite="fluides">
       <picture><source srcset="{% static 'enquetes/fluides/bouteille-sombre.svg' %}" media="(prefers-color-scheme: dark)"><img src="{% static 'enquetes/fluides/bouteille-clair.svg' %}" width="480" height="300" loading="lazy" decoding="async" alt=""></picture>
       <div>

@@ -160,3 +160,15 @@ def compresseur_figure() -> dict:
 def fluides_figures() -> dict:
     """Ancrages des calques de la bouteille et du tube d'évaporateur (outils/fluides_figures.mjs)."""
     return _lire("fluides_figures.json")
+
+
+@cache
+def compresseurs_types() -> dict:
+    """Types de compresseurs (US-H5.10, G43) : technologies, enveloppes, organes, conduite si le moteur grille."""
+    return _lire("compresseurs_types.json")
+
+
+@cache
+def compresseurs_figures() -> dict:
+    """Repères des organes sur les coupes des types de compresseurs (outils/compresseurs_types.mjs)."""
+    return _lire("compresseurs_figures.json")

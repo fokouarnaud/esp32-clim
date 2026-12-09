@@ -247,6 +247,10 @@ Captures : `docs/preuves/US-H3/ux_*.png`.
 
 - **US-H5.6 Moteur et cheval-vapeur** : `/jeux/fluides/moteur/`, 8 questions (CV → W, courant, bornes C / R / S,
   bobinage coupé). Gros plan des bornes par `node outils/bornes_figure.mjs [--verifier]`. Tests `tests/test_jeu_moteur.py`.
+- **US-H5.10 Types de compresseurs** (G43) : `/jeux/fluides/compresseurs/`, 8 questions (technologie : piston, rotatif,
+  scroll, vis ; enveloppe : hermétique, semi-hermétique, ouvert ; organe repéré ; conduite si le moteur grille). Données
+  sourcées `donnees/compresseurs_types.json` (à relire par l'encadreur) ; coupes par `node outils/compresseurs_types.mjs
+  [--verifier]`. Tests `tests/test_jeu_compresseurs.py`.
 
 ## Déployer (PythonAnywhere)
 

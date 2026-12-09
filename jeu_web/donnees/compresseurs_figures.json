@@ -1,0 +1,94 @@
+{
+ "rotatif": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "reperes": {
+   "piston_roulant": [
+    218.9,
+    101.3
+   ],
+   "palette": [
+    205,
+    111.2
+   ],
+   "bouteille": [
+    351.3,
+    64.9
+   ]
+  }
+ },
+ "scroll": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "reperes": {
+   "spirale_fixe": [
+    238.2,
+    98.2
+   ],
+   "spirale_orbitale": [
+    242.3,
+    57.1
+   ]
+  }
+ },
+ "vis": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "reperes": {
+   "rotor_male": [
+    237.6,
+    105.1
+   ],
+   "rotor_femelle": [
+    213.2,
+    117.1
+   ],
+   "boulons": [
+    160.5,
+    71.7
+   ]
+  }
+ },
+ "semi": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "reperes": {
+   "couvercle": [
+    145.1,
+    48.9
+   ],
+   "voyant": [
+    228.2,
+    163.2
+   ],
+   "culasse": [
+    247.9,
+    83.1
+   ]
+  }
+ },
+ "ouvert": {
+  "viewBox": [
+   480,
+   300
+  ],
+  "reperes": {
+   "garniture": [
+    315.5,
+    109.1
+   ],
+   "poulie": [
+    337.6,
+    78.7
+   ]
+  }
+ }
+}

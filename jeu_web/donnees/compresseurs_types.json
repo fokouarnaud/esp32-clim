@@ -1,0 +1,79 @@
+{
+ "_doc": "Types de compresseurs (US-H5.10, G43) : technologie de compression et enveloppe, organes distinctifs, conduite à tenir quand le moteur grille. Une figure anatomy par modèle (outils/compresseurs_types.mjs ; la coupe hermétique à piston vient de outils/compresseur_figure.mjs). Aucune marque (NJ16).",
+ "source": "P. Rapin, P. Jacquard, Formulaire du froid (Dunod) ; cours APC Froid et climatisation ; à relire par l'encadreur",
+ "valide_encadreur": false,
+ "technologies": {
+  "piston": {"fr": "À piston", "en": "Reciprocating (piston)",
+   "explication": {"fr": "Un piston va et vient dans un cylindre ; des clapets d'aspiration et de refoulement s'ouvrent à chaque course. Petites armoires, chambres froides, groupes semi-hermétiques.",
+                   "en": "A piston moves up and down in a cylinder; suction and discharge valves open at each stroke. Small cabinets, cold rooms, semi-hermetic units."}},
+  "rotatif": {"fr": "Rotatif", "en": "Rotary",
+   "explication": {"fr": "Un piston roulant tourne sur l'excentrique dans le cylindre ; la palette sépare l'aspiration du refoulement. Climatiseurs et petites puissances ; une bouteille anti-coup de liquide protège l'aspiration.",
+                   "en": "A rolling piston turns on the eccentric inside the cylinder; the vane separates suction from discharge. Air conditioners and small capacities; an accumulator protects the suction."}},
+  "scroll": {"fr": "Scroll (spirales)", "en": "Scroll",
+   "explication": {"fr": "Une spirale orbitale tourne sans pivoter contre une spirale fixe ; le gaz est enfermé à l'extérieur et poussé vers le centre, où il sort. Climatisation, pompes à chaleur, moyennes puissances ; peu de pièces, pas de clapet d'aspiration.",
+                   "en": "An orbiting scroll moves against a fixed scroll without turning; the gas is trapped at the outside and pushed to the centre, where it leaves. Air conditioning, heat pumps, medium capacities; few parts, no suction valve."}},
+  "vis": {"fr": "À vis", "en": "Screw",
+   "explication": {"fr": "Deux rotors hélicoïdaux, mâle et femelle, s'engrènent ; le gaz avance entre leurs lobes et se comprime vers le refoulement. Grosses installations, chambres froides industrielles ; beaucoup d'huile, séparateur d'huile.",
+                   "en": "Two helical rotors, male and female, mesh together; the gas moves between their lobes and is compressed towards the discharge. Large plants, industrial cold rooms; lots of oil, oil separator."}}
+ },
+ "enveloppes": {
+  "hermetique": {"fr": "Hermétique", "en": "Hermetic",
+   "explication": {"fr": "Moteur et compresseur dans une carcasse soudée, refroidis par les gaz aspirés : on ne l'ouvre pas.",
+                   "en": "Motor and compressor in a welded shell, cooled by the suction gas: it is never opened."}},
+  "semi_hermetique": {"fr": "Semi-hermétique", "en": "Semi-hermetic",
+   "explication": {"fr": "Moteur et compresseur dans un corps en fonte boulonné : culasses, couvercles et moteur se démontent et se réparent.",
+                   "en": "Motor and compressor in a bolted cast-iron body: heads, covers and motor can be removed and repaired."}},
+  "ouvert": {"fr": "Ouvert", "en": "Open",
+   "explication": {"fr": "Le moteur est à l'extérieur et entraîne l'arbre par courroies ou accouplement ; une garniture d'étanchéité empêche le fluide de fuir le long de l'arbre.",
+                   "en": "The motor is outside and drives the shaft through belts or a coupling; a shaft seal stops the refrigerant leaking along the shaft."}}
+ },
+ "modeles": {
+  "coupe": {"technologie": "piston", "enveloppe": "hermetique", "organes": []},
+  "rotatif": {"technologie": "rotatif", "enveloppe": "hermetique", "organes": ["piston_roulant", "palette", "bouteille"]},
+  "scroll": {"technologie": "scroll", "enveloppe": "hermetique", "organes": ["spirale_fixe", "spirale_orbitale"]},
+  "vis": {"technologie": "vis", "enveloppe": "semi_hermetique", "organes": ["rotor_male", "rotor_femelle", "boulons"]},
+  "semi": {"technologie": "piston", "enveloppe": "semi_hermetique", "organes": ["culasse", "couvercle", "voyant"]},
+  "ouvert": {"technologie": "piston", "enveloppe": "ouvert", "organes": ["garniture", "poulie"]}
+ },
+ "organes": {
+  "piston_roulant": {"fr": "Piston roulant", "en": "Rolling piston",
+   "explication": {"fr": "Il roule sur l'excentrique contre la paroi du cylindre et chasse le gaz vers le refoulement.", "en": "It rolls on the eccentric against the cylinder wall and pushes the gas to the discharge."}},
+  "palette": {"fr": "Palette", "en": "Vane",
+   "explication": {"fr": "Poussée par son ressort contre le piston roulant, elle sépare l'aspiration du refoulement.", "en": "Pushed by its spring against the rolling piston, it separates suction from discharge."}},
+  "bouteille": {"fr": "Bouteille anti-coup de liquide", "en": "Suction accumulator",
+   "explication": {"fr": "Elle retient le liquide avant l'aspiration : un rotatif n'aime pas avaler du liquide.", "en": "It holds back liquid before the suction: a rotary does not tolerate liquid."}},
+  "spirale_fixe": {"fr": "Spirale fixe", "en": "Fixed scroll",
+   "explication": {"fr": "Elle ne bouge pas ; avec la spirale orbitale, elle enferme des poches de gaz qui rétrécissent vers le centre.", "en": "It does not move; with the orbiting scroll it traps gas pockets that shrink towards the centre."}},
+  "spirale_orbitale": {"fr": "Spirale orbitale", "en": "Orbiting scroll",
+   "explication": {"fr": "Elle décrit un petit cercle sans tourner sur elle-même (joint d'Oldham) et comprime le gaz contre la spirale fixe.", "en": "It moves in a small circle without turning (Oldham ring) and compresses the gas against the fixed scroll."}},
+  "rotor_male": {"fr": "Rotor mâle", "en": "Male rotor",
+   "explication": {"fr": "Rotor à lobes, entraîné par le moteur ; il s'engrène dans les creux du rotor femelle.", "en": "Lobed rotor driven by the motor; it meshes into the grooves of the female rotor."}},
+  "rotor_femelle": {"fr": "Rotor femelle", "en": "Female rotor",
+   "explication": {"fr": "Rotor à creux, mené par le rotor mâle ; le gaz est comprimé entre les deux.", "en": "Grooved rotor driven by the male rotor; the gas is compressed between them."}},
+  "boulons": {"fr": "Couvercle boulonné du moteur", "en": "Bolted motor cover",
+   "explication": {"fr": "Les boulons montrent un semi-hermétique : on peut ouvrir et réparer.", "en": "The bolts show a semi-hermetic: it can be opened and repaired."}},
+  "culasse": {"fr": "Culasse boulonnée", "en": "Bolted cylinder head",
+   "explication": {"fr": "Sous la culasse, la plaque à clapets se change sans changer le compresseur.", "en": "Under the head, the valve plate can be replaced without replacing the compressor."}},
+  "couvercle": {"fr": "Couvercle du moteur", "en": "Motor end cover",
+   "explication": {"fr": "Il se dépose pour atteindre le moteur, qui peut être rebobiné.", "en": "It comes off to reach the motor, which can be rewound."}},
+  "voyant": {"fr": "Voyant d'huile", "en": "Oil sight glass",
+   "explication": {"fr": "On y lit le niveau d'huile du carter, compresseur en marche.", "en": "It shows the oil level in the crankcase, with the compressor running."}},
+  "garniture": {"fr": "Garniture d'étanchéité d'arbre", "en": "Shaft seal",
+   "explication": {"fr": "Là où l'arbre sort du carter : c'est le point de fuite propre aux compresseurs ouverts, à contrôler au détecteur.", "en": "Where the shaft leaves the crankcase: the typical leak point of open compressors, to check with a leak detector."}},
+  "poulie": {"fr": "Volant-poulie", "en": "Flywheel pulley",
+   "explication": {"fr": "Il reçoit les courroies du moteur séparé ; tension et alignement des courroies se contrôlent.", "en": "It takes the belts from the separate motor; belt tension and alignment must be checked."}}
+ },
+ "panne_moteur": {
+  "choix": {
+   "remplacer": {"fr": "Remplacer le compresseur entier", "en": "Replace the whole compressor"},
+   "rebobiner": {"fr": "Ouvrir le corps et faire rebobiner ou changer le moteur", "en": "Open the body and have the motor rewound or replaced"},
+   "moteur": {"fr": "Changer seulement le moteur électrique séparé", "en": "Replace only the separate electric motor"}
+  },
+  "par_enveloppe": {"hermetique": "remplacer", "semi_hermetique": "rebobiner", "ouvert": "moteur"},
+  "explication": {
+   "hermetique": {"fr": "Carcasse soudée : on ne répare pas, on remplace le compresseur, puis on nettoie le circuit (moteur grillé = acide dans l'huile).", "en": "Welded shell: no repair, the compressor is replaced, then the circuit is cleaned (burnt motor = acid in the oil)."},
+   "semi_hermetique": {"fr": "Corps boulonné : on récupère le fluide, on ouvre et on fait rebobiner ou changer le moteur, puis on nettoie le circuit.", "en": "Bolted body: recover the refrigerant, open it and have the motor rewound or replaced, then clean the circuit."},
+   "ouvert": {"fr": "Le moteur est à part : on le change sans ouvrir le circuit frigorifique.", "en": "The motor is separate: it is replaced without opening the refrigerant circuit."}
+  }
+ }
+}

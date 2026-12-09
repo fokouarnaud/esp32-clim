@@ -1039,6 +1039,7 @@ remplacement**, avant / après entraînement.
   - CA1 : une figure `anatomy` en coupe par type (outil de `jeu_web/outils/`, `--verifier`), statique par thème, calque vivant qui ne donne jamais la réponse avant le choix ; organes distinctifs visibles (soupapes, piston roulant et palette, rotors à vis, culasse boulonnée, garniture d'arbre et poulie, spirales fixe et orbitale du scroll).
   - CA2 : technologie et enveloppe dans un JSON sourcé (`compresseurs_types.json`), chaque ligne avec `source` et `valide_encadreur` ; questions générées depuis ce JSON, aucune marque (NJ16).
   - CA3 : chaque erreur reçoit sa conséquence de terrain (ex. hermétique non réparable : on remplace le compresseur entier).
+  - Livrée le 09/12/2026 : `/jeux/fluides/compresseurs/`, cinq coupes (rotatif, scroll, vis, semi‑hermétique, ouvert) plus la coupe hermétique de G42 ; questions technologie, enveloppe, organe repéré et conduite si le moteur grille ; plaque du banc neutre (« Compresseur »), contenu « à relire par l'encadreur ».
 
 ¹ « M » au sein de US‑H5 : obligatoire pour déclarer US‑H5 Done, sans effet sur `v1.0.0`.
 

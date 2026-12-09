@@ -1710,11 +1710,19 @@ FIGURES = {  # nom → (dossier statique, taille, source des ancrages)
 }
 
 
+for _n in ("rotatif", "scroll", "vis", "semi", "ouvert"):  # types de compresseurs (US-H5.10, G43)
+    FIGURES[_n] = (f"compresseurs/{_n}", (480, 300))
+
+
 def _ancrages(nom: str) -> dict:
-    return donnees.compresseur_figure() if nom == "coupe" else donnees.fluides_figures()[nom]
+    if nom == "coupe":
+        return donnees.compresseur_figure()
+    if nom in donnees.fluides_figures():
+        return donnees.fluides_figures()[nom]
+    return donnees.compresseurs_figures()[nom]
 
 
-def figure_question(nom: str, ecrits: dict, repere: str | None = None) -> dict:
+def figure_question(nom: str, ecrits: dict, repere: str | None = None, alt: str | None = None) -> dict:
     """Figure statique + calque vivant : textes écrits sur la plaque, l'étiquette ou les afficheurs, repère de l'organe
     interrogé. Rien n'y donne la réponse : la page n'écrit que ce que l'élève lirait sur l'appareil."""
     from django.utils.html import escape
@@ -1732,7 +1740,7 @@ def figure_question(nom: str, ecrits: dict, repere: str | None = None) -> dict:
     alt = {"coupe": _("Compresseur hermétique en coupe : huile au fond du carter, ressorts, stator et bobinages, cylindre, "
                       "boîte à bornes, relais, condensateur et plaque signalétique."),
            "bouteille": _("Bouteille de fluide frigorigène sur la balance de charge, robinet double liquide et vapeur."),
-           "tube": _("Tube d'évaporateur à ailettes, une pince thermométrique à l'entrée et une à la sortie.")}[nom]
+           "tube": _("Tube d'évaporateur à ailettes, une pince thermométrique à l'entrée et une à la sortie.")}.get(nom) if alt is None else alt
     dossier, (lw, lh) = FIGURES[nom]
     return {"clair": f"enquetes/{dossier}-clair.svg", "sombre": f"enquetes/{dossier}-sombre.svg", "largeur": lw, "hauteur": lh,
             "alt": alt, "calque": "".join(out)}
@@ -1754,3 +1762,71 @@ def figure_fluide(q) -> dict:
 def figure_moteur(q) -> dict:
     repere = {"watts": "plaque", "courant": "plaque", "commun": "bornes", "demarrage": "bornes", "bobinage": "bobinage"}[q.type]
     return figure_question("coupe", _plaque(q.cv or None), repere)
+
+
+# ------------------------------------------------------------------ Types de compresseurs (US-H5.10, G43)
+def questions_compresseurs(partie) -> list:
+    from .logique.compresseurs import serie_compresseurs
+    return serie_compresseurs(partie.graine, donnees.compresseurs_types(), donnees.regles()["compresseurs"])
+
+
+def figure_compresseur(q) -> dict:
+    """Coupe du modèle interrogé ; texte neutre pour les lecteurs d'écran (il ne nomme ni la technologie ni l'enveloppe)."""
+    alt = _("Compresseur sur son banc, vu en coupe ou carter ouvert.")
+    ecrits = _plaque() if q.figure == "coupe" else {}
+    return figure_question(q.figure, ecrits, q.organe or None, alt)
+
+
+def _libelle_choix_compresseur(q, c: str) -> str:
+    d, lg = donnees.compresseurs_types(), _langue()
+    table = {"technologie": d["technologies"], "enveloppe": d["enveloppes"], "organe": d["organes"],
+             "panne": d["panne_moteur"]["choix"]}[q.type]
+    return table[c][lg] if c in table else "?"
+
+
+def _consigne_compresseur(q) -> str:
+    return {"technologie": _("Comment ce compresseur comprime-t-il le gaz ?"),
+            "enveloppe": _("Hermétique, semi-hermétique ou ouvert ?"),
+            "organe": _("Quel est l'organe repéré ?"),
+            "panne": _("Le moteur de ce compresseur a grillé. Que faites-vous ?")}[q.type]
+
+
+def _rappel_compresseur(q) -> str:
+    d, lg = donnees.compresseurs_types(), _langue()
+    m = d["modeles"][q.figure]
+    if q.type == "technologie":
+        return d["technologies"][m["technologie"]]["explication"][lg]
+    if q.type == "enveloppe":
+        return d["enveloppes"][m["enveloppe"]]["explication"][lg]
+    if q.type == "organe":
+        o = d["organes"][q.organe]
+        return f'{o[lg]} : {o["explication"][lg]}'
+    return d["panne_moteur"]["explication"][m["enveloppe"]][lg]
+
+
+def partie_compresseurs(partie) -> dict:
+    questions = questions_compresseurs(partie)
+    n, k = len(questions), len(partie.reponses)
+    etapes = [{"etat": "juste" if r["juste"] else "faux"} for r in partie.reponses]
+    if partie.fin is None:
+        etapes.append({"etat": "courant"})
+    etapes += [{"etat": "a-venir"}] * (n - len(etapes))
+    retour = None
+    if k and partie.fin is None:
+        retour = {"juste": partie.reponses[-1]["juste"], "rappel": _rappel_compresseur(questions[k - 1])}
+    contexte = {"partie": partie, "n": n, "etapes": etapes, "retour": retour, "fini": partie.fin is not None}
+    if partie.fin is None:
+        q = questions[k]
+        contexte.update(rang=k, numero=k + 1, consigne=_consigne_compresseur(q), figure=figure_compresseur(q),
+                        choix=[(c, _libelle_choix_compresseur(q, c)) for c in q.choix])
+    else:
+        contexte["revoir"] = [{"situation": _consigne_compresseur(q), "rappel": _rappel_compresseur(q),
+                               "choisi": _libelle_choix_compresseur(q, r["choix"])}
+                              for q, r in zip(questions, partie.reponses) if not r["juste"]]
+    return contexte
+
+
+def accueil_compresseurs(request) -> dict:
+    from .models import PartieCompresseurs
+    meilleure = PartieCompresseurs.objects.filter(utilisateur=request.user, fin__isnull=False).order_by("-bonnes", "-fin").first()
+    return {"n": donnees.regles()["compresseurs"]["nb_questions"], "meilleure": meilleure}

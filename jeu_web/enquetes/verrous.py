@@ -13,7 +13,7 @@ from .services import progression
 
 # nom d'adresse (préfixe avant « _ ») → jeu du catalogue
 JEU_DE_L_ADRESSE = {**dict.fromkeys(("pt", "ecran", "elec", "mes", "montage"), "quiz"),
-                    **dict.fromkeys(("fluides", "moteur", "banc"), "fluides")}
+                    **dict.fromkeys(("fluides", "moteur", "banc", "compresseurs"), "fluides")}
 
 
 def jeu_de(nom: str | None) -> str | None:

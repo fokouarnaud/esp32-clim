@@ -48,6 +48,11 @@
     "source": "Ordres de grandeur des bobinages d'un petit compresseur hermétique monophasé (marche 2 à 8 Ω, démarrage 2 à 4 fois plus) ; contrôle C-R + C-S = R-S, cours de froid ; estimation, à valider par l'encadreur",
     "valide_encadreur": false
   },
+  "compresseurs": {
+    "nb_questions": 8, "etoiles": [4, 6, 8], "nb_choix": 4,
+    "source": "Même barème que les autres jeux des fluides (US-H5.2, US-H5.6)",
+    "valide_encadreur": false
+  },
   "temps_virtuel": {
     "budget_min": 60, "regarder_min": 1, "toucher_min": 2, "pince_min": 3, "raccordement_min": 10, "pression_min": 1,
     "seuil_2_min": 35, "seuil_3_min": 20,
