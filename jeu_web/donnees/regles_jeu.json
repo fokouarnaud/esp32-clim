@@ -60,6 +60,6 @@
     "valide_encadreur": false
   },
   "catalogue": {"quiz": "N10", "fluides": "EX"},
-  "figure": {"largeur_min_animation_px": 960, "coeurs_max_fixe": 4, "memoire_max_fixe_go": 4,
+  "figure": {"largeur_min_animation_px": 960, "coeurs_max_fixe": 4, "memoire_max_fixe_go": 4, "duree_max_animation_s": 60,
     "source": "G45 (11/12/2026) : Chrome figé chez un premier testeur ; figure fixe par défaut au téléphone et sur appareil modeste"}
 }

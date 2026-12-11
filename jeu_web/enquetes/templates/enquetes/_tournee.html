@@ -33,6 +33,16 @@
       </fieldset>
       {% endfor %}
     </fieldset>
+    {% elif tournee.courante == "mesurer" %}
+    <input type="hidden" name="famille" value="mesure">
+    <div class="tournee tournee-mesures">
+      {% for t in atelier.mesurer %}
+      <div class="choix-organe">
+        <p class="champ-label">{{ t.libelle }}</p>
+        {% include "enquetes/_constat.html" %}
+      </div>
+      {% endfor %}
+    </div>
     {% elif tournee.courante == "toucher" %}
     <input type="hidden" name="famille" value="toucher">
     <fieldset class="tournee">

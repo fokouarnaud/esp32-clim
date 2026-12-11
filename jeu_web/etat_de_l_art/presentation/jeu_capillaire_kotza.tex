@@ -1,0 +1,291 @@
+% Présentation Beamer : fonctionnalités Kotza intégrées au jeu « Enquêtes au capillaire » et apports du jeu.
+% Compilation : latexmk -xelatex jeu_capillaire_kotza.tex (captures dans img/, prises le 09/12/2026 sur le serveur local)
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Calibri}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\graphicspath{{img/}}
+
+% ------------------------------------------------------------ couleurs (mêmes que le .pptx)
+\definecolor{vert}{HTML}{0B7A4B}
+\definecolor{vertfonce}{HTML}{0B5D3B}
+\definecolor{vertclair}{HTML}{8FB9A3}
+\definecolor{ambre}{HTML}{C47F12}
+\definecolor{encre}{HTML}{1B1F1D}
+\definecolor{gris}{HTML}{5E6B65}
+\definecolor{fond}{HTML}{EEF2EF}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=encre}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{normal text}{fg=encre}
+\setbeamercolor{itemize item}{fg=vert}
+\setbeamertemplate{itemize item}{\small\raise0.25ex\hbox{$\bullet$}}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{1.2em}\color{gris}\scriptsize Enquêtes au capillaire · CFP La Vocation · 2026-2027\hfill\insertframenumber\hspace{1.2em}}\vspace{0.6em}}
+\setbeamertemplate{frametitle}{\vspace{0.4em}\insertframetitle}
+
+% étiquette d'origine Kotza
+\newcommand{\origine}[1]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.35em,rounded=true]{origine}%
+    \small\textcolor{ambre}{\textbf{Inspiré de Kotza}}\enspace #1%
+  \end{beamercolorbox}\vspace{0.5em}}
+\setbeamercolor{origine}{bg=fond,fg=encre}
+\newcommand{\dansjeu}{\textcolor{vert}{\textbf{Dans le jeu}}\par\vspace{0.2em}}
+\newcommand{\avantage}{\vspace{0.4em}\textcolor{ambre}{\textbf{Avantage pour l'élève}}\par\vspace{0.2em}}
+\newcommand{\capture}[2][0.74]{\fbox{\includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}}}
+\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}
+
+% diapo « fonctionnalité » : titre, origine, texte à gauche, capture à droite
+\newcommand{\fonction}[5]{%
+\begin{frame}{#1}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \origine{#2}
+      \dansjeu
+      \begin{itemize}\small\setlength{\itemsep}{0.15em} #3 \end{itemize}
+      \avantage
+      \begin{itemize}\small\setlength{\itemsep}{0.15em} #4 \end{itemize}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \centering #5
+    \end{column}
+  \end{columns}
+\end{frame}}
+
+\newcommand{\partie}[2]{%
+{\setbeamercolor{background canvas}{bg=vertfonce}\setbeamertemplate{footline}{}
+\begin{frame}
+  \vfill{\color{white}\fontsize{28}{32}\selectfont\bfseries #1\par\vspace{0.6em}\normalfont\large #2\par}\vfill
+\end{frame}}}
+
+\newcommand{\chiffre}[2]{\begin{beamercolorbox}[wd=\linewidth,sep=0.6em,rounded=true]{origine}%
+  {\color{vert}\fontsize{30}{30}\selectfont\bfseries #1}\quad\parbox[c]{0.6\linewidth}{\raggedright #2}\end{beamercolorbox}\vspace{0.6em}}
+\title{Ce que nous avons repris de Kotza, et ce que nous apportons en plus}
+\begin{document}
+
+% ------------------------------------------------------------ titre
+{\setbeamercolor{background canvas}{bg=vertfonce}\setbeamertemplate{footline}{}
+\begin{frame}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      {\color{vertclair}\bfseries Jeu « Enquêtes au capillaire »}\par\vspace{0.6em}
+      {\color{white}\fontsize{24}{28}\selectfont\bfseries Ce que nous avons repris de Kotza, et ce que nous apportons en plus\par}
+      \vspace{1.6em}
+      {\color{white}\small Armoire frigorifique négative à capillaire, R404A\\
+      CFP « La Vocation », Froid et climatisation, 2026-2027\\
+      Fokou Arnaud · Naoussi Leonel · Encadreur : M.~Junior\par}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\linewidth]{carte}
+    \end{column}
+  \end{columns}
+\end{frame}}
+
+% ------------------------------------------------------------ contexte
+\begin{frame}{Kotza : la référence étudiée}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      Logiciels pédagogiques de froid de Kotza, étudiés dans l'état de l'art du 07/12/2026 :
+      \begin{itemize}\setlength{\itemsep}{0.3em}
+        \item FrigoBase 4.6 : petite climatisation, questions courtes sur une scène
+        \item FrigoDep (RefRepair 4.5) : dépannage, montage pièce par pièce
+        \item FrigoDiag (RefriDiag 3.5) : chaque mesure coûte du temps
+        \item FrigoLec : décrit par ses sources (archive corrompue)
+      \end{itemize}
+      \vspace{0.8em}
+      \textcolor{vert}{\textbf{Règle suivie : on reprend des fonctionnalités, jamais le contenu (textes, images, exercices).}}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \chiffre{2}{démos jouées (FrigoBase, FrigoDep)}
+      \chiffre{18}{limites du jeu relevées}
+      \chiffre{31}{propositions (P-01 à P-31)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------ partie 1
+\partie{1. Fonctionnalités de Kotza intégrées}{Pour chacune : ce qu'elle devient dans le jeu, et ce qu'elle apporte à l'élève}
+
+\fonction{Une tournée en étapes, corrigée à chaque étape}{retour immédiat (FrigoBase)}
+  {\item Regarder, toucher, mesurer, calculer, comparer, conclure : une étape à la fois
+   \item Chaque étape validée est corrigée tout de suite, ligne par ligne
+   \item Les organes regardés ou touchés sont repérés sur la figure}
+  {\item Il sait tout de suite où il se trompe, sans attendre la fin
+   \item Il suit l'ordre du terrain : le manifold se raccorde en dernier}
+  {\capture{regarder}}
+
+\fonction{Les instruments du technicien}{manifold et thermomètres (FrigoBase, FrigoDep)}
+  {\item Manomètres BP et HP en bar relatif, avec l'échelle de température du R404A
+   \item Pinces thermométriques et ampèremétrique, multimètre
+   \item La valeur affichée est celle de la série tirée}
+  {\item Il reconnaît les appareils qu'il aura en main
+   \item Il apprend à lire une aiguille, pas seulement un nombre}
+  {\begin{minipage}[t]{0.48\linewidth}\capture{pinces}\end{minipage}\hfill
+   \begin{minipage}[t]{0.48\linewidth}\capture{manos}\end{minipage}}
+
+\fonction{La réglette P/T devient une appli P/T}{réglette P/T (FrigoBase, FrigoDep)}
+  {\item Choisir le fluide, saisir la pression lue, choisir rosée ou bulle
+   \item Une Tsat n'est juste que si le bon point a été consulté
+   \item Quiz « P/T éclair » sur 6 fluides pour s'entraîner}
+  {\item Même geste qu'avec l'appli du fabricant sur le terrain
+   \item Il comprend pourquoi on lit la rosée côté BP et la bulle côté HP}
+  {\begin{minipage}[t]{0.42\linewidth}\capture{appli}\\[-0.2em]{\scriptsize\itshape\color{gris} Appli P/T dans la tournée}\end{minipage}\hfill
+   \begin{minipage}[t]{0.54\linewidth}\capture[0.7]{pt}\\[-0.2em]{\scriptsize\itshape\color{gris} Quiz P/T éclair}\end{minipage}}
+
+\fonction{Le tableau des symptômes, comparé à la mise en service}{tableau des 4 symptômes (FrigoBase)}
+  {\item L'élève coche $\uparrow$, = ou $\downarrow$ pour chaque grandeur
+   \item Il compare à la fiche de mise en service de cette armoire, avec l'écart toléré
+   \item Chaque flèche porte aussi un mot : jamais la couleur seule}
+  {\item Il raisonne par écart au sain, comme le boîtier de surveillance
+   \item Il croise plusieurs grandeurs au lieu d'un indice isolé}
+  {\capture{comparer}}
+
+\fonction{Les repères de terrain}{ordres de grandeur de terrain (FrigoBase)}
+  {\item Écarts usuels d'une armoire négative saine, affichés dans la correction
+   \item La valeur de la manche est située par rapport au repère
+   \item Chaque repère est sourcé et marqué « à valider par l'encadreur »}
+  {\item Il juge une mesure sans appareil de référence
+   \item Il retient des chiffres utiles sur le chantier}
+  {\vspace{2em}\capture{reperes}}
+
+\fonction{Questions éclair, série et efficacité}{questions courtes, points en série (FrigoBase)}
+  {\item Questions de 20~s générées depuis les données du jeu
+   \item Série de bonnes réponses et efficacité en \%
+   \item Une erreur est expliquée en une phrase}
+  {\item Il révise vite entre deux tournées
+   \item La série donne envie de continuer, sans classement entre élèves}
+  {\vspace{1.5em}\capture{eclair}}
+
+\fonction{L'explication à la demande, intégrée au jeu}{explication et idées reçues (FrigoDep)}
+  {\item Fiche en 5 blocs : ce qui se passe, symptômes face au défaut voisin, comment trancher, dépannage, idée reçue
+   \item L'idée reçue devient une question vrai / faux}
+  {\item La correction est sur l'écran, pas dans un manuel papier
+   \item Il apprend à départager deux pannes qui se ressemblent}
+  {\capture{fiche}}
+
+\fonction{L'intervention, geste par geste}{procédures : azote, vide, charge (FrigoDep)}
+  {\item Après un bon diagnostic, l'élève répare dans l'ordre
+   \item Un geste hors ordre est refusé et expliqué
+   \item Trois difficultés : guidée, aidée, autonome}
+  {\item Il apprend à réparer, pas seulement à reconnaître la panne
+   \item Il retient pourquoi on tire au vide avant de recharger}
+  {\vspace{1em}\capture{interv}}
+
+\fonction{Le temps du technicien remplace les points}{chaque mesure coûte du temps (FrigoDiag)}
+  {\item Dans les paires et l'examen, chaque geste coûte des minutes
+   \item Regarder 1~min, toucher 2~min, pince 3~min, raccorder le manifold 10~min
+   \item Budget de 60~min ; 3 étoiles sous 20~min (durées à valider)}
+  {\item Il choisit la mesure utile au lieu de tout ouvrir
+   \item Le coût parle au terrain, pas des points abstraits}
+  {\capture{paire}}
+
+\fonction{Une gamme graduée de jeux et de quiz}{progression graduée (FrigoBase)}
+  {\item Catalogue : enquêtes, quiz du technicien, fluides et moteurs, détendeur
+   \item Les jeux s'ouvrent au fil de la progression
+   \item Quiz : P/T, mise en service, écran, électricité, pose du boîtier}
+  {\item Il sait toujours quoi faire ensuite
+   \item Il va des bases au diagnostic, puis aux sujets voisins}
+  {\capture{quiz}}
+
+% ------------------------------------------------------------ partie 2
+\partie{2. Ce que le jeu apporte par rapport à Kotza}{Mêmes idées pédagogiques, sur une base plus juste, plus accessible et mesurable}
+
+\begin{frame}{Kotza et notre jeu, point par point}
+  \footnotesize\renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Point & \textbf{Logiciels Kotza} & \textbf{Enquêtes au capillaire} \\
+    \midrule
+    Plateforme & Windows, fenêtre fixe $\approx$ 790 × 590 px & \textcolor{vert}{\textbf{Navigateur, du téléphone (360 px) au bureau}} \\
+    Valeurs & $\approx$ 400 questions écrites à la main & \textcolor{vert}{\textbf{Séries simulées R404A, même diagnostic que le boîtier}} \\
+    Correction & Renvoi au manuel papier ; aide WinHelp hors d'usage & \textcolor{vert}{\textbf{Fiche en 5 blocs et calcul pas à pas à l'écran}} \\
+    Accessibilité & Flèches en couleur seule, peu de clavier & \textcolor{vert}{\textbf{Icône + texte, clavier, animations réduites}} \\
+    Langues & Français, anglais séparés & \textcolor{vert}{\textbf{Français / anglais d'un appui}} \\
+    Hors ligne & Installé sur le poste & \textcolor{vert}{\textbf{Installable, pages vues gardées sans réseau}} \\
+    Suivi & Points et efficacité & \textcolor{vert}{\textbf{7 compétences notées, révision espacée, pré / post-test}} \\
+    Coût & Licence par poste & \textcolor{vert}{\textbf{Gratuit, compte élève avec e-mail vérifié}} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\newcommand{\apport}[5]{%
+\begin{frame}{#1}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \textcolor{vert}{\textbf{#2}}\par\vspace{0.2em}
+      \begin{itemize}\small\setlength{\itemsep}{0.15em} #3 \end{itemize}
+      \vspace{0.4em}\textcolor{ambre}{\textbf{Avantage}}\par\vspace{0.2em}
+      \begin{itemize}\small\setlength{\itemsep}{0.15em} #4 \end{itemize}
+    \end{column}
+    \begin{column}{0.53\textwidth}\centering #5\end{column}
+  \end{columns}
+\end{frame}}
+
+\apport{Une physique juste, calculée, jamais inventée}{Les valeurs viennent du modèle}
+  {\item Chaque manche lit une série simulée de l'armoire R404A
+   \item Le défaut attendu est celui que trouve le boîtier de surveillance
+   \item Le diagramme enthalpique compare le cycle sain et la panne}
+  {\item Le jeu n'enseigne jamais autre chose que ce que l'armoire fait vraiment
+   \item Même graine, même manche : une correction se rejoue}
+  {\capture{diagramme}}
+
+\apport{Le terrain, dans l'ordre et sur la figure}{Plus proche du chantier}
+  {\item Regarder, puis toucher, puis mesurer : sur une armoire à capillaire, chaque raccordement du manifold perd du fluide
+   \item La figure montre le liquide et la vapeur dans l'évaporateur, le givre, les ventilateurs
+   \item Panne de sonde : l'élève lit l'écran de surveillance avant de conclure}
+  {\item Il relie les chiffres à ce qui se passe dans les tubes}
+  {\vspace{1em}\capture{figure}}
+
+\apport{Partout : téléphone, thème sombre, deux langues}{Accessible}
+  {\item Pensé pour un Android d'entrée de gamme et une data chère : pages légères
+   \item Thème clair ou sombre selon le téléphone
+   \item Français et anglais d'un appui
+   \item Jouable au clavier ; un état n'est jamais codé par la couleur seule}
+  {\item L'élève joue où il est, avec ce qu'il a}
+  {\begin{minipage}[t]{0.3\linewidth}\capture{tel_carte}\end{minipage}\hfill
+   \begin{minipage}[t]{0.3\linewidth}\capture{tel_manche}\end{minipage}\hfill
+   \begin{minipage}[t]{0.36\linewidth}\capture{en}\\[-0.2em]{\scriptsize\itshape\color{gris} En anglais}\end{minipage}}
+
+\apport{Un apprentissage qui se mesure}{Suivre et retenir}
+  {\item Note sur 7 compétences : regarder, toucher, 4 calculs, comparer
+   \item Une panne ratée revient à J+1, J+3 puis J+7 (« À revoir aujourd'hui »)
+   \item Pré-test et post-test datés, exportables en CSV pour le rapport
+   \item Progression gardée dans le compte de l'élève}
+  {\item Le formateur et le jury voient un effet chiffré, pas une impression}
+  {\capture{carte}}
+
+% ------------------------------------------------------------ conclusion
+{\setbeamercolor{background canvas}{bg=vertfonce}\setbeamercolor{normal text}{fg=white}\setbeamercolor{itemize/enumerate body}{fg=white}\setbeamertemplate{footline}{}
+\begin{frame}\relax
+  {\color{white}\fontsize{26}{30}\selectfont\bfseries Limites et suite\par}
+  \vspace{1.2em}
+  \setbeamercolor{itemize item}{fg=vertclair}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}\color{white}
+      {\color{vertclair}\large\bfseries Pas encore fait\par}\vspace{0.4em}
+      \begin{itemize}\setlength{\itemsep}{0.4em}
+        \item Relecture des indices, fiches et durées par l'encadreur
+        \item Essai avec au moins 5 élèves (avant / après)
+        \item Suivi par le formateur : attend la validation de l'encadreur
+        \item Thermomètres le long de la ligne liquide : reporté
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}\color{white}
+      {\color{vertclair}\large\bfseries Prochaines étapes\par}\vspace{0.4em}
+      \begin{itemize}\setlength{\itemsep}{0.4em}
+        \item Faire relire le contenu et dater la relecture
+        \item Organiser le pré-test et le post-test en classe
+        \item Reporter les résultats au chapitre 5 du rapport
+        \item Terminer le jeu Fluides, huiles et moteurs, puis le détendeur
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}}
+
+\end{document}

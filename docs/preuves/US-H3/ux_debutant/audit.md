@@ -24,15 +24,44 @@ Réglages : variété 3, mouvement 2 (figure fixe par défaut), densité 4.
 
 ## Fluidité (US‑H3.33 CA4, NJ18)
 
-Manche N0 à 390 px, processeur ralenti ×4 (CDP), observateur `longtask` : 2 tâches longues pendant le
-chargement (68 ms et 215 ms), **aucune** après le chargement sur 53 s avec défilements et survols de la
-figure. Figure fixe par défaut (« Animer la figure » proposé). La mesure de 5 min avec profil 4G lent prévue
-au DoD n'a pas été faite : à refaire sur le téléphone Infinix.
+Manche N0 à 390 px, processeur ralenti ×4 (CDP), observateur `longtask` :
+
+| Essai | Durée | Tâches longues après chargement | Remarque |
+|-------|-------|---------------------------------|----------|
+| 1 | 53 s, défilements et survols | aucune | chargement : 68 ms et 215 ms |
+| 2 | 289 s, 15 gestes (≈ 5 min) | **une, 209 ms** | juste au‑dessus du budget de 200 ms ; aucun gel (un gel se compte en secondes) |
+
+Le profil « 4G lente » (CDP, 562 ms de latence) n'a pas d'effet mesurable ici : le service worker hors ligne
+(US‑H3.31) sert la page depuis son cache. Le budget réseau reste à mesurer sur le téléphone Infinix, cache vidé.
+
+### Animation laissée tournante (question de l'utilisateur, 11/12/2026)
+
+Déjà en place (G20) : pause hors écran (`IntersectionObserver`), onglet caché, pendant un défilement ou un doigt
+posé, animations réduites ; horloge unique à ~12 pas/s ; listes mises en cache, aucune allocation par pas ;
+gouverneur qui fige la figure sous 40 images/s. Ajouté :
+
+- **gouverneur aussi après « Animer la figure »** : il était désactivé par le choix manuel, c'était le cas qui
+  pouvait figer un téléphone lent ; message « ce téléphone ne la suit pas » ;
+- **arrêt après 60 s de temps animé** (`regles_jeu.json`, `figure.duree_max_animation_s`), pauses non comptées ;
+- **reprise à la même phase** : horloge propre à l'animation (vérifié : 3,5 s hors écran à −1,02, reprise à −1,02) ;
+- **à l'arrêt, styles posés libérés et listes vidées** (`liberer()`).
+
+## Essai débutant simulé (rejoué par l'assistant, ce n'est pas un élève)
+
+Parcours aveugle à 390 px : accueil → « Jouer » visible sans défiler → N0 en 10 s jusqu'à l'étape Calculer.
+
+| Étape | Constat | Suite |
+|-------|---------|-------|
+| Regarder, Toucher | Observation et constat dans la même carte, aucun aller‑retour | conforme |
+| **Mesurer** | Revenait à l'ancien modèle : « onglet Mesures » au‑dessus, puis un bouton « Mes mesures sont faites » qu'un débutant appuie sans rien mesurer | **corrigé** : une carte par instrument, « Mesurer » affiche la valeur et l'instrument dessiné dans la carte, panneau caché (N0 à N10) ; captures `16`, `17` |
+| Calculer | Appli P/T et 4 saisies : c'est la compétence évaluée | aide « Bulle » reformulée dans le sens du condenseur (la dernière bulle se condense) |
+| Inscription | Le mail de confirmation part souvent en spam | avertissement avant l'envoi, marche à suivre (dossier Spam, objet du mail, « Non‑spam ») et message clair à la connexion d'un compte non activé, sans échec compté ; captures `13` à `15` |
 
 ## Restes à faire
 
-- **Essai avec un vrai débutant** (DoD PRD‑8.12 n° 5) : non fait. Le parcours ci‑dessus est rejoué par
-  l'assistant, il ne remplace pas un élève ; à faire avec `docs/relecture/questionnaires/eleve_jeu.pdf`.
-- Fond décoratif (`_decor.html`) : un disque gris isolé à droite du haut de page sur bureau, sans gêne ; à
-  revoir lors d'une prochaine passe.
-- N1–N10 : même modèle de cartes d'organe (JD5), non vérifié visuellement ici.
+- **Essai avec un vrai débutant** (DoD PRD‑8.12 n° 5) : **non fait**, l'assistant ne peut pas le remplacer ; à faire
+  avec `docs/relecture/questionnaires/eleve_jeu.pdf`.
+- Tâche longue de 209 ms : à profiler sur le téléphone.
+- Paires (P1–P5) et examen (EX) : hors de ce lot (G45, hors‑scope) ; ils profitent du correctif de la figure,
+  pas des cartes d'organe.
+- Fond décoratif (`_decor.html`) : disque gris isolé à droite du haut de page sur bureau.

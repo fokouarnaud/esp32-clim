@@ -175,3 +175,40 @@ def test_le_champ_piege_n_est_pas_atteignable_au_clavier(client, db):
     html = client.get("/compte/inscription/").content.decode()
     champ = _re.search(r'<input[^>]*name="site_web"[^>]*>', html).group(0)
     assert 'tabindex="-1"' in champ and 'autocomplete="off"' in champ
+
+
+# Les e-mails de confirmation arrivent souvent dans les courriers indésirables : prévenir l'élève (G45).
+
+def test_l_inscription_previent_avant_l_envoi_que_le_mail_peut_etre_en_spam(client):
+    html = client.get(reverse("inscription")).content.decode()
+    assert 'class="avis-spam"' in html and "courriers indésirables" in html
+    assert html.index('class="avis-spam"') < html.index("Créer mon compte")
+
+
+def test_la_page_envoyee_explique_ou_chercher_le_mail(client):
+    html = client.get(reverse("inscription_envoyee")).content.decode()
+    avis = html[html.index('class="avis-spam"'):]
+    assert "courriers indésirables" in avis and "Spam" in avis
+    assert "Confirmez votre inscription aux Enquêtes au capillaire" in avis  # objet du message à chercher
+    assert "Non-spam" in avis  # pour que le mail suivant (mot de passe oublié) arrive dans la boîte principale
+
+
+def test_compte_non_active_avec_le_bon_mot_de_passe_message_clair_sans_compter_d_echec(client):
+    from comptes.models import EchecConnexion
+    inscrire(client)
+    r = client.post(reverse("connexion"), {"username": "aline", "password": MDP})
+    html = r.content.decode()
+    assert not r.context["user"].is_authenticated
+    assert "pas encore activé" in html and "courriers indésirables" in html
+    assert not EchecConnexion.objects.exists()
+
+
+def test_compte_non_active_avec_un_mauvais_mot_de_passe_ne_revele_rien(client):
+    inscrire(client)
+    html = client.post(reverse("connexion"), {"username": "aline", "password": "faux-mot-de-passe-1"}).content.decode()
+    assert "pas encore activé" not in html
+
+
+def test_le_mail_mot_de_passe_oublie_previent_aussi_du_spam(client):
+    html = client.get(reverse("mot_de_passe_envoye")).content.decode()
+    assert 'class="avis-spam"' in html

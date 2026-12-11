@@ -132,7 +132,7 @@ def indice(request, pk):
     contexte = presentation.enquete(request, services.enquete(m), onglet)
     contexte["annonce"] = presentation.annonce(contexte, i, ok, deja)
     if request.POST.get("vue") == "carte" and contexte["atelier"]:  # US-H3.36 : réponse dans la carte de l'organe
-        liste = contexte["atelier"]["regarder" if famille == "visuel" else "toucher"]
+        liste = contexte["atelier"][{"visuel": "regarder", "toucher": "toucher", "mesure": "mesurer"}[famille]]
         t = next((c for c in liste if c["code"] == cible), None)
         if t is not None:
             return render(request, "enquetes/_constat_reponse.html", {**contexte, "t": t})

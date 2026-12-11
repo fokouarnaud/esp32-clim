@@ -396,8 +396,19 @@ def atelier(e: services.Enquete) -> dict:
                [{**_carte_organe(e, "visuel", o), "nom": f"regarder_{o}", "choix": list(_choix_regarder(o).items())}
                 for o in organes["regarder"]])
     return {**appli(e.manche), "toucher": tournee[0], "regarder": tournee[1],
+            "mesurer": [_carte_releve(e, c) for c in services.releves(e.manche)],
             "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()],
             **(_comparer(e) if services.compare_au_sain(e.manche) else {})}
+
+
+def _carte_releve(e: services.Enquete, code: str) -> dict:
+    """Étape Mesurer : une carte par instrument ; le relevé (valeur et instrument dessiné) s'affiche dans la carte."""
+    quoi = _releves_atelier()[code][0]
+    carte = {"code": code, "famille": "mesure", "libelle": quoi, "ouvert": Indice("mesure", code) in e.etat.indices}
+    if carte["ouvert"]:
+        valeur = _valeur_releve(e, code)
+        carte.update(note=valeur, instrument=_instrument_releve(e, code, quoi, valeur))
+    return carte
 
 
 def _carte_organe(e: services.Enquete, famille: str, o: str) -> dict:
@@ -421,7 +432,7 @@ def _consignes_etapes() -> dict:
     return {
         "regarder": _("Pour chaque organe, appuyez sur « Regarder » (ou touchez-le sur la figure), puis choisissez ce que vous voyez."),
         "toucher": _("Pour chaque organe, appuyez sur « Toucher » (ou touchez-le sur la figure), puis choisissez ce que sent la main."),
-        "mesurer": _("Raccordez le manifold et posez les pinces (onglet Mesures). Relevez ce qu'il faut pour vos calculs."),
+        "mesurer": _("Pour chaque instrument, appuyez sur « Mesurer » : la valeur s'affiche dans sa carte. Relevez ce qu'il faut pour vos calculs."),
         "calculer": _("Lisez les températures de saturation dans l'appli P/T, puis calculez."),
         "comparer": _("Comparez vos valeurs à la fiche de mise en service de l'armoire."),
         "conclure": _("Concluez : le défaut et la première chose à faire sur place."),
@@ -680,7 +691,7 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
         "atelier": atelier(e) if en_atelier else None,
         "tournee": tournee_etapes(e) if en_atelier else None,
         # US-H3.36 : en tournée, regarder et toucher se font dans les cartes d'organe ; la liste d'indices se cache
-        "panneau_masque": en_atelier and services.etape_courante(m) in ("regarder", "toucher"),
+        "panneau_masque": en_atelier and services.etape_courante(m) in ("regarder", "toucher", "mesurer"),
         "bandeau_debut": _bandeau_debut(request, m),
     }
 

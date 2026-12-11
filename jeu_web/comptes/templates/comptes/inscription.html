@@ -10,6 +10,7 @@
     <p class="compte-intro">{% translate "Aucun nom réel n'est demandé. L'adresse e-mail sert seulement à confirmer le compte et à retrouver le mot de passe." %}</p>
     <form method="post" class="formulaire" novalidate>{% csrf_token %}
       {% include "comptes/_formulaire.html" %}
+      <p class="avis-spam" role="note">{% translate "Le mail de confirmation arrive souvent dans les courriers indésirables (Spam). Pensez à y regarder." %}</p>
       <button class="bouton bouton-principal bouton-large" type="submit" data-envoi>{% translate "Créer mon compte" %}</button>
     </form>
     <p class="compte-pied">{% translate "Déjà un compte ?" %} <a href="{% url 'connexion' %}">{% translate "Se connecter" %}</a></p>

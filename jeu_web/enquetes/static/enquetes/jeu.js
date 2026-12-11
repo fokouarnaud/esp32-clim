@@ -284,6 +284,10 @@
       || (navigator.hardwareConcurrency || 8) <= Number(conteneur.dataset.coeursFixe)
       || (navigator.deviceMemory || 8) <= Number(conteneur.dataset.memoireFixe);
     let anime = !modeste, sondee = false, choixManuel = false;
+    // Animation laissée tournante : arrêt après DUREE_MAX_MS de temps animé (les pauses ne comptent pas).
+    // Horloge propre : elle n'avance que pendant l'animation, la reprise repart de la même phase.
+    const DUREE_MAX_MS = (Number(conteneur.dataset.dureeMax) || 60) * 1000;
+    let horloge = 0, dernier = 0, animeMs = 0;
     const actif = () => anime && visible && !doigt && !geste && !document.hidden && !reduit();
     let majBouton = () => {};
     /** Sonde : compte les images réellement produites pendant que la figure s'anime.
@@ -291,7 +295,7 @@
      *  ECHECS_MAX mesures lentes de suite avant de figer : un accroc isolé ne coupe pas l'animation. */
     let echecs = 0;
     const sonder = () => {
-      if (sondee || choixManuel) return;
+      if (sondee) return;  // aussi après « Animer la figure » : un téléphone lent ne doit jamais se figer
       sondee = true;
       setTimeout(() => {
         let n = 0, t0 = 0;
@@ -300,19 +304,31 @@
           if (!t0) t0 = t;
           n++;
           if (t - t0 < SONDE_MS) { requestAnimationFrame(compter); return; }
-          if ((n - 1) * 1000 / (t - t0) >= FPS_MIN || choixManuel) return;  // l'appareil tient le budget
+          if ((n - 1) * 1000 / (t - t0) >= FPS_MIN) return;  // l'appareil tient le budget
           if (++echecs < ECHECS_MAX) { sondee = false; sonder(); return; }  // nouvelle mesure
-          anime = false; majBouton();
+          arreter(choixManuel ? T.tropLent : "");
         };
         if (actif()) requestAnimationFrame(compter); else sondee = false;
       }, echecs ? 0 : CHAUFFE_MS);
     };
+    /** Arrêt : on rend les styles posés à chaque pas et on vide les listes en cache (rien ne reste en mémoire). */
+    function liberer() {
+      for (const f of flux || []) f.el.style.removeProperty("stroke-dashoffset");
+      flux = null; dernier = 0;
+    }
+    function arreter(message) {
+      anime = false; clearTimeout(attente); attente = 0; liberer(); majBouton();
+      if (message) annoncer(message);
+    }
     const image = (temps) => {
       attente = 0;
-      if (!actif()) return;
+      if (!actif()) { dernier = 0; return; }
+      const dt = dernier ? Math.min(temps - dernier, 2 * IMAGE_MS) : 0;  // un saut (onglet repris) ne compte pas
+      dernier = temps; horloge += dt; animeMs += dt;
+      if (animeMs >= DUREE_MAX_MS) { arreter(T.pause); return; }
       const lent = svg.dataset.alimentation === "sous_tension" ? 3 : 1;
       for (const f of listeFlux()) {
-        f.el.style.strokeDashoffset = (-((temps / (PERIODE_FLUX_MS * (f.figure ? lent : 1))) % 1) * pas(f.el)).toFixed(2);
+        f.el.style.strokeDashoffset = (-((horloge / (PERIODE_FLUX_MS * (f.figure ? lent : 1))) % 1) * pas(f.el)).toFixed(2);
       }
       for (const v of ventilos) {
         const code = v.el.dataset.ventilateur;
@@ -468,7 +484,11 @@
         bouton.className = "bouton bouton-animation";
         bouton.type = "button";
         majBouton = () => { bouton.textContent = anime ? T.arreter : T.animer; bouton.hidden = reduit(); };
-        bouton.addEventListener("click", () => { choixManuel = true; anime = !anime; majBouton(); relancer(); });
+        bouton.addEventListener("click", () => {
+          choixManuel = true;
+          if (anime) { arreter(""); return; }
+          anime = true; animeMs = 0; echecs = 0; sondee = false; majBouton(); relancer();
+        });
         matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", majBouton);
         majBouton();
         (scene.querySelector(".bouton-zoom") || legende).after(bouton);

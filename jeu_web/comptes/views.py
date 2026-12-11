@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 
 from .formulaires import Inscription, empreinte_ip, inscriptions_depassees
 from .models import InscriptionRecente, Utilisateur
-from .verification import envoyer_verification, jeton_verification
+from .verification import envoyer_verification, jeton_verification, objet_verification
 
 
 def visuel(**extra) -> dict:
@@ -38,7 +38,7 @@ def inscription(request):
 
 
 def inscription_envoyee(request):
-    return render(request, "comptes/inscription_envoyee.html")
+    return render(request, "comptes/inscription_envoyee.html", {"objet_mail": objet_verification()})
 
 
 def verifier(request, uidb64, jeton):
