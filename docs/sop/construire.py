@@ -16,6 +16,8 @@ GUIDES = [  # (source, nom du PDF, code en en-tête, titre)
      "SOP -- Comprendre, tester et simuler le firmware CF-DDF"),
     ("docs/reproduire_demos.md", "reproduire_demos", "SOP-FW-02",
      "Reproduire les démonstrations CF-DDF"),
+    ("docs/guide_debutant_firmware.md", "guide_debutant_firmware", "SOP-FW-03",
+     "Guide du débutant -- du capteur à l'alerte"),
 ]
 AUTEURS = "Fokou Arnaud, Naoussi Leonel -- CFP La Vocation, Froid et climatisation"
 
@@ -46,6 +48,11 @@ def construire(source: str, nom: str, code: str, titre: str) -> pathlib.Path:
         x = x.replace("\\_", "\\_\\allowbreak{}").replace(".", ".\\allowbreak{}")
         return "\\texttt{" + x + "}"
     corps = re.sub(r"\\texttt\{((?:[^{}]|\{[^{}]*\})*)\}", coupable, corps)
+    # un bloc de code (schéma, commandes) n'est jamais coupé entre deux pages
+    def bloc(m):
+        n = m.group(0).count("\n")
+        return "\\needspace{" + str(n + 2) + "\\baselineskip}\n" + m.group(0)
+    corps = re.sub(r"\\begin\{verbatim\}.*?\\end\{verbatim\}", bloc, corps, flags=re.S)
     tex.write_text(corps, encoding="utf-8")
     for _ in range(1):
         subprocess.run(["latexmk", "-lualatex", "-interaction=nonstopmode", "-halt-on-error",
