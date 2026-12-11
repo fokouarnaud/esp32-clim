@@ -3,7 +3,7 @@
   <ol class="etapes" aria-label="{% blocktranslate with rang=tournee.rang total=tournee.total %}Étape {{ rang }} sur {{ total }}{% endblocktranslate %}">
     {% for et in tournee.etapes %}<li class="etape-puce" data-etat="{{ et.etat }}"{% if et.etat == "courante" %} aria-current="step"{% endif %}><span class="etape-marque" aria-hidden="true">{% if et.etat == "juste" %}✓{% elif et.etat == "a_revoir" %}✗{% else %}{{ forloop.counter }}{% endif %}</span><span class="etape-nom">{{ et.libelle }}</span></li>{% endfor %}
   </ol>
-  <p class="etape-avancement">{% blocktranslate with rang=tournee.rang total=tournee.total %}Étape {{ rang }} sur {{ total }}{% endblocktranslate %}</p>
+  <p class="etape-avancement">{% blocktranslate with rang=tournee.rang total=tournee.total nom=tournee.libelle %}Étape {{ rang }} sur {{ total }} · {{ nom }}{% endblocktranslate %}</p>
   {% if tournee.retour %}
   <section class="etape-retour" data-retour="{{ tournee.retour.nom }}" data-juste="{% if tournee.retour.juste %}oui{% else %}non{% endif %}" aria-live="polite">
     <h3 class="etape-retour-titre"><span aria-hidden="true">{% if tournee.retour.juste %}✓{% else %}✗{% endif %}</span> {{ tournee.retour.titre }} · {{ tournee.retour.verdict }}</h3>
@@ -22,21 +22,25 @@
   <form class="conclusion etape-formulaire" method="post" action="{% url 'etape' manche.pk %}" hx-post="{% url 'etape' manche.pk %}" hx-target="#tournee" hx-swap="outerHTML show:#tournee:top" data-etape="{{ tournee.courante }}">{% csrf_token %}
     <input type="hidden" name="etape" value="{{ tournee.courante }}">
     {% if tournee.courante == "regarder" %}
+    <input type="hidden" name="famille" value="visuel">
     <fieldset class="tournee">
       <legend class="champ-label">{% translate "À l'œil" %}</legend>
       {% for t in atelier.regarder %}
       <fieldset class="choix-organe">
         <legend class="champ-label">{{ t.libelle }}</legend>
+        {% include "enquetes/_constat.html" %}
         <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
       </fieldset>
       {% endfor %}
     </fieldset>
     {% elif tournee.courante == "toucher" %}
+    <input type="hidden" name="famille" value="toucher">
     <fieldset class="tournee">
       <legend class="champ-label">{% translate "Au toucher" %}</legend>
       {% for t in atelier.toucher %}
       <fieldset class="choix-organe choix-court">
         <legend class="champ-label">{{ t.libelle }}</legend>
+        {% include "enquetes/_constat.html" %}
         <div class="choix-options">{% for v, lib in t.choix %}<label class="bascule"><input type="radio" name="{{ t.nom }}" value="{{ v }}" required> {{ lib }}</label>{% endfor %}</div>
       </fieldset>
       {% endfor %}

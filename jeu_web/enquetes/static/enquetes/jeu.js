@@ -116,6 +116,9 @@
   const conteneur = document.querySelector("[data-figure]");
   const donnees = JSON.parse(document.getElementById("etat-figure")?.textContent || "null");
   if (!conteneur || !donnees) return;
+  // US-H3.33 : figure masquée (carte au téléphone) = SVG de 285 Ko jamais téléchargé ni rastérisé
+  const affichee = conteneur.checkVisibility ? conteneur.checkVisibility() : conteneur.offsetParent !== null;
+  if (!affichee) return;
   // US-H3.32 : la figure n'est plus recopiée dans la page ; elle est téléchargée une fois puis gardée en cache
   const chargee = conteneur.querySelector("svg") ? Promise.resolve()
     : fetch(conteneur.dataset.src, { credentials: "same-origin" })
@@ -275,7 +278,12 @@
     let flux = null;
     const listeFlux = () => flux ??= [...document.querySelectorAll(".jeu-flux")].map((el) => ({ el, figure: svg.contains(el) }));
     let visible = false, doigt = false, geste = false, attente = 0, finGeste = 0;
-    let anime = true, sondee = false, choixManuel = false;
+    // US-H3.33 : figure fixe par défaut au téléphone et sur appareil modeste (Chrome figé chez un testeur,
+    // 11/12/2026) ; le bouton « Animer la figure » la lance. Seuils dans regles_jeu.json (figure).
+    const modeste = innerWidth < Number(conteneur.dataset.largeurAnimation)
+      || (navigator.hardwareConcurrency || 8) <= Number(conteneur.dataset.coeursFixe)
+      || (navigator.deviceMemory || 8) <= Number(conteneur.dataset.memoireFixe);
+    let anime = !modeste, sondee = false, choixManuel = false;
     const actif = () => anime && visible && !doigt && !geste && !document.hidden && !reduit();
     let majBouton = () => {};
     /** Sonde : compte les images réellement produites pendant que la figure s'anime.
@@ -346,6 +354,13 @@
         setTimeout(() => groupe.removeAttribute("data-surligne"), 1500);
         return;
       }
+      // US-H3.36 : en tournée, l'organe a sa carte (regarder / toucher) : on y va et on l'ouvre
+      const constat = document.getElementById(`constat-${code}`);
+      if (constat) {
+        constat.closest("fieldset")?.scrollIntoView({ behavior: reduit() ? "auto" : "smooth", block: "center" });
+        constat.querySelector(".constat-ouvrir")?.click();
+        return;
+      }
       if (!urlIndice || !window.htmx) return;
       const famille = ongletActif() === "visuel" ? "visuel" : "toucher";
       const jeton = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
@@ -364,9 +379,15 @@
         }
         if (code && (code !== "MANIFOLD" || enIntervention)) inspecter(code);
       });
+      // US-H3.33 : seul l'organe quitté et l'organe survolé changent (avant : tous les groupes, toute la figure restylée)
+      let survole = null;
+      const marquerSurvol = (code, oui) => { if (code) svg.querySelectorAll(`[data-organe="${code}"]`).forEach((g) => g.toggleAttribute("data-survol", oui)); };
       svg.addEventListener("pointerover", (ev) => {
-        const code = ev.target.closest("[data-organe]")?.dataset.organe;
-        svg.querySelectorAll("[data-organe]").forEach((g) => g.toggleAttribute("data-survol", g.dataset.organe === code));
+        const code = ev.target.closest("[data-organe]")?.dataset.organe || null;
+        if (code === survole) return;
+        marquerSurvol(survole, false);
+        marquerSurvol(code, true);
+        survole = code;
         if (code && T.organe) annoncer(T.organe[code]);
       });
       // après chaque indice ouvert : la figure révèle ce qui a été touché ou regardé

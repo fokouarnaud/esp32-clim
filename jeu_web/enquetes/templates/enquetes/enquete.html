@@ -10,10 +10,22 @@
     <span class="chrono">{% blocktranslate with graine=manche.graine %}graine {{ graine }}{% endblocktranslate %}</span>
     {% endif %}
   </div>
+  {% if bandeau_debut %}<aside class="bandeau-debut" aria-labelledby="titre-bandeau">
+    <h2 id="titre-bandeau" class="atelier-titre">{% translate "Votre première tournée" %}</h2>
+    <ol>
+      <li>{% translate "Regardez puis touchez chaque organe : appuyez sur son bouton, puis notez ce que vous constatez." %}</li>
+      <li>{% translate "Mesurez au manifold et aux pinces, puis calculez." %}</li>
+      <li>{% translate "Concluez : cette armoire est-elle saine ? Chaque étape est corrigée tout de suite." %}</li>
+    </ol>
+    <form method="post" action="{% url 'bandeau_n0_vu' %}" hx-post="{% url 'bandeau_n0_vu' %}" hx-target="closest aside" hx-swap="delete">{% csrf_token %}
+      <input type="hidden" name="retour" value="{{ request.path }}">
+      <button class="bouton bandeau-fermer" type="submit">{% translate "Compris" %}</button>
+    </form>
+  </aside>{% endif %}
   <div class="enquete-corps">
     <figure class="scene" data-url-indice="{% url 'indice' manche.pk %}">
       {% include "enquetes/_figure.html" %}
-      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% if atelier %}{% translate "Touchez ou regardez un organe sur la figure, ou choisissez-le dans les onglets." %}{% else %}{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}{% endif %}</figcaption>
+      <figcaption class="scene-legende" id="annonce" data-legende aria-live="polite">{% if panneau_masque %}{% translate "Touchez un organe sur la figure : sa carte s'ouvre sous la figure." %}{% elif atelier %}{% translate "Touchez ou regardez un organe sur la figure, ou choisissez-le dans les onglets." %}{% else %}{% translate "Touchez un organe de la figure, ou choisissez-le dans la liste." %}{% endif %}</figcaption>
     </figure>
     <div class="panneau">
       {% include "enquetes/_panneau.html" %}

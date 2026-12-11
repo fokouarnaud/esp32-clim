@@ -182,7 +182,7 @@ def test_parcours_complet_en_anglais_sans_phrase_francaise(client_en):
     pages.append(client_en.get(reverse("bilan", args=[ex.pk])))
     trouvees = {p for r in pages for p in _sans_francais(r.content.decode())}
     assert sorted(trouvees) == []
-    assert "Learn refrigeration troubleshooting" in pages[0].content.decode() and "Find the fault" in pages[1].content.decode()
+    assert "Learn to find the fault in a refrigerated cabinet" in pages[0].content.decode() and "Find the fault" in pages[1].content.decode()
 
 
 @pytest.mark.django_db

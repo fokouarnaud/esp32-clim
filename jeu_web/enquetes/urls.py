@@ -9,6 +9,7 @@ urlpatterns = [
     path("hors-ligne/", views.hors_ligne, name="hors_ligne"),
     path("figure/<str:empreinte>.svg", views.figure, name="figure"),
     path("jeux/capillaire/", views.carte, name="carte"),
+    path("jeux/capillaire/bandeau-vu/", views.bandeau_n0_vu, name="bandeau_n0_vu"),
     path("quiz/", views.quiz, name="quiz"),
     path("niveau/<str:code>/jouer/", views.jouer, name="jouer"),
     path("manche/<uuid:pk>/", views.manche, name="manche"),

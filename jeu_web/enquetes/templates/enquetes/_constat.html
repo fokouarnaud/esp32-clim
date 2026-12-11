@@ -1,0 +1,4 @@
+{% load i18n %}<div class="constat" id="constat-{{ t.code }}"{% if t.ouvert %} data-ouvert{% endif %}{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if t.ouvert %}<p class="constat-observation">{% if t.famille == "toucher" %}<span class="pastille" data-teinte="{{ t.teinte }}" aria-hidden="true"></span>{% endif %}{{ t.note }}</p>
+  {% else %}<button class="bouton constat-ouvrir" type="submit" formaction="{% url 'indice' manche.pk %}" formnovalidate name="cible" value="{{ t.code }}" data-cible="{{ t.code }}" hx-post="{% url 'indice' manche.pk %}" hx-target="#constat-{{ t.code }}" hx-swap="outerHTML" hx-vals='{"vue": "carte"}'>{% if t.famille == "toucher" %}{% translate "Toucher" %}{% else %}{% translate "Regarder" %}{% endif %}</button>{% endif %}
+</div>

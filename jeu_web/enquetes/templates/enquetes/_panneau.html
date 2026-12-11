@@ -1,4 +1,4 @@
-{% load i18n %}<div class="panneau-indices" id="panneau-indices"{% if panneau_oob %} hx-swap-oob="true"{% endif %}>
+{% load i18n %}<div class="panneau-indices" id="panneau-indices"{% if panneau_oob %} hx-swap-oob="true"{% endif %}{% if panneau_masque %} hidden{% endif %}>
   <div class="onglets" role="tablist" aria-label="{% translate "Familles d'indices" %}">
     {% for p in panneaux %}
     <a class="onglet" role="tab" id="onglet-{{ p.famille }}" href="?onglet={{ p.famille }}" data-onglet="{{ p.famille }}" aria-controls="contenu-{{ p.famille }}" aria-selected="{% if p.actif %}true{% else %}false{% endif %}">{{ p.libelle }}{% if p.cout %}<span class="onglet-cout">{{ p.cout }}</span>{% endif %}</a>
@@ -25,7 +25,7 @@
           <span class="journal-valeur">{{ j.valeur }}</span>
           {% if j.note %}<span class="journal-note">{{ j.note }}</span>{% endif %}
         {% elif j.famille == "releve" %}
-          <span class="journal-quoi">{{ j.quoi }} <span class="releve-code" translate="no">{{ j.code }}</span></span>
+          <span class="journal-quoi">{{ j.quoi }}{% if j.code != "CFDDF" %} <span class="releve-code" translate="no">{{ j.code }}</span>{% endif %}</span>
           <span class="journal-valeur{% if j.code == "CFDDF" %} journal-valeur-texte{% endif %}">{{ j.valeur }}</span>
           {% if j.instrument %}<span class="journal-instrument">{% include "enquetes/_instrument.html" with instrument=j.instrument %}</span>{% endif %}
         {% elif j.famille == "toucher" %}

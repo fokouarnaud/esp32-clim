@@ -103,3 +103,16 @@ def test_tant_que_les_durees_ne_sont_pas_relues_le_bandeau_reste(monkeypatch):
     from enquetes import presentation
     assert donnees.regles()["temps_virtuel"]["valide_encadreur"] is False
     assert presentation.contenu_a_valider() is True
+
+
+@pytest.mark.django_db
+def test_le_courant_compresseur_s_annonce_en_amperes(client):
+    """Défaut relevé le 09/12/2026 : l'annonce sous la figure donnait le courant rapporté au nominal
+    (0,71 A) au lieu du courant lu à la pince (2,12 A)."""
+    m = jouer(_connecte(client, "pince"), "P1")
+    r = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "I_CMP"}, HTTP_HX_REQUEST="true")
+    from enquetes import services
+    from enquetes.textes import formater
+    e = services.enquete(m)
+    ampere = formater(e.tiree.grandeurs["I_CMP"] * donnees.catalogue()["moteur"]["courant_nominal_a"], 2)
+    assert f"Courant compresseur : {ampere} A" in r.content.decode()
