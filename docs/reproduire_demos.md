@@ -75,7 +75,7 @@ doit être vide : la campagne est déterministe.
 
    ```sh
    cd firmware && pio run -e velxio && cd ..
-   python simulation/preparer_velxio.py tout     # -> simulation/velxio/cf-ddf-scenario0..10.vlx + cf-ddf-capteurs.vlx
+   python simulation/preparer_velxio.py tout   # 11 scénarios + banc capteurs
    ```
 
    Chaque projet contient le **même** banc (ESP32-DevKitC V4, 5 DS18B20, DHT11, capteurs de
@@ -111,9 +111,9 @@ cd firmware
 pio test -e native -f test_surete -f test_controleur -f test_source_capteurs -v
 ```
 
-**Attendu** : 12/12 cas `test_surete` et 18/18 cas `test_controleur` réussis (coupure HP,
+**Attendu** (relevé le 11/12/2026) : 12/12 cas `test_surete` et 21/21 cas `test_controleur` réussis (coupure HP,
 surintensité, sous-tension, anti-court-cycle de 5 min, verrouillage après 3 coupures en 1 h,
-bypass ; relais jamais commandé par F1 à F8 ni F10) et 17/17 cas `test_source_capteurs`
+bypass ; relais jamais commandé par F1 à F8 ni F10) et 20/20 cas `test_source_capteurs`
 (capteur de tension débranché : voie invalide, F10, jamais de coupure `U_MIN` ; vraie
 sous-tension toujours mesurée).
 
