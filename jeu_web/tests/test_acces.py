@@ -69,9 +69,11 @@ def test_aucun_stockage_dans_le_navigateur():
     assert "localStorage" not in js and "sessionStorage" not in js
 
 
-def test_l_aide_s_ouvre_seule_a_la_premiere_visite_de_la_carte_seulement(client, eleve):
-    assert "data-aide-auto" in client.get(reverse("carte")).content.decode()
-    assert "data-aide-auto" not in client.get(reverse("carte")).content.decode()
+def test_l_aide_ne_s_ouvre_plus_d_office_sur_la_carte(client, eleve):
+    """US-H3.35 CA2 (G45) : l'aide ouverte d'office cachait la carte au débutant ; un bandeau court la remplace
+    au début de la première manche (US-H3.37)."""
+    for _ in range(2):
+        assert "data-aide-auto" not in client.get(reverse("carte")).content.decode()
 
 
 def test_htmx_ne_garde_ni_historique_ni_copie_de_page_dans_le_navigateur(client):

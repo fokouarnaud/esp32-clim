@@ -111,6 +111,15 @@ select, .champ-nombre {
 .accueil-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .carte-intro .accueil-actions .bouton { margin-top: 0; }
 .accueil-note { font-size: 0.95rem !important; color: var(--sourdine); }
+/* US-H3.34 : trois gestes du terrain, icône doublée d'un texte (NJ3) ; image fixe à la place de la figure (US-H3.33) */
+.accueil-gestes { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 14px 0 4px; padding: 0;
+  font-weight: 650; font-size: clamp(0.9rem, 3.7vw, 1.05rem); }
+.accueil-gestes li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.accueil-gestes li + li::before { content: "→" / ""; color: var(--sourdine); margin-right: 2px; font-weight: 400; }
+.geste-num { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: var(--accent); color: var(--accent-texte); font-size: 0.85rem; font-weight: 750; }
+.accueil-illustration img { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; }
+@media (max-width: 719px) { .accueil-illustration { display: none; } }
 .catalogue-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); } /* 4 entrées : 2 × 2 au bureau (G39) */
 .catalogue-liste > li { container-type: inline-size; }
 .jeu-fiche { position: relative; display: grid; gap: 0; align-content: start; height: 100%; overflow: hidden; border-radius: var(--rayon);
@@ -949,3 +958,21 @@ form.langues, form.compte { margin: 0; }
 .jeu-verrou p { margin: 0; }
 .jeu-verrou strong { display: block; }
 .jeu-verrou-avance { margin-top: 4px !important; color: var(--sourdine); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* US-H3.36 (G45) : carte d'organe : bouton Regarder / Toucher, puis l'observation au-dessus des choix */
+.constat { margin: 4px 0 8px; }
+.constat-ouvrir { min-height: 44px; border-color: var(--accent); color: var(--accent); font-weight: 750; }
+/* tant que l'organe n'est pas regardé ou touché, ses choix restent en retrait : on regarde d'abord, on note ensuite */
+.constat:not([data-ouvert]) + .choix-options { opacity: 0.7; }
+.tournee .choix-organe + .choix-organe { border-top: 1px solid var(--anatomy-faint); padding-top: 12px; margin-top: 6px; }
+/* au téléphone, la figure garde une hauteur raisonnable : la tournée commence plus haut */
+@media (max-width: 719px) {
+  .enquete .scene-figure { max-height: 42vh; }
+  .enquete .scene-figure svg { height: 100%; max-height: 42vh; width: 100%; }
+}
+.constat-observation { margin: 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-doux);
+  border-radius: 6px; display: flex; gap: 8px; align-items: baseline; }
+/* US-H3.37 : bandeau de première manche */
+.bandeau-debut { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-doux); }
+.bandeau-debut ol { margin: 4px 0 0; padding-left: 1.3em; }
+.bandeau-debut .bandeau-fermer { min-height: 44px; }

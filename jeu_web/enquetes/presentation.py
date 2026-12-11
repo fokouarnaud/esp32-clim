@@ -52,6 +52,7 @@ def _figure(etat: dict, revele: dict | None = None, interactif: bool = False, to
 
     US-H3.32 : la page ne porte que l'adresse de la figure (téléchargée une fois puis gardée en cache) et son état."""
     return {"empreinte": figure_empreinte(), "proportion": figure_proportion(),
+            "seuils": donnees.regles()["figure"],  # US-H3.33 : figure fixe par défaut sous ces seuils
             "donnees": {"etat": etat, "titre": profil_titre(etat), "revele": revele,
                         "interactif": interactif, "tout_visible": tout_visible}}
 
@@ -166,7 +167,9 @@ def accueil(request) -> dict:
             avant = [n.code for n in NIVEAUX][:[n.code for n in NIVEAUX].index(codes[j["cle"]])]
             faits = sum(1 for c in avant if prog.get(c, {}).get("meilleures_etoiles", 0) >= seuil)
             j["verrou_avance"] = _("%(faits)s / %(total)s niveaux réussis") % {"faits": faits, "total": len(avant)}
-    return {"jeux": jeux, "figure": figure_reference()}
+    # US-H3.33 : aucune figure animée ; US-H3.34 : « Jouer » mène au niveau conseillé (N0 pour un compte neuf)
+    conseille = niveau_conseille(prog, seuil).code if request.user.is_authenticated else None
+    return {"jeux": jeux, "conseille": conseille}
 
 
 # ------------------------------------------------------------------ carte
@@ -184,12 +187,17 @@ def _titre_tuile(n, resultat: dict | None) -> str:
     return textes.titre_niveau(n)
 
 
+def niveau_conseille(p: dict, seuil: int):
+    """Premier niveau ouvert pas encore réussi (examen en dernier recours) : carte et bouton « Jouer » (US-H3.34)."""
+    return next((n for n in NIVEAUX if niveau_debloque(p, n.code, seuil)
+                 and p.get(n.code, {}).get("meilleures_etoiles", 0) < seuil), NIVEAUX[-1])
+
+
 def carte(request) -> dict:
     p = services.progression(request)
     regles = donnees.regles()
     seuil = regles["etoiles_deblocage"]
-    suivant = next((n for n in NIVEAUX if niveau_debloque(p, n.code, seuil)
-                    and p.get(n.code, {}).get("meilleures_etoiles", 0) < seuil), NIVEAUX[-1])
+    suivant = niveau_conseille(p, seuil)
     titres = {
         "bases": (_("Les bases"), _("Un cycle sain : lire Tsat, la surchauffe et le sous-refroidissement.")),
         "defaut": (_("Un défaut par niveau"), _("Dix pannes, une à la fois. Gagnez 2 étoiles pour ouvrir la suivante.")),
@@ -210,6 +218,7 @@ def carte(request) -> dict:
             })
         groupes.append({"titre": titres[cle][0], "aide": titres[cle][1], "tuiles": tuiles})
     return {"groupes": groupes, "suivant": suivant.code, "deja_commence": "N0" in p,
+            "suivant_titre": _titre_tuile(suivant, p.get(suivant.code)),  # US-H3.35 : titre + code, pas un code seul
             "figure": figure_reference(),
             "bilan_eclair": services.bilan_eclair(request.user) if request.user.is_authenticated else None,
             "a_revoir": _a_revoir(request, p, seuil),
@@ -256,6 +265,8 @@ def _resume(e: services.Enquete, famille: str, cible: str) -> str:
         return _("%(libelle)s : %(valeur)s") % {"libelle": _releves_atelier()[cible][0], "valeur": _valeur_releve(e, cible)}
     if famille == "mesure":
         v, info = e.tiree.grandeurs[cible], textes.INFO_GRANDEUR[cible]
+        if cible == "I_CMP" and v is not None:  # I_CMP du moteur = courant / nominal ; la pince lit des ampères
+            v *= donnees.catalogue()["moteur"]["courant_nominal_a"]
         return _("%(libelle)s : %(valeur)s %(unite)s (%(tendance)s)") % {
             "libelle": textes.GRANDEURS[cible], "valeur": textes.formater(v, info.decimales),
             "unite": "" if v is None else info.unite, "tendance": textes.TENDANCE[e.tendances[cible]]}
@@ -381,12 +392,24 @@ def atelier(e: services.Enquete) -> dict:
     a = donnees.regles()["atelier"]
     sensations = [(k, textes.TEINTE_COURT[k]) for k in SENSATIONS]
     organes = organes_tournee(a, e.manche.niveau_code)  # tournée commune + gestes propres au niveau (G25)
-    tournee = ([{"nom": f"toucher_{o}", "libelle": textes.ORGANES[o], "choix": sensations} for o in organes["toucher"]],
-               [{"nom": f"regarder_{o}", "libelle": textes.ORGANES[o], "choix": list(_choix_regarder(o).items())}
+    tournee = ([{**_carte_organe(e, "toucher", o), "nom": f"toucher_{o}", "choix": sensations} for o in organes["toucher"]],
+               [{**_carte_organe(e, "visuel", o), "nom": f"regarder_{o}", "choix": list(_choix_regarder(o).items())}
                 for o in organes["regarder"]])
     return {**appli(e.manche), "toucher": tournee[0], "regarder": tournee[1],
             "questions": [{"nom": q, "libelle": lib} for q, lib in _questions_atelier().items()],
             **(_comparer(e) if services.compare_au_sain(e.manche) else {})}
+
+
+def _carte_organe(e: services.Enquete, famille: str, o: str) -> dict:
+    """US-H3.36 : une carte par organe ; une fois touché ou regardé, l'observation s'affiche au-dessus du constat."""
+    ouvert = Indice(famille, o) in e.etat.indices
+    carte = {"code": o, "famille": famille, "libelle": textes.ORGANES[o], "ouvert": ouvert}
+    if ouvert and famille == "toucher":
+        teinte = e.figure["teintes"][o]
+        carte.update(teinte=teinte, note=textes.sensation(o, teinte))
+    elif ouvert:
+        carte["note"] = textes.observation(o, e.figure)
+    return carte
 
 
 def _libelles_etapes() -> dict:
@@ -396,8 +419,8 @@ def _libelles_etapes() -> dict:
 
 def _consignes_etapes() -> dict:
     return {
-        "regarder": _("Regardez l'armoire : onglet Regarder ou touchez un organe sur la figure, puis reportez ce que vous voyez."),
-        "toucher": _("Touchez les tubes et les organes (onglet Toucher), puis reportez ce que sent la main."),
+        "regarder": _("Pour chaque organe, appuyez sur « Regarder » (ou touchez-le sur la figure), puis choisissez ce que vous voyez."),
+        "toucher": _("Pour chaque organe, appuyez sur « Toucher » (ou touchez-le sur la figure), puis choisissez ce que sent la main."),
         "mesurer": _("Raccordez le manifold et posez les pinces (onglet Mesures). Relevez ce qu'il faut pour vos calculs."),
         "calculer": _("Lisez les températures de saturation dans l'appli P/T, puis calculez."),
         "comparer": _("Comparez vos valeurs à la fiche de mise en service de l'armoire."),
@@ -408,8 +431,8 @@ def _consignes_etapes() -> dict:
 def _conseils_etapes() -> dict:
     """La méthode, jamais la valeur attendue (elle soufflerait les étapes suivantes et le diagnostic)."""
     return {
-        "regarder": _("Un relevé ne compte que si l'organe a été regardé : ouvrez-le dans l'onglet Regarder ou sur la figure."),
-        "toucher": _("Un relevé ne compte que si l'organe a été touché : ouvrez-le dans l'onglet Toucher ou sur la figure."),
+        "regarder": _("Un relevé ne compte que si l'organe a été regardé : appuyez d'abord sur « Regarder » dans sa carte."),
+        "toucher": _("Un relevé ne compte que si l'organe a été touché : appuyez d'abord sur « Toucher » dans sa carte."),
         "mesurer": _("Les calculs demandent les deux pressions au manifold (P_BP, P_HP), T_ASP et T_LIQ."),
         "calculer": _("Tsat : appli P/T à la pression mesurée (rosée côté BP, bulle côté HP). SH = T_ASP − Tsat évaporation ; SC = Tsat condensation − T_LIQ."),
         "comparer": _("Une grandeur ne monte (↑) ou ne baisse (↓) que si elle sort de l'écart toléré de la fiche."),
@@ -458,6 +481,7 @@ def tournee_etapes(e: services.Enquete) -> dict:
                               "message": _message_point(n, etat)} for code, etat in v["points"]],
                   "conseil": "" if v["juste"] else _conseils_etapes()[n]}
     return {"etapes": etapes, "courante": courante, "rang": liste.index(courante) + 1, "total": len(liste),
+            "libelle": libelles[courante],
             "retour": retour, "consigne": _consignes_etapes()[courante]}
 
 
@@ -655,7 +679,17 @@ def enquete(request, e: services.Enquete, onglet: str) -> dict:
         "figure": _figure(e.figure, revele, interactif=True),  # G23 : plus de figure révélée d'emblée en N0
         "atelier": atelier(e) if en_atelier else None,
         "tournee": tournee_etapes(e) if en_atelier else None,
+        # US-H3.36 : en tournée, regarder et toucher se font dans les cartes d'organe ; la liste d'indices se cache
+        "panneau_masque": en_atelier and services.etape_courante(m) in ("regarder", "toucher"),
+        "bandeau_debut": _bandeau_debut(request, m),
     }
+
+
+def _bandeau_debut(request, m) -> bool:
+    """US-H3.37 : en N0, tant qu'aucune manche N0 n'est terminée et que l'élève ne l'a pas fermé (session, G19)."""
+    if m.niveau_code != "N0" or m.examen_id or request.session.get("bandeau_n0_vu"):
+        return False
+    return not type(m).objects.filter(utilisateur=m.utilisateur, niveau_code="N0", fin__isnull=False).exists()
 
 
 # ------------------------------------------------------------------ résultat et fiche

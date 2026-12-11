@@ -19,7 +19,7 @@ from .aide_tournee import pages_tournee
 from .test_vues import _connecte, jouer
 
 pytestmark = pytest.mark.django_db
-INTERNES = re.compile(r"firmware|matrice|moteur DDF|codage du moteur|CF.DDF|state of the art|état de l'art|P-07", re.I)
+INTERNES = re.compile(r"firmware|matrice|moteur DDF|codage du moteur|CF.?DDF|state of the art|état de l'art|P-07", re.I)
 
 
 def _visible(page: str) -> str:
@@ -91,3 +91,12 @@ def test_la_page_de_resultat_d_une_tournee_reste_courte(client):
     replie = re.sub(r"<details\b.*?</details>", " ", resultat, flags=re.S)  # ce qui est replié ne fatigue pas
     mots = len(_visible(re.search(r"<main\b.*?</main>", replie, re.S).group(0)).split())
     assert mots < 800, mots
+
+
+def test_le_releve_de_l_ecran_de_surveillance_ne_montre_pas_de_code_interne(client):
+    """Défaut relevé le 09/12/2026 : le relevé de l'écran affichait le code « CFDDF » à côté de son libellé."""
+    m = jouer(client, "N10")
+    client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "CFDDF"}, HTTP_HX_REQUEST="true")
+    page = client.get(reverse("manche", args=[m.pk]) + "?onglet=mesure").content.decode()
+    assert "Écran de surveillance" in _visible(page)
+    assert not INTERNES.findall(_visible(page)), INTERNES.findall(_visible(page))

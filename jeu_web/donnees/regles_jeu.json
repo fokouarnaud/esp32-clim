@@ -59,5 +59,7 @@
     "source": "Estimation provisoire de pratique de dépannage (raccorder et purger le manifold, poser une pince, toucher, regarder), G33 du 08/12/2026",
     "valide_encadreur": false
   },
-  "catalogue": {"quiz": "N10", "fluides": "EX"}
+  "catalogue": {"quiz": "N10", "fluides": "EX"},
+  "figure": {"largeur_min_animation_px": 960, "coeurs_max_fixe": 4, "memoire_max_fixe_go": 4,
+    "source": "G45 (11/12/2026) : Chrome figé chez un premier testeur ; figure fixe par défaut au téléphone et sur appareil modeste"}
 }

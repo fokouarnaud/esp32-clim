@@ -7,7 +7,7 @@
       <h1 id="titre-carte">{% translate "Trouvez la panne avant qu'elle coûte le stock." %}</h1>
       <p>{% translate "Chaque niveau est une armoire à capillaire en R404A. Regardez, touchez puis mesurez, comme sur le terrain, puis nommez le défaut et l'action." %}</p>
       <form method="post" action="{% url 'jouer' suivant %}">{% csrf_token %}
-        <button class="bouton bouton-principal" type="submit">{% if deja_commence %}{% blocktranslate with code=suivant %}Continuer : {{ code }}{% endblocktranslate %}{% else %}{% blocktranslate with code=suivant %}Commencer : {{ code }}{% endblocktranslate %}{% endif %}</button>
+        <button class="bouton bouton-principal" type="submit">{% if deja_commence %}{% blocktranslate with code=suivant titre=suivant_titre %}Continuer : {{ titre }} ({{ code }}){% endblocktranslate %}{% else %}{% blocktranslate with code=suivant titre=suivant_titre %}Commencer : {{ titre }} ({{ code }}){% endblocktranslate %}{% endif %}</button>
       </form>
       {% if tests and not tests.fait_pre %}<form class="carte-pretest" method="post" action="{% url 'test_apprentissage' 'pre' %}">{% csrf_token %}<button class="lien-discret" type="submit">{% blocktranslate with n=tests.nb %}Ou d'abord le pré-test ({{ n }} pannes){% endblocktranslate %}</button></form>{% endif %}
       {% if a_revoir %}<section class="revision-jour" aria-labelledby="titre-a-revoir"><h2 id="titre-a-revoir">{% translate "À revoir aujourd'hui" %}</h2>
@@ -27,7 +27,6 @@
       <ol class="tuiles">
         {% for t in g.tuiles %}
         <li{% if t.suivant %} class="tuile-suivante"{% endif %}>
-          {% if t.suivant %}<span class="bulle" aria-hidden="true">{% if deja_commence %}{% translate "Continuer ici" %}{% else %}{% translate "Commencer ici" %}{% endif %}</span>{% endif %}
           <form method="post" action="{% url 'jouer' t.code %}">{% csrf_token %}
             <button class="tuile" type="submit" data-niveau="{{ t.code }}"{% if not t.ouvert %} disabled{% endif %}{% if t.reussi %} data-reussi{% endif %}{% if t.suivant %} aria-description="{% translate "niveau conseillé" %}"{% endif %}>
               <span class="tuile-code" translate="no">{{ t.code }}</span>

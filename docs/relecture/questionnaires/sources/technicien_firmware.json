@@ -1,0 +1,647 @@
+{
+ "id": "technicien_firmware",
+ "titre": "QUESTIONNAIRE DE VALIDATION DU SYSTÈME DE SURVEILLANCE CF-DDF",
+ "titre_court": "Système CF-DDF – technicien",
+ "lieu": "CFP La Vocation, Yaoundé",
+ "sujet": "évaluation du diagnostic des défauts de l'armoire négative R404A, en simulation puis sur l'armoire réelle",
+ "fiche": [
+  {
+   "libelle": "Date de la démonstration",
+   "gabarit": "…/…/20…"
+  },
+  {
+   "libelle": "Date de l'essai réel",
+   "gabarit": "…/…/20…"
+  },
+  {
+   "libelle": "Fonction",
+   "gabarit": ""
+  },
+  {
+   "libelle": "Lieu de l'essai",
+   "gabarit": ""
+  }
+ ],
+ "salutation": null,
+ "presentation": [],
+ "consentement": false,
+ "consigne_generale": null,
+ "formule_fin": "MERCI POUR VOTRE PARTICIPATION !",
+ "source_path": "",
+ "sections": [
+  {
+   "titre": "PARTIE A : démonstration en simulation (velxio.dev)",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q01",
+       "texte": "Scénarios suivis pendant la démonstration :",
+       "type": "multiple",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "NORMAL",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "F1 Manque de fluide",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "F2 Surcharge",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "F3 Mauvaise condensation",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "F4 Évaporateur givré",
+         "est_autre": false
+        },
+        {
+         "code": 6,
+         "libelle": "F5 Ventilateur évaporateur HS",
+         "est_autre": false
+        },
+        {
+         "code": 7,
+         "libelle": "F6 Capillaire obstrué",
+         "est_autre": false
+        },
+        {
+         "code": 8,
+         "libelle": "F7 Compresseur inefficace",
+         "est_autre": false
+        },
+        {
+         "code": 9,
+         "libelle": "F8 Isolation, porte, joint",
+         "est_autre": false
+        },
+        {
+         "code": 10,
+         "libelle": "F9 Sous-tension",
+         "est_autre": false
+        },
+        {
+         "code": 11,
+         "libelle": "F10 Défaut capteur",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q02",
+       "texte": "Le défaut affiché correspondait-il au scénario joué ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Toujours",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Le plus souvent",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Rarement",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q03",
+       "texte": "Scénarios mal diagnostiqués :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 1,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q04",
+       "texte": "Le délai jusqu'au diagnostic vous paraît-il acceptable (critère : 15 min au plus) ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Non",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas observé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q05",
+       "texte": "Les valeurs HP, BP, SH et SC sont-elles plausibles pour une armoire négative en R404A ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q06",
+       "texte": "Le tableau de bord web est-il lisible ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q07",
+       "texte": "Votre confiance dans cette démonstration :",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Élevée",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Moyenne",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Faible",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q08",
+       "texte": "Ce qui manque à la simulation :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 2,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "PARTIE B : essai réel sur l'armoire",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q09",
+       "texte": "Pose : prises de pression sur les vannes Schrader existantes, sondes à la pâte thermique sous Armaflex, coffret hors du flux chaud du condenseur :",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Conforme",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À reprendre",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q10",
+       "texte": "Le câblage du relais sur la bobine du contacteur a-t-il été validé par l'encadreur avant la mise sous tension ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q11",
+       "texte": "Plus grand écart de pression entre le boîtier et le manifold :",
+       "type": "numerique",
+       "options": [],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": "bar"
+      },
+      {
+       "id": "q12",
+       "texte": "Plus grand écart de température entre une sonde et le thermomètre de contrôle :",
+       "type": "numerique",
+       "options": [],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": "°C"
+      },
+      {
+       "id": "q13",
+       "texte": "Défaut provoqué F3 (mauvaise condensation) : reconnu par le système ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "À chaque essai",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Parfois",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Jamais",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q14",
+       "texte": "Défaut provoqué F5 (ventilateur évaporateur arrêté) : reconnu par le système ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "À chaque essai",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Parfois",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Jamais",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q15",
+       "texte": "Défaut provoqué F8 (porte laissée ouverte) : reconnu par le système ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "À chaque essai",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Parfois",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Jamais",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q16",
+       "texte": "Défaut provoqué F9 (sous-tension) : reconnu par le système ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "À chaque essai",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Parfois",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Jamais",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q17",
+       "texte": "Défaut provoqué F10 (sonde débranchée) : reconnu par le système ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "À chaque essai",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Parfois",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Jamais",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q18",
+       "texte": "Fausses alarmes pendant une semaine de fonctionnement sain :",
+       "type": "numerique",
+       "options": [],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": "alarmes"
+      },
+      {
+       "id": "q19",
+       "texte": "SMS reçu après la confirmation du défaut :",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "En moins de 2 min",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Après plus de 2 min",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas reçu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q20",
+       "texte": "L'écran OLED du boîtier est-il lisible sur place ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q21",
+       "texte": "La page web locale est-elle utile au dépannage ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q22",
+       "texte": "Le bypass manuel a-t-il fonctionné ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Non",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q23",
+       "texte": "ESP32 débranché ou en reset, le compresseur continue-t-il de tourner (sécurité positive) ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui, constaté",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Non",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas essayé",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "PARTIE C : avis global",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q24",
+       "texte": "Le système aide-t-il à dépanner plus vite ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q25",
+       "texte": "Améliorations proposées :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 3,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

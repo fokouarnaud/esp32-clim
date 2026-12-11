@@ -63,10 +63,21 @@ def quiz(request):
 @require_GET
 @login_required
 def carte(request):
-    contexte = presentation.carte(request)
-    contexte["aide_auto"] = not request.session.get("aide_vue")  # aide ouverte à la première visite seulement
-    request.session["aide_vue"] = True
-    return render(request, "enquetes/carte.html", contexte)
+    # US-H3.35 : l'aide ne s'ouvre plus d'office (elle cachait la carte) ; bandeau de première manche (US-H3.37)
+    return render(request, "enquetes/carte.html", presentation.carte(request))
+
+
+@require_POST
+@login_required
+def bandeau_n0_vu(request):
+    """US-H3.37 : le bandeau de première manche, une fois fermé, ne revient pas (repère en session, G19)."""
+    request.session["bandeau_n0_vu"] = True
+    if request.headers.get("HX-Request"):
+        return HttpResponse("")
+    from django.utils.http import url_has_allowed_host_and_scheme
+    retour = request.POST.get("retour", "")
+    sur = url_has_allowed_host_and_scheme(retour, {request.get_host()}, require_https=request.is_secure())
+    return redirect(retour if retour and sur else "carte")
 
 
 @require_POST
@@ -120,6 +131,11 @@ def indice(request, pk):
         return redirect(f"{reverse('manche', args=[m.pk])}?onglet={onglet}")
     contexte = presentation.enquete(request, services.enquete(m), onglet)
     contexte["annonce"] = presentation.annonce(contexte, i, ok, deja)
+    if request.POST.get("vue") == "carte" and contexte["atelier"]:  # US-H3.36 : réponse dans la carte de l'organe
+        liste = contexte["atelier"]["regarder" if famille == "visuel" else "toucher"]
+        t = next((c for c in liste if c["code"] == cible), None)
+        if t is not None:
+            return render(request, "enquetes/_constat_reponse.html", {**contexte, "t": t})
     return render(request, "enquetes/_indice_reponse.html", contexte)
 
 

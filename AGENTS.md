@@ -168,6 +168,35 @@ Ordre de priorité = ordre de livraison.
     dimensionné qui pompe) en plus de F1–F10. Tournée sur le modèle de N1–N10 (regarder, toucher, mesurer, comparer,
     conclure). Détail : **PRD‑8.11**.
 
+- **Parcours débutant (G45, 11/12/2026, retour d'un premier testeur)** : le testeur n'a pas compris l'accueil,
+  s'est perdu sur la carte (« Continuer : N0 »), a abandonné en N0 (figure animée, onglets, texte qui défile,
+  aller‑retour entre l'onglet Regarder et le formulaire de relevé) et Chrome s'est figé. Objectifs, dans cet ordre,
+  audités avec le skill `design-taste-frontend` puis vérifiés avec `critique-ux-niveau` :
+  1. **Plus aucun gel** : figure fixe par défaut au téléphone et sur appareil modeste, animation seulement sur
+     « Animer » ; pas de figure animée sur l'accueil ; SVG de la carte non chargé s'il est masqué ; survol qui ne
+     restyle plus toute la figure.
+  2. **Accueil qui dit ce qu'on apprend** en une phrase (trouver la panne d'une armoire comme un technicien :
+     regarder, toucher, mesurer, conclure), trois pictos, un bouton **« Jouer »** qui mène directement à la
+     première manche non terminée (N0 au départ).
+  3. **Carte lisible** : une seule action principale, titre du niveau avec son code ; l'aide ne s'ouvre plus d'office
+     sur la carte, un bandeau court l'introduit au début de la première manche.
+  4. **Une étape par écran, constat au même endroit** : en tournée, les onglets suivent l'étape ; une carte par
+     organe ; « Regarder » ou « Toucher » ouvre, dans la même carte, l'observation **et** les choix de constat ;
+     toucher un organe sur la figure mène à sa carte ; figure compacte en haut au téléphone ; une étape tient en
+     ≤ 2 écrans à 360 px. Livré d'abord sur N0, puis N1–N10 sur le même modèle. Notation (G23, G24) inchangée.
+- **Questionnaires d'évaluation (G45)** : recueillir les vraies réactions des utilisateurs, base d'amélioration et
+  matière du Ch5. Quatre questionnaires papier **Word + PDF** (skill `questionnaire-enquete-word`), dans
+  `docs/relecture/questionnaires/`, sources JSON versionnées :
+  1. **Élève – jeu** (après une séance) : premier contact, tournée, facilité (échelle SUS en français simple),
+     apprentissage et plaisir, questions ouvertes ;
+  2. **Formateur / encadreur – jeu** : justesse physique par niveau, usage en classe, facilité ;
+  3. **Encadreur / technicien – firmware**, en deux parties : A) **simulation velxio.dev** (scénarios NORMAL,
+     F1–F10, diagnostic, délai, valeurs plausibles, tableau web) ; B) **essai réel sur l'armoire** (pose, câblage,
+     écart au manifold, défauts provoqués F3/F5/F8/F9/F10, fausses alarmes, SMS, OLED, page web, bypass,
+     sécurité positive) ;
+  4. **Exploitant de l'armoire** : alertes comprises, délai ressenti, action conseillée claire, fausses alertes,
+     confiance.
+
 **P2 — Phase 2 : IA embarquée + cloud de support (release `v2.0.0`)**
 10. Dataset **hybride** : réel étiqueté (sain + F3/F5/F8/F9/F10), simulé calibré (F1/F2/F6/F7),
     public si compatible ; validation finale sur données réelles uniquement.
@@ -260,6 +289,13 @@ SMS reçu ≤ 2 min après confirmation.
     (G16) : sélecteur FR/EN ; traductions Django `locale/en/`, `jeu_web/donnees/catalogue_en.json`
     (empreinte du texte firmware traduit, pas de recopie) et `fiches_en.json` ; le français reste la
     référence et la langue par défaut.
+- **Parcours débutant (G45)** : tests `pytest` écrits d'abord (TDD) ; budgets de fluidité de US‑H3.32 tenus (profil
+  4G lent, processeur ×4) ; aucun gel après 5 min sur une page ; cibles ≥ 44 px ; FR + EN ; textes sans jargon
+  (jamais « firmware », « matrice », « CF‑DDF ») ; captures et audit dans `docs/preuves/US-H3/ux_debutant/`.
+- **Questionnaires (G45)** : construits par la chaîne du skill `questionnaire-enquete-word` (modèle JSON →
+  `.docx` → PDF exporté par Word, contrôles `TOUT OK`, relecture visuelle) : options « a) ☐ », aucun code ni
+  numéro Qnn, aucun fond de couleur, lisibles au téléphone ; langue simple, niveau APC ; **aucun nom réel, aucun
+  numéro de téléphone** (identifiant de jeu seulement) ; dépouillement reporté au Ch5.
 - **Sources** : photos et `livre.pdf` de `reference/chambre_froide/`, PDF/ZIP de `reference/`,
   cours ESP32 en ligne (consulté via Playwright, cité, jamais copié mot pour mot).
 
@@ -285,6 +321,10 @@ SMS reçu ≤ 2 min après confirmation.
   matrice firmware pour coller au jeu ; niveaux « ↑↑ / ↓↓ » ; deuxième modèle R404A en JavaScript ;
   détendeur thermostatique, froid positif ou climatisation **dans le jeu actuel** (ce seront des jeux distincts
   du catalogue, après la fin du jeu actuel, G32) ; IA dans le jeu.
+- **Parcours débutant et questionnaires (G45)** : formulaire d'avis en ligne ou stockage des réponses dans
+  `jeu_web` ; nom réel ou numéro de téléphone sur un questionnaire ; refonte des paires, de l'examen et des quiz
+  dans ce lot (après N0–N10) ; changement de la notation G23 / G24 ; modification du firmware pour les
+  questionnaires.
 - **FrigoBase (Kotza)** : reprendre ses textes, images, sons, écrans, exercices ou scénarios rédigés ;
   décoder ses fichiers chiffrés ; citer son nom autrement que comme référence de l'état de l'art.
 
@@ -433,6 +473,10 @@ Priorité : **M** = Must (v1.0.0 bloquant), **S** = Should, **C** = Could. Phase
   - CA3 : accessibilité (pas de couleur seule, clavier, animations réduites).
   - CA4 : indices terrain et fiches relus par l'encadreur ; essai avec des élèves cité au Ch5.
   - Découpée en US‑H3.1 à US‑H3.10 : voir **PRD‑8** ; évolutions inspirées de FrigoBase US‑H3.11 à .14 : voir **PRD‑8.8** (G27).
+  - Parcours débutant US‑H3.33 à .37 : voir **PRD‑8.12** (G45).
+- **US‑H7 (S) Évaluation par les utilisateurs** — En tant qu'étudiant, je veux des questionnaires d'avis (élève, formateur,
+  technicien pour le firmware en simulation velxio.dev et en réel, exploitant), afin de recueillir les vraies réactions
+  et d'alimenter le Ch5. — Découpée en US‑H7.1 à .5 : voir **PRD‑9** (G45).
 
 #### EPIC I — IA embarquée et cloud de support [P2]
 
@@ -1158,6 +1202,215 @@ surchauffe dans la plage**, avant / après entraînement.
 2. Figure en coupe capturée à 360 × 740 et 1366 × 768, jouable au clavier.
 3. Pannes, réglages et gestes sourcés, relus par l'encadreur ou bandeau « contenu en cours de validation ».
 
+#### PRD‑8.12 Parcours débutant du jeu (US‑H3.33 à US‑H3.37), ajouté le 11/12/2026 (G45)
+
+**Problème et valeur.** Un premier testeur, sans explication, a passé une minute sur l'accueil sans comprendre ce
+que fait le site, s'est perdu sur la carte (« Continuer : N0 »), a abandonné en N0 (« ce n'est pas un jeu ») et a
+trouvé la tournée fatigante : onglet Regarder, descendre à la liste des organes, lire la description, remonter au
+formulaire pour cocher le constat. Chrome s'est figé. Cause probable du gel (exploration du 11/12/2026) : figure de
+285 Ko (≈ 1 400 éléments, 56 tracés animés repeints 12 fois/s, ≈ 700 ms par repaint mesurés sur Infinix), chargée
+aussi sur l'accueil et sur la carte même masquée, et survol qui restyle toute la figure. Un élève qui abandonne en
+deux minutes n'apprend rien : la valeur pédagogique du jeu passe par ce premier parcours. Indicateurs clés :
+**temps pour savoir quoi faire à l'arrivée** (< 30 s visé), **taux d'élèves qui terminent N0** à la première séance,
+**zéro gel** signalé (questionnaire élève, PRD‑9).
+
+**Personas** : ceux de PRD‑8.2, avec un cas limite : **élève qui découvre le site seul**, sans explication du
+formateur, sur un Android d'entrée de gamme.
+
+**User Stories**
+
+- **US‑H3.33 (M², priorité 1) Plus aucun gel** — En tant qu'élève sur un téléphone modeste, je veux que la page ne se
+  fige jamais, afin de pouvoir jouer sans redémarrer mon navigateur.
+  - CA1 : figure **fixe par défaut** sous 960 px de large et quand `navigator.hardwareConcurrency ≤ 4` ou
+    `navigator.deviceMemory ≤ 4` ; l'animation ne démarre que sur « Animer » (G20 et WCAG 2.2.2 conservés).
+  - CA2 : l'accueil ne charge plus `_figure.svg` (vignette statique de `outils/vignettes.mjs`) ; la carte ne le
+    télécharge pas quand il est masqué (< 720 px).
+  - CA3 : le survol d'un organe ne modifie que le groupe survolé (plus d'attribut posé sur tous les groupes).
+  - CA4 : la page de manche reste réactive 5 min (enregistrement de performance, processeur ralenti ×4 : aucune
+    tâche > 200 ms après le chargement) ; seuils de US‑H3.32 tenus.
+- **US‑H3.34 (M²) Accueil qui dit ce qu'on apprend** — En tant qu'élève qui arrive, je veux comprendre en quelques
+  secondes ce que fait le site et comment commencer, afin de ne pas repartir.
+  - CA1 : en haut de page, une phrase : apprendre à trouver la panne d'une armoire frigorifique comme un technicien
+    (regarder, toucher, mesurer, conclure), et trois pictos avec texte (jamais la couleur ni l'icône seules, NJ3).
+  - CA2 : un bouton principal **« Jouer »** : connecté → première manche non terminée du jeu capillaire (N0 au
+    départ) ; non connecté → inscription, puis retour à ce même chemin.
+  - CA3 : aucun terme interne à l'écran (firmware, matrice, CF‑DDF) ; FR + EN.
+- **US‑H3.35 (M²) Carte à une seule action** — En tant qu'élève, je veux savoir quel niveau jouer maintenant, afin de
+  ne pas hésiter devant des codes.
+  - CA1 : une seule action principale, libellée par le **titre** du niveau et son code (ex. « Commencer : Première
+    tournée (N0) ») ; les tuiles ne répètent pas l'action.
+  - CA2 : l'aide « Comment jouer » ne s'ouvre plus d'office sur la carte ; elle reste accessible par son bouton et
+    est raccourcie au débutant (paires et examen retirés de l'aide de départ).
+- **US‑H3.36 (M²) Tournée en étapes avec constat dans la carte de l'organe** — En tant qu'élève, je veux regarder,
+  toucher et noter ce que j'observe au même endroit, afin de ne plus monter et descendre dans la page.
+  - CA1 : en tournée (N0 d'abord, puis N1–N10), l'onglet affiché suit l'étape ; la liste d'indices séparée du
+    formulaire disparaît : **chaque organe apparaît une seule fois par étape**, sous forme de carte.
+  - CA2 : « Regarder » ou « Toucher » (htmx, sur la vue d'indice existante) remplace la carte par l'observation
+    **et** les choix de constat juste dessous (boutons ≥ 44 px) ; aucun défilement nécessaire entre les deux.
+  - CA3 : toucher un organe sur la figure mène à sa carte ; au téléphone, figure compacte en haut de l'écran.
+  - CA4 : barre « Étape k / n · nom de l'étape » ; à la validation, l'écran revient en haut de l'étape suivante
+    (retour de correction visible), sans autre saut ; une étape tient en ≤ 2 écrans à 360 px (US‑H3.15 CA3).
+  - CA5 : mêmes noms de champs, même notation (G23, G24, G25), même règle « un relevé n'est juste que si l'organe a
+    été touché ou regardé » ; aucune réponse attendue visible avant la validation.
+- **US‑H3.37 (S) Bandeau de première manche** — En tant qu'élève qui ouvre N0 pour la première fois, je veux savoir
+  en trois lignes ce que j'ai à faire, afin de commencer sans lire une aide longue.
+  - CA : bandeau de 3 lignes au plus (regarder, toucher, mesurer, puis conclure), fermable, affiché tant que la
+    première manche N0 n'est pas terminée ; repère « vu » en session Django (G19), jamais en `localStorage`.
+
+² « M » au sein de PRD‑8.12 : obligatoire pour déclarer le parcours débutant Done, sans effet sur `v1.0.0`.
+
+**Modélisation logique des données** (vocabulaire PRD‑4 et PRD‑8.4 ; **aucune nouvelle table**)
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **Manche** (existante) | `calculs["etapes"]`, `calculs["saisies"]` (EtapeTournee, PRD‑8.9) | Inchangée ; la carte d'organe lit l'indice ouvert et la saisie de l'étape |
+| **IndiceOuvert** (existant) | famille, cible (organe), ordre | Ouvrir l'indice depuis la carte d'organe crée le même enregistrement qu'avant |
+| **CarteOrgane** (vue, non stockée) | organe_code FK, etape, indice_ouvert (bool), observation, choix_constat[], constat_saisi | Calculée par `presentation.py` ; un organe = une carte par étape |
+| **ParcoursDebutant** (session Django) | `bandeau_n0_vu` (bool), `aide_vue` (existant, ne déclenche plus l'ouverture sur la carte) | En session (en base), jamais en `localStorage` |
+| **ReglesJeu** (ajouts) | `figure{animation_par_defaut, largeur_min_animation_px, coeurs_min, memoire_min_go}` | Seuils dans `regles_jeu.json`, aucune valeur magique dans `jeu.js` |
+| **ChoixJouer** (vue) | utilisateur, niveau_cible (première manche non terminée) | Calculé depuis `ResultatNiveau` ; N0 si aucun |
+
+**Exigences non fonctionnelles** : NJ1 à NJ17 s'appliquent, plus :
+
+| Code | Exigence |
+|------|----------|
+| NJ18 | Aucun gel : aucune tâche > 200 ms après chargement d'une page de jeu, sur 5 min, processeur ralenti ×4 |
+| NJ19 | Compréhension : un débutant sait quoi faire en < 30 s depuis l'accueil (questionnaire élève, PRD‑9) |
+| NJ20 | Une observation et son constat sont visibles dans le même écran à 360 px |
+
+**Jalons** (à la demande de l'utilisateur, G45 ; ne bloque pas `v1.0.0`)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JD1 | Audit `design-taste-frontend` (accueil, carte, N0, 390 px et 1366 px, deux thèmes) | `docs/preuves/US-H3/ux_debutant/audit.md` |
+| JD2 | Gel corrigé | US‑H3.33 |
+| JD3 | Accueil « Jouer » et carte à une action | US‑H3.34, US‑H3.35 |
+| JD4 | Tournée N0 en cartes d'organe, bandeau de première manche | US‑H3.36 (N0), US‑H3.37 |
+| JD5 | Même modèle sur N1–N10 | US‑H3.36 complète |
+
+**Definition of Done** : celle de PRD‑8.7 (US‑H3.x) s'applique, plus :
+1. Tests `pytest` écrits **avant** le code (TDD), dans `tests/test_ux_debutant.py` et `tests/test_fluidite*.py`,
+   verts avec toute la suite ; `test_ux_sobre.py` et `test_i18n.py` verts ; `makemessages` puis `compilemessages`.
+2. Tests de non‑régression : accueil sans `_figure.svg` ; animation non démarrée par défaut ; un seul exemplaire de
+   chaque organe par étape ; observation et constat dans le même fragment htmx ; « Jouer » mène à N0 pour un compte
+   neuf ; aide non ouverte d'office sur la carte ; notation G23 / G24 identique avant / après (mêmes manches de test).
+3. Enregistrement de performance de 5 min (processeur ×4, profil 4G lent) archivé : aucune tâche > 200 ms après
+   chargement ; mesures US‑H3.32 tenues sur accueil, carte et manche.
+4. Parcours rejoué avec `critique-ux-niveau` à 390 × 844 (clair et sombre) et 1366 × 768 : accueil → Jouer → N0
+   étape 1 → constat, sans défilement entre observation et constat ; captures dans `docs/preuves/US-H3/ux_debutant/`.
+5. Au moins un **nouvel essai** avec un débutant (questionnaire élève, PRD‑9) : temps pour savoir quoi faire,
+   N0 terminé ou non, gel ou non ; à défaut, le dire explicitement : le parcours débutant n'est pas Done.
+6. `git diff firmware/` vide ; `extraire_catalogue.py --verifier` vert ; aucun secret dans le diff.
+
+### PRD‑9. Évaluation par les utilisateurs : questionnaires (US‑H7.1 à US‑H7.5), ajouté le 11/12/2026 (G45)
+
+**Problème et valeur.** Les seuls retours sur le jeu viennent d'un essai improvisé, et le firmware n'a encore aucun
+retour structuré de ceux qui le verront (encadreur, technicien, jury, exploitant). Sans questionnaire, les réactions
+réelles se perdent et le Ch5 ne peut pas les citer. Quatre questionnaires papier, imprimables et modifiables au
+téléphone, recueillent ces avis de façon comparable d'une séance à l'autre. Indicateurs clés : **score de facilité
+(SUS)** du jeu avant / après le parcours débutant, **taux de défauts jugés bien reconnus** en simulation et sur
+site, **taux d'alertes comprises** par l'exploitant.
+
+**Personas**
+
+| Persona | Rôle | Questionnaire |
+|---------|------|---------------|
+| **Élève APC** | Joue une séance | Élève – jeu |
+| **Formateur / encadreur** | Juge le contenu, fait jouer la classe | Formateur – jeu |
+| **Encadreur / technicien / jury** | Suit la démo velxio.dev, puis l'essai sur l'armoire | Technicien – firmware |
+| **Exploitant** | Reçoit les alertes au quotidien | Exploitant |
+| **Étudiants (auteurs)** | Distribuent, dépouillent, rédigent le Ch5 | Tous (dépouillement) |
+
+**User Stories**
+
+- **US‑H7.1 (M³) Questionnaire élève – jeu** — En tant qu'étudiant, je veux recueillir l'avis des élèves après une
+  séance, afin de savoir ce qui les bloque et ce qu'ils apprennent.
+  - CA : fiche (date, première séance ou après entraînement, téléphone ou ordinateur, **identifiant de jeu**, jamais
+    le nom) ; I. Premier contact (compris à quoi sert le site ; temps pour savoir quoi faire : < 30 s, < 1 min,
+    > 1 min, jamais ; ce qui a bloqué) ; II. Tournée (regarder, toucher, mesurer compris ; défilement ; lenteur, page
+    figée ou plantage, et où) ; III. Facilité : les **10 affirmations SUS** en français simple, échelle 1 à 5 ;
+    IV. Apprentissage et plaisir (reconnaître une panne, « jeu » ou « exercice », envie de rejouer, niveau atteint) ;
+    V. Ce qui aide, ce qui gêne, ce qui manque. Au plus 3 pages A4.
+- **US‑H7.2 (M³) Questionnaire formateur – jeu** — En tant qu'encadreur, je veux juger la justesse et l'usage en
+  classe, afin que le jeu n'enseigne aucune erreur.
+  - CA : justesse physique par niveau N0–N10 (juste / à corriger + ligne) ; indices terrain et fiches ; adéquation au
+    niveau APC ; usage en classe (durée, matériel) ; SUS ; besoin du suivi formateur (US‑H3.14) ; remarques.
+- **US‑H7.3 (M³) Questionnaire technicien – firmware** — En tant qu'encadreur ou technicien, je veux évaluer le système
+  en simulation puis sur l'armoire, afin de valider le DDF par ceux qui dépannent.
+  - CA1 — **A. Simulation velxio.dev** : scénarios suivis (NORMAL, F1–F10 cochés) ; pour chacun, diagnostic jugé
+    juste, délai acceptable (≤ 15 min), valeurs plausibles (HP, BP, SH, SC) ; lisibilité du tableau web ; confiance
+    dans la démonstration ; ce qui manque.
+  - CA2 — **B. Essai réel sur l'armoire** : pose (Schrader, sondes, coffret), câblage relais → contacteur validé,
+    écart aux mesures du manifold, défauts provoqués **F3, F5, F8, F9, F10** reconnus (grille par défaut et par
+    essai), fausses alarmes sur la semaine, SMS reçu et délai, écran OLED, page web, bypass, sécurité positive
+    constatée (boîtier débranché = compresseur autorisé).
+  - CA3 — C. Avis global et améliorations. Les parties A et B se remplissent séparément (dates différentes).
+- **US‑H7.4 (S) Questionnaire exploitant** — En tant qu'exploitant, je veux dire si les alertes m'ont été utiles,
+  afin que le système réponde à mon vrai besoin.
+  - CA : alertes reçues et comprises (SMS, appel, buzzer, voyant, écran) ; délai ressenti ; action conseillée claire ;
+    fausses alertes gênantes ; confiance ; usage de la page web ; remarques. Au plus 2 pages A4.
+- **US‑H7.5 (S) Mode d'emploi et dépouillement** — En tant qu'étudiant, je veux savoir qui remplit quoi et comment
+  reporter les réponses, afin d'alimenter le Ch5 sans perte.
+  - CA : `docs/relecture/questionnaires/README.md` (public, moment, durée, consignes de distribution, calcul du score
+    SUS, report au Ch5) ; renvoi depuis `docs/relecture/protocole_essai_eleves.md` (étape Collecte).
+
+³ « M » au sein de PRD‑9 : obligatoire pour déclarer PRD‑9 Done, sans effet sur `v1.0.0`.
+
+**Modélisation logique des données** (fichiers versionnés ; **aucune base, aucune réponse stockée dans le dépôt**)
+
+```
+Questionnaire 1──* Section 1──* Question 1──* Option
+Questionnaire *──1 Public ; Questionnaire 1──* Rendu (docx, pdf)
+Question 0..1──1 ItemSUS ; Question *──0..1 Voie / Defaut / Scenario (PRD‑4, vocabulaire)
+Reponse (papier, dépouillée hors dépôt) *──1 Question
+```
+
+| Entité | Attributs principaux | Règles |
+|--------|----------------------|--------|
+| **Questionnaire** | `code` PK (`eleve_jeu`, `formateur_jeu`, `technicien_firmware`, `exploitant`), titre, titre_court, public, lieu, version, date | Modèle JSON du skill `questionnaire-enquete-word`, dans `sources/` |
+| **Public** | `code` PK (eleve, formateur, technicien, exploitant), libelle | Un questionnaire par public |
+| **Section** | (`questionnaire`, rang) PK, titre (SECTION I…), partie (A simulation / B réel / —) | Numérotation automatique Word |
+| **Question** | (`section`, rang) PK, texte, type (choix unique, choix multiple, échelle 1–5, ouverte, champ), multiple, lignes_reponse, unite | Aucun code ni numéro Qnn imprimé |
+| **Option** | (`question`, rang) PK, libelle, autre (bool) | « Autre » en dernier ; lettres a), b)… |
+| **ItemSUS** | rang (1–10), polarite (positive / négative), texte simplifié | Ordre et polarité du SUS d'origine conservés ; score calculé au dépouillement |
+| **Rendu** | (`questionnaire`, format) PK, chemin (`.docx`, `.pdf`), nb_pages, empreinte | Généré par la chaîne du skill ; PDF exporté par Word |
+| **Reponse** | (questionnaire, identifiant répondant, question) — papier | **Hors dépôt** : identifiant de jeu seulement, aucun nom ni numéro ; synthèse anonyme au Ch5 |
+
+Les questions du firmware emploient le vocabulaire imposé du PRD‑4 (codes de voies, F1–F10, scénarios NORMAL…).
+
+**Exigences non fonctionnelles**
+
+| Code | Exigence |
+|------|----------|
+| NQ1 | Mise en forme du skill : options « a) ☐ » en tableaux sans bordure, aucune tabulation, Times New Roman, aucun fond de couleur, pied de page « Page X / Y », A4, marges 2 cm |
+| NQ2 | Lisible et modifiable sur téléphone (Word mobile) comme sur papier |
+| NQ3 | Langue simple, niveau APC, phrases courtes ; aucun jargon interne (firmware, matrice, CF‑DDF) dans les questionnaires élève et exploitant |
+| NQ4 | Aucun nom réel, aucun numéro de téléphone, aucune réponse remplie dans le dépôt |
+| NQ5 | Durée de remplissage ≤ 10 min (élève, exploitant), ≤ 20 min par partie (technicien) |
+
+**Jalons** (en parallèle de JD1–JD5 ; le questionnaire élève sert à l'essai du parcours débutant)
+
+| Jalon | Contenu | Sortie |
+|-------|---------|--------|
+| JQ1 | Questionnaire élève | US‑H7.1 |
+| JQ2 | Questionnaires formateur et technicien (simulation, réel) | US‑H7.2, US‑H7.3 |
+| JQ3 | Questionnaire exploitant, mode d'emploi | US‑H7.4, US‑H7.5 |
+
+**Definition of Done — questionnaire (critères stricts)**
+1. Source JSON dans `docs/relecture/questionnaires/sources/`, `.docx` et `.pdf` dans `docs/relecture/questionnaires/`,
+   produits par la chaîne du skill (`3_construire.py --final`, `4_finaliser.ps1`) ; aucun fichier édité à la main.
+2. `6_controle_final.py` affiche `TOUT OK` ; relecture visuelle de **chaque page** du PDF (`5_grille.py`) : aucune
+   question coupée de ses options, lettres attachées aux cases, colonnes non serrées.
+3. Nombre de pages dans la limite de sa US ; durée de remplissage chronométrée une fois par un relecteur.
+4. Couverture : chaque CA de la US a au moins une question ; questionnaire technicien : les 11 scénarios et les
+   5 défauts provoqués présents ; questionnaire élève : les 10 items SUS dans l'ordre d'origine.
+5. Aucun nom, numéro ni secret dans le diff (NQ4) ; vocabulaire PRD‑4 dans le questionnaire technicien.
+6. Ouverture du `.docx` vérifiée sur téléphone (adb) si un appareil est branché, sinon le dire explicitement.
+7. Relu par l'encadreur avant la première distribution ; à défaut, version marquée « provisoire ».
+
+**Definition of Done — PRD‑9** : US‑H7.1 à .3 Done ; US‑H7.4 et .5 Done ou reportées explicitement ; au moins une
+distribution réelle (élèves) dépouillée et citée au Ch5, sinon le Ch5 le dit.
+
 ---
 
 ## Registre des questions du grill (Q1–Q28)
@@ -1241,6 +1494,7 @@ surchauffe dans la plage**, avant / après entraînement.
 | G42 | Figures des jeux de simulation (09/12/2026, demande de l'utilisateur : « la coupe complète est nécessaire ; critique et améliore l'UX / UI de chacun des nouveaux jeux ; c'est mieux que chaque quiz ait une figure anatomy pour ne pas être un simple quiz ») ? | **Chaque question des jeux Fluides, huiles et moteurs s'appuie sur une figure `anatomy`** générée par un outil de `jeu_web/outils/` (`--verifier`), statique par thème, avec un calque vivant placé par le serveur (comme le banc, US‑H5.9) et **jamais la réponse avant le choix** : **compresseur hermétique en coupe complète** (carter ouvert, stator et bobinages, rotor, vilebrequin, piston, huile du carter, boîte à bornes ouverte C / R / S, relais, condensateur, protecteur, plaque) pour le moteur (US‑H5.6 CA2, plaque en CV, bobinages, bornes touchables avec une loupe) et pour les questions d'huile ; **bouteille de fluide** (étiquette du numéro ASHRAE, robinets liquide / vapeur) pour famille, type, statut et sécurité ; **tube d'évaporateur avec deux thermomètres** pour le glissement (valeurs montrées après la réponse). Critique UX / UI des trois jeux (fluides, banc, moteur) avec le skill `design-taste-frontend`, au téléphone et au bureau, deux thèmes. Fluidité d'abord (NJ14) : figure mise en cache, calque léger |
 | G43 | Types de compresseurs (09/12/2026, demande de l'utilisateur : « il y a les types de compresseurs à intégrer dans anatomy : à rotation, à piston, à vis, hermétique, semi‑ouvert (semi‑hermétique), ouvert ») ? | **Nouvelle US‑H5.10 (S), jalon JF3** : reconnaître un compresseur par **deux critères indépendants**, la **technologie de compression** (piston alternatif, rotatif à piston roulant, **scroll (spirales)**, ajouté le 09/12/2026 à la demande de l'utilisateur, vis) et l'**enveloppe** (hermétique soudé, semi‑hermétique boulonné et réparable, ouvert entraîné par courroie ou accouplement avec garniture d'étanchéité d'arbre). Une figure `anatomy` en coupe par type, statique par thème, même calque vivant que G42 (repère de l'organe interrogé, jamais la réponse avant le choix) ; la coupe hermétique à piston de G42 est réutilisée. Questions générées : technologie, enveloppe, organe qui les distingue (soupapes, palette, spirales fixe et orbitale, rotors mâle / femelle, culasse boulonnée, garniture d'arbre), application usuelle (petite armoire, climatiseur, chambre froide, grosse installation) et conséquence de terrain (réparable ou non, fuite à la garniture, moteur refroidi par les gaz aspirés). Contenu sourcé, « à valider par l'encadreur », aucune marque (NJ16). Après la fin de G42 |
 | G44 | Ouvrir les jeux du catalogue au fil de la progression (09/12/2026, demande de l'utilisateur : « vu que les jeux du catalogue dépendent les uns des autres, activer par défaut le jeu capillaire et débloquer les autres au fur et à mesure, ex. après la panne 10 déverrouillée, accès au jeu quiz ») ? | **Enquêtes au capillaire ouvert d'emblée** ; **Quiz du technicien** s'ouvre quand **N10** est débloqué ; **Fluides, huiles et moteurs** quand **EX** (examen) est débloqué, c'est‑à‑dire les paires réussies ; le Détendeur reste « En préparation ». Seuils dans `regles_jeu.json` (`catalogue`), jamais dans le code ; règle de déblocage des niveaux inchangée (2 étoiles). Au catalogue, un jeu fermé garde sa vignette, grisée, avec un cadenas **et** le texte de la condition (jamais la couleur seule) ; ses adresses renvoient vers le catalogue. Les comptes de l'équipe (formateur, administrateur) voient tout. Les outils de révision de la carte (questions éclair, tableau, recherche, fiches) restent dans le jeu capillaire. Carte allégée le même jour (critique `design-taste-frontend`) : une seule action principale en tête, révision sous les niveaux, tuiles fermées réduites à « Verrouillé », figure masquée au téléphone |
+| G45 | Premier testeur perdu et Chrome figé ; questionnaires d'avis (11/12/2026, demande de l'utilisateur) ? | **Parcours débutant** d'abord (gel corrigé, accueil « Jouer », carte à une action, tournée N0 une étape par écran avec le constat dans la carte de l'organe ; N1–N10 ensuite), audité avec `design-taste-frontend`. **Quatre questionnaires** Word + PDF dans `docs/relecture/questionnaires/` : élève (jeu), formateur (jeu), encadreur / technicien (firmware : simulation velxio.dev puis essai réel), exploitant. Pas de formulaire en ligne. PRD : **PRD‑8.12** (US‑H3.33 à .37) et **PRD‑9** (US‑H7.1 à .5). Le jeu passe ici devant les US **M** de `v1.0.0` à la demande explicite de l'utilisateur |
 | G16 | Langue du jeu ? | **Bilingue FR/EN (04/12/2026, sur demande de l'utilisateur)** : français par défaut ; le catalogue anglais porte l'empreinte du français du firmware et échoue au test si celui-ci change ; traductions « à valider par l'encadreur » |
 
 ## Points à vérifier sur site

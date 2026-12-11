@@ -59,7 +59,8 @@ def test_les_onze_fiches_imprimables_et_depliees(client):
     for c in CODES_CAS:
         assert f'id="fiche-{c}"' in html
     import re
-    balises = re.findall(r"<details[^>]*>", html)
+    fiches = re.sub(r'<dialog class="aide".*?</dialog>', "", html, flags=re.S)  # l'aide ne s'imprime pas
+    balises = re.findall(r"<details[^>]*>", fiches)
     assert balises and all(b.endswith(" open>") for b in balises)  # tout est déplié pour l'impression
     assert donnees.fiches("fr")["F6"]["physique"].replace("'", "&#x27;") in html
 
