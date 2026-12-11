@@ -80,9 +80,19 @@ class ConnexionLimitee(AuthenticationForm):
         try:
             return super().clean()
         except ValidationError:
+            if self._compte_non_active():
+                raise ValidationError(
+                    _("Votre compte n'est pas encore activé. Ouvrez le lien reçu par e-mail : regardez aussi dans les "
+                      "courriers indésirables (Spam)."), code="inactif")
             EchecConnexion.objects.filter(cree_le__lt=depuis).delete()
             EchecConnexion.objects.create(identifiant=cle)
             raise
+
+    def _compte_non_active(self) -> bool:
+        """Vrai seulement si l'identifiant et le mot de passe sont justes : un compte inconnu reste indiscernable."""
+        u = Utilisateur.objects.filter(username__iexact=(self.cleaned_data.get("username") or "").strip(),
+                                       is_active=False).first()
+        return bool(u and u.check_password(self.cleaned_data.get("password") or ""))
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)

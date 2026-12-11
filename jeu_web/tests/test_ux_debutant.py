@@ -54,6 +54,31 @@ def test_la_figure_masquee_n_est_pas_telechargee():
     assert chargement.index("checkVisibility") < chargement.index("fetch(")
 
 
+def test_duree_max_d_animation_dans_les_regles_et_transmise(client=None):
+    """Une figure laissée animée s'arrête seule après duree_max_animation_s (temps animé, pauses non comptées)."""
+    f = donnees.regles()["figure"]
+    assert 30 <= f["duree_max_animation_s"] <= 300
+    gabarit = (STATIQUE.parent.parent / "templates" / "enquetes" / "_figure.html").read_text(encoding="utf-8")
+    assert "data-duree-max=" in gabarit and "duree_max_animation_s" in gabarit
+    assert "dataset.dureeMax" in JS
+
+
+def test_le_gouverneur_protege_aussi_l_animation_lancee_a_la_main():
+    """« Animer la figure » sur un téléphone lent : la cadence est quand même mesurée, la figure se fige si elle ne suit pas."""
+    assert "|| choixManuel" not in JS
+    assert "if (sondee || choixManuel) return;" not in JS
+
+
+def test_l_animation_reprend_la_ou_elle_s_etait_arretee():
+    """Horloge propre à l'animation : elle n'avance que pendant l'animation, la phase ne saute pas à la reprise."""
+    corps = JS[JS.index("const image = (temps) =>"):JS.index("const relancer")]
+    assert "horloge" in corps and "temps / (PERIODE_FLUX_MS" not in corps
+
+
+def test_a_l_arret_les_styles_poses_par_l_animation_sont_liberes():
+    assert "function liberer" in JS and 'removeProperty("stroke-dashoffset")' in JS
+
+
 def test_le_survol_ne_restyle_que_l_organe_survole():
     assert not re.search(r'querySelectorAll\("\[data-organe\]"\)\.forEach\(\(g\) => g\.toggleAttribute\("data-survol"', JS)
     assert "data-survol" in JS  # le repère de survol reste, posé sur l'organe seul
@@ -212,6 +237,45 @@ def test_les_consignes_ne_renvoient_plus_vers_des_onglets_caches(client, etape):
     consigne = re.search(r'<p class="atelier-consigne">([^<]+)</p>', html).group(1)
     legende = re.search(r'<figcaption class="scene-legende" id="annonce"[^>]*>([^<]+)<', html).group(1)
     assert "onglet" not in consigne and "onglet" not in legende
+
+
+# ---- étape Mesurer : même modèle, plus d'aller-retour vers l'onglet Mesures (essai débutant, 11/12/2026)
+def _vers_mesurer(client, niveau="N0"):
+    _connecte(client)
+    m = jouer(client, niveau)
+    client.post(reverse("etape", args=[m.pk]), {"etape": "regarder"})
+    client.post(reverse("etape", args=[m.pk]), {"etape": "toucher"})
+    m.refresh_from_db()
+    return m
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("niveau", ["N0", "N1", "N6", "N10"])
+def test_mesurer_une_carte_par_instrument_et_panneau_cache(client, niveau):
+    from enquetes import services
+    m = _vers_mesurer(client, niveau)
+    assert services.etape_courante(m) == "mesurer"
+    html = _page(client, m)
+    assert re.search(r'<div class="panneau-indices" id="panneau-indices"[^>]*hidden', html)
+    form = html[html.index('data-etape="mesurer"'):]
+    assert '<input type="hidden" name="famille" value="mesure">' in form
+    for code in services.releves(m):
+        assert form.count(f'id="constat-{code}"') == 1
+    assert "Mesurer</button>" in form
+    consigne = re.search(r'<p class="atelier-consigne">([^<]+)</p>', html).group(1)
+    assert "onglet" not in consigne
+
+
+@pytest.mark.django_db
+def test_mesurer_la_valeur_arrive_dans_la_carte_de_l_instrument(client):
+    m = _vers_mesurer(client)
+    r = client.post(reverse("indice", args=[m.pk]), {"famille": "mesure", "cible": "P_BP", "vue": "carte"},
+                    HTTP_HX_REQUEST="true")
+    frag = r.content.decode()
+    carte = re.search(r'<div class="constat" id="constat-P_BP" data-ouvert>.*?</div>\s*$', frag.split('<div class="panneau-indices"')[0], re.S)
+    assert carte and "bar" in carte.group(0)
+    assert 'class="instrument' in carte.group(0)  # le manomètre dessiné, comme dans le relevé
+    assert 'id="panneau-indices"' in frag  # le relevé (journal) se met aussi à jour, pour l'étape Calculer
 
 
 # ---------------------------------------------------------------- US-H3.37 bandeau de première manche

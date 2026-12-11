@@ -16,7 +16,7 @@
   <fieldset class="appli-cote">
     <legend class="champ-label">{% translate "Point lu" %}</legend>
     {% for valeur, libelle in cotes %}<label class="bascule"><input type="radio" name="cote" value="{{ valeur }}" required> {{ libelle }}</label>{% endfor %}
-    <p class="champ-aide">{% translate "Rosée : vapeur saturée (la dernière goutte vient de s'évaporer). Bulle : liquide saturé (la première bulle apparaît)." %}</p>
+    <p class="champ-aide">{% translate "Rosée : vapeur saturée, la dernière goutte vient de s'évaporer (sortie d'évaporateur). Bulle : liquide saturé, la dernière bulle vient de se condenser (fin du condenseur)." %}</p>
   </fieldset>
   <button class="bouton" type="submit">{% translate "Lire la Tsat" %}</button>
   <p class="appli-lecture" aria-live="polite">{% if lecture %}{% if lecture.impossible %}{% blocktranslate with pression=lecture.pression %}{{ pression }} bar relatif est impossible : saisissez la pression lue au manifold, pas une température.{% endblocktranslate %}{% elif lecture.tsat %}{% blocktranslate with fluide=lecture.fluide pression=lecture.pression cote=lecture.cote tsat=lecture.tsat %}{{ fluide }} à {{ pression }} bar relatif, {{ cote }} : Tsat = {{ tsat }} °C{% endblocktranslate %}{% else %}{% blocktranslate with fluide=lecture.fluide pression=lecture.pression %}{{ fluide }} à {{ pression }} bar relatif : hors de la table du fluide.{% endblocktranslate %}{% endif %}{% endif %}</p>

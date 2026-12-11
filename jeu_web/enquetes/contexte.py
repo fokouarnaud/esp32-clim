@@ -14,6 +14,8 @@ def jeu(request):
             "zoom": _("Zoom évaporateur"),
             "aucun_geste": _("Aucun geste à faire sur cet organe."), "ensemble": _("Vue d'ensemble"),
             "animer": _("Animer la figure"), "arreter": _("Arrêter l'animation"),
+            "pause": _("Animation mise en pause après une minute. Appuyez sur « Animer la figure » pour la relancer."),
+            "tropLent": _("Animation arrêtée : ce téléphone ne la suit pas. La figure fixe montre le même état."),
             "organes": _("Organes de l'armoire : Tab pour passer de l'un à l'autre, Entrée pour l'inspecter"),
             "inspecter": _("%(organe)s : Entrée pour l'inspecter"),
             "legende_titre": _("Légende : flux et toucher"), "legende_aria": _("Légende de la figure"),

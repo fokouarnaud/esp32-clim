@@ -19,9 +19,14 @@ class JetonVerification(PasswordResetTokenGenerator):
 jeton_verification = JetonVerification()
 
 
+def objet_verification() -> str:
+    """Objet du mail de confirmation, aussi affiché à l'élève pour qu'il le retrouve dans ses spams (G45)."""
+    return _("Confirmez votre inscription aux Enquêtes au capillaire")
+
+
 def envoyer_verification(request, utilisateur) -> None:
     uid = urlsafe_base64_encode(force_bytes(utilisateur.pk))
     lien = request.build_absolute_uri(reverse("verifier", args=[uid, jeton_verification.make_token(utilisateur)]))
-    send_mail(subject=_("Confirmez votre inscription aux Enquêtes au capillaire"),
+    send_mail(subject=objet_verification(),
               message=render_to_string("comptes/email/verification.txt", {"utilisateur": utilisateur, "lien": lien}),
               from_email=None, recipient_list=[utilisateur.email])

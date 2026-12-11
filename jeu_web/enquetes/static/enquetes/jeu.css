@@ -976,3 +976,10 @@ form.langues, form.compte { margin: 0; }
 .bandeau-debut { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-doux); }
 .bandeau-debut ol { margin: 4px 0 0; padding-left: 1.3em; }
 .bandeau-debut .bandeau-fermer { min-height: 44px; }
+
+/* G45 : les mails de confirmation partent souvent en spam, on le dit avant et après l'envoi */
+.avis-spam { margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent); background: var(--accent-doux);
+  border-radius: var(--rayon-ctrl); }
+.avis-spam p { margin: 0 0 4px; }
+.avis-spam ol { margin: 4px 0 0; padding-left: 1.3em; }
+.avis-spam li + li { margin-top: 4px; }
