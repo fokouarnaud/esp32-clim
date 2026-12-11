@@ -47,4 +47,11 @@ fait foi. Toute proposition qui sort du périmètre doit être signalée, pas im
   toute modification de `matrice.cpp`, `modele.cpp` ou `depannage.cpp`. La matrice firmware fait foi :
   on ne la modifie pas pour le jeu. Figures avec le skill `anatomy`. Les indices terrain restent
   « à valider par l'encadreur » tant qu'il ne les a pas relus. Le jeu ne passe jamais devant les US **M** de `v1.0.0`.
+- Parcours débutant du jeu (G45) : auditer avec le skill `design-taste-frontend`, vérifier avec
+  `critique-ux-niveau` (390 px, clair et sombre) ; **plus aucun gel** avant toute autre amélioration ;
+  une étape par écran, constat dans la carte de l'organe ; tests `pytest` d'abord ; N0 puis N1–N10.
+- Questionnaires d'évaluation (G45) : skill `questionnaire-enquete-word`, scripts copiés dans le scratchpad ;
+  sources JSON + `.docx` + `.pdf` dans `docs/relecture/questionnaires/` ; quatre publics (élève, formateur,
+  encadreur / technicien firmware en **simulation velxio.dev** puis **réel**, exploitant) ; aucun nom réel ni
+  numéro de téléphone ; pas de formulaire en ligne.
 - Git : travailler sur `develop` ; ne committer / taguer que sur demande explicite.

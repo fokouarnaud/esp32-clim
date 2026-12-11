@@ -30,6 +30,8 @@ Laisser au moins **un jour** entre l'entraînement et le post‑test (révision 
 
 - Chaque élève télécharge son fichier `tests.csv` (lien sous la carte) : `date;profil;type;score_pct;bonnes;total;duree_s`.
   Le suivi par le formateur (US‑H3.14) n'existant pas encore, les fichiers sont remis à l'encadreur (clé USB ou e‑mail).
+- Après chaque séance, chaque élève remplit le questionnaire d'avis `questionnaires/eleve_jeu.pdf` (identifiant
+  seulement, jamais le nom) ; dépouillement et score SUS : `questionnaires/README.md` (PRD‑9, G45).
 - Si l'examen est joué : export CSV du bilan (`date;profil;cas_reel;cas_choisi;action_ok;etoiles;duree_s`).
 
 ## Ce qui va au Ch5

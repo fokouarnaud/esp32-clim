@@ -1,0 +1,885 @@
+{
+ "id": "formateur_jeu",
+ "titre": "QUESTIONNAIRE DE VALIDATION DU JEU PAR LE FORMATEUR",
+ "titre_court": "Jeu – formateur",
+ "lieu": "CFP La Vocation, Yaoundé",
+ "sujet": "justesse du contenu du jeu de dépannage et usage en classe (formateur, encadreur)",
+ "fiche": [
+  {
+   "libelle": "Date",
+   "gabarit": "…/…/20…"
+  },
+  {
+   "libelle": "Établissement",
+   "gabarit": ""
+  },
+  {
+   "libelle": "Fonction",
+   "gabarit": ""
+  },
+  {
+   "libelle": "Années d'expérience en froid",
+   "gabarit": ""
+  }
+ ],
+ "salutation": null,
+ "presentation": [],
+ "consentement": false,
+ "consigne_generale": null,
+ "formule_fin": "MERCI POUR VOTRE PARTICIPATION !",
+ "source_path": "",
+ "sections": [
+  {
+   "titre": "Justesse du contenu",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q01",
+       "texte": "Niveau N0 (bases, armoire saine) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q02",
+       "texte": "Niveau N1 (panne F1) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q03",
+       "texte": "Niveau N2 (panne F2) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q04",
+       "texte": "Niveau N3 (panne F3) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q05",
+       "texte": "Niveau N4 (panne F4) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q06",
+       "texte": "Niveau N5 (panne F5) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q07",
+       "texte": "Niveau N6 (panne F6) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q08",
+       "texte": "Niveau N7 (panne F7) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q09",
+       "texte": "Niveau N8 (panne F8) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q10",
+       "texte": "Niveau N9 (panne F9) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q11",
+       "texte": "Niveau N10 (panne F10) : le contenu est-il juste ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Juste",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "À corriger",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas vu",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q12",
+       "texte": "Niveaux à corriger, et pourquoi :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 3,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q13",
+       "texte": "Les indices de terrain (ce qu'on voit, ce que sent la main) sont-ils justes ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q14",
+       "texte": "Les fiches d'explication et les actions de dépannage sont-elles justes ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Usage en classe",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q15",
+       "texte": "Le niveau convient-il aux élèves APC Froid et climatisation ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Trop facile",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Trop difficile",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q16",
+       "texte": "Durée utile d'une séance de jeu :",
+       "type": "numerique",
+       "options": [],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": "minutes"
+      },
+      {
+       "id": "q17",
+       "texte": "Matériel disponible pour jouer :",
+       "type": "multiple",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Téléphones des élèves",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Salle informatique",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Vidéoprojecteur",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Connexion internet",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "Autre",
+         "est_autre": true
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q18",
+       "texte": "Utiliseriez-vous ce jeu en classe ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Peut-être",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Facilité d'utilisation",
+   "sous_sections": [
+    {
+     "titre": "Pour chaque phrase, cochez votre accord de 1 à 5.",
+     "questions": [
+      {
+       "id": "q19",
+       "texte": "Je voudrais utiliser ce jeu souvent.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q20",
+       "texte": "Je trouve ce jeu inutilement compliqué.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q21",
+       "texte": "Je trouve ce jeu facile à utiliser.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q22",
+       "texte": "J'aurais besoin de l'aide d'une personne pour utiliser ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q23",
+       "texte": "Les différentes parties du jeu vont bien ensemble.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q24",
+       "texte": "Il y a trop de choses incohérentes dans ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q25",
+       "texte": "La plupart des élèves apprendraient très vite à utiliser ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q26",
+       "texte": "Je trouve ce jeu très lourd à utiliser.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q27",
+       "texte": "Je me suis senti(e) en confiance en utilisant ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q28",
+       "texte": "J'ai dû apprendre beaucoup de choses avant de pouvoir utiliser ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Suivi et remarques",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q29",
+       "texte": "Souhaitez-vous voir la progression de votre groupe (suivi formateur) ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Non",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "À discuter",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q30",
+       "texte": "Remarques et améliorations :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 4,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

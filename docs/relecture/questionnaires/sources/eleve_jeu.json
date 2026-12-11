@@ -1,0 +1,824 @@
+{
+ "id": "eleve_jeu",
+ "titre": "QUESTIONNAIRE D'AVIS DES ÉLÈVES SUR LE JEU DE DÉPANNAGE",
+ "titre_court": "Jeu – élève",
+ "lieu": "CFP La Vocation, Yaoundé",
+ "sujet": "jeu « Enquêtes au capillaire » : ce qui aide, ce qui gêne, ce qui s'apprend (à remplir juste après la séance)",
+ "fiche": [
+  {
+   "libelle": "Date",
+   "gabarit": "…/…/20…"
+  },
+  {
+   "libelle": "Identifiant de jeu",
+   "gabarit": ""
+  },
+  {
+   "libelle": "Classe",
+   "gabarit": ""
+  },
+  {
+   "libelle": "Durée de la séance (min)",
+   "gabarit": ""
+  }
+ ],
+ "salutation": null,
+ "presentation": [],
+ "consentement": false,
+ "consigne_generale": null,
+ "formule_fin": "MERCI POUR VOTRE PARTICIPATION !",
+ "source_path": "",
+ "sections": [
+  {
+   "titre": "Premier contact",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q01",
+       "texte": "Cette séance est :",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Ma première séance",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Après une ou plusieurs séances d'entraînement",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q02",
+       "texte": "Vous avez joué sur :",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Un téléphone",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Un ordinateur",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Une tablette",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q03",
+       "texte": "En arrivant sur le site, avez-vous compris à quoi il sert ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Un peu",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q04",
+       "texte": "Combien de temps vous a-t-il fallu pour savoir quoi faire ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Moins de 30 secondes",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "30 secondes à 1 minute",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Plus d'une minute",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Je n'ai jamais su",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q05",
+       "texte": "Qu'est-ce qui vous a bloqué au début ?",
+       "type": "multiple",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Le texte de l'accueil",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Les codes des niveaux (N0, N1)",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "La figure de l'armoire",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Les boutons et les onglets",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "Rien",
+         "est_autre": false
+        },
+        {
+         "code": 6,
+         "libelle": "Autre",
+         "est_autre": true
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La tournée : regarder, toucher, mesurer",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q06",
+       "texte": "Avez-vous compris ce qu'il fallait regarder, toucher puis mesurer ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "En partie",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q07",
+       "texte": "Avez-vous dû faire défiler la page pour trouver où répondre ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Jamais",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Parfois",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Souvent",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q08",
+       "texte": "La page a-t-elle été lente, figée, ou a-t-elle fait planter le navigateur ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Non, tout était fluide",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Lente",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Figée",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Le navigateur a planté",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q09",
+       "texte": "Si la page a été lente ou figée, à quel moment ?",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 1,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q10",
+       "texte": "La figure de l'armoire vous a-t-elle aidé à comprendre ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Beaucoup",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Un peu",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Pas du tout",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Je ne l'ai pas regardée",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Facilité d'utilisation",
+   "sous_sections": [
+    {
+     "titre": "Pour chaque phrase, cochez votre accord de 1 à 5.",
+     "questions": [
+      {
+       "id": "q11",
+       "texte": "Je voudrais utiliser ce jeu souvent.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q12",
+       "texte": "Je trouve ce jeu inutilement compliqué.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q13",
+       "texte": "Je trouve ce jeu facile à utiliser.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q14",
+       "texte": "J'aurais besoin de l'aide d'une personne pour utiliser ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q15",
+       "texte": "Les différentes parties du jeu vont bien ensemble.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q16",
+       "texte": "Il y a trop de choses incohérentes dans ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q17",
+       "texte": "La plupart des élèves apprendraient très vite à utiliser ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q18",
+       "texte": "Je trouve ce jeu très lourd à utiliser.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q19",
+       "texte": "Je me suis senti(e) en confiance en utilisant ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q20",
+       "texte": "J'ai dû apprendre beaucoup de choses avant de pouvoir utiliser ce jeu.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "1 Pas du tout d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "2 Plutôt pas d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "3 Ni l'un ni l'autre",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "4 Plutôt d'accord",
+         "est_autre": false
+        },
+        {
+         "code": 5,
+         "libelle": "5 Tout à fait d'accord",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Apprentissage et plaisir",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q21",
+       "texte": "Après cette séance, je sais mieux reconnaître une panne.",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Un peu",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q22",
+       "texte": "Pour vous, c'est plutôt :",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Un jeu",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Un exercice",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Les deux",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q23",
+       "texte": "Avez-vous envie de rejouer ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "Oui",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "Peut-être",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "Non",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q24",
+       "texte": "Jusqu'où êtes-vous allé(e) ?",
+       "type": "unique",
+       "options": [
+        {
+         "code": 1,
+         "libelle": "N0 (les bases)",
+         "est_autre": false
+        },
+        {
+         "code": 2,
+         "libelle": "N1 à N5",
+         "est_autre": false
+        },
+        {
+         "code": 3,
+         "libelle": "N6 à N10",
+         "est_autre": false
+        },
+        {
+         "code": 4,
+         "libelle": "Paires ou examen",
+         "est_autre": false
+        }
+       ],
+       "nb_lignes": 0,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Votre avis",
+   "sous_sections": [
+    {
+     "titre": null,
+     "questions": [
+      {
+       "id": "q25",
+       "texte": "Ce qui vous a aidé :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 2,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q26",
+       "texte": "Ce qui vous a gêné :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 2,
+       "sauts": [],
+       "unite": ""
+      },
+      {
+       "id": "q27",
+       "texte": "Ce qui manque :",
+       "type": "ouverte",
+       "options": [],
+       "nb_lignes": 2,
+       "sauts": [],
+       "unite": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
